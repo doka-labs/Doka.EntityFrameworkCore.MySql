@@ -13,7 +13,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Value, row => row.Value),
@@ -37,13 +38,15 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var first = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var first = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Value, row => row.Value),
             cancellationToken));
 
-        var second = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.DerivedTargets,
+        var second = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.DerivedTargets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Detail, row => row.Value),
@@ -53,11 +56,13 @@ public sealed partial class MySqlInsertSelectTranslationTests
         Assert.Same(observation.OpenFailure, first);
         Assert.Same(observation.OpenFailure, second);
         Assert.Equal(2, observation.Commands.Count);
-        Assert.StartsWith("INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
+        Assert.StartsWith(
+            "INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
             observation.Commands[0].Sql,
             StringComparison.Ordinal);
 
-        Assert.StartsWith("INSERT INTO `InsertHierarchy` (`Name`, `Detail`, `Kind`)",
+        Assert.StartsWith(
+            "INSERT INTO `InsertHierarchy` (`Name`, `Detail`, `Kind`)",
             observation.Commands[1].Sql,
             StringComparison.Ordinal);
 
@@ -79,15 +84,16 @@ public sealed partial class MySqlInsertSelectTranslationTests
         await using var first = CreateContext(mariaDb, firstObservation);
         await using var second = CreateContext(mariaDb, secondObservation, first.Model);
         second.TenantId = 19;
-        var compiled = EF.CompileQuery((InsertContext context, int minimum, CancellationToken token) =>
+        var compiled = EF.CompileQuery((InsertContext context, int minimum, CancellationToken cancellationToken) =>
             context
                 .Sources
                 .Where(row => row.Id > minimum)
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, row => row.Name)
                         .SetProperty(row => row.Value, row => row.Value),
-                    token));
+                    cancellationToken));
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
@@ -117,12 +123,13 @@ public sealed partial class MySqlInsertSelectTranslationTests
         // Arrange
         var observation = new InsertObservation();
         await using var context = CreateContext(mariaDb: true, observation);
-        var compiled = EF.CompileQuery((InsertContext current, CancellationToken token) =>
-            current.Sources.ExecuteInsertFromQueryAsync(current.Targets,
+        var compiled = EF.CompileQuery((InsertContext current, CancellationToken cancellationToken) =>
+            current.Sources.ExecuteInsertFromQueryAsync(
+                current.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
-                token));
+                cancellationToken));
 
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
@@ -134,7 +141,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
 
         // Assert
         Assert.Same(observation.OpenFailure, initialized);
-        Assert.Equal(canceled.Token,
+        Assert.Equal(
+            canceled.Token,
             Assert.IsAssignableFrom<OperationCanceledException>(actual)
                 .CancellationToken);
 
@@ -156,12 +164,13 @@ public sealed partial class MySqlInsertSelectTranslationTests
         await using var context = CreateContext(mariaDb, observation);
         await using var foreign = CreateContext(mariaDb, foreignObservation, context.Model);
         var foreignTarget = foreign.Targets;
-        var compiled = EF.CompileQuery((InsertContext current, CancellationToken token) =>
-            current.Sources.ExecuteInsertFromQueryAsync(foreignTarget,
+        var compiled = EF.CompileQuery((InsertContext current, CancellationToken cancellationToken) =>
+            current.Sources.ExecuteInsertFromQueryAsync(
+                foreignTarget,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
-                token));
+                cancellationToken));
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
@@ -186,12 +195,13 @@ public sealed partial class MySqlInsertSelectTranslationTests
         await using var context = CreateContext(mariaDb: true, observation);
         await using var foreign = CreateContext(mariaDb: true, foreignObservation, context.Model);
         var foreignSource = foreign.Sources;
-        var compiled = EF.CompileQuery((InsertContext current, CancellationToken token) =>
-            foreignSource.ExecuteInsertFromQueryAsync(current.Targets,
+        var compiled = EF.CompileQuery((InsertContext current, CancellationToken cancellationToken) =>
+            foreignSource.ExecuteInsertFromQueryAsync(
+                current.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
-                token));
+                cancellationToken));
 
         var cancellationToken = TestContext.Current.CancellationToken;
 

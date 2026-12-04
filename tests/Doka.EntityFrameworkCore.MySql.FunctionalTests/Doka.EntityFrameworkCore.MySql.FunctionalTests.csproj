@@ -108,5 +108,35 @@
     <Compile Update="ValueGeneration/MySqlGuidStoreGenerationTests.*.cs">
       <DependentUpon>MySqlGuidStoreGenerationTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Infrastructure/MySqlDefensiveValidationTests.*.cs">
+      <DependentUpon>MySqlDefensiveValidationTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Infrastructure/MySqlProviderConnectionContractTests.*.cs">
+      <DependentUpon>MySqlProviderConnectionContractTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Spatial/MySqlNetTopologySuiteScaffoldingAndMigrationsTests.*.cs">
+      <DependentUpon>MySqlNetTopologySuiteScaffoldingAndMigrationsTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/SpecDispositionContractTests.*.cs">
+      <DependentUpon>SpecDispositionContractTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/AdHocMiscellaneousQueryMySqlTest.*.cs">
+      <DependentUpon>AdHocMiscellaneousQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/ComplexTypeQueryMySqlTest.*.cs">
+      <DependentUpon>ComplexTypeQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/JsonQueryMySqlTest.*.cs">
+      <DependentUpon>JsonQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/UdfDbFunctionMySqlTest.*.cs">
+      <DependentUpon>UdfDbFunctionMySqlTest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/Associations/ComplexTableSplittingProjectionMySqlTest.*.cs">
+      <DependentUpon>ComplexTableSplittingProjectionMySqlTest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Specification/Query/Associations/OwnedNavigationsSetOperationsMySqlTest.*.cs">
+      <DependentUpon>OwnedNavigationsSetOperationsMySqlTest.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

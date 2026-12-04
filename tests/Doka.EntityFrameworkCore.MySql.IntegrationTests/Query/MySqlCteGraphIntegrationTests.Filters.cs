@@ -111,11 +111,13 @@ public sealed partial class MySqlCteGraphIntegrationTests
         // Assert
         Assert.Equal([1, 4], actual.Select(row => row.Id));
         Assert.All(actual, row => Assert.Equal("visible", row.Target.Name));
-        Assert.Single(actual
-            .Select(row => row.Target)
-            .Distinct(ReferenceEqualityComparer.Instance));
+        Assert.Single(
+            actual
+                .Select(row => row.Target)
+                .Distinct(ReferenceEqualityComparer.Instance));
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             context
                 .ChangeTracker
                 .Entries()

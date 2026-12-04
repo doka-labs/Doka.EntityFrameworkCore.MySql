@@ -106,7 +106,8 @@ public sealed class MySqlCacheCleanupIntegrationTests
 
         // Assert
         Assert.Equal(MySqlCacheDatabaseOperations.CleanupBatchSize, candidateCount);
-        Assert.Equal(prioritizeProbe
+        Assert.Equal(
+            prioritizeProbe
                 ? 1
                 : 0,
             probeMatches);
@@ -137,7 +138,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
     [MemberData(nameof(SelectedTargets))]
     public Task Registered_time_provider_controls_public_DI_cleanup_schedule(
         string targetName
-    ) => AssertPublicDiCleanupScheduleAsync(Enum.Parse<IntegrationDatabaseTarget>(targetName), CancellationToken.None);
+    ) => VerifyPublicDiCleanupScheduleAsync(Enum.Parse<IntegrationDatabaseTarget>(targetName), CancellationToken.None);
 
     /// <summary>Verifies bounded primary-key cleanup with and without overlapping upserts.</summary>
     [Theory]
@@ -147,7 +148,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
         bool useAsync,
         int expiredCount,
         bool overlappingCleanup
-    ) => AssertConcurrentUpsertAsync(
+    ) => VerifyConcurrentUpsertAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         useAsync,
         expiredCount,
@@ -160,7 +161,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
     public Task Cleanup_deletes_expired_binary_keys_without_touching_live_entries(
         string targetName,
         bool useAsync
-    ) => AssertBinaryKeysAsync(Enum.Parse<IntegrationDatabaseTarget>(targetName), useAsync, CancellationToken.None);
+    ) => VerifyBinaryKeysAsync(Enum.Parse<IntegrationDatabaseTarget>(targetName), useAsync, CancellationToken.None);
 
     private static TheoryData<string> CreateSelectedTargets()
     {
@@ -209,7 +210,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
     /// <param name="target">The database target used for this operation.</param>
     /// <param name="useAsync">Whether to exercise the asynchronous implementation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertBinaryKeysAsync(
+    private static async Task VerifyBinaryKeysAsync(
         IntegrationDatabaseTarget target,
         bool useAsync,
         CancellationToken cancellationToken
@@ -232,7 +233,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
             "key' OR 1=1 --",
             "key\\slash",
             "key\0",
-            "\uE000",
+            ((char)0xE000).ToString(),
             "\U00010000",
             new('k', MySqlCacheDatabaseOperations.MaximumKeyByteLength),
         ];
@@ -310,7 +311,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
     /// <summary>Verifies cleanup scheduling through the public cache registration.</summary>
     /// <param name="target">The database target used for this operation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertPublicDiCleanupScheduleAsync(
+    private static async Task VerifyPublicDiCleanupScheduleAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -414,7 +415,7 @@ public sealed class MySqlCacheCleanupIntegrationTests
     /// <param name="expiredCount">The expired count used by this operation.</param>
     /// <param name="overlappingCleanup">The overlapping cleanup used by this operation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertConcurrentUpsertAsync(
+    private static async Task VerifyConcurrentUpsertAsync(
         IntegrationDatabaseTarget target,
         bool useAsync,
         int expiredCount,
@@ -640,7 +641,6 @@ public sealed class MySqlCacheCleanupIntegrationTests
         // WHY: MySQL exposes live lock relationships in Performance Schema;
         // MariaDB uses the INNODB_TRX view for this test contract.
 
-        // Arrange
         var lockProbe = target is IntegrationDatabaseTarget.MySql84 or IntegrationDatabaseTarget.MySql97
             ? """
             SELECT COUNT(DISTINCT waits.REQUESTING_THREAD_ID)
@@ -694,12 +694,10 @@ public sealed class MySqlCacheCleanupIntegrationTests
 
         command.CommandText = MySqlNativeProcessMetadata.GetActiveStatementsCommandText(observer);
 
-        // Act
         var diagnostics = await command
             .ExecuteScalarAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        // Assert
         Assert.Fail(
             $"Cleanup did not enter a row-lock wait within the test deadline. Active statements: {diagnostics}");
     }

@@ -55,24 +55,26 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal(1, commands.Readers);
         Assert.False(string.IsNullOrWhiteSpace(plan));
         Assert.Equal(ConnectionState.Closed, connection.State);
-        _output.WriteLine(JsonSerializer.Serialize(new
-        {
-            target,
-            distribution,
-            rows = rows.Count,
-            physicalFields = 50,
-            dataReaderCommands = commands.Readers,
-            originalThread,
-            retainedThread,
-            statusInspectionControl = before.Since(control),
-            dataAndStatusInspection = after.Since(before),
-            processAllocationDelta,
-            allocationScope =
-                "Process-wide diagnostic around complete execution/materialization; includes EF, connector, result/tracking and concurrent work. Not provider-only bytes or a gate.",
-            nativeWorkScope =
-                "Same-session deltas include one status inspection; adjacent inspections provide its observed control. Counters do not describe all engine temp storage.",
-            nativePlan = plan,
-        }));
+        _output.WriteLine(
+            JsonSerializer.Serialize(
+                new
+                {
+                    target,
+                    distribution,
+                    rows = rows.Count,
+                    physicalFields = 50,
+                    dataReaderCommands = commands.Readers,
+                    originalThread,
+                    retainedThread,
+                    statusInspectionControl = before.Since(control),
+                    dataAndStatusInspection = after.Since(before),
+                    processAllocationDelta,
+                    allocationScope =
+                        "Process-wide diagnostic around complete execution/materialization; includes EF, connector, result/tracking and concurrent work. Not provider-only bytes or a gate.",
+                    nativeWorkScope =
+                        "Same-session deltas include one status inspection; adjacent inspections provide its observed control. Counters do not describe all engine temp storage.",
+                    nativePlan = plan,
+                }));
     }
 
     /// <summary>Builds the same typed fifty-column query for correctness and separately bounded allocation diagnostics.</summary>
@@ -118,29 +120,34 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
     )
     {
         Assert.Equal(WideRowCount, rows.Count);
-        Assert.Equal(50,
+        Assert.Equal(
+            50,
             context.Model.FindEntityType(typeof(WindowRow))!
                 .GetProperties()
                 .Count());
 
-        Assert.Equal(ExpectedWideRows(distribution),
+        Assert.Equal(
+            ExpectedWideRows(distribution),
             rows.Select(row =>
                 (row.Entity.Id, row.Entity.Group, row.Position, row.Running, row.Count)));
 
-        Assert.Equal(WideRowCount,
+        Assert.Equal(
+            WideRowCount,
             context
                 .ChangeTracker
                 .Entries()
                 .Count());
 
-        Assert.All(rows,
+        Assert.All(
+            rows,
             row =>
             {
                 var entity = row.Entity;
                 Assert.True(entity.SourceVisible);
                 Assert.Equal(entity.Id, entity.Sort);
                 Assert.Equal(entity.Id % 17, entity.Amount);
-                Assert.Equal(distribution == "skewed" && entity.Id > 13900
+                Assert.Equal(
+                    distribution == "skewed" && entity.Id > 13900
                         ? WindowGroup.Second
                         : WindowGroup.First,
                     entity.ConvertedGroup);
@@ -161,7 +168,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                     : null;
 
                 DateTime? expectedTimestamp = entity.Id <= 6
-                    ? new DateTime(2026,
+                    ? new DateTime(
+                        2026,
                         1,
                         1,
                         0,
@@ -179,7 +187,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
                 for (var index = 0; index < s_wideShadowProperties.Length; index++)
                 {
-                    Assert.Equal(entity.Id + index,
+                    Assert.Equal(
+                        entity.Id + index,
                         entry.Property<int>(s_wideShadowProperties[index])
                             .CurrentValue);
                 }

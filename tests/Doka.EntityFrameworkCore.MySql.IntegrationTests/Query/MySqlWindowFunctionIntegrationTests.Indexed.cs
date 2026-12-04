@@ -107,7 +107,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal([0, 1, 2, 3, 4, 5], rows.Select(row => row.Index));
         Assert.Equal([10m, 20m, 30m, 5m, 15m, null], rows.Select(row => row.Entity.Amount));
         Assert.Equal(["alpha", null, "gamma", "delta", "epsilon", "zeta"], rows.Select(row => row.Entity.Name));
-        Assert.Equal(tracking
+        Assert.Equal(
+            tracking
                 ? 6
                 : 0,
             context
@@ -117,8 +118,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         if (tracking)
         {
-            Assert.All(rows,
-                row => Assert.Same(row.Entity,
+            Assert.All(
+                rows,
+                row => Assert.Same(
+                    row.Entity,
                     context
                         .ChangeTracker
                         .Entries<WindowRow>()
@@ -173,7 +176,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal([20m, 10m, null], rows.Select(row => row.Average));
         Assert.Equal([10m, 5m, null], rows.Select(row => row.Minimum));
         Assert.Equal([30m, 15m, null], rows.Select(row => row.Maximum));
-        Assert.Equal([(1, 0), (2, 1), (3, 2), (4, 0), (5, 1), (6, 0)],
+        Assert.Equal(
+            [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1), (6, 0)],
             rows.SelectMany(row => row.Items.Select(item => (item.Id, item.Index))));
 
         Assert.Empty(context.ChangeTracker.Entries());
@@ -221,7 +225,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal([1, 2, 3], rows.Select(row => row.Key));
         Assert.Equal([3, 2, 1], rows.Select(row => row.Count));
         Assert.Equal([50m, 15m, 0m], rows.Select(row => row.SelectedAmount));
-        Assert.Equal([(3, 0)],
+        Assert.Equal(
+            [(3, 0)],
             rows[0]
                 .Items
                 .Select(item => (item.Id, item.Index)));
@@ -273,11 +278,13 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         // Assert
         Assert.Equal([1, 2, 3], rows.Select(row => row.Key));
-        Assert.Equal([(2, 0), (3, 1), (5, 0)],
+        Assert.Equal(
+            [(2, 0), (3, 1), (5, 0)],
             rows.SelectMany(row => row.Forward.Select(item => (item.Id, item.Index))));
 
         Assert.Empty(rows[2].Forward);
-        Assert.Equal([(3, 0), (2, 1), (1, 2), (5, 0), (4, 1), (6, 0)],
+        Assert.Equal(
+            [(3, 0), (2, 1), (1, 2), (5, 0), (4, 1), (6, 0)],
             rows.SelectMany(row => row.Reverse.Select(item => (item.Id, item.Index))));
 
         Assert.Empty(context.ChangeTracker.Entries());
@@ -321,7 +328,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         // Assert
         Assert.Equal([(1, 1), (1, 2), (2, 1), (2, 3), (3, 1)], rows.Select(row => (row.Key.Group, row.Key.Sort)));
-        Assert.Equal([(1, 0), (2, 1), (3, 0), (4, 0), (5, 0), (6, 0)],
+        Assert.Equal(
+            [(1, 0), (2, 1), (3, 0), (4, 0), (5, 0), (6, 0)],
             rows.SelectMany(row => row.Items.Select(item => (item.Id, item.Index))));
 
         Assert.Empty(context.ChangeTracker.Entries());
@@ -362,7 +370,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // Assert
         Assert.Equal([WindowGroup.First, WindowGroup.Second, WindowGroup.Third], rows.Select(row => row.Key));
         Assert.Equal([3, 2, 1], rows.Select(row => row.Count));
-        Assert.Equal([(1, 0), (2, 1), (3, 2), (4, 0), (5, 1), (6, 0)],
+        Assert.Equal(
+            [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1), (6, 0)],
             rows.SelectMany(row => row.Items.Select(item => (item.Id, item.Index))));
 
         Assert.Empty(context.ChangeTracker.Entries());
@@ -494,13 +503,15 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal(3, rows.Length);
         Assert.All(rows, group => Assert.Equal(2, group.Count));
         Assert.All(rows, group => Assert.Equal([0, 1], group.Items.Select(item => item.Index)));
-        Assert.Equal([1, 6],
+        Assert.Equal(
+            [1, 6],
             rows
                 .Single(group => group.Key is null)
                 .Items
                 .Select(item => item.Id));
 
-        Assert.Equal([2, 3],
+        Assert.Equal(
+            [2, 3],
             rows
                 .Single(group => group.Key is not null
                     && group.Key.TrimEnd()
@@ -509,7 +520,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 .Items
                 .Select(item => item.Id));
 
-        Assert.Equal([4, 5],
+        Assert.Equal(
+            [4, 5],
             rows
                 .Single(group => group.Key is not null
                     && group
@@ -561,19 +573,22 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal(3, rows.Length);
         Assert.All(rows, group => Assert.Equal(2, group.Count));
         Assert.All(rows, group => Assert.Equal([0, 1], group.Items.Select(item => item.Index)));
-        Assert.Equal([1, 2],
+        Assert.Equal(
+            [1, 2],
             rows
                 .Single(group => group.Key is null)
                 .Items
                 .Select(item => item.Id));
 
-        Assert.Equal([3, 4],
+        Assert.Equal(
+            [3, 4],
             rows
                 .Single(group => group.Key == 0m)
                 .Items
                 .Select(item => item.Id));
 
-        Assert.Equal([5, 6],
+        Assert.Equal(
+            [5, 6],
             rows
                 .Single(group => group.Key == 1m)
                 .Items
@@ -595,7 +610,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         await using var context = store.CreateContext();
         var query = context
             .Rows
-            .Join(context.Rows,
+            .Join(
+                context.Rows,
                 left => left.Name,
                 right => right.Name,
                 (left, right) => new

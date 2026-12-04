@@ -41,7 +41,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArray();
 
         // Act
-        var error = await MakeCallerTheDeadlockVictimAsync(store,
+        var error = await MakeCallerTheDeadlockVictimAsync(
+            store,
             context,
             safety.Token,
             token => context.ExecuteUpsertRangeAsync(inputs, new[] { nameof(UpsertRow.Name) }, token));
@@ -65,7 +66,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         Assert.Single(capture.Statements);
         Assert.Equal(s_originalIds, survivingIds);
         Assert.Same(transaction, context.Database.CurrentTransaction);
-        Assert.Equal(ConnectionState.Open,
+        Assert.Equal(
+            ConnectionState.Open,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -81,7 +83,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var policy = fullRollback
-            ? await MySqlRollbackOnTimeoutFixture.StartAsync(Enum.Parse<IntegrationDatabaseTarget>(target),
+            ? await MySqlRollbackOnTimeoutFixture.StartAsync(
+                Enum.Parse<IntegrationDatabaseTarget>(target),
                 safety.Token)
             : null;
 
@@ -97,7 +100,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         await using var holder = new MySqlConnection(store.ConnectionString);
         await holder.OpenAsync(safety.Token);
         await using var holderTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "UPDATE `UpsertRows` SET `Unchanged`='held' WHERE `Id`=2;",
             safety.Token,
             holderTransaction);
@@ -108,7 +112,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         context.Add(NewRow(5000, "prior-work"));
         await context.SaveChangesAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             "SET SESSION innodb_lock_wait_timeout=1;",
             safety.Token,
             (MySqlTransaction)transaction.GetDbTransaction());
@@ -121,7 +126,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         inputs[^1] = NewRow(2, "blocked");
 
         // Act
-        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertRangeAsync(inputs,
+        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertRangeAsync(
+            inputs,
             new[] { nameof(UpsertRow.Name) },
             safety.Token));
 
@@ -149,7 +155,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             : new[] { error };
 
         Assert.Contains(causes, cause => cause is MySqlException { Number: 1205 });
-        Assert.Equal(fullRollback
+        Assert.Equal(
+            fullRollback
                 ? s_originalIds
                 : s_originalAndPriorWorkIds,
             values.Select(row => row.Id));

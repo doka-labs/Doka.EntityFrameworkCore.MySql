@@ -100,18 +100,27 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
     private static BranchContext CreateContext(
         QuerySplittingBehavior behavior,
         bool compositeKeys
-    ) => compositeKeys ? new CompositeKeyBranchContext(behavior) : new BranchContext(behavior);
+    ) => compositeKeys
+        ? new CompositeKeyBranchContext(behavior)
+        : new BranchContext(behavior);
 
-    private class BranchContext(
-        QuerySplittingBehavior behavior
-    ) : DbContext
+    private class BranchContext : DbContext
     {
+        private readonly QuerySplittingBehavior _behavior;
+
+        public BranchContext(
+            QuerySplittingBehavior behavior
+        )
+        {
+            _behavior = behavior;
+        }
+
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
         ) => optionsBuilder.UseMySql(
             "Server=localhost;Database=unused;User ID=unused;Password=unused",
             MySqlServerVersion.MariaDb(new Version(11, 8, 8)),
-            options => options.UseQuerySplittingBehavior(behavior));
+            options => options.UseQuerySplittingBehavior(_behavior));
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -120,33 +129,55 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
 
     // WHY: Every key column of an outer level becomes one more identifier projection of the split
     // command, so wide keys move the binding indexes of the inner shaper the furthest.
-    private sealed class CompositeKeyBranchContext(
-        QuerySplittingBehavior behavior
-    ) : BranchContext(behavior)
+    private sealed class CompositeKeyBranchContext : BranchContext
     {
+        public CompositeKeyBranchContext(
+            QuerySplittingBehavior behavior
+        ) : base(behavior) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
         {
             modelBuilder
                 .Entity<Root>()
-                .HasKey(root => new { root.Id, root.Tenant, root.Region });
+                .HasKey(root => new
+                {
+                    root.Id,
+                    root.Tenant,
+                    root.Region,
+                });
 
             modelBuilder
                 .Entity<RootChild>()
-                .HasKey(link => new { link.Id, link.Tenant, link.Region });
+                .HasKey(link => new
+                {
+                    link.Id,
+                    link.Tenant,
+                    link.Region,
+                });
 
             modelBuilder
                 .Entity<RootChild>()
                 .HasOne(link => link.Root)
                 .WithMany(root => root.Children)
-                .HasForeignKey(link => new { link.RootId, link.Tenant, link.Region });
+                .HasForeignKey(link => new
+                {
+                    link.RootId,
+                    link.Tenant,
+                    link.Region,
+                });
 
             modelBuilder
                 .Entity<RootTag>()
                 .HasOne(tag => tag.Root)
                 .WithMany(root => root.Tags)
-                .HasForeignKey(tag => new { tag.RootId, tag.Tenant, tag.Region });
+                .HasForeignKey(tag => new
+                {
+                    tag.RootId,
+                    tag.Tenant,
+                    tag.Region,
+                });
         }
     }
 

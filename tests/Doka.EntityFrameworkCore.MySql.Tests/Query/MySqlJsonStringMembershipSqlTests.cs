@@ -77,7 +77,8 @@ public sealed class MySqlJsonStringMembershipSqlTests
         var sql = actual.Sql;
         Assert.Contains("IS NULL THEN NULL ELSE", sql, StringComparison.Ordinal);
         Assert.Contains("IS NULL OR JSON_TYPE(`members`.`value`) = 'NULL'", sql, StringComparison.Ordinal);
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? ") IS NULL END)"
                 : ") IS NOT NULL END)",
             sql,
@@ -100,7 +101,8 @@ public sealed class MySqlJsonStringMembershipSqlTests
         using var context = CreateContext(MySqlServerVersion.MariaDb(new Version(11, 8, 9)));
 
         // Act
-        var actual = GenerateMembership(context,
+        var actual = GenerateMembership(
+            context,
             boolean
                 ? typeof(bool)
                 : typeof(int),
@@ -139,9 +141,10 @@ public sealed class MySqlJsonStringMembershipSqlTests
     )
     {
         // Arrange
-        using var context = CreateContext(mariaDb
-            ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
-            : MySqlServerVersion.MySql(new Version(8, 4, 0)));
+        using var context = CreateContext(
+            mariaDb
+                ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
+                : MySqlServerVersion.MySql(new Version(8, 4, 0)));
 
         // Act
         var actual = GenerateMembership(context, typeof(string), negated: false, nested: true);
@@ -152,7 +155,8 @@ public sealed class MySqlJsonStringMembershipSqlTests
         Assert.DoesNotContain("`unused`", actual.Sql, StringComparison.Ordinal);
         Assert.Equal(3, actual.Source.ColumnInfos!.Count);
         Assert.False(actual.Source.ColumnInfos[0].AsJson);
-        Assert.Equal("name",
+        Assert.Equal(
+            "name",
             Assert.Single(actual.Source.ColumnInfos[0].Path!)
                 .PropertyName);
 
@@ -174,12 +178,14 @@ public sealed class MySqlJsonStringMembershipSqlTests
 
         List<MySqlJsonTableExpression.ColumnInfo> columns =
         [
-            new("value",
+            new(
+                "value",
                 mapping,
                 nested
                     ? [new PathSegment("name")]
                     : null),
-            new("ordinal",
+            new(
+                "ordinal",
                 factory.Constant(1)
                     .TypeMapping!,
                 ForOrdinality: true),
@@ -208,7 +214,8 @@ public sealed class MySqlJsonStringMembershipSqlTests
                     : factory.Constant(1, mapping);
 
         var membership = factory.In(item, CreateSelect([source], value));
-        var root = CreateSelect([],
+        var root = CreateSelect(
+            [],
             negated
                 ? factory.Not(membership)
                 : membership);
@@ -225,13 +232,14 @@ public sealed class MySqlJsonStringMembershipSqlTests
     /// <summary>Creates isolated provider services without opening a database connection.</summary>
     private static DbContext CreateContext(
         MySqlServerVersion version
-    ) => new(new DbContextOptionsBuilder()
-        .EnableServiceProviderCaching(false)
+    ) => new(
+        new DbContextOptionsBuilder()
+            .EnableServiceProviderCaching(false)
 
-        // WHY: Transient SQL-emitter fixtures must not depend on another test's global provider count.
-        .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
-        .UseMySql("Server=localhost;Database=unused;User ID=unused;Password=unused;", version)
-        .Options);
+            // WHY: Transient SQL-emitter fixtures must not depend on another test's global provider count.
+            .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
+            .UseMySql("Server=localhost;Database=unused;User ID=unused;Password=unused;", version)
+            .Options);
 
     /// <summary>Uses EF's relational node constructor to exercise actual generator dispatch.</summary>
     private static SelectExpression CreateSelect(

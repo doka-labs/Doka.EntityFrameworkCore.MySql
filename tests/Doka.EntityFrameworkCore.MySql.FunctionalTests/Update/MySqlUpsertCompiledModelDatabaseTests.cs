@@ -36,7 +36,8 @@ public sealed class MySqlUpsertCompiledModelDatabaseTests
 
         try
         {
-            await using var original = MySqlUpsertCompiledModelTests.CreateContext(null,
+            await using var original = MySqlUpsertCompiledModelTests.CreateContext(
+                null,
                 rejectRebuild: false,
                 concurrency: false,
                 builder.ConnectionString,
@@ -44,7 +45,8 @@ public sealed class MySqlUpsertCompiledModelDatabaseTests
 
             var model = MySqlUpsertCompiledModelTests.CompileModel(original);
             await original.Database.ExecuteSqlRawAsync(original.Database.GenerateCreateScript(), token);
-            await using var target = MySqlUpsertCompiledModelTests.CreateContext(model,
+            await using var target = MySqlUpsertCompiledModelTests.CreateContext(
+                model,
                 rejectRebuild: true,
                 concurrency: false,
                 builder.ConnectionString,
@@ -58,7 +60,8 @@ public sealed class MySqlUpsertCompiledModelDatabaseTests
             };
 
             // Act
-            var affected = await target.ExecuteUpsertAsync(input,
+            var affected = await target.ExecuteUpsertAsync(
+                input,
                 new[] { nameof(MySqlUpsertCompiledModelTests.ModelRow.Value) },
                 token);
 
@@ -93,7 +96,8 @@ public sealed class MySqlUpsertCompiledModelDatabaseTests
         }
         catch (Exception cleanup) when (primary is not null)
         {
-            throw new AggregateException("Compiled UPSERT qualification and owned-schema cleanup both failed.",
+            throw new AggregateException(
+                "Compiled UPSERT qualification and owned-schema cleanup both failed.",
                 primary,
                 cleanup);
         }

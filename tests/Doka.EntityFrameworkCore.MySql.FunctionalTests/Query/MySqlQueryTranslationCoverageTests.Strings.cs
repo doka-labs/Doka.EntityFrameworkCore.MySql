@@ -107,7 +107,7 @@ public sealed partial class MySqlQueryTranslationCoverageTests
         // Arrange
         using var context = CreateContext();
 
-        // string.Equals inside an IQueryable expression -- EF translates it to a
+        // WHY: string.Equals inside an IQueryable expression -- EF translates it to a
         // server-side equality comparison; CLR StringComparison is not consulted.
 #pragma warning disable CA1309
 

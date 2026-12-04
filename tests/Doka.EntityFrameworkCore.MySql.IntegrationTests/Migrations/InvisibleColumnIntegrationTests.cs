@@ -12,8 +12,9 @@ public sealed class InvisibleColumnIntegrationTests
     /// Verifies my sql84 invisible column roundtrips through add and alter operations.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_invisible_column_roundtrips_through_add_and_alter_operations()
-        => RunInvisibleColumnRoundTrip(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task MySql84_invisible_column_roundtrips_through_add_and_alter_operations() => RunInvisibleColumnRoundTrip(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db118 invisible column roundtrips through add and alter operations.
@@ -276,8 +277,12 @@ public sealed class InvisibleColumnIntegrationTests
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private abstract class InvisibleColumnContextBase(DbContextOptions options) : DbContext(options)
+    private abstract class InvisibleColumnContextBase : DbContext
     {
+        protected InvisibleColumnContextBase(
+            DbContextOptions options
+        ) : base(options) { }
+
         protected abstract ColumnDisposition Disposition { get; }
 
         /// <inheritdoc />
@@ -306,26 +311,43 @@ public sealed class InvisibleColumnIntegrationTests
         }
     }
 
-    private sealed class EmptyInvisibleColumnContext(DbContextOptions<EmptyInvisibleColumnContext> options)
-        : DbContext(options);
-
-    private sealed class WithoutInvisibleColumnContext(DbContextOptions<WithoutInvisibleColumnContext> options)
-        : InvisibleColumnContextBase(options)
+    private sealed class EmptyInvisibleColumnContext
+        : DbContext
     {
+        public EmptyInvisibleColumnContext(
+            DbContextOptions<EmptyInvisibleColumnContext> options
+        ) : base(options) { }
+    }
+
+    private sealed class WithoutInvisibleColumnContext
+        : InvisibleColumnContextBase
+    {
+        public WithoutInvisibleColumnContext(
+            DbContextOptions<WithoutInvisibleColumnContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override ColumnDisposition Disposition => ColumnDisposition.Absent;
     }
 
-    private sealed class InvisibleColumnContext(DbContextOptions<InvisibleColumnContext> options)
-        : InvisibleColumnContextBase(options)
+    private sealed class InvisibleColumnContext
+        : InvisibleColumnContextBase
     {
+        public InvisibleColumnContext(
+            DbContextOptions<InvisibleColumnContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override ColumnDisposition Disposition => ColumnDisposition.Invisible;
     }
 
-    private sealed class VisibleColumnContext(DbContextOptions<VisibleColumnContext> options)
-        : InvisibleColumnContextBase(options)
+    private sealed class VisibleColumnContext
+        : InvisibleColumnContextBase
     {
+        public VisibleColumnContext(
+            DbContextOptions<VisibleColumnContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override ColumnDisposition Disposition => ColumnDisposition.Visible;
     }

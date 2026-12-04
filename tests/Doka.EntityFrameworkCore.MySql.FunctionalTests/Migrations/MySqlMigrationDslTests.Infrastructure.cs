@@ -131,6 +131,8 @@ public sealed partial class MySqlMigrationDslTests
     private static ServiceProvider CreateDesignTimeServiceProvider()
     {
         var services = new ServiceCollection();
+
+        // WHY: The design-time service registration takes EF Core's internal operation reporter.
 #pragma warning disable EF1001
         var reporter = new OperationReporter(new OperationReportHandler(_ => { }, _ => { }, _ => { }, _ => { }));
 #pragma warning restore EF1001

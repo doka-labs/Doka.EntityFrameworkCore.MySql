@@ -30,6 +30,7 @@ public static partial class MySqlQueryableExtensions
     /// </remarks>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
     /// <exception cref="InvalidOperationException">The source is not an asynchronous EF query.</exception>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static IQueryable<TEntity> ForUpdate<TEntity>(

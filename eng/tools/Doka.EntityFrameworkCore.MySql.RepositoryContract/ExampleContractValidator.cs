@@ -118,7 +118,7 @@ internal static class ExampleContractValidator
         string repositoryRoot
     )
     {
-        var errors = new List<ContractError>();
+        List<ContractError> errors = [];
         var examplesRoot = Path.Combine(repositoryRoot, "examples");
         var expected = s_contracts
             .Select(static contract => contract.Directory)
@@ -310,8 +310,3 @@ internal static class ExampleContractValidator
         bool InvariantChecking
     );
 }
-
-internal sealed record ExampleValidationResult(
-    int ExampleCount,
-    IReadOnlyList<ContractError> Errors
-);

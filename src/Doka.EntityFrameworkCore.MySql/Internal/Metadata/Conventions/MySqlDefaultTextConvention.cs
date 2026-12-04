@@ -102,7 +102,8 @@ internal sealed class MySqlDefaultTextConvention : IModelFinalizingConvention, I
         // WHY: Resolve from stronger intent, not the previous fallback. This both removes a now
         // incompatible fallback and restores it after a later independent convention makes it valid.
         ApplyFacet(modelBuilder, MySqlAnnotationNames.CharSet, charSetAnnotation, weakCharSet, effective.CharSet);
-        ApplyFacet(modelBuilder,
+        ApplyFacet(
+            modelBuilder,
             RelationalAnnotationNames.Collation,
             collationAnnotation,
             weakCollation,

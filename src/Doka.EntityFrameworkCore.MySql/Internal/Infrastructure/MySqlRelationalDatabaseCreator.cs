@@ -55,7 +55,8 @@ internal sealed class MySqlRelationalDatabaseCreator : RelationalDatabaseCreator
         try
         {
             var databaseName = GetDatabaseName();
-            await using var lease = CreateServerConnection();
+            var lease = CreateServerConnection();
+            await using var leaseDisposal = lease.ConfigureAwait(false);
             await lease
                 .OpenAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -99,7 +100,8 @@ internal sealed class MySqlRelationalDatabaseCreator : RelationalDatabaseCreator
         CancellationToken cancellationToken
     )
     {
-        await using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.CommandText = "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = @name";
         var parameter = command.CreateParameter();
         parameter.ParameterName = "@name";
@@ -130,14 +132,16 @@ internal sealed class MySqlRelationalDatabaseCreator : RelationalDatabaseCreator
     )
     {
         var commandText = BuildCreateDatabaseSql();
-        await using var lease = CreateServerConnection();
+        var lease = CreateServerConnection();
+        await using var leaseDisposal = lease.ConfigureAwait(false);
         await lease
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
         var connection = lease.Connection;
 
-        await using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.CommandText = commandText;
         await command
             .ExecuteNonQueryAsync(cancellationToken)
@@ -161,14 +165,16 @@ internal sealed class MySqlRelationalDatabaseCreator : RelationalDatabaseCreator
     )
     {
         var commandText = BuildDropDatabaseSql();
-        await using var lease = CreateServerConnection();
+        var lease = CreateServerConnection();
+        await using var leaseDisposal = lease.ConfigureAwait(false);
         await lease
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
         var connection = lease.Connection;
 
-        await using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.CommandText = commandText;
         await command
             .ExecuteNonQueryAsync(cancellationToken)
@@ -193,14 +199,16 @@ internal sealed class MySqlRelationalDatabaseCreator : RelationalDatabaseCreator
         CancellationToken cancellationToken = default
     )
     {
-        await using var lease = CreateDatabaseConnection();
+        var lease = CreateDatabaseConnection();
+        await using var leaseDisposal = lease.ConfigureAwait(false);
         await lease
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
         var connection = lease.Connection;
 
-        await using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.CommandText = HasTablesSql;
 
         var result = await command

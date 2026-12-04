@@ -135,7 +135,7 @@ public sealed partial class MySqlScopedMigrationOperationIntegrationTests
             bool recordCleanupContinuation
         )
         {
-            var cleanup = new List<string>();
+            List<string> cleanup = [];
 
             if (recordCleanupContinuation)
             {

@@ -76,7 +76,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
         Assert.Equal(0, probe.Readers);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
@@ -123,11 +124,13 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.IsType<InvalidOperationException>(error);
         Assert.Contains("context", error.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(0, probe.Readers);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             other.Database.GetDbConnection()
                 .State);
     }

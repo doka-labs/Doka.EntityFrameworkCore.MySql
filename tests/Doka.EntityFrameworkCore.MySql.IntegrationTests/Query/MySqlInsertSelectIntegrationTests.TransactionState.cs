@@ -36,7 +36,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (5000,5000,'prior');",
             safety.Token,
             nativeTransaction);
@@ -53,7 +54,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             ? InsertStateRowAsync(context, safety.Token)
             : operation(context, safety.Token));
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Id`,`Value`,`order` FROM `{TargetTable}` ORDER BY `Id`;",
             safety.Token);
 
@@ -89,7 +91,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await SeedStateRowsAsync(store, safety.Token);
         await using var holder = await store.OpenNativeAsync(safety.Token);
         await using var heldTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             $"UPDATE `{TargetTable}` SET `Value`=99 WHERE `Id`=2;",
             safety.Token,
             heldTransaction);
@@ -99,14 +102,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (5000,5000,'prior');",
             safety.Token,
             nativeTransaction);
 
         // WHY: Native 1205, not an elapsed-duration assertion, exercises the server's configured timeout rollback policy.
         await ExecuteNativeAsync(worker, "SET SESSION innodb_lock_wait_timeout=1;", safety.Token, nativeTransaction);
-        var nativeFailure = await Record.ExceptionAsync(() => ExecuteNativeAsync(worker,
+        var nativeFailure = await Record.ExceptionAsync(() => ExecuteNativeAsync(
+            worker,
             $"UPDATE `{TargetTable}` SET `Value`=123 WHERE `Id`=2;",
             safety.Token,
             nativeTransaction));
@@ -122,12 +127,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             : operation(context, safety.Token));
 
         await heldTransaction.RollbackAsync(safety.Token);
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Id`,`Value`,`order` FROM `{TargetTable}` ORDER BY `Id`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(1205,
+        Assert.Equal(
+            1205,
             Assert.IsType<MySqlException>(nativeFailure)
                 .Number);
 
@@ -164,7 +171,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await SeedStateRowsAsync(store, safety.Token);
         await using var holder = await store.OpenNativeAsync(safety.Token);
         await using var heldTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             $"UPDATE `{TargetTable}` SET `Value`=99 WHERE `Id`=2;",
             safety.Token,
             heldTransaction);
@@ -174,13 +182,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (5000,5000,'prior');",
             safety.Token,
             nativeTransaction);
 
         await ExecuteNativeAsync(worker, "SET SESSION innodb_lock_wait_timeout=1;", safety.Token, nativeTransaction);
-        var nativeFailure = await Record.ExceptionAsync(() => ExecuteNativeAsync(worker,
+        var nativeFailure = await Record.ExceptionAsync(() => ExecuteNativeAsync(
+            worker,
             $"UPDATE `{TargetTable}` SET `Value`=123 WHERE `Id`=2;",
             safety.Token,
             nativeTransaction));
@@ -196,12 +206,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var dataReaders = commands.Readers;
         await transaction.RollbackAsync(safety.Token);
         await heldTransaction.RollbackAsync(safety.Token);
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Id`,`Value`,`order` FROM `{TargetTable}` ORDER BY `Id`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(1205,
+        Assert.Equal(
+            1205,
             Assert.IsType<MySqlException>(nativeFailure)
                 .Number);
 
@@ -223,7 +235,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
     ) => context
         .Set<InsertSource>()
         .Where(row => row.Id == 1)
-        .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+        .ExecuteInsertFromQueryAsync(
+            context.Set<InsertTarget>(),
             setters => setters
                 .SetProperty(row => row.Value, row => row.Value)
                 .SetProperty(row => row.Code, row => row.Label),
@@ -231,20 +244,22 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     /// <summary>Builds a fresh compiled delegate per model, retaining runtime transaction validation on each invocation.</summary>
     private static Func<InsertContext, CancellationToken, Task<int>> CompileStateInsert()
-        => EF.CompileQuery((InsertContext context, CancellationToken token) => context
+        => EF.CompileQuery((InsertContext context, CancellationToken cancellationToken) => context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
-                token));
+                cancellationToken));
 
     /// <summary>Creates known committed rows without involving this feature's execution path.</summary>
     private static Task<int> SeedStateRowsAsync(
         InsertStore store,
         CancellationToken cancellationToken
-    ) => ExecuteNativeAsync(store.Observer,
+    ) => ExecuteNativeAsync(
+        store.Observer,
         $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (1,10,'first'),(2,20,'second');",
         cancellationToken);
 
@@ -258,7 +273,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var command =
             new MySqlCommand($"SELECT COUNT(*) FROM `{TargetTable}` WHERE `Id`=5000;", worker, transaction);
 
-        return Convert.ToInt32(await command
+        return Convert.ToInt32(
+            await command
                 .ExecuteScalarAsync(cancellationToken)
                 .ConfigureAwait(false),
             CultureInfo.InvariantCulture);
@@ -278,8 +294,10 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             : [exception];
 
         Assert.NotEmpty(causes);
-        Assert.All(causes,
-            cause => Assert.Equal(1305,
+        Assert.All(
+            causes,
+            cause => Assert.Equal(
+                1305,
                 Assert.IsType<MySqlException>(cause)
                     .Number));
     }
@@ -293,33 +311,39 @@ public sealed partial class MySqlInsertSelectIntegrationTests
     )
     {
         using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE InsertDeadlockWeight (`Id` INT PRIMARY KEY) ENGINE=InnoDB;",
             probe.Token);
 
         await using var holder = await store.OpenNativeAsync(probe.Token);
         await using var heldTransaction = await holder.BeginTransactionAsync(probe.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             $"UPDATE `{TargetTable}` SET `Value`=99 WHERE `Id`=2;",
             probe.Token,
             heldTransaction);
 
-        var weight = string.Join(',',
+        var weight = string.Join(
+            ',',
             Enumerable
                 .Range(1, 2000)
                 .Select(id => "(" + id.ToString(CultureInfo.InvariantCulture) + ")"));
 
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "INSERT INTO InsertDeadlockWeight VALUES " + weight + ";",
             probe.Token,
             heldTransaction);
 
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             $"UPDATE `{TargetTable}` SET `Value`=88 WHERE `Id`=1;",
             probe.Token,
             workerTransaction);
 
-        var pending = ExecuteNativeAsync(worker,
+        var pending = ExecuteNativeAsync(
+            worker,
             $"UPDATE `{TargetTable}` SET `Value`=77 WHERE `Id`=2;",
             probe.Token,
             workerTransaction);
@@ -329,13 +353,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         try
         {
-            await MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+            await MySqlNativeLockWaitObserver.ObserveAsync(
+                store.Version.IsMariaDb,
                 store.Observer,
                 worker,
                 pending,
                 probe.Token);
 
-            await ExecuteNativeAsync(holder,
+            await ExecuteNativeAsync(
+                holder,
                 $"UPDATE `{TargetTable}` SET `Value`=66 WHERE `Id`=1;",
                 probe.Token,
                 heldTransaction);
@@ -351,7 +377,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         finally
         {
             // WHY: Release only the owned holder and drain its counterpart; deliberately leave the server-aborted caller associated for the later guard.
-            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(probe,
+            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                probe,
                 () => heldTransaction.RollbackAsync(CancellationToken.None),
                 pending,
                 primary,

@@ -73,6 +73,8 @@ public sealed partial class MySqlCteIntegrationTests
     }
 
     /// <summary>Owns only its unique schema, observer and isolated provider graph.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class CteStore : IAsyncDisposable
     {
         private readonly string _connectionString;
@@ -179,7 +181,8 @@ public sealed partial class MySqlCteIntegrationTests
                     .ConfigureAwait(false);
 
                 builder.Database = database;
-                store = new CteStore(database,
+                store = new CteStore(
+                    database,
                     builder.ConnectionString,
                     IntegrationTestEnvironment.GetServerVersion(selected),
                     observer,

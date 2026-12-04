@@ -26,7 +26,8 @@ internal sealed partial class MySqlRecursiveDataReader : DbDataReader, IDbColumn
 
         if (reader.FieldCount != _payloadCount + 2
             || !string.Equals(reader.GetName(_payloadCount), policy.PresenceColumnName, StringComparison.Ordinal)
-            || !string.Equals(reader.GetName(_payloadCount + 1),
+            || !string.Equals(
+                reader.GetName(_payloadCount + 1),
                 policy.InvalidLimitColumnName,
                 StringComparison.Ordinal))
         {
@@ -111,9 +112,10 @@ internal sealed partial class MySqlRecursiveDataReader : DbDataReader, IDbColumn
             return;
         }
 
-        ValidateGuardRow(await _reader
-            .ReadAsync(cancellationToken)
-            .ConfigureAwait(false));
+        ValidateGuardRow(
+            await _reader
+                .ReadAsync(cancellationToken)
+                .ConfigureAwait(false));
     }
 
     /// <inheritdoc />
@@ -345,7 +347,8 @@ internal sealed partial class MySqlRecursiveDataReader : DbDataReader, IDbColumn
     }
 
     /// <summary>Enforces the ADO.NET column-index contract without exposing trailing controls.</summary>
-    [SuppressMessage("Usage",
+    [SuppressMessage(
+        "Usage",
         "CA2201:Do not raise reserved exception types",
         Justification =
             "DbDataReader ordinal getters require IndexOutOfRangeException for indexes outside the visible result.")]

@@ -26,4 +26,12 @@
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" Link="README.md" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- One wildcard per family keeps new topic partials nested without per-file maintenance. -->
+    <Compile Update="Internal/MySqlNetTopologySuiteMethodCallTranslator.*.cs">
+      <DependentUpon>MySqlNetTopologySuiteMethodCallTranslator.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
 </Project>

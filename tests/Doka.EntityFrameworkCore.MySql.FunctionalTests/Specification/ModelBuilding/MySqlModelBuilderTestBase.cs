@@ -28,6 +28,7 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
         [Fact]
         public override void Can_set_complex_property_annotation()
         {
+            // Arrange
             var modelBuilder = CreateModelBuilder();
 
             modelBuilder
@@ -42,8 +43,11 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
                 .Ignore(complex => complex.Orders);
 
             var model = modelBuilder.FinalizeModel();
+
+            // Act
             var entityType = model.FindEntityType(typeof(ComplexProperties));
 
+            // Assert
             Assert.NotNull(entityType);
 
             var complexProperty = Assert.Single(entityType.GetComplexProperties());

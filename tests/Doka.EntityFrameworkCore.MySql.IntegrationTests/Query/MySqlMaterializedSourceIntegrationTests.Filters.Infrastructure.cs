@@ -61,14 +61,21 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         $"DROP TABLE IF EXISTS `{FilterSourceATable}`, `{FilterSourceBTable}`, `{FilterSourceCTable}`;",
         cancellationToken);
 
-    private sealed class FilterFixture(
-        FilterContext context,
-        BindingCommandProbe probe
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class FilterFixture : IAsyncDisposable
     {
-        public FilterContext Context { get; } = context;
+        public FilterFixture(
+            FilterContext context,
+            BindingCommandProbe probe
+        )
+        {
+            Context = context;
+            Probe = probe;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public FilterContext Context { get; }
+
+        public BindingCommandProbe Probe { get; }
 
         public async ValueTask DisposeAsync()
         {
@@ -83,10 +90,12 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         }
     }
 
-    private sealed class FilterContext(
-        DbContextOptions<FilterContext> options
-    ) : DbContext(options)
+    private sealed class FilterContext : DbContext
     {
+        public FilterContext(
+            DbContextOptions<FilterContext> options
+        ) : base(options) { }
+
         public int MinimumAValue { get; set; } = 2;
 
         public int MinimumBValue { get; set; } = 4;

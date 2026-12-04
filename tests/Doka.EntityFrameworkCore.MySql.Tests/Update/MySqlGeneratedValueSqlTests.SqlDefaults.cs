@@ -102,7 +102,7 @@ public sealed partial class MySqlGeneratedValueSqlTests
             .Range(0, count)
             .Select(row =>
             {
-                var modifications = new List<IColumnModification>();
+                List<IColumnModification> modifications = [];
 
                 foreach (var column in table.PrimaryKey!.Columns)
                 {
@@ -117,8 +117,12 @@ public sealed partial class MySqlGeneratedValueSqlTests
             .ToArray();
     }
 
-    private sealed class SqlKeyContext(DbContextOptions<SqlKeyContext> options) : DbContext(options)
+    private sealed class SqlKeyContext : DbContext
     {
+        public SqlKeyContext(
+            DbContextOptions<SqlKeyContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

@@ -38,7 +38,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var actual = await query.ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? 4
                 : 2,
             actual.Length);
@@ -51,17 +52,20 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id == 2)
             .ToArray();
 
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? 2
                 : 1,
             firstRows.Length);
 
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? 2
                 : 1,
             secondRows.Length);
 
-        Assert.All(firstRows,
+        Assert.All(
+            firstRows,
             row =>
             {
                 Assert.Equal(s_firstGuid, row.BinaryId);
@@ -76,7 +80,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 Assert.Equal("\u00e9\ud83d\ude00", row.Label);
             });
 
-        Assert.All(secondRows,
+        Assert.All(
+            secondRows,
             row =>
             {
                 Assert.Equal(s_secondGuid, row.BinaryId);
@@ -186,7 +191,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal([(3, "derived-three", "field-3", 103), (4, "derived-four", "field-4", 104)],
+        Assert.Equal(
+            [(3, "derived-three", "field-3", 103), (4, "derived-four", "field-4", 104)],
             actual.Select(row => (row.Id, row.Tag, row.Note, row.Shadow)));
 
         Assert.Single(commands.Reads);
@@ -222,7 +228,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         // Assert
         Assert.Equal([1, 1], actual.Select(row => row.Id));
         Assert.Equal(mode != "no-tracking", ReferenceEquals(actual[0], actual[1]));
-        Assert.Equal(mode == "tracking"
+        Assert.Equal(
+            mode == "tracking"
                 ? 1
                 : 0,
             context

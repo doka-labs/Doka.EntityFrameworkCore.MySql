@@ -36,7 +36,7 @@ namespace Doka.EntityFrameworkCore.MySql.RuntimeSmoke.CompiledModels.Spatial
 
             var spatialSmokeEntity = FindEntityType("Doka.EntityFrameworkCore.MySql.RuntimeSmoke.Program+SpatialSmokeEntity")!;
 
-            var defaultTableMappings = new List<TableMappingBase<ColumnMappingBase>>();
+            List<TableMappingBase<ColumnMappingBase>> defaultTableMappings = [];
             spatialSmokeEntity.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings);
             var dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramSpatialSmokeEntityTableBase = new TableBase("Doka.EntityFrameworkCore.MySql.RuntimeSmoke.Program+SpatialSmokeEntity", null, relationalModel);
             var idColumnBase = new ColumnBase<ColumnMappingBase>("Id", "int", dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramSpatialSmokeEntityTableBase);
@@ -50,7 +50,7 @@ namespace Doka.EntityFrameworkCore.MySql.RuntimeSmoke.CompiledModels.Spatial
             RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)idColumnBase, spatialSmokeEntity.FindProperty("Id")!, dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramSpatialSmokeEntityMappingBase);
             RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)locationColumnBase, spatialSmokeEntity.FindProperty("Location")!, dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramSpatialSmokeEntityMappingBase);
 
-            var tableMappings = new List<TableMapping>();
+            List<TableMapping> tableMappings = [];
             spatialSmokeEntity.SetRuntimeAnnotation("Relational:TableMappings", tableMappings);
             var spatialEntitiesTable = new Table("SpatialEntities", null, relationalModel);
             var idColumn = new Column("Id", "int", spatialEntitiesTable);

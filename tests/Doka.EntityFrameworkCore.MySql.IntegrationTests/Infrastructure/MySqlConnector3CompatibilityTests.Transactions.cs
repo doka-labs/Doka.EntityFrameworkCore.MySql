@@ -60,6 +60,7 @@ public sealed partial class MySqlConnector3CompatibilityTests
             owner,
             "CREATE TABLE `C3XaVisibility` (`Id` int NOT NULL PRIMARY KEY, `Value` int NOT NULL) ENGINE=InnoDB;",
             cancellationToken);
+
         await ExecuteAsync(owner, "INSERT INTO `C3XaVisibility` VALUES (1, 1);", cancellationToken);
         await ExecuteAsync(owner, "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;", cancellationToken);
 
@@ -76,8 +77,15 @@ public sealed partial class MySqlConnector3CompatibilityTests
         // Act
         var first = await ScalarAsync(owner, "SELECT `Value` FROM `C3XaVisibility` WHERE `Id` = 1;", cancellationToken);
         var affected = await update.ExecuteNonQueryAsync(cancellationToken);
-        var committed = await ScalarAsync(observer, "SELECT `Value` FROM `C3XaVisibility` WHERE `Id` = 1;", cancellationToken);
-        var second = await ScalarAsync(owner, "SELECT `Value` FROM `C3XaVisibility` WHERE `Id` = 1;", cancellationToken);
+        var committed = await ScalarAsync(
+            observer,
+            "SELECT `Value` FROM `C3XaVisibility` WHERE `Id` = 1;",
+            cancellationToken);
+
+        var second = await ScalarAsync(
+            owner,
+            "SELECT `Value` FROM `C3XaVisibility` WHERE `Id` = 1;",
+            cancellationToken);
 
         // Assert
         Assert.Equal(1, Convert.ToInt32(first, CultureInfo.InvariantCulture));
@@ -86,7 +94,9 @@ public sealed partial class MySqlConnector3CompatibilityTests
 
         // WHY: Legacy XA retains the controlled RR baseline for either request.
         // Connector 3 must refresh only RC; making both requests RR cannot pass.
-        var expected = UsesConnector3 && requestedIsolation == "ReadCommitted" ? 2 : 1;
+        var expected = UsesConnector3 && requestedIsolation == "ReadCommitted"
+            ? 2
+            : 1;
 
         Assert.Equal(expected, Convert.ToInt32(second, CultureInfo.InvariantCulture));
     }
@@ -111,7 +121,11 @@ public sealed partial class MySqlConnector3CompatibilityTests
         await using var owner = new MySqlConnection(settings.ConnectionString);
         await owner.OpenAsync(cancellationToken);
         await ExecuteAsync(owner, "DROP TABLE IF EXISTS `C3XaIsolation`;", cancellationToken);
-        await ExecuteAsync(owner, "CREATE TABLE `C3XaIsolation` (`Id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;", cancellationToken);
+        await ExecuteAsync(
+            owner,
+            "CREATE TABLE `C3XaIsolation` (`Id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;",
+            cancellationToken);
+
         await ExecuteAsync(owner, "INSERT INTO `C3XaIsolation` VALUES (1);", cancellationToken);
         await ExecuteAsync(owner, "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;", cancellationToken);
 
@@ -120,7 +134,7 @@ public sealed partial class MySqlConnector3CompatibilityTests
         using var scope = CreateXaScope(requestedIsolation);
         owner.EnlistTransaction(Transaction.Current);
         await using var observerTransaction = await observer.BeginTransactionAsync(
-            System.Data.IsolationLevel.ReadCommitted,
+            IsolationLevel.ReadCommitted,
             cancellationToken);
 
         await using var probe = observer.CreateCommand();
@@ -146,7 +160,12 @@ public sealed partial class MySqlConnector3CompatibilityTests
                 .GetServerVersion(Enum.Parse<IntegrationDatabaseTarget>(target))
                 .IsMariaDb;
 
-            Assert.Equal(isMariaDb ? 1205 : 3572, native.Number);
+            Assert.Equal(
+                isMariaDb
+                    ? 1205
+                    : 3572,
+                native.Number);
+
             Assert.Null(observed);
         }
         else

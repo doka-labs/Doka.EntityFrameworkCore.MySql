@@ -186,7 +186,7 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var definitions = new List<string>();
+        List<string> definitions = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -328,6 +328,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
     }
 
     /// <summary>Owns an isolated database so ALTER DATABASE tests cannot affect another fixture or parallel case.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class TextDatabase : IAsyncDisposable
     {
         private readonly MySqlConnection _admin;
@@ -401,7 +403,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
                     .OpenAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                await ExecuteAsync(admin,
+                await ExecuteAsync(
+                        admin,
                         $"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;",
                         cancellationToken)
                     .ConfigureAwait(false);

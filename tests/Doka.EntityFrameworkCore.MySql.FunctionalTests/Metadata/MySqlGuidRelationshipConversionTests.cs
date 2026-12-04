@@ -136,8 +136,12 @@ public sealed class MySqlGuidRelationshipConversionTests
             .FindProperty(nameof(GuidRelationshipZNullableLeaf.ReferenceId))!,
     ];
 
-    private abstract class GuidRelationshipContext(DbContextOptions options) : DbContext(options)
+    private abstract class GuidRelationshipContext : DbContext
     {
+        protected GuidRelationshipContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         protected abstract void ConfigureRootId(
             PropertyBuilder<Guid> property
         );
@@ -205,9 +209,13 @@ public sealed class MySqlGuidRelationshipConversionTests
         }
     }
 
-    private sealed class DefaultChar36RelationshipContext(DbContextOptions<DefaultChar36RelationshipContext> options)
-        : GuidRelationshipContext(options)
+    private sealed class DefaultChar36RelationshipContext
+        : GuidRelationshipContext
     {
+        public DefaultChar36RelationshipContext(
+            DbContextOptions<DefaultChar36RelationshipContext> options
+        ) : base(options) { }
+
         protected override void ConfigureRootId(
             PropertyBuilder<Guid> property
         ) { }
@@ -217,10 +225,12 @@ public sealed class MySqlGuidRelationshipConversionTests
         ) { }
     }
 
-    private sealed class ApplicationChar36RelationshipContext(
-        DbContextOptions<ApplicationChar36RelationshipContext> options
-    ) : GuidRelationshipContext(options)
+    private sealed class ApplicationChar36RelationshipContext : GuidRelationshipContext
     {
+        public ApplicationChar36RelationshipContext(
+            DbContextOptions<ApplicationChar36RelationshipContext> options
+        ) : base(options) { }
+
         protected override void ConfigureRootId(
             PropertyBuilder<Guid> property
         ) => property.HasConversion<GuidToStringConverter>();
@@ -230,10 +240,12 @@ public sealed class MySqlGuidRelationshipConversionTests
         ) { }
     }
 
-    private sealed class ApplicationProviderTypeRelationshipContext(
-        DbContextOptions<ApplicationProviderTypeRelationshipContext> options
-    ) : GuidRelationshipContext(options)
+    private sealed class ApplicationProviderTypeRelationshipContext : GuidRelationshipContext
     {
+        public ApplicationProviderTypeRelationshipContext(
+            DbContextOptions<ApplicationProviderTypeRelationshipContext> options
+        ) : base(options) { }
+
         protected override void ConfigureRootId(
             PropertyBuilder<Guid> property
         ) => property.HasConversion<string>();
@@ -243,11 +255,13 @@ public sealed class MySqlGuidRelationshipConversionTests
         ) { }
     }
 
-    private sealed class ConflictingConverterAndProviderTypeRelationshipContext(
-        DbContextOptions<ConflictingConverterAndProviderTypeRelationshipContext> options
-    )
-        : GuidRelationshipContext(options)
+    private sealed class ConflictingConverterAndProviderTypeRelationshipContext
+        : GuidRelationshipContext
     {
+        public ConflictingConverterAndProviderTypeRelationshipContext(
+            DbContextOptions<ConflictingConverterAndProviderTypeRelationshipContext> options
+        ) : base(options) { }
+
         protected override void ConfigureRootId(
             PropertyBuilder<Guid> property
         ) => property.HasConversion<GuidToStringConverter>();

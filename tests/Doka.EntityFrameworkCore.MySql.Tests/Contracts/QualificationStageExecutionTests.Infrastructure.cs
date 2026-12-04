@@ -496,7 +496,7 @@ public sealed partial class QualificationStageExecutionTests
                 return [];
             }
 
-            var calls = new List<List<string>>();
+            List<List<string>> calls = [];
             foreach (var line in File.ReadLines(path))
             {
                 if (line == "call")

@@ -2,25 +2,13 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 
 public sealed partial class MySqlColumnDefaultIntegrationTests
 {
-    /// <summary>
-    /// Verifies nullable temporal repair for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="generator">The generator.</param>
-    /// <param name="model">The model.</param>
-    /// <param name="relationalConnection">The relational connection.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    private static async Task AssertNullableTemporalRepairAsync(
-        IMigrationsSqlGenerator generator,
-        IModel model,
-        IRelationalConnection relationalConnection,
-        MySqlConnection connection,
-        string tableName,
+    private static async Task VerifyNullableTemporalRepairAsync(
+        DefaultTable table,
         CancellationToken cancellationToken
     )
     {
         // Arrange
+        var tableName = table.Name;
         var timestampRepair = CreateRequiredColumnRepair<DateTime>(
             tableName,
             "RepairTimestamp",
@@ -44,10 +32,10 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
         ];
 
         // Act
-        await ExecuteAsync(generator, model, relationalConnection, operations, cancellationToken)
+        await ExecuteAsync(table, operations, cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = connection.CreateCommand();
+        await using var command = table.Connection.CreateCommand();
         command.CommandText = $"SELECT COUNT(*) FROM `{tableName}` "
             + "WHERE `RepairDate` = DATE '2026-08-21' "
             + "AND `RepairDateTime` = TIMESTAMP '2026-08-21 12:34:56' "
@@ -59,19 +47,32 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
                 .ConfigureAwait(false),
             CultureInfo.InvariantCulture);
 
+        // Assert
+        Assert.Equal(2L, repairedRows);
+    }
+
+    private static async Task VerifyInvalidTemporalRepairAsync(
+        DefaultTable table,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
         var invalidRepair = CreateRequiredColumnRepair<DateTime>(
-            tableName,
+            table.Name,
             "InvalidRepairTimestamp",
             "timestamp(6)");
 
         invalidRepair.DefaultValueSql = "TIMESTAMP '0001-01-01 00:00:00'";
 
-        var exception = await Assert.ThrowsAsync<MySqlException>(() =>
-            ExecuteAsync(generator, model, relationalConnection, [invalidRepair], cancellationToken));
+        // Act
+        var failure = await Record
+            .ExceptionAsync(() => ExecuteAsync(table, [invalidRepair], cancellationToken))
+            .ConfigureAwait(false);
 
+        await using var command = table.Connection.CreateCommand();
         command.CommandText = "SELECT IS_NULLABLE FROM information_schema.COLUMNS "
             + "WHERE TABLE_SCHEMA = DATABASE() "
-            + $"AND TABLE_NAME = '{tableName}' "
+            + $"AND TABLE_NAME = '{table.Name}' "
             + "AND COLUMN_NAME = 'InvalidRepairTimestamp';";
 
         var invalidColumnNullability = Convert.ToString(
@@ -81,30 +82,22 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             CultureInfo.InvariantCulture);
 
         // Assert
-        Assert.Equal(2L, repairedRows);
+        var exception = Assert.IsType<MySqlException>(failure);
+
         Assert.Equal(1292, exception.Number);
         Assert.Equal("YES", invalidColumnNullability);
     }
 
-    /// <summary>
-    /// Verifies constrained nullable repair for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="generator">The generator.</param>
-    /// <param name="model">The model.</param>
-    /// <param name="relationalConnection">The relational connection.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    private static async Task AssertConstrainedNullableRepairAsync(
-        IMigrationsSqlGenerator generator,
-        IModel model,
-        IRelationalConnection relationalConnection,
-        MySqlConnection connection,
-        string tableName,
+    private static Task VerifyImplicitConstrainedRepairAsync(
+        DefaultTable table,
         CancellationToken cancellationToken
     )
     {
+        // WHY: SQL generation is synchronous; the token only guards entry.
+        cancellationToken.ThrowIfCancellationRequested();
+
         // Arrange
+        var tableName = table.Name;
         AlterColumnOperation[] implicitRepairs =
         [
             CreateRequiredColumnRepair<string>(tableName, "RepairJson", "json"),
@@ -113,7 +106,34 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             CreateRequiredColumnRepair<int>(tableName, "RepairChecked", "int"),
         ];
 
-        var implicitFailures = new List<(string Name, InvalidOperationException Exception)>();
+        // Act
+        var failures = implicitRepairs
+            .Select(repair => (
+                repair.Name,
+                Exception: Record.Exception(() => table.Generator.Generate([repair], table.Model))))
+            .ToList();
+
+        // Assert
+        Assert.All(
+            failures,
+            failure =>
+            {
+                var exception = Assert.IsType<InvalidOperationException>(failure.Exception);
+
+                Assert.Contains("application contract", exception.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain(failure.Name, exception.Message, StringComparison.Ordinal);
+            });
+
+        return Task.CompletedTask;
+    }
+
+    private static async Task VerifyExplicitConstrainedRepairAsync(
+        DefaultTable table,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        var tableName = table.Name;
         var jsonRepair = CreateRequiredColumnRepair<string>(
             tableName,
             "RepairJson",
@@ -139,23 +159,13 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             1);
 
         // Act
-        foreach (var implicitRepair in implicitRepairs)
-        {
-            var exception = Assert.Throws<InvalidOperationException>(() =>
-                generator.Generate([implicitRepair], model));
-
-            implicitFailures.Add((implicitRepair.Name, exception));
-        }
-
         await ExecuteAsync(
-                generator,
-                model,
-                relationalConnection,
+                table,
                 [jsonRepair, spatialRepair, enumRepair, checkedRepair],
                 cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = connection.CreateCommand();
+        await using var command = table.Connection.CreateCommand();
         command.CommandText = $"SELECT COUNT(*) FROM `{tableName}` "
             + "WHERE JSON_LENGTH(`RepairJson`) = 0 "
             + "AND ST_X(`RepairSpatial`) = 0 "
@@ -163,22 +173,14 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             + "AND `RepairEnum` = 'alpha' "
             + "AND `RepairChecked` = 1;";
 
-        // Assert
-        Assert.All(
-            implicitFailures,
-            failure =>
-            {
-                Assert.Contains("application contract", failure.Exception.Message, StringComparison.Ordinal);
-                Assert.DoesNotContain(failure.Name, failure.Exception.Message, StringComparison.Ordinal);
-            });
+        var repairedRows = Convert.ToInt64(
+            await command
+                .ExecuteScalarAsync(cancellationToken)
+                .ConfigureAwait(false),
+            CultureInfo.InvariantCulture);
 
-        Assert.Equal(
-            2L,
-            Convert.ToInt64(
-                await command
-                    .ExecuteScalarAsync(cancellationToken)
-                    .ConfigureAwait(false),
-                CultureInfo.InvariantCulture));
+        // Assert
+        Assert.Equal(2L, repairedRows);
     }
 
     private static AlterColumnOperation CreateRequiredColumnRepair<TValue>(

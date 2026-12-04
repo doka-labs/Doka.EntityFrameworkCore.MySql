@@ -162,7 +162,7 @@ public sealed class MySqlSqlLiteralGeneratorPropertyTests
     public void Generate_rejects_unpaired_utf16_surrogates()
     {
         // Arrange
-        var invalid = new string(['\uD800']);
+        var invalid = new string([(char)0xD800]);
 
         void act() => MySqlSqlLiteralGenerator.Generate(invalid);
 

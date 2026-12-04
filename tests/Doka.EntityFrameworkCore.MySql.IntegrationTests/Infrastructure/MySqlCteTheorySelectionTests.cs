@@ -9,7 +9,8 @@ public sealed class MySqlCteTheorySelectionTests
         nameof(MySqlCteGraphIntegrationTests.Constraint_failure_preserves_native_error_and_no_partial_cte_update),
         nameof(MySqlCteGraphIntegrationTests.SupportedMutationTargets),
         false)]
-    [InlineData(nameof(MySqlCteGraphIntegrationTests.Native_trigger_runs_once_per_affected_physical_row),
+    [InlineData(
+        nameof(MySqlCteGraphIntegrationTests.Native_trigger_runs_once_per_affected_physical_row),
         nameof(MySqlCteGraphIntegrationTests.SupportedMutationTargets),
         false)]
     [InlineData(
@@ -88,13 +89,15 @@ public sealed class MySqlCteTheorySelectionTests
         // Assert
         var attribute = Assert.IsType<RequiresDatabaseTargetsTheoryAttribute>(theory);
         Assert.False(attribute.SkipTestWithoutData);
-        Assert.Equal(dataMemberName,
+        Assert.Equal(
+            dataMemberName,
             Assert.IsType<MemberDataAttribute>(data)
                 .MemberName);
 
         Assert.Equal(eligible, declared);
         Assert.Equal(selected, actual);
-        Assert.Equal(selected.Length == 0
+        Assert.Equal(
+            selected.Length == 0
                 ? IntegrationTestEnvironment.GetTargetSelectionSkipReason(eligible)
                 : null,
             attribute.Skip);

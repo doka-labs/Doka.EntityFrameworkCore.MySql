@@ -68,18 +68,21 @@ public sealed class MySqlJsonMembershipNullPredicateTests
 
         // WHY: These are the native incident's LINQ shapes. The closing parenthesis
         // must follow IS NULL/IS NOT NULL, otherwise <=> changes what the NULL test examines.
-        Assert.Contains($"WHERE (`v`.`value` > 0) <=> (`n`.`Optional` IS {(notNull ? "NOT " : string.Empty)}NULL)",
+        Assert.Contains(
+            $"WHERE (`v`.`value` > 0) <=> (`n`.`Optional` IS {(notNull ? "NOT " : string.Empty)}NULL)",
             sql,
             StringComparison.Ordinal);
 
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? ") = 0"
                 : ") > 0",
             sql,
             StringComparison.Ordinal);
 
         Assert.DoesNotContain(" IN (", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -90,7 +93,8 @@ public sealed class MySqlJsonMembershipNullPredicateTests
     )
     {
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<MembershipContext>();
-        builder.UseMySql("Server=localhost;Database=unused;User ID=root;Password=unused;",
+        builder.UseMySql(
+            "Server=localhost;Database=unused;User ID=root;Password=unused;",
             mariaDb
                 ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
                 : MySqlServerVersion.MySql(new Version(8, 4, 13)));

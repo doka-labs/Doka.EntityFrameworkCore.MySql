@@ -53,8 +53,6 @@ public sealed class MySqlSqlAssertTests
         string sql
     )
     {
-        // Arrange: The theory supplies the complete SQL input.
-
         // Act
         var exception = Record.Exception(() => MySqlSqlAssert.ContainsNaturalLogarithm(sql));
 
@@ -105,8 +103,6 @@ public sealed class MySqlSqlAssertTests
         bool mariaDb
     )
     {
-        // Arrange: The theory supplies the SQL and its owning engine family.
-
         // Act
         var exception = Record.Exception(() => MySqlSqlAssert.ContainsRegularExpression(sql, mariaDb));
 

@@ -36,8 +36,6 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     [Fact]
     public void UseMySql_defaults_parameterized_collections_to_multiple_parameters()
     {
-        // Arrange: The factory supplies the default provider configuration.
-
         // Act
         var extension = BuildExtension(_ => { });
 
@@ -57,8 +55,6 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         ParameterTranslationMode mode
     )
     {
-        // Arrange: The theory supplies mode.
-
         // Act
         var extension = BuildExtension(options => options.UseParameterizedCollectionMode(mode));
 
@@ -439,8 +435,6 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         string schema
     )
     {
-        // Arrange: The theory supplies schema.
-
         // Act
         var extension = BuildExtension(options =>
             options.MigrationsHistoryTable("__custom_history", schema));
@@ -497,8 +491,6 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         QuerySplittingBehavior behavior
     )
     {
-        // Arrange: The theory supplies behavior.
-
         // Act
         var extension = BuildExtension(options => options.UseQuerySplittingBehavior(behavior));
 

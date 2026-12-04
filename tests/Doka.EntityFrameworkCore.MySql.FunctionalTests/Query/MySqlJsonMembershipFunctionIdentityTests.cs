@@ -27,7 +27,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         Assert.Contains("JSON_TABLE(`r`.`Values`, '$[*]'", sql, StringComparison.Ordinal);
         Assert.Contains("'mapped:12'", sql, StringComparison.Ordinal);
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
-        Assert.Contains("(`custom_functions`.`JSON_UNQUOTE`(`v`.`value`)) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`JSON_UNQUOTE`(`v`.`value`)) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -59,7 +60,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         Assert.Contains("JSON_TABLE(`r`.`Values`, '$[*]'", sql, StringComparison.Ordinal);
         Assert.Contains("'mapped:12'", sql, StringComparison.Ordinal);
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
-        Assert.Contains("(JSON_UNQUOTE(`custom_functions`.`JSON_QUOTE`(`v`.`value`))) <=> ('mapped:12')",
+        Assert.Contains(
+            "(JSON_UNQUOTE(`custom_functions`.`JSON_QUOTE`(`v`.`value`))) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -120,7 +122,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         Assert.Contains("`custom_functions`.`FORMAT_MEMBER`(`v`.`value`)", sql, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(`r`.`Values`, '$[*]'", sql, StringComparison.Ordinal);
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
-        Assert.Contains("(`custom_functions`.`FORMAT_MEMBER`(`v`.`value`)) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`FORMAT_MEMBER`(`v`.`value`)) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -150,7 +153,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         // Assert
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(`r`.`Values`, '$[*]'", sql, StringComparison.Ordinal);
-        Assert.Contains("(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, 'mapped:')) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, 'mapped:')) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -181,7 +185,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         // Assert
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(`r`.`Values`, '$[*]'", sql, StringComparison.Ordinal);
-        Assert.Contains("(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, @prefix)) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, @prefix)) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -215,7 +220,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         // Assert
         Assert.Contains("WHERE (`r`.`Prefix`) IN (", sql, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(@values", sql, StringComparison.Ordinal);
-        Assert.Contains("`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, 'mapped:')",
+        Assert.Contains(
+            "`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, 'mapped:')",
             sql,
             StringComparison.Ordinal);
 
@@ -243,7 +249,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         var sql = query.ToQueryString();
 
         // Assert
-        Assert.Contains("(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, `r`.`Prefix`)) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`FORMAT_MEMBER_PREFIX`(`v`.`value`, `r`.`Prefix`)) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 
@@ -276,7 +283,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         // Assert
         // WHY: Even a constant projection must evaluate over the original rows; an empty
         // collection must not become a match merely because the scalar function matches.
-        Assert.Contains("(`custom_functions`.`FORMAT_MEMBER_PREFIX`(12, @prefix)) <=> ('mapped:12')",
+        Assert.Contains(
+            "(`custom_functions`.`FORMAT_MEMBER_PREFIX`(12, @prefix)) <=> ('mapped:12')",
             sql,
             StringComparison.Ordinal);
 

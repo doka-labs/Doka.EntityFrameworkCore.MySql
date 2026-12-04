@@ -43,34 +43,35 @@ public sealed class MySqlJsonTemporalMembershipIntegrationTests
 
         // WHY: Normal EF persistence exercises the actual DateTimeOffset JSON representation;
         // the empty array and 112-second near miss distinguish exact transformed membership.
-        context.Rows.AddRange(new List<TemporalRow>
-        {
-            new()
+        context.Rows.AddRange(
+            new List<TemporalRow>
             {
-                Id = 1,
-                Values = [epoch.AddSeconds(1), epoch.AddSeconds(12)],
-            },
-            new()
-            {
-                Id = 2,
-                Values = [epoch.AddSeconds(2), epoch.AddSeconds(3)],
-            },
-            new()
-            {
-                Id = 3,
-                Values = [],
-            },
-            new()
-            {
-                Id = 4,
-                Values = [epoch.AddSeconds(112)],
-            },
-            new()
-            {
-                Id = 5,
-                Values = [epoch.AddSeconds(12)],
-            },
-        });
+                new()
+                {
+                    Id = 1,
+                    Values = [epoch.AddSeconds(1), epoch.AddSeconds(12)],
+                },
+                new()
+                {
+                    Id = 2,
+                    Values = [epoch.AddSeconds(2), epoch.AddSeconds(3)],
+                },
+                new()
+                {
+                    Id = 3,
+                    Values = [],
+                },
+                new()
+                {
+                    Id = 4,
+                    Values = [epoch.AddSeconds(112)],
+                },
+                new()
+                {
+                    Id = 5,
+                    Values = [epoch.AddSeconds(12)],
+                },
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
         context.ChangeTracker.Clear();
@@ -95,7 +96,8 @@ public sealed class MySqlJsonTemporalMembershipIntegrationTests
 
         // Assert
         Assert.Equal([1, 5], ids);
-        Assert.Contains(milliseconds
+        Assert.Contains(
+            milliseconds
                 ? "TIMESTAMPDIFF(MICROSECOND,"
                 : "TIMESTAMPDIFF(SECOND,",
             sql,
@@ -146,6 +148,8 @@ public sealed class MySqlJsonTemporalMembershipIntegrationTests
     }
 
     /// <summary>Owns only the unique test database and its isolated EF service provider.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class TemporalStore : IAsyncDisposable
     {
         private readonly string _connectionString;

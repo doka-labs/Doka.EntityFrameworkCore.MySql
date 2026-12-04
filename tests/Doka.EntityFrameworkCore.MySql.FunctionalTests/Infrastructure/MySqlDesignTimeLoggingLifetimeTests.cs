@@ -175,7 +175,8 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
 
         // Assert
         Assert.Same(caller, selected);
-        Assert.Equal(registerInstance
+        Assert.Equal(
+            registerInstance
                 ? 0
                 : 1,
             caller.DisposeCount);
@@ -200,7 +201,7 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
     )
     {
         // Arrange
-        var warnings = new List<string>();
+        List<string> warnings = [];
         var descriptors = new ServiceCollection();
 #pragma warning disable EF1001 // EF11 tooling's reporter instance is the versioned D-001 registration boundary under test.
         var reporter = new OperationReporter(new OperationReportHandler(_ => { }, warnings.Add, _ => { }, _ => { }));
@@ -238,8 +239,8 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
     public void Keyed_reporter_does_not_replace_the_unkeyed_tooling_reporter()
     {
         // Arrange
-        var warnings = new List<string>();
-        var keyedWarnings = new List<string>();
+        List<string> warnings = [];
+        List<string> keyedWarnings = [];
         var descriptors = new ServiceCollection();
 #pragma warning disable EF1001 // Keyed-versus-unkeyed selection is verified at EF11's official reporter registration seam.
         var reporter = new OperationReporter(new OperationReportHandler(_ => { }, warnings.Add, _ => { }, _ => { }));

@@ -52,7 +52,7 @@ public sealed class MySqlGuidFormatTests
             switch (bootstrap)
             {
                 case "connection-string":
-                    await AssertDefaultChar36ContractAsync(
+                    await VerifyDefaultChar36ContractAsync(
                         BuildDefaultChar36Options<DefaultChar36GuidContext>(
                             connectionString,
                             MySqlTestEnvironment.ServerVersion),
@@ -65,7 +65,7 @@ public sealed class MySqlGuidFormatTests
                     await using (var connection = new MySqlConnection(
                         AddBinary16Transport(connectionString)))
                     {
-                        await AssertDefaultChar36ContractAsync(
+                        await VerifyDefaultChar36ContractAsync(
                             BuildDefaultChar36Options<DefaultChar36GuidContext>(
                                 connection,
                                 MySqlTestEnvironment.ServerVersion),
@@ -79,7 +79,7 @@ public sealed class MySqlGuidFormatTests
                     await using (var dataSource = new MySqlDataSourceBuilder(
                             AddBinary16Transport(connectionString)).Build())
                     {
-                        await AssertDefaultChar36ContractAsync(
+                        await VerifyDefaultChar36ContractAsync(
                             BuildDefaultChar36Options<DefaultChar36GuidContext>(
                                 dataSource,
                                 MySqlTestEnvironment.ServerVersion),
@@ -114,7 +114,8 @@ public sealed class MySqlGuidFormatTests
 
         try
         {
-            // Act: Schema seeding and an explicit insert share one persisted format contract.
+            // Act
+            // WHY: Schema seeding and an explicit insert share one persisted format contract.
             await using (var seedContext =
                 new Char36GuidContext(
                     BuildOptions<Char36GuidContext>(
@@ -192,7 +193,8 @@ public sealed class MySqlGuidFormatTests
 
         try
         {
-            // Act: The server must store seeded and explicit values with the same binary layout.
+            // Act
+            // WHY: The server must store seeded and explicit values with the same binary layout.
             await using (var seedContext =
                 new Binary16GuidContext(
                     BuildOptions<Binary16GuidContext>(
@@ -262,7 +264,7 @@ public sealed class MySqlGuidFormatTests
     /// <param name="options">The configured GUID storage context options.</param>
     /// <param name="connectionString">The connection string used by the scenario.</param>
     /// <param name="useMigrations">Whether schema setup applies the initial migration.</param>
-    private static async Task AssertDefaultChar36ContractAsync(
+    private static async Task VerifyDefaultChar36ContractAsync(
         DbContextOptions<DefaultChar36GuidContext> options,
         string connectionString,
         bool useMigrations,
@@ -276,7 +278,8 @@ public sealed class MySqlGuidFormatTests
         DefaultChar36Principal principal;
         ExplicitBinary16UnderChar36 binary;
 
-        // Act: Model creation, relational writes, and independent wire readback form one persistence pipeline.
+        // Act
+        // WHY: Model creation, relational writes, and independent wire readback form one persistence pipeline.
         if (useMigrations)
         {
             await ApplyInitialMigrationAsync(connectionString, cancellationToken: cancellationToken);
@@ -477,7 +480,7 @@ public sealed class MySqlGuidFormatTests
         await using var command = connection.CreateCommand();
         command.CommandText = $"SELECT `Id` FROM `{tableName}`;";
 
-        var results = new List<string>();
+        List<string> results = [];
         await using var reader = await command.ExecuteReaderAsync(cancellationToken: cancellationToken);
         while (await reader.ReadAsync(cancellationToken: cancellationToken))
         {
@@ -513,7 +516,7 @@ public sealed class MySqlGuidFormatTests
         await using var command = connection.CreateCommand();
         command.CommandText = $"SELECT HEX(`Id`) FROM `{tableName}`;";
 
-        var results = new List<string>();
+        List<string> results = [];
         await using var reader = await command.ExecuteReaderAsync(cancellationToken: cancellationToken);
         while (await reader.ReadAsync(cancellationToken: cancellationToken))
         {

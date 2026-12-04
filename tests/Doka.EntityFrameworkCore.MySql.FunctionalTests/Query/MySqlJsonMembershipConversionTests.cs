@@ -48,7 +48,8 @@ public sealed class MySqlJsonMembershipConversionTests
         var sql = query.ToQueryString();
 
         // Assert
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? "NOT JSON_CONTAINS("
                 : "JSON_CONTAINS(",
             sql,
@@ -93,13 +94,15 @@ public sealed class MySqlJsonMembershipConversionTests
         var sql = query.ToQueryString();
 
         // Assert
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? "NOT JSON_CONTAINS("
                 : "JSON_CONTAINS(",
             sql,
             StringComparison.Ordinal);
 
-        Assert.Contains(needle
+        Assert.Contains(
+            needle
                 ? "JSON_ARRAY(1)"
                 : "JSON_ARRAY(0)",
             sql,
@@ -143,7 +146,8 @@ public sealed class MySqlJsonMembershipConversionTests
         var sql = query.ToQueryString();
 
         // Assert
-        Assert.Contains(needle
+        Assert.Contains(
+            needle
                 ? "'enabled'"
                 : "'disabled'",
             sql,
@@ -156,7 +160,8 @@ public sealed class MySqlJsonMembershipConversionTests
             Assert.Contains("JSON_TABLE(", sql, StringComparison.Ordinal);
             Assert.Contains("JSON_TYPE(", sql, StringComparison.Ordinal);
             Assert.Contains("AS BINARY", sql, StringComparison.Ordinal);
-            Assert.Contains(negated
+            Assert.Contains(
+                negated
                     ? ") IS NULL END)"
                     : ") IS NOT NULL END)",
                 sql,
@@ -164,7 +169,8 @@ public sealed class MySqlJsonMembershipConversionTests
         }
         else
         {
-            Assert.Contains(negated
+            Assert.Contains(
+                negated
                     ? "NOT JSON_CONTAINS("
                     : "JSON_CONTAINS(",
                 sql,
@@ -241,7 +247,8 @@ public sealed class MySqlJsonMembershipConversionTests
     )
     {
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<MembershipContext>();
-        builder.UseMySql("Server=localhost;Database=unused;User ID=root;Password=unused;",
+        builder.UseMySql(
+            "Server=localhost;Database=unused;User ID=root;Password=unused;",
             mariaDb
                 ? MySqlServerVersion.MariaDb(new Version(11, 8, 9))
                 : MySqlServerVersion.MySql(new Version(8, 4, 0)));
@@ -282,7 +289,8 @@ public sealed class MySqlJsonMembershipConversionTests
             modelBuilder.Entity<OwnedCollectionRow>(entity =>
             {
                 entity.HasKey(row => row.Id);
-                entity.OwnsMany(row => row.Items,
+                entity.OwnsMany(
+                    row => row.Items,
                     owned =>
                     {
                         owned.ToJson();

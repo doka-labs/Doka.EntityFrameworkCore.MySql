@@ -149,7 +149,8 @@ public sealed partial class MySqlIndexedSelectTests
     {
         // Arrange
         using var context = CreateContext(mariaDb);
-        var query = context.Rows.Join(context.Rows,
+        var query = context.Rows.Join(
+            context.Rows,
             left => left.Name,
             right => right.Name,
             (left, right) => new
@@ -375,7 +376,8 @@ public sealed partial class MySqlIndexedSelectTests
         var end = sql.IndexOf(" ORDER BY", start, StringComparison.Ordinal);
         Assert.True(end > start, sql);
         var partition = sql[start..end];
-        Assert.Contains(keyMode == "Composite"
+        Assert.Contains(
+            keyMode == "Composite"
                 ? "AccountId"
                 : "Bucket",
             partition,

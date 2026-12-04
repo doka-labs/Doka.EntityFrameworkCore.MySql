@@ -23,7 +23,7 @@ internal sealed class RequiresDatabaseTargetsTheoryAttribute : TheoryAttribute
 
         // WHY: Empty MemberData is a failure, even when the current matrix
         // selection intentionally excludes every eligible engine.
-        if (!targets.Any(IntegrationTestEnvironment.IsTargetSelected))
+        if (targets.All(target => !IntegrationTestEnvironment.IsTargetSelected(target)))
         {
             Skip = IntegrationTestEnvironment.GetTargetSelectionSkipReason(targets);
         }

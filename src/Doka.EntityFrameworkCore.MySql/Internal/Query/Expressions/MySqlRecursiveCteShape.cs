@@ -99,7 +99,8 @@ internal sealed class MySqlRecursiveCteShape
 
         new FrontierScopeValidator(reference.BindingId, frontier, step).Visit(step);
         ValidateColumns(anchor, step, frontier, reference.Source.Projection.Count);
-        var names = new HashSet<string>(reference.Source.Projection.Select(projection => projection.Alias),
+        var names = new HashSet<string>(
+            reference.Source.Projection.Select(projection => projection.Alias),
             StringComparer.OrdinalIgnoreCase);
 
         var depthName = "__doka_depth";
@@ -176,7 +177,8 @@ internal sealed class MySqlRecursiveCteShape
                     // WHY: A physical LONGTEXT declaration still does not bound CONCAT bytes below
                     // max_allowed_packet. Only proved bounded growth receives the one-statement
                     // capacity guard; unbounded transformations must not silently return native NULL.
-                    if (!MySqlRecursiveTextCapacity.IsProvedCastGrowth(anchor,
+                    if (!MySqlRecursiveTextCapacity.IsProvedCastGrowth(
+                        anchor,
                         source.Expression,
                         value,
                         frontier,

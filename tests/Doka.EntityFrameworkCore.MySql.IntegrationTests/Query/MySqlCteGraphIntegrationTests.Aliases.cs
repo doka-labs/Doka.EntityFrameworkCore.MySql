@@ -115,7 +115,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         await using var context = new AliasContext(options, "GraphUnknownText");
         await store.ExecuteAsync(context.Database.GenerateCreateScript(), safety.Token);
-        await store.ExecuteAsync("INSERT INTO GraphUnknownText(Id,First,Second) VALUES(7,'first','second');",
+        await store.ExecuteAsync(
+            "INSERT INTO GraphUnknownText(Id,First,Second) VALUES(7,'first','second');",
             safety.Token);
 
         var query = context

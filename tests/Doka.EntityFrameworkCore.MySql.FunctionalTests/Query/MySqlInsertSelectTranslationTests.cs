@@ -21,7 +21,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var actual = await Record.ExceptionAsync(() => context
             .Sources
             .Where(row => row.Id > minimum)
-            .ExecuteInsertFromQueryAsync(context.Targets,
+            .ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
@@ -31,7 +32,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         Assert.Same(observation.OpenFailure, actual);
         Assert.Equal(1, observation.OpenAttempts);
         var command = Assert.Single(observation.Commands);
-        Assert.StartsWith("INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
+        Assert.StartsWith(
+            "INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
             command.Sql,
             StringComparison.Ordinal);
 
@@ -161,7 +163,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             .OrderBy(row => row.Id)
             .Skip(skip)
             .Take(take)
-            .ExecuteInsertFromQueryAsync(context.Targets,
+            .ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
@@ -194,7 +197,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var actual = await Record.ExceptionAsync(() => context
             .Sources
             .WithCte(rows => rows.Where(row => row.Value > 0))
-            .ExecuteInsertFromQueryAsync(context.Targets,
+            .ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
@@ -230,7 +234,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters =>
             {
                 setters
@@ -253,13 +258,15 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var sql = Assert.Single(observation.Commands)
             .Sql;
 
-        Assert.Contains(toBinary
+        Assert.Contains(
+            toBinary
                 ? "UNHEX("
                 : "HEX(",
             sql,
             StringComparison.Ordinal);
 
-        Assert.Contains(toBinary
+        Assert.Contains(
+            toBinary
                 ? "REPLACE("
                 : "LOWER(",
             sql,
@@ -280,7 +287,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => context.Sources.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Value, row => row.Value)

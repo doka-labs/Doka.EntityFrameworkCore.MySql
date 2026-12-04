@@ -34,23 +34,24 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
         await using var context = new OwnedCollectionContext(CreateSpecialOptions<OwnedCollectionContext>(database));
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new OwnedCollectionRow
-        {
-            Id = 1,
-            Items =
-            [
-                new OwnedCollectionValue
-                {
-                    Value = present,
-                    Other = "different",
-                },
-                new OwnedCollectionValue
-                {
-                    Value = "different",
-                    Other = otherOnly,
-                },
-            ],
-        });
+        context.Add(
+            new OwnedCollectionRow
+            {
+                Id = 1,
+                Items =
+                [
+                    new OwnedCollectionValue
+                    {
+                        Value = present,
+                        Other = "different",
+                    },
+                    new OwnedCollectionValue
+                    {
+                        Value = "different",
+                        Other = otherOnly,
+                    },
+                ],
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
         var item = matches
@@ -83,12 +84,14 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(CancellationToken.None);
 
-        var nativeValue = await ReadScalarAsync(database.Connection,
+        var nativeValue = await ReadScalarAsync(
+            database.Connection,
             $"SELECT JSON_UNQUOTE(JSON_EXTRACT(`Items`, '$[0].value')) FROM `{OwnedCollectionTable}` WHERE `Id` = 1;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matches != negated
+        Assert.Equal(
+            matches != negated
                 ? 1
                 : 0,
             ids.Length);
@@ -120,7 +123,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
                 .Property(row => row.Id)
                 .ValueGeneratedNever();
 
-            entity.OwnsMany(row => row.Items,
+            entity.OwnsMany(
+                row => row.Items,
                 owned =>
                 {
                     owned.ToJson();

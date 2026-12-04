@@ -113,7 +113,8 @@ public sealed partial class MySqlScaffoldingScaleTests
 
             var measuredRuns = new List<ScaffoldingRunMetrics>(policy.MeasuredRuns);
 
-            // Act: Repeated samples qualify one fixed schema and must retain the same signature.
+            // Act
+            // WHY: Repeated samples qualify one fixed schema and must retain the same signature.
             for (var run = 0; run < policy.MeasuredRuns; run++)
             {
                 var metrics = RunMeasuredScaffolding(

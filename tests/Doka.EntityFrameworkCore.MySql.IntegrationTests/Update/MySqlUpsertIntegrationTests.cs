@@ -255,7 +255,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         input.SetFields("field 'value' \\ \u4e2d");
 
         // Act
-        var affected = await context.ExecuteUpsertAsync(input,
+        var affected = await context.ExecuteUpsertAsync(
+            input,
             new[] { "_onlyField", nameof(UpsertRow.PrivateValue) },
             CancellationToken.None);
 
@@ -275,10 +276,13 @@ public sealed partial class MySqlUpsertIntegrationTests
 
     // WHY: MySQL-only selections have no native UUID data; eligible MariaDB
     // selections must still fail if their capability-filtered data disappears.
-    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb1011,
+    [RequiresDatabaseTargetsTheory(
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
         IntegrationDatabaseTarget.MariaDb114,
         IntegrationDatabaseTarget.MariaDb118,
-        IntegrationDatabaseTarget.MariaDb123])]
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(UuidTargets))]
     public async Task Native_uuid_mapping_preserves_guid_values(
         string target

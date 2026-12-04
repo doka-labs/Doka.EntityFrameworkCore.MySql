@@ -2,11 +2,13 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 
 public sealed partial class MySqlMaterializedSourceIntegrationTests
 {
-    private sealed class MappingContext<TNode>(
-        DbContextOptions<MappingContext<TNode>> options
-    ) : DbContext(options)
+    private sealed class MappingContext<TNode> : DbContext
         where TNode : class
     {
+        public MappingContext(
+            DbContextOptions<MappingContext<TNode>> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )

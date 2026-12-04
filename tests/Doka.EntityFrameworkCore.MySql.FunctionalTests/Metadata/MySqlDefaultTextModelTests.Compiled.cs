@@ -48,7 +48,8 @@ public sealed partial class MySqlDefaultTextModelTests
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
-        Assert.Equal(annotations,
+        Assert.Equal(
+            annotations,
             model
                 .GetAnnotations()
                 .Select(annotation => (annotation.Name, annotation.Value))
@@ -89,10 +90,12 @@ public sealed partial class MySqlDefaultTextModelTests
             .ToArray();
 
         // Assert
-        Assert.DoesNotContain(annotations,
+        Assert.DoesNotContain(
+            annotations,
             name => name.StartsWith(MySqlAnnotationNames.Prefix + "RuntimeText", StringComparison.Ordinal));
 
-        Assert.DoesNotContain(annotations,
+        Assert.DoesNotContain(
+            annotations,
             name => name.StartsWith(MySqlAnnotationNames.Prefix + "RuntimeExplicitText", StringComparison.Ordinal));
     }
 
@@ -117,7 +120,8 @@ public sealed partial class MySqlDefaultTextModelTests
         var files = services
             .GetRequiredService<ICompiledModelCodeGeneratorSelector>()
             .Select(options)
-            .GenerateModel(context.GetService<IDesignTimeModel>()
+            .GenerateModel(
+                context.GetService<IDesignTimeModel>()
                     .Model,
                 options);
 
@@ -132,11 +136,12 @@ public sealed partial class MySqlDefaultTextModelTests
             ?? [];
 
         var assemblyPaths = platformAssemblies
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in assemblyPaths)

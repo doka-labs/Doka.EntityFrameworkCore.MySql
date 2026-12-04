@@ -71,7 +71,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(async () => values = await query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.True(failure is InvalidOperationException,
+        Assert.True(
+            failure is InvalidOperationException,
             "Incompatible recursive physical text needs a provider rejection; observed="
             + (failure?.GetType()
                     .Name

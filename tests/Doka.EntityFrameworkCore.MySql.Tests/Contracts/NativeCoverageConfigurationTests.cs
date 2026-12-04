@@ -51,17 +51,20 @@ public sealed class NativeCoverageConfigurationTests
                 .GetProperty("excludeByAttribute")
                 .GetString());
 
-        Assert.False(settings
-            .GetProperty("skipAutoProps")
-            .GetBoolean());
+        Assert.False(
+            settings
+                .GetProperty("skipAutoProps")
+                .GetBoolean());
 
-        Assert.False(settings
-            .GetProperty("singleHit")
-            .GetBoolean());
+        Assert.False(
+            settings
+                .GetProperty("singleHit")
+                .GetBoolean());
 
-        Assert.False(settings
-            .GetProperty("includeTestAssembly")
-            .GetBoolean());
+        Assert.False(
+            settings
+                .GetProperty("includeTestAssembly")
+                .GetBoolean());
 
         Assert.False(settings.TryGetProperty("excludeByFile", out _));
     }

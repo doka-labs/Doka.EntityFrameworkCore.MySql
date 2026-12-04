@@ -60,7 +60,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal([null, first, null, null, fourth, null], rows.Select(row => row.Text));
         Assert.Equal([null, first, null, null, fourth, null], rows.Select(row => row.Binary));
         Assert.Equal([null, first, null, null, fourth, null], rows.Select(row => row.Native));
-        Assert.Equal([null, timestamp.AddTicks(10), timestamp.AddTicks(20), null, timestamp.AddTicks(40), null],
+        Assert.Equal(
+            [null, timestamp.AddTicks(10), timestamp.AddTicks(20), null, timestamp.AddTicks(40), null],
             rows.Select(row => row.Time));
 
         Assert.Equal([1L, 2L, 3L, 1L, 2L, 1L], rows.Select(row => row.Position));

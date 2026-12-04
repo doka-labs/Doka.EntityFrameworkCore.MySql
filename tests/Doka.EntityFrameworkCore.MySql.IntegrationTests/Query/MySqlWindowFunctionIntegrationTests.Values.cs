@@ -173,7 +173,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // Assert
         Assert.Equal([0d, 0d, 1d, 0d, 1d, 0d], rows.Select(row => row.Percent));
         Assert.Equal([0d, 0.5d, 1d, 0d, 1d, 0d], rows.Select(row => row.OrderedPercent));
-        Assert.Equal([twoThirds, twoThirds, 1d, 0.5d, 1d, 1d],
+        Assert.Equal(
+            [twoThirds, twoThirds, 1d, 0.5d, 1d, 1d],
             rows.Select(row => Math.Round(row.Cumulative, precision)));
     }
 

@@ -103,7 +103,8 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
         var sql = query.ToQueryString();
 
         // Assert
-        Assert.Contains(scenario == "negated"
+        Assert.Contains(
+            scenario == "negated"
                 ? " NOT IN ("
                 : " IN (",
             sql,

@@ -20,7 +20,7 @@ internal static partial class EngineeringSurfaceContract
     {
         var root = Path.GetFullPath(repositoryRoot);
         var target = Path.GetFullPath(destination);
-        var errors = new List<string>();
+        List<string> errors = [];
         if (target.Equals(root, StringComparison.OrdinalIgnoreCase)
             || target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             || (Directory.Exists(target)
@@ -324,7 +324,7 @@ internal static partial class EngineeringSurfaceContract
             return;
         }
 
-        var inputNames = new List<string>();
+        List<string> inputNames = [];
         var inputs = Array.IndexOf(lines, "inputs:");
         for (var index = inputs + 1; inputs >= 0 && index < lines.Length; index++)
         {

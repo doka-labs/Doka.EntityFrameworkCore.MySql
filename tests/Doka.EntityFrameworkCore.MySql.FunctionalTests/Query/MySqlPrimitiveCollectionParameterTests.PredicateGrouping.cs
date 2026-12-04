@@ -58,7 +58,8 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
         {
             // WHY: EF may retain IN/EXISTS for nullable or decoded inputs;
             // the predicate-grouping fix must not force them into the COUNT path.
-            Assert.True(scenario.Contains("null", StringComparison.Ordinal)
+            Assert.True(
+                scenario.Contains("null", StringComparison.Ordinal)
                 || scenario.StartsWith("decoded-", StringComparison.Ordinal));
         }
     }
@@ -136,30 +137,34 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
                 && EF
                     .Parameter(nullable)
                     .Where(value => value == null || value > 0)
-                    .Contains(item.Id == 2
-                        ? null
-                        : item.Id)),
+                    .Contains(
+                        item.Id == 2
+                            ? null
+                            : item.Id)),
             "native-null-nonmatch" => source.Where(item => item.Id == 3
                 && EF
                     .Parameter(nullable)
                     .Where(value => value == null || value > 0)
-                    .Contains(item.Id == 2
-                        ? null
-                        : item.Id)),
+                    .Contains(
+                        item.Id == 2
+                            ? null
+                            : item.Id)),
             "native-null-negated-match" => source.Where(item => item.Id == 2
                 && !EF
                     .Parameter(nullable)
                     .Where(value => value == null || value > 0)
-                    .Contains(item.Id == 2
-                        ? null
-                        : item.Id)),
+                    .Contains(
+                        item.Id == 2
+                            ? null
+                            : item.Id)),
             "native-null-negated-nonmatch" => source.Where(item => item.Id == 3
                 && !EF
                     .Parameter(nullable)
                     .Where(value => value == null || value > 0)
-                    .Contains(item.Id == 2
-                        ? null
-                        : item.Id)),
+                    .Contains(
+                        item.Id == 2
+                            ? null
+                            : item.Id)),
             "decoded-inequality" => source.Where(item => EF
                 .Parameter(names)
                 .Where(value => value != "alpha")

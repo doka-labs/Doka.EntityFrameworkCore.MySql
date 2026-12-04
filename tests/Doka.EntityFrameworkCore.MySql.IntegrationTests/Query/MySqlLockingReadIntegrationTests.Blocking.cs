@@ -20,7 +20,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         await using var store = await LockStore.CreateAsync(target, safety.Token);
         await using var holder = store.CreateContext();
         await using var transaction = await holder.Database.BeginTransactionAsync(safety.Token);
-        await holder.Database.ExecuteSqlRawAsync($"UPDATE `{RowsTable}` SET `Value` = 100 WHERE `Id` = 1;",
+        await holder.Database.ExecuteSqlRawAsync(
+            $"UPDATE `{RowsTable}` SET `Value` = 100 WHERE `Id` = 1;",
             safety.Token);
 
         _ = await holder
@@ -49,7 +50,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         await using var store = await LockStore.CreateAsync(target, safety.Token);
         await using var holder = store.CreateContext();
         await using var transaction = await holder.Database.BeginTransactionAsync(safety.Token);
-        await holder.Database.ExecuteSqlRawAsync($"UPDATE `{RowsTable}` SET `Value` = 100 WHERE `Id` = 1;",
+        await holder.Database.ExecuteSqlRawAsync(
+            $"UPDATE `{RowsTable}` SET `Value` = 100 WHERE `Id` = 1;",
             safety.Token);
 
         _ = await holder
@@ -182,7 +184,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var stillHeld = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
 
         // Assert
-        AssertNativeConflict(store,
+        AssertNativeConflict(
+            store,
             Assert.IsType<MySqlException>(exception)
                 .Number);
 
@@ -221,7 +224,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var stillHeld = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
 
         // Assert
-        Assert.Equal(allLocked
+        Assert.Equal(
+            allLocked
                 ? 0
                 : 2,
             free.Length);
@@ -253,7 +257,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
             .ForUpdate()
             .AsAsyncEnumerable();
 
-        var ids = new List<int>();
+        List<int> ids = [];
 
         // Act
         await using (var reader = query.GetAsyncEnumerator(safety.Token))
@@ -277,7 +281,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var released = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
 
         // Assert
-        Assert.Equal(earlyDispose
+        Assert.Equal(
+            earlyDispose
                 ? 1
                 : 3,
             ids.Count);
@@ -336,7 +341,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         finally
         {
             await DatabaseLockProbeCleanup
-                .CompleteLockProbeAsync(null,
+                .CompleteLockProbeAsync(
+                    null,
                     () => RollbackOwnedAsync(transaction),
                     pending,
                     primary,

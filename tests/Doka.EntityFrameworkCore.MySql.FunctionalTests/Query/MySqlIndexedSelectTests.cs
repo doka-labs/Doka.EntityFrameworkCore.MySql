@@ -93,7 +93,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("explicit source ordering",
+        Assert.Contains(
+            "explicit source ordering",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -125,7 +126,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("does not support window",
+        Assert.Contains(
+            "does not support window",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -231,7 +233,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("separate child ranking scope",
+        Assert.Contains(
+            "separate child ranking scope",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);

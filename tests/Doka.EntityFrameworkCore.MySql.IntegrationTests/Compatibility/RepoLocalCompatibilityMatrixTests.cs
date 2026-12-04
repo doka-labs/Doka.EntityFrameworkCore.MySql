@@ -120,6 +120,7 @@ public sealed class RepoLocalCompatibilityMatrixTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
 
         await using var connection = new MySqlConnection(connectionString);
@@ -127,8 +128,10 @@ public sealed class RepoLocalCompatibilityMatrixTests
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // Act
         var detectedServerVersion = MySqlServerVersion.AutoDetect(connection);
 
+        // Assert
         Assert.Equal(isMariaDb, detectedServerVersion.IsMariaDb);
         Assert.Equal(expectedVersion.Major, detectedServerVersion.Version.Major);
         Assert.Equal(expectedVersion.Minor, detectedServerVersion.Version.Minor);

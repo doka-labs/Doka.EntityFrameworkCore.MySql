@@ -57,7 +57,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         internal MySqlRelationalCommand Command(
             MySqlRecursiveQueryPolicy? policy
-        ) => new(Context.GetService<RelationalCommandBuilderDependencies>(),
+        ) => new(
+            Context.GetService<RelationalCommandBuilderDependencies>(),
             "SELECT guarded-payload",
             "SELECT <redacted>",
             [])

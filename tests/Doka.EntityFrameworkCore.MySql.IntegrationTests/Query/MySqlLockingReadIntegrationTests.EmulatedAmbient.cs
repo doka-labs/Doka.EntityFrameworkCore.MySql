@@ -21,13 +21,15 @@ public sealed partial class MySqlLockingReadIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var policy = timeoutOn
-            ? await MySqlRollbackOnTimeoutFixture.StartAsync(Enum.Parse<IntegrationDatabaseTarget>(target),
+            ? await MySqlRollbackOnTimeoutFixture.StartAsync(
+                Enum.Parse<IntegrationDatabaseTarget>(target),
                 safety.Token)
             : null;
 
         await using var store = await LockStore.CreateAsync(target, safety.Token, policy?.ConnectionString);
         await MySqlEmulatedAmbientProbe.PrepareAsync(store.Observer, safety.Token);
-        var flag = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+        var flag = await MySqlEmulatedAmbientProbe.CountAsync(
+            store.Observer,
             "SELECT @@innodb_rollback_on_timeout;",
             safety.Token);
 
@@ -61,7 +63,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted });
 
             using (var scope = automatic
-                ? new TransactionScope(TransactionScopeOption.RequiresNew,
+                ? new TransactionScope(
+                    TransactionScopeOption.RequiresNew,
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
                     TransactionScopeAsyncFlowOption.Enabled)
                 : null)
@@ -87,14 +90,16 @@ public sealed partial class MySqlLockingReadIntegrationTests
                 associated = (automatic || ReferenceEquals(managed, context.Database.GetEnlistedTransaction()))
                     && context.Database.CurrentTransaction is null;
 
-                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(store.Observer,
+                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(
+                    store.Observer,
                     worker,
                     store.ConnectionString,
                     store.Version.IsMariaDb,
                     mode,
                     safety.Token);
 
-                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(worker,
+                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(
+                    worker,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -108,7 +113,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     .SingleAsync(safety.Token)).Id);
 
                 held = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
-                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                    store.Observer,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -118,7 +124,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
             caller?.Rollback();
             var borrowedOpen = worker.State;
             var released = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
-            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                 safety.Token);
 
@@ -138,12 +145,14 @@ public sealed partial class MySqlLockingReadIntegrationTests
             var releasedAgain = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
 
             // Assert
-            Assert.Equal(timeoutOn
+            Assert.Equal(
+                timeoutOn
                     ? 1
                     : 0,
                 flag);
 
-            Assert.Equal(mode == "valid"
+            Assert.Equal(
+                mode == "valid"
                     ? null
                     : mode == "deadlock"
                         ? 1213
@@ -152,7 +161,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
             Assert.True(associated);
             Assert.Equal(TransactionStatus.Active, status);
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 priorCount);
@@ -169,7 +179,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                 AssertNativeConflict(store, held);
             }
 
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 featureCommands);

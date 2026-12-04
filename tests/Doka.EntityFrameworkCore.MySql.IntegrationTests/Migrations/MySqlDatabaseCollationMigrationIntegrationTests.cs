@@ -8,58 +8,88 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 [Trait("VerificationLane", "FullIntegration")]
 public sealed class MySqlDatabaseCollationMigrationIntegrationTests
 {
-    /// <summary>
-    /// Verifies my sql84 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
 
-    /// <summary>
-    /// Verifies my sql97 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task MySql97_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    /// <summary>Verifies a charset-only database change cannot satisfy a brownfield foreign key.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Charset_only_database_change_cannot_satisfy_a_brownfield_foreign_key(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: false,
+        VerifyCharsetOnlyChangeIsRejectedAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db1011 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task MariaDb1011_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    /// <summary>Verifies complete database options migrate the database, table and column collations.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Complete_database_options_migrate_database_table_and_column_collations(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: false,
+        VerifyCompleteOptionsMigrateAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db114 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task MariaDb114_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    /// <summary>Verifies migrating an already migrated database applies nothing further.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Repeated_migration_applies_nothing_further(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: true,
+        VerifyRepeatedMigrationAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db118 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    /// <summary>Verifies an explicit table default changes the table without converting its columns.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Explicit_table_default_does_not_convert_columns(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: true,
+        VerifyExplicitTableDefaultAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db123 preserves database collation migration contract.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task MariaDb123_preserves_database_collation_migration_contract()
-        => AssertDatabaseCollationMigrationAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    /// <summary>Verifies resetting a table to the database default does not convert its columns.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Reset_to_the_database_default_does_not_convert_columns(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: true,
+        VerifyResetToDatabaseDefaultAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies database collation migration for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertDatabaseCollationMigrationAsync(
-        IntegrationDatabaseTarget target,
+    /// <summary>Verifies a foreign key with an incompatible column collation is rejected.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Foreign_key_with_an_incompatible_column_collation_is_rejected(
+        string targetName
+    ) => WithCollationDatabaseAsync(
+        targetName,
+        migrated: true,
+        VerifyIncompatibleForeignKeyIsRejectedAsync,
+        CancellationToken.None);
+
+    private static async Task WithCollationDatabaseAsync(
+        string targetName,
+        bool migrated,
+        Func<MySqlConnection, IntegrationDatabaseTarget, CancellationToken, Task> scenario,
         CancellationToken cancellationToken
     )
     {
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
         var databaseName = $"DokaCollation_{Guid.NewGuid():N}";
         var adminConnectionString = new MySqlConnectionStringBuilder(
             IntegrationTestEnvironment.GetConnectionString(target))
@@ -95,19 +125,17 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
             await CreateExistingPrincipalAsync(connection, cancellationToken)
                 .ConfigureAwait(false);
 
-            await AssertCharsetOnlyDatabaseChangeCannotSatisfyBrownfieldForeignKeyAsync(
-                    connection,
-                    target,
-                    cancellationToken)
-                .ConfigureAwait(false);
+            if (migrated)
+            {
+                await using var context = CreateMigrationContext(connection, target);
 
-            await ResetFailedMigrationStateAsync(connection, cancellationToken)
-                .ConfigureAwait(false);
+                await context
+                    .GetService<IMigrator>()
+                    .MigrateAsync(cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
+            }
 
-            await AssertCompleteDatabaseOptionsMigrateAsync(connection, target, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertIncompatibleForeignKeyIsRejectedAsync(connection, target, cancellationToken)
+            await scenario(connection, target, cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -120,13 +148,16 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
         }
     }
 
-    /// <summary>
-    /// Verifies charset only database change cannot satisfy brownfield foreign key for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertCharsetOnlyDatabaseChangeCannotSatisfyBrownfieldForeignKeyAsync(
+    private static DatabaseCollationMigrationContext CreateMigrationContext(
+        MySqlConnection connection,
+        IntegrationDatabaseTarget target
+    ) => new(
+        CreateOptions<DatabaseCollationMigrationContext>(
+            connection,
+            target,
+            DatabaseCollationMigrationContract.HistoryTable));
+
+    private static async Task VerifyCharsetOnlyChangeIsRejectedAsync(
         MySqlConnection connection,
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
@@ -142,21 +173,23 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
         var migrator = context.GetService<IMigrator>();
 
         // Act
-        var exception = await Assert
-            .ThrowsAsync<MySqlException>(() => migrator.MigrateAsync(cancellationToken: cancellationToken))
+        var failure = await Record
+            .ExceptionAsync(() => migrator.MigrateAsync(cancellationToken: cancellationToken))
             .ConfigureAwait(false);
 
-        // Assert
-        Assert.Equal(GetExpectedForeignKeyDefinitionError(target), exception.Number);
-        Assert.Empty(
-            await context
-                .Database
-                .GetAppliedMigrationsAsync(cancellationToken)
-                .ConfigureAwait(false));
+        var appliedMigrations = await context
+            .Database
+            .GetAppliedMigrationsAsync(cancellationToken)
+            .ConfigureAwait(false);
 
         var databaseCollation = await ReadDatabaseCollationAsync(connection, cancellationToken)
             .ConfigureAwait(false);
 
+        // Assert
+        var exception = Assert.IsType<MySqlException>(failure);
+
+        Assert.Equal(GetExpectedForeignKeyDefinitionError(target), exception.Number);
+        Assert.Empty(appliedMigrations);
         Assert.NotEqual(
             DatabaseCollationMigrationContract.RequiredCollation,
             databaseCollation);
@@ -164,32 +197,20 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
         Assert.NotEqual(DatabaseCollationMigrationContract.InitialCollation, databaseCollation);
     }
 
-    /// <summary>
-    /// Verifies complete database options migrate for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertCompleteDatabaseOptionsMigrateAsync(
+    private static async Task VerifyCompleteOptionsMigrateAsync(
         MySqlConnection connection,
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
     {
         // Arrange
-        await using var context = new DatabaseCollationMigrationContext(
-            CreateOptions<DatabaseCollationMigrationContext>(
-                connection,
-                target,
-                DatabaseCollationMigrationContract.HistoryTable));
-
+        await using var context = CreateMigrationContext(connection, target);
         var migrator = context.GetService<IMigrator>();
         var initiallyApplied = await context
             .Database
             .GetAppliedMigrationsAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        // WHY: The repeated migration verifies the history produced by this same application.
         // Act
         await migrator
             .MigrateAsync(cancellationToken: cancellationToken)
@@ -211,19 +232,7 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
                 cancellationToken)
             .ConfigureAwait(false);
 
-        var appliedAfterFirstMigration = await context
-            .Database
-            .GetAppliedMigrationsAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertTableDefaultTransitionDoesNotConvertColumnsAsync(context, connection, cancellationToken)
-            .ConfigureAwait(false);
-
-        await migrator
-            .MigrateAsync(cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-
-        var appliedAfterRepeatMigration = await context
+        var appliedMigrations = await context
             .Database
             .GetAppliedMigrationsAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -233,24 +242,126 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
         Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, databaseCollation);
         Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, tableCollation);
         Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, columnCollation);
-        Assert.Equal([DatabaseCollationMigrationContract.MigrationId], appliedAfterFirstMigration);
-        Assert.Equal([DatabaseCollationMigrationContract.MigrationId], appliedAfterRepeatMigration);
+        Assert.Equal([DatabaseCollationMigrationContract.MigrationId], appliedMigrations);
     }
 
-    /// <summary>
-    /// Verifies table default transition does not convert columns for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="context">The context used for the database operation.</param>
-    /// <param name="connection">The open database connection.</param>
-    private static async Task AssertTableDefaultTransitionDoesNotConvertColumnsAsync(
-        DbContext context,
+    private static async Task VerifyRepeatedMigrationAsync(
         MySqlConnection connection,
+        IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
     {
         // Arrange
+        await using var context = CreateMigrationContext(connection, target);
+        var migrator = context.GetService<IMigrator>();
+
+        // Act
+        await migrator
+            .MigrateAsync(cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+
+        var appliedMigrations = await context
+            .Database
+            .GetAppliedMigrationsAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.Equal([DatabaseCollationMigrationContract.MigrationId], appliedMigrations);
+    }
+
+    private static async Task VerifyExplicitTableDefaultAsync(
+        MySqlConnection connection,
+        IntegrationDatabaseTarget target,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        await using var context = CreateMigrationContext(connection, target);
         var generator = context.GetService<IMigrationsSqlGenerator>();
+        var setExplicitDefault = CreateExplicitTableDefaultOperation();
+
+        // Act
+        var commands = generator.Generate([setExplicitDefault], context.Model);
+        var setCommand = commands[0];
+
+        await ExecuteNonQueryAsync(connection, setCommand.CommandText, cancellationToken)
+            .ConfigureAwait(false);
+
+        var tableCollation = await ReadTableCollationAsync(
+                connection,
+                DatabaseCollationMigrationContract.DependentTable,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        var columnCollation = await ReadColumnCollationAsync(
+                connection,
+                DatabaseCollationMigrationContract.DependentTable,
+                "PrincipalId",
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.Single(commands);
+        Assert.DoesNotContain("CONVERT TO CHARACTER SET", setCommand.CommandText, StringComparison.Ordinal);
+        Assert.Equal("utf8mb4_bin", tableCollation);
+        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, columnCollation);
+    }
+
+    private static async Task VerifyResetToDatabaseDefaultAsync(
+        MySqlConnection connection,
+        IntegrationDatabaseTarget target,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        await using var context = CreateMigrationContext(connection, target);
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+
+        foreach (var command in generator.Generate([CreateExplicitTableDefaultOperation()], context.Model))
+        {
+            await ExecuteNonQueryAsync(connection, command.CommandText, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        var resetToDatabaseDefault = new AlterTableOperation
+        {
+            Name = DatabaseCollationMigrationContract.DependentTable,
+        };
+
+        resetToDatabaseDefault.SetAnnotation(
+            RelationalAnnotationNames.Collation,
+            DatabaseCollationMigrationContract.RequiredCollation);
+
+        resetToDatabaseDefault.OldTable.SetAnnotation(RelationalAnnotationNames.Collation, "utf8mb4_bin");
+
+        // Act
+        var commands = generator.Generate([resetToDatabaseDefault], context.Model);
+        var resetCommand = commands[0];
+
+        await ExecuteNonQueryAsync(connection, resetCommand.CommandText, cancellationToken)
+            .ConfigureAwait(false);
+
+        var tableCollation = await ReadTableCollationAsync(
+                connection,
+                DatabaseCollationMigrationContract.DependentTable,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        var columnCollation = await ReadColumnCollationAsync(
+                connection,
+                DatabaseCollationMigrationContract.DependentTable,
+                "PrincipalId",
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.Single(commands);
+        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, tableCollation);
+        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, columnCollation);
+    }
+
+    private static AlterTableOperation CreateExplicitTableDefaultOperation()
+    {
         var setExplicitDefault = new AlterTableOperation
         {
             Name = DatabaseCollationMigrationContract.DependentTable,
@@ -263,73 +374,16 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
             RelationalAnnotationNames.Collation,
             "latin1_swedish_ci");
 
-        // Act
-        var setCommand = Assert.Single(generator.Generate([setExplicitDefault], context.Model));
-
-        await ExecuteNonQueryAsync(connection, setCommand.CommandText, cancellationToken)
-            .ConfigureAwait(false);
-
-        var explicitTableCollation = await ReadTableCollationAsync(
-                connection,
-                DatabaseCollationMigrationContract.DependentTable,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        var explicitColumnCollation = await ReadColumnCollationAsync(
-                connection,
-                DatabaseCollationMigrationContract.DependentTable,
-                "PrincipalId",
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        var resetToDatabaseDefault = new AlterTableOperation
-        {
-            Name = DatabaseCollationMigrationContract.DependentTable,
-        };
-
-        resetToDatabaseDefault.SetAnnotation(
-            RelationalAnnotationNames.Collation,
-            DatabaseCollationMigrationContract.RequiredCollation);
-
-        resetToDatabaseDefault.OldTable.SetAnnotation(RelationalAnnotationNames.Collation, "utf8mb4_bin");
-        var resetCommand = Assert.Single(generator.Generate([resetToDatabaseDefault], context.Model));
-
-        await ExecuteNonQueryAsync(connection, resetCommand.CommandText, cancellationToken)
-            .ConfigureAwait(false);
-
-        var resetTableCollation = await ReadTableCollationAsync(
-                connection,
-                DatabaseCollationMigrationContract.DependentTable,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        var resetColumnCollation = await ReadColumnCollationAsync(
-                connection,
-                DatabaseCollationMigrationContract.DependentTable,
-                "PrincipalId",
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        // Assert
-        Assert.DoesNotContain("CONVERT TO CHARACTER SET", setCommand.CommandText, StringComparison.Ordinal);
-        Assert.Equal("utf8mb4_bin", explicitTableCollation);
-        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, explicitColumnCollation);
-        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, resetTableCollation);
-        Assert.Equal(DatabaseCollationMigrationContract.RequiredCollation, resetColumnCollation);
+        return setExplicitDefault;
     }
 
-    /// <summary>
-    /// Verifies incompatible foreign key is rejected for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertIncompatibleForeignKeyIsRejectedAsync(
+    private static async Task VerifyIncompatibleForeignKeyIsRejectedAsync(
         MySqlConnection connection,
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var sql = $"""
             CREATE TABLE `{DatabaseCollationMigrationContract.IncompatibleTable}` (
                 `Id` int NOT NULL,
@@ -342,9 +396,13 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
 
             """;
 
-        var exception = await Assert
-            .ThrowsAsync<MySqlException>(() => ExecuteNonQueryAsync(connection, sql, cancellationToken))
+        // Act
+        var failure = await Record
+            .ExceptionAsync(() => ExecuteNonQueryAsync(connection, sql, cancellationToken))
             .ConfigureAwait(false);
+
+        // Assert
+        var exception = Assert.IsType<MySqlException>(failure);
 
         Assert.Equal(GetExpectedForeignKeyDefinitionError(target), exception.Number);
     }
@@ -368,37 +426,6 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
             """;
 
         await ExecuteNonQueryAsync(connection, sql, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Reset failed migration state for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    private static async Task ResetFailedMigrationStateAsync(
-        MySqlConnection connection,
-        CancellationToken cancellationToken
-    )
-    {
-        await ExecuteNonQueryAsync(
-                connection,
-                $"DROP TABLE IF EXISTS `{DatabaseCollationMigrationContract.DependentTable}`;",
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        await ExecuteNonQueryAsync(
-                connection,
-                $"DROP TABLE IF EXISTS `{DatabaseCollationMigrationContract.IncompleteHistoryTable}`;",
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        await ExecuteNonQueryAsync(
-                connection,
-                "ALTER DATABASE CHARACTER SET = utf8mb4 COLLATE = "
-                + DatabaseCollationMigrationContract.InitialCollation
-                + ";",
-                cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -524,149 +551,4 @@ public sealed class MySqlDatabaseCollationMigrationIntegrationTests
             _ => throw new ArgumentOutOfRangeException(nameof(target)),
         };
     }
-}
-
-internal static class DatabaseCollationMigrationContract
-{
-    /// <summary>
-    /// The required collation used by this migration fixture.
-    /// </summary>
-    public const string RequiredCollation = "utf8mb4_unicode_ci";
-
-    /// <summary>
-    /// The initial collation used by this migration fixture.
-    /// </summary>
-    public const string InitialCollation = "utf8mb4_bin";
-
-    /// <summary>
-    /// The principal table used by this migration fixture.
-    /// </summary>
-    public const string PrincipalTable = "DokaCollationPrincipals";
-
-    /// <summary>
-    /// The dependent table used by this migration fixture.
-    /// </summary>
-    public const string DependentTable = "DokaCollationDependents";
-
-    /// <summary>
-    /// The incompatible table used by this migration fixture.
-    /// </summary>
-    public const string IncompatibleTable = "DokaCollationIncompatible";
-
-    /// <summary>
-    /// The history table used by this migration fixture.
-    /// </summary>
-    public const string HistoryTable = "__DokaCollationHistory";
-
-    /// <summary>
-    /// The incomplete history table used by this migration fixture.
-    /// </summary>
-    public const string IncompleteHistoryTable = "__DokaIncompleteCollationHistory";
-
-    /// <summary>
-    /// The migration id used by this migration fixture.
-    /// </summary>
-    public const string MigrationId = "20260913000000_DatabaseCollation";
-
-    /// <summary>
-    /// The incomplete migration id used by this migration fixture.
-    /// </summary>
-    public const string IncompleteMigrationId = "20260913000000_IncompleteDatabaseCollation";
-}
-
-internal sealed class DatabaseCollationMigrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the DatabaseCollationMigrationContext fixture.
-    /// </summary>
-    public DatabaseCollationMigrationContext(
-        DbContextOptions<DatabaseCollationMigrationContext> options
-    ) : base(options) { }
-}
-
-internal sealed class IncompleteDatabaseCollationMigrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the IncompleteDatabaseCollationMigrationContext fixture.
-    /// </summary>
-    public IncompleteDatabaseCollationMigrationContext(
-        DbContextOptions<IncompleteDatabaseCollationMigrationContext> options
-    ) : base(options) { }
-}
-
-[DbContext(typeof(DatabaseCollationMigrationContext))]
-[Migration(DatabaseCollationMigrationContract.MigrationId)]
-internal sealed class DatabaseCollationMigration : Migration
-{
-    /// <inheritdoc />
-    protected override void Up(
-        MigrationBuilder migrationBuilder
-    )
-    {
-        migrationBuilder
-            .AlterDatabase(collation: DatabaseCollationMigrationContract.RequiredCollation)
-            .Annotation(MySqlAnnotationNames.CharSet, "utf8mb4");
-
-        CreateDependentTable(migrationBuilder);
-    }
-
-    /// <inheritdoc />
-    protected override void Down(
-        MigrationBuilder migrationBuilder
-    )
-    {
-        migrationBuilder.DropTable(DatabaseCollationMigrationContract.DependentTable);
-        migrationBuilder
-            .AlterDatabase(
-                collation: "utf8mb4_bin",
-                oldCollation: DatabaseCollationMigrationContract.RequiredCollation)
-            .Annotation(MySqlAnnotationNames.CharSet, "utf8mb4")
-            .OldAnnotation(MySqlAnnotationNames.CharSet, "utf8mb4");
-    }
-
-    internal static void CreateDependentTable(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.CreateTable(
-        name: DatabaseCollationMigrationContract.DependentTable,
-        columns: table => new
-        {
-            Id = table.Column<int>(type: "int", nullable: false),
-            PrincipalId = table.Column<string>(
-                type: "char(36)",
-                maxLength: 36,
-                nullable: false,
-                fixedLength: true),
-        },
-        constraints: table =>
-        {
-            table.PrimaryKey("PK_DokaCollationDependents", item => item.Id);
-            table.ForeignKey(
-                "FK_DokaCollationDependents_Principal",
-                item => item.PrincipalId,
-                DatabaseCollationMigrationContract.PrincipalTable,
-                "Id",
-                onDelete: ReferentialAction.Cascade);
-        });
-}
-
-[DbContext(typeof(IncompleteDatabaseCollationMigrationContext))]
-[Migration(DatabaseCollationMigrationContract.IncompleteMigrationId)]
-internal sealed class IncompleteDatabaseCollationMigration : Migration
-{
-    /// <inheritdoc />
-    protected override void Up(
-        MigrationBuilder migrationBuilder
-    )
-    {
-        migrationBuilder
-            .AlterDatabase()
-            .Annotation(MySqlAnnotationNames.CharSet, "utf8mb4");
-
-        DatabaseCollationMigration.CreateDependentTable(migrationBuilder);
-    }
-
-    /// <inheritdoc />
-    protected override void Down(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.DropTable(DatabaseCollationMigrationContract.DependentTable);
 }

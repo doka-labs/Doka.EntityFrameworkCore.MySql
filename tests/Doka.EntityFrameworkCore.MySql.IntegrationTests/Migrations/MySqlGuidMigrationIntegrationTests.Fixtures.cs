@@ -2,8 +2,12 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 
 public sealed partial class MySqlGuidMigrationIntegrationTests
 {
-    private abstract class GuidStorageContext(DbContextOptions options) : DbContext(options)
+    private abstract class GuidStorageContext : DbContext
     {
+        protected GuidStorageContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         /// <summary>
         /// Verifies set.
         /// </summary>
@@ -35,16 +39,24 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         }
     }
 
-    private sealed class Char36StorageContext(DbContextOptions<Char36StorageContext> options)
-        : GuidStorageContext(options)
+    private sealed class Char36StorageContext
+        : GuidStorageContext
     {
+        public Char36StorageContext(
+            DbContextOptions<Char36StorageContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override MySqlGuidFormat GuidFormat => MySqlGuidFormat.Char36;
     }
 
-    private sealed class Binary16StorageContext(DbContextOptions<Binary16StorageContext> options)
-        : GuidStorageContext(options)
+    private sealed class Binary16StorageContext
+        : GuidStorageContext
     {
+        public Binary16StorageContext(
+            DbContextOptions<Binary16StorageContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override MySqlGuidFormat GuidFormat => MySqlGuidFormat.Binary16;
     }
@@ -67,10 +79,19 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         public Guid? OptionalValue { get; set; }
     }
 
-    private sealed class EmptyGuidContext(DbContextOptions<EmptyGuidContext> options) : DbContext(options);
-
-    private abstract class GuidMigrationContext(DbContextOptions options) : DbContext(options)
+    private sealed class EmptyGuidContext : DbContext
     {
+        public EmptyGuidContext(
+            DbContextOptions<EmptyGuidContext> options
+        ) : base(options) { }
+    }
+
+    private abstract class GuidMigrationContext : DbContext
+    {
+        protected GuidMigrationContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         /// <summary>
         /// Verifies set.
         /// </summary>
@@ -124,16 +145,24 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         }
     }
 
-    private sealed class ConvertedGuidContext(DbContextOptions<ConvertedGuidContext> options)
-        : GuidMigrationContext(options)
+    private sealed class ConvertedGuidContext
+        : GuidMigrationContext
     {
+        public ConvertedGuidContext(
+            DbContextOptions<ConvertedGuidContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override bool UseNativeChar36 => false;
     }
 
-    private sealed class NativeChar36GuidContext(DbContextOptions<NativeChar36GuidContext> options)
-        : GuidMigrationContext(options)
+    private sealed class NativeChar36GuidContext
+        : GuidMigrationContext
     {
+        public NativeChar36GuidContext(
+            DbContextOptions<NativeChar36GuidContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override bool UseNativeChar36 => true;
     }

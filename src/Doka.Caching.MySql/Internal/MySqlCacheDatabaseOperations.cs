@@ -55,14 +55,19 @@ internal sealed class MySqlCacheDatabaseOperations
     {
         ValidateKey(key);
 
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = CreateKeyCommand(connection, _sql.Get, key);
-        await using var reader = await command
+        await using var connectionDisposal = connection.ConfigureAwait(false);
+
+        var command = CreateKeyCommand(connection, _sql.Get, key);
+        await using var commandDisposal = command.ConfigureAwait(false);
+        var reader = await command
             .ExecuteReaderAsync(CommandBehavior.SequentialAccess | CommandBehavior.SingleRow, cancellationToken)
             .ConfigureAwait(false);
+
+        await using var readerDisposal = reader.ConfigureAwait(false);
 
         if (!await reader
             .ReadAsync(cancellationToken)
@@ -72,7 +77,10 @@ internal sealed class MySqlCacheDatabaseOperations
         }
 
         var revision = reader.GetInt64(0);
-        var hasSlidingExpiration = !reader.IsDBNull(1);
+        var hasSlidingExpiration = !await reader
+            .IsDBNullAsync(1, cancellationToken)
+            .ConfigureAwait(false);
+
         var value = await reader
             .GetFieldValueAsync<byte[]>(2, cancellationToken)
             .ConfigureAwait(false);
@@ -133,14 +141,19 @@ internal sealed class MySqlCacheDatabaseOperations
         ValidateKey(key);
         ArgumentNullException.ThrowIfNull(destination);
 
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = CreateKeyCommand(connection, _sql.Get, key);
-        await using var reader = await command
+        await using var connectionDisposal = connection.ConfigureAwait(false);
+
+        var command = CreateKeyCommand(connection, _sql.Get, key);
+        await using var commandDisposal = command.ConfigureAwait(false);
+        var reader = await command
             .ExecuteReaderAsync(CommandBehavior.SequentialAccess | CommandBehavior.SingleRow, cancellationToken)
             .ConfigureAwait(false);
+
+        await using var readerDisposal = reader.ConfigureAwait(false);
 
         if (!await reader
             .ReadAsync(cancellationToken)
@@ -150,8 +163,12 @@ internal sealed class MySqlCacheDatabaseOperations
         }
 
         var revision = reader.GetInt64(0);
-        var hasSlidingExpiration = !reader.IsDBNull(1);
-        await using (var stream = reader.GetStream(2))
+        var hasSlidingExpiration = !await reader
+            .IsDBNullAsync(1, cancellationToken)
+            .ConfigureAwait(false);
+
+        var stream = reader.GetStream(2);
+        await using (stream.ConfigureAwait(false))
         {
             await CopyToAsync(stream, reader.GetBytes(2, 0, null, 0, 0), destination, cancellationToken)
                 .ConfigureAwait(false);
@@ -192,11 +209,14 @@ internal sealed class MySqlCacheDatabaseOperations
     {
         ValidateKey(key);
 
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = CreateSetCommand(connection, key, value, expiration);
+        await using var connectionDisposal = connection.ConfigureAwait(false);
+
+        var command = CreateSetCommand(connection, key, value, expiration);
+        await using var commandDisposal = command.ConfigureAwait(false);
         await command
             .ExecuteNonQueryAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -219,9 +239,11 @@ internal sealed class MySqlCacheDatabaseOperations
     {
         ValidateKey(key);
 
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        await using var connectionDisposal = connection.ConfigureAwait(false);
 
         await RefreshCoreAsync(connection, key, revision: null, cancellationToken)
             .ConfigureAwait(false);
@@ -245,11 +267,14 @@ internal sealed class MySqlCacheDatabaseOperations
     {
         ValidateKey(key);
 
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = CreateKeyCommand(connection, _sql.Remove, key);
+        await using var connectionDisposal = connection.ConfigureAwait(false);
+
+        var command = CreateKeyCommand(connection, _sql.Remove, key);
+        await using var commandDisposal = command.ConfigureAwait(false);
         await command
             .ExecuteNonQueryAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -287,19 +312,24 @@ internal sealed class MySqlCacheDatabaseOperations
         CancellationToken cancellationToken
     )
     {
-        await using var connection = await _dataSource
+        var connection = await _dataSource
             .OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = new MySqlCommand(_sql.SelectExpired, connection);
+        await using var connectionDisposal = connection.ConfigureAwait(false);
+
+        var command = new MySqlCommand(_sql.SelectExpired, connection);
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.Parameters.Add("@batchSize", MySqlDbType.Int32)
             .Value = CleanupBatchSize;
 
         List<byte[]> candidates = [];
 
-        await using (var reader = await command
+        var reader = await command
             .ExecuteReaderAsync(CommandBehavior.SequentialAccess, cancellationToken)
-            .ConfigureAwait(false))
+            .ConfigureAwait(false);
+
+        await using (reader.ConfigureAwait(false))
         {
             while (await reader
                 .ReadAsync(cancellationToken)
@@ -469,11 +499,14 @@ internal sealed class MySqlCacheDatabaseOperations
         CancellationToken cancellationToken
     )
     {
-        await using var transaction = await connection
+        var transaction = await connection
             .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = CreateRefreshCommand(connection, transaction, key, revision);
+        await using var transactionDisposal = transaction.ConfigureAwait(false);
+
+        var command = CreateRefreshCommand(connection, transaction, key, revision);
+        await using var commandDisposal = command.ConfigureAwait(false);
         if (await command
             .ExecuteScalarAsync(cancellationToken)
             .ConfigureAwait(false) is not null)

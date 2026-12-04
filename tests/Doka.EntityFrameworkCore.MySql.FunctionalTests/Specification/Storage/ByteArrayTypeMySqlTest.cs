@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore.Types;
+
+namespace Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Storage;
+
+[Trait("Category", "Spec")]
+[Collection(FunctionalDatabaseTestGroup.Name)]
+public sealed class ByteArrayTypeMySqlTest : RelationalTypeTestBase<byte[], ByteArrayTypeMySqlFixture>
+{
+    public ByteArrayTypeMySqlTest(
+        ByteArrayTypeMySqlFixture fixture,
+        ITestOutputHelper testOutputHelper
+    ) : base(fixture, testOutputHelper) { }
+}

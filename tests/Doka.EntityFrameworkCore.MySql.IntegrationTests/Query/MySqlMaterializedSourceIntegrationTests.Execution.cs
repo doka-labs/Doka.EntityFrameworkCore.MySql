@@ -5,7 +5,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the changed parameters contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertChangedParametersAsync(
+    private static async Task VerifyChangedParametersAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -38,7 +38,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the repeated enumeration contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertRepeatedEnumerationAsync(
+    private static async Task VerifyRepeatedEnumerationAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -68,7 +68,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the compiled query contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCompiledQueryAsync(
+    private static async Task VerifyCompiledQueryAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -98,7 +98,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var result = new List<int>();
+        List<int> result = [];
 
         await foreach (var value in source.WithCancellation(cancellationToken))
         {
@@ -111,7 +111,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the entity tracking contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertEntityTrackingAsync(
+    private static async Task VerifyEntityTrackingAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -156,7 +156,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the collection results contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCollectionResultsAsync(
+    private static async Task VerifyCollectionResultsAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -193,7 +193,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the cancellation contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCancellationAsync(
+    private static async Task VerifyCancellationAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -219,7 +219,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the construction contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertConstructionAsync(
+    private static async Task VerifyConstructionAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -248,7 +248,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the client projection rejected contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertClientProjectionRejectedAsync(
+    private static async Task VerifyClientProjectionRejectedAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -276,7 +276,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the collection source rejected contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCollectionSourceRejectedAsync(
+    private static async Task VerifyCollectionSourceRejectedAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -307,7 +307,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the foreign context rejected contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertForeignContextRejectedAsync(
+    private static async Task VerifyForeignContextRejectedAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

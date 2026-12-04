@@ -30,7 +30,8 @@ public sealed class MySqlMigrationCommandFactoryTests
         Assert.Contains("migration-secret-canary", command.CommandText, StringComparison.Ordinal);
         Assert.DoesNotContain("migration-secret-canary", command.LogCommandText, StringComparison.Ordinal);
         Assert.NotEqual(command.CommandText, command.LogCommandText);
-        Assert.Equal("SELECT 1;",
+        Assert.Equal(
+            "SELECT 1;",
             Assert
                 .Single(generated)
                 .CommandText
@@ -65,11 +66,13 @@ public sealed class MySqlMigrationCommandFactoryTests
         // Assert
         Assert.IsType<MySqlRelationalCommandBuilderFactory>(factory);
         Assert.Same(factory, context.GetService<IRelationalCommandBuilderFactory>());
-        Assert.NotSame(factory,
+        Assert.NotSame(
+            factory,
             ReadMigrationDependencies(generator)
                 .CommandBuilderFactory);
 
-        Assert.Equal(MySqlLockingReadMode.NoWait,
+        Assert.Equal(
+            MySqlLockingReadMode.NoWait,
             Assert.IsType<MySqlRelationalCommand>(rented)
                 .LockingReadMode);
 
@@ -86,12 +89,13 @@ public sealed class MySqlMigrationCommandFactoryTests
         // Arrange
         var descriptors = new ServiceCollection().AddEntityFrameworkDokaMySql();
         RecordingFactory? custom = null;
-        descriptors.Replace(ServiceDescriptor.Singleton<IRelationalCommandBuilderFactory>(provider =>
-        {
-            custom = new RecordingFactory(provider.GetRequiredService<RelationalCommandBuilderDependencies>());
+        descriptors.Replace(
+            ServiceDescriptor.Singleton<IRelationalCommandBuilderFactory>(provider =>
+            {
+                custom = new RecordingFactory(provider.GetRequiredService<RelationalCommandBuilderDependencies>());
 
-            return custom;
-        }));
+                return custom;
+            }));
 
         using var services = descriptors.BuildServiceProvider();
         using var context = CreateContext(services);
@@ -102,18 +106,21 @@ public sealed class MySqlMigrationCommandFactoryTests
 
         // Assert
         Assert.NotNull(custom);
-        Assert.Same(custom,
+        Assert.Same(
+            custom,
             ReadMigrationDependencies(generator)
                 .CommandBuilderFactory);
 
         Assert.Same(custom, context.GetService<IRelationalCommandBuilderFactory>());
-        Assert.Equal("SELECT 42;",
+        Assert.Equal(
+            "SELECT 42;",
             Assert
                 .Single(custom.Commands)
                 .CommandText
                 .Trim());
 
-        Assert.Equal("SELECT 42;",
+        Assert.Equal(
+            "SELECT 42;",
             Assert
                 .Single(generated)
                 .CommandText
@@ -122,11 +129,13 @@ public sealed class MySqlMigrationCommandFactoryTests
 
     private static MigrationContext CreateContext(
         IServiceProvider services
-    ) => new(new DbContextOptionsBuilder<MigrationContext>()
-        .UseInternalServiceProvider(services)
-        .UseMySql("Server=localhost;Database=migration_factory_unit;User ID=unused;Password=unused;",
-            MySqlServerVersion.MySql(new Version(8, 4, 0)))
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder<MigrationContext>()
+            .UseInternalServiceProvider(services)
+            .UseMySql(
+                "Server=localhost;Database=migration_factory_unit;User ID=unused;Password=unused;",
+                MySqlServerVersion.MySql(new Version(8, 4, 0)))
+            .Options);
 
     private static MigrationsSqlGeneratorDependencies ReadMigrationDependencies(
         IMigrationsSqlGenerator generator
@@ -134,7 +143,8 @@ public sealed class MySqlMigrationCommandFactoryTests
     {
         // WHY: EF11 exposes this record through a protected property. Inspect that
         // declared seam to verify the migration factory without reading private SQL buffers.
-        var property = typeof(MigrationsSqlGenerator).GetProperty("Dependencies",
+        var property = typeof(MigrationsSqlGenerator).GetProperty(
+            "Dependencies",
             BindingFlags.Instance | BindingFlags.NonPublic);
 
         Assert.NotNull(property);

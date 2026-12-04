@@ -25,13 +25,15 @@ public sealed class MySqlRuntimeColumnTextFacetsTests
             .FindEntityType(typeof(FacetRow))!.FindProperty(name)!;
 
         // Assert
-        Assert.Equal(expected,
+        Assert.Equal(
+            expected,
             runtime.FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation)
                 ?.Value);
 
         Assert.Null(runtime.FindAnnotation(RelationalAnnotationNames.Collation));
         Assert.Null(design.FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation));
-        Assert.Equal(expected.Length == 0
+        Assert.Equal(
+            expected.Length == 0
                 ? null
                 : expected,
             design.FindAnnotation(RelationalAnnotationNames.Collation)
@@ -101,11 +103,13 @@ public sealed class MySqlRuntimeColumnTextFacetsTests
 
         // Assert
         Assert.True(compatible);
-        Assert.Null(MySqlTextDefaults.GetModelFacets(context.Model)
-            .Collation);
+        Assert.Null(
+            MySqlTextDefaults.GetModelFacets(context.Model)
+                .Collation);
 
-        Assert.Null(MySqlTextDefaults.GetModelFacets(context.Model)
-            .CharSet);
+        Assert.Null(
+            MySqlTextDefaults.GetModelFacets(context.Model)
+                .CharSet);
     }
 
     private static FacetContext CreateContext(
@@ -113,7 +117,8 @@ public sealed class MySqlRuntimeColumnTextFacetsTests
     )
     {
         var options = new DbContextOptionsBuilder<FacetContext>()
-            .UseMySql("Server=localhost;Database=unused;User ID=unused;",
+            .UseMySql(
+                "Server=localhost;Database=unused;User ID=unused;",
                 MySqlServerVersion.MariaDb(new Version(12, 3, 3)))
             .EnableServiceProviderCaching(false)
             .Options;

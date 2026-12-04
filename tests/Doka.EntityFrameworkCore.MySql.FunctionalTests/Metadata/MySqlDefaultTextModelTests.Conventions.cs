@@ -9,7 +9,8 @@ public sealed partial class MySqlDefaultTextModelTests
     {
         // Arrange
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<RestoredCharsetContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")
@@ -35,7 +36,8 @@ public sealed partial class MySqlDefaultTextModelTests
     {
         // Arrange
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<RestoredCollationContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")
@@ -62,7 +64,8 @@ public sealed partial class MySqlDefaultTextModelTests
     {
         // Arrange
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<LateCharsetContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")
@@ -90,7 +93,8 @@ public sealed partial class MySqlDefaultTextModelTests
     {
         // Arrange
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<LateCollationContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")
@@ -118,7 +122,8 @@ public sealed partial class MySqlDefaultTextModelTests
     {
         // Arrange
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<LateConflictingPairContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")

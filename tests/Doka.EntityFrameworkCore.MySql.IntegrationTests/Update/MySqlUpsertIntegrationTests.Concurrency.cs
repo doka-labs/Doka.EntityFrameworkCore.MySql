@@ -31,13 +31,15 @@ public sealed partial class MySqlUpsertIntegrationTests
         Exception? canceled = null;
 
         // Act
-        var pending = waiting.ExecuteUpsertAsync(NewRow(1, "must-not-persist"),
+        var pending = waiting.ExecuteUpsertAsync(
+            NewRow(1, "must-not-persist"),
             new[] { nameof(UpsertRow.Name) },
             cancellation.Token);
 
         try
         {
-            await MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+            await MySqlNativeLockWaitObserver.ObserveAsync(
+                store.Version.IsMariaDb,
                 store.Observer,
                 worker,
                 pending,
@@ -65,7 +67,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .SingleAsync(safety.Token);
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsAssignableFrom<OperationCanceledException>(canceled)
                 .CancellationToken);
 
@@ -136,7 +139,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         finally
         {
             release.TrySetResult(true);
-            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(safety,
+            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                safety,
                 () => Task.CompletedTask,
                 combined,
                 primary,

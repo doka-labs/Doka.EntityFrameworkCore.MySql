@@ -32,7 +32,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
 
         // Act
-        var result = await ReadDirectJoinAsync(context,
+        var result = await ReadDirectJoinAsync(
+            context,
             shape,
             shared
                 ? "share"
@@ -83,7 +84,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var query = context
             .Set<LockRow>()
             .Where(row => row.Id == 1)
-            .GroupJoin(context.Set<LockParent>(),
+            .GroupJoin(
+                context.Set<LockParent>(),
                 row => new
                 {
                     Id = row.ParentId,
@@ -99,7 +101,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     Row = row,
                     Parents = parents,
                 })
-            .SelectMany(pair => pair.Parents.DefaultIfEmpty(),
+            .SelectMany(
+                pair => pair.Parents.DefaultIfEmpty(),
                 (pair, parent) => new JoinedLockResult
                 {
                     Id = pair.Row.Id,
@@ -116,7 +119,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
         // Assert
         Assert.Equal("1:0", expected);
-        Assert.Equal(expected,
+        Assert.Equal(
+            expected,
             actual.Id.ToString(CultureInfo.InvariantCulture)
             + ":"
             + actual.ParentId.ToString(CultureInfo.InvariantCulture));
@@ -175,7 +179,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         Assert.Equal("first", actual.ParentName);
         Assert.Equal(nativeParentScope, providerParentScope);
         AssertNativeConflict(store, outerScope);
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert
                 .Single(commands.Statements)
                 .Split("FOR UPDATE")
@@ -259,7 +264,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
         var query = shape switch
         {
-            "join" => rows.Join(context.Set<LockParent>(),
+            "join" => rows.Join(
+                context.Set<LockParent>(),
                 row => row.ParentId,
                 parent => parent.Id,
                 (row, parent) => new JoinedLockResult
@@ -268,7 +274,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     ParentId = parent.Id,
                 }),
             "left" => rows
-                .GroupJoin(context.Set<LockParent>(),
+                .GroupJoin(
+                    context.Set<LockParent>(),
                     row => row.ParentId,
                     parent => parent.Id,
                     (row, parents) => new
@@ -276,7 +283,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                         Row = row,
                         Parents = parents,
                     })
-                .SelectMany(pair => pair.Parents.DefaultIfEmpty(),
+                .SelectMany(
+                    pair => pair.Parents.DefaultIfEmpty(),
                     (pair, parent) => new JoinedLockResult
                     {
                         Id = pair.Row.Id,
@@ -284,7 +292,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                             ? 0
                             : parent.Id,
                     }),
-            "straight" => rows.StraightJoin(context.Set<LockParent>(),
+            "straight" => rows.StraightJoin(
+                context.Set<LockParent>(),
                 row => row.ParentId,
                 parent => parent.Id,
                 (row, parent) => new JoinedLockResult

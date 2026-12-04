@@ -15,21 +15,22 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task MySql84_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+        => VerifyCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
 
     /// <summary>
     /// Verifies the default query shape and split include on MySQL 9.7.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task MySql97_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+        => VerifyCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
 
     /// <summary>
     /// Verifies the default query shape and split include on MariaDB 10.11.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task MariaDb1011_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MariaDb1011,
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
+            IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None);
 
     /// <summary>
@@ -37,7 +38,8 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task MariaDb114_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MariaDb114,
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
+            IntegrationDatabaseTarget.MariaDb114,
             CancellationToken.None);
 
     /// <summary>
@@ -45,7 +47,8 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task MariaDb118_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MariaDb118,
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
+            IntegrationDatabaseTarget.MariaDb118,
             CancellationToken.None);
 
     /// <summary>
@@ -53,7 +56,8 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task MariaDb123_preserves_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(IntegrationDatabaseTarget.MariaDb123,
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
+            IntegrationDatabaseTarget.MariaDb123,
             CancellationToken.None);
 
     /// <summary>
@@ -61,7 +65,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task MySql84_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MySql84,
             CancellationToken.None,
             useJsonParameter: true);
@@ -71,7 +75,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task MySql97_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MySql97,
             CancellationToken.None,
             useJsonParameter: true);
@@ -81,7 +85,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task MariaDb1011_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None,
             useJsonParameter: true);
@@ -91,7 +95,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task MariaDb114_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MariaDb114,
             CancellationToken.None,
             useJsonParameter: true);
@@ -101,7 +105,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task MariaDb118_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MariaDb118,
             CancellationToken.None,
             useJsonParameter: true);
@@ -111,7 +115,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task MariaDb123_preserves_json_collection_membership_with_split_include()
-        => AssertCollectionMembershipWithSplitIncludeAsync(
+        => VerifyCollectionMembershipWithSplitIncludeAsync(
             IntegrationDatabaseTarget.MariaDb123,
             CancellationToken.None,
             useJsonParameter: true);
@@ -120,7 +124,7 @@ public sealed class MySqlCollectionDefaultIntegrationTests
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
     /// <param name="useJsonParameter">Whether to opt into JSON collection-parameter translation.</param>
-    private static async Task AssertCollectionMembershipWithSplitIncludeAsync(
+    private static async Task VerifyCollectionMembershipWithSplitIncludeAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken,
         bool useJsonParameter = false
@@ -245,10 +249,12 @@ public sealed class MySqlCollectionDefaultIntegrationTests
             cancellationToken);
     }
 
-    private sealed class CollectionDefaultContext(
-        DbContextOptions<CollectionDefaultContext> options
-    ) : DbContext(options)
+    private sealed class CollectionDefaultContext : DbContext
     {
+        public CollectionDefaultContext(
+            DbContextOptions<CollectionDefaultContext> options
+        ) : base(options) { }
+
         public DbSet<CollectionApproval> Approvals => Set<CollectionApproval>();
 
         protected override void OnModelCreating(

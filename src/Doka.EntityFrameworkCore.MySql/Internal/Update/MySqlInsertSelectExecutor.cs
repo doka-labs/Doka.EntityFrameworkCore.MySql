@@ -4,6 +4,9 @@ namespace Doka.EntityFrameworkCore.MySql;
 internal static class MySqlInsertSelectExecutor
 {
     /// <summary>Uses current query parameters, normal command diagnostics and the existing connection command pool.</summary>
+
+    // WHY: One asynchronous coordinator owns the rented command and the failure boundary; a split at any
+    // awaiting step would add a state machine allocation to each INSERT SELECT.
 #pragma warning disable EF1001 // The adapter consumes EF's existing cache rather than copying its private resolver builder.
     public static async Task<int> ExecuteAsync(
         RelationalQueryContext queryContext,

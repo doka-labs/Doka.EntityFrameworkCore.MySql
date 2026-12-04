@@ -37,13 +37,14 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
         await using var context = new ElementConverterContext(CreateSpecialOptions<ElementConverterContext>(database));
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new ElementConverterRow
-        {
-            Id = 1,
-            NumericStrings = ["1", "2"],
-            NumericFlags = [true],
-            TextFlags = [true],
-        });
+        context.Add(
+            new ElementConverterRow
+            {
+                Id = 1,
+                NumericStrings = ["1", "2"],
+                NumericFlags = [true],
+                TextFlags = [true],
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
         var rows = context.Set<ElementConverterRow>();
@@ -83,12 +84,14 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(CancellationToken.None);
 
-        var nativeKind = await ReadScalarAsync(database.Connection,
+        var nativeKind = await ReadScalarAsync(
+            database.Connection,
             $"SELECT JSON_TYPE(JSON_EXTRACT(`{column}`, '$[0]')) FROM `{ElementConverterTable}` WHERE `Id` = 1;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matches != negated
+        Assert.Equal(
+            matches != negated
                 ? 1
                 : 0,
             ids.Length);
@@ -97,7 +100,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         Assert.Equal(["1", "2"], stored.NumericStrings);
         Assert.Equal([true], stored.NumericFlags);
         Assert.Equal([true], stored.TextFlags);
-        Assert.Equal(representation == "bool-string"
+        Assert.Equal(
+            representation == "bool-string"
                 ? "STRING"
                 : "INTEGER",
             nativeKind);
@@ -126,7 +130,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             entity
                 .PrimitiveCollection(row => row.NumericStrings)
                 .ElementType(element => element.HasConversion(
-                    new ValueConverter<string, int>(value => int.Parse(value, CultureInfo.InvariantCulture),
+                    new ValueConverter<string, int>(
+                        value => int.Parse(value, CultureInfo.InvariantCulture),
                         value => value.ToString(CultureInfo.InvariantCulture))));
 
             entity

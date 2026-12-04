@@ -57,8 +57,9 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Same(disposalFailure, exception);
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(1, scope.Database.CommandDisposeCount);
         Assert.Equal(0, scope.Database.CommitCount);

@@ -177,15 +177,39 @@ public partial class SpecificationContractTests
     [Fact]
     public void Specification_facade_requires_every_upstream_test_signature()
     {
-        Assert.True(SpecificationInventory.Implements(typeof(CompleteFacade), typeof(FacadeContract)));
-        Assert.True(SpecificationInventory.Implements(typeof(CompleteFacade), typeof(FacadeRootContract)));
-        Assert.False(SpecificationInventory.Implements(typeof(IncompleteFacade), typeof(FacadeContract)));
-        Assert.False(SpecificationInventory.Implements(typeof(IncompleteFacade), typeof(FacadeRootContract)));
+        // Act
+        var completeImplementsContract = SpecificationInventory.Implements(
+            typeof(CompleteFacade),
+            typeof(FacadeContract));
+
+        var completeImplementsRoot = SpecificationInventory.Implements(
+            typeof(CompleteFacade),
+            typeof(FacadeRootContract));
+
+        var incompleteImplementsContract = SpecificationInventory.Implements(
+            typeof(IncompleteFacade),
+            typeof(FacadeContract));
+
+        var incompleteImplementsRoot = SpecificationInventory.Implements(
+            typeof(IncompleteFacade),
+            typeof(FacadeRootContract));
+
+        // Assert
+        Assert.True(completeImplementsContract);
+        Assert.True(completeImplementsRoot);
+        Assert.False(incompleteImplementsContract);
+        Assert.False(incompleteImplementsRoot);
     }
 
     [Fact]
     public void Specification_facade_rejects_an_unrelated_contract_declaration()
-        => Assert.False(SpecificationInventory.Implements(typeof(UnrelatedFacade), typeof(FacadeContract)));
+    {
+        // Act
+        var implementsContract = SpecificationInventory.Implements(typeof(UnrelatedFacade), typeof(FacadeContract));
+
+        // Assert
+        Assert.False(implementsContract);
+    }
 
     [Fact]
     public void Publication_gate_rejects_nonzero_provider_debt()
@@ -367,15 +391,18 @@ public partial class SpecificationContractTests
     [Fact]
     public void Discovery_accepts_only_the_external_runtime_migration_adapter()
     {
+        // Arrange
         const string runtimeMigrationTestId =
             "Microsoft.EntityFrameworkCore.RuntimeMigrationMySqlTest.Can_compile_migration";
 
         const string unrelatedEfCoreTestId =
             "Microsoft.EntityFrameworkCore.MigrationsTestBase.Can_compile_migration";
 
+        // Act
         var discovered = DiscoveryContract.ParseListOutput(
             $"{PassedTestId}\n{runtimeMigrationTestId}\n{unrelatedEfCoreTestId}\n");
 
+        // Assert
         Assert.Equal([PassedTestId, runtimeMigrationTestId], discovered);
     }
 
@@ -398,7 +425,7 @@ public partial class SpecificationContractTests
 
         // Assert
         Assert.DoesNotContain(unicodeValue, serialized, StringComparison.Ordinal);
-        Assert.All(serialized, character => Assert.InRange(character, '\0', '\u007f'));
+        Assert.All(serialized, character => Assert.InRange(character, '\0', (char)0x007F));
         Assert.Equal(unicodeValue, roundTripped);
     }
 
@@ -617,7 +644,7 @@ public partial class SpecificationContractTests
         IReadOnlyDictionary<string, IReadOnlyList<string>>? actualMappings = null
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         SpecificationContractValidator.ValidateBaseline(
             Inventory(),
             baseline,

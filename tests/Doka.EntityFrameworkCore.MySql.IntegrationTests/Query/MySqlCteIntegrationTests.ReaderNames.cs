@@ -74,7 +74,8 @@ public sealed partial class MySqlCteIntegrationTests
             : reader.GetOrdinal(name);
 
         // Assert
-        Assert.Equal(indexer
+        Assert.Equal(
+            indexer
                 ? 7
                 : 0,
             Convert.ToInt32(actual, CultureInfo.InvariantCulture));

@@ -4,12 +4,12 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 public sealed partial class MySqlSqlModeContractTests
 {
     /// <summary>Verifies cancellation and session restoration using native metadata observation.</summary>
-    private static Task AssertCanceledMigrationRestoresSessionAsync(
+    private static Task VerifyCanceledMigrationRestoresSessionAsync(
         string connectionString,
         MySqlConnection connection,
         DbContext context,
         CancellationToken cancellationToken
-    ) => AssertCanceledMigrationRestoresSessionAsync(
+    ) => VerifyCanceledMigrationRestoresSessionAsync(
         connectionString,
         connection,
         context,
@@ -22,7 +22,7 @@ public sealed partial class MySqlSqlModeContractTests
     /// <param name="context">The provider context bound to the caller session.</param>
     /// <param name="observeLock">The observation boundary used to reproduce independent observer failures.</param>
     /// <param name="cancellationToken">The token observed while arranging and exercising the probe.</param>
-    private static async Task AssertCanceledMigrationRestoresSessionAsync(
+    private static async Task VerifyCanceledMigrationRestoresSessionAsync(
         string connectionString,
         MySqlConnection connection,
         DbContext context,

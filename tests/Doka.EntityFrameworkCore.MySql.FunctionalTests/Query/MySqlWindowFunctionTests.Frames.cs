@@ -9,31 +9,38 @@ public sealed partial class MySqlWindowFunctionTests
         {
             foreach (var mariaDb in new[] { false, true })
             {
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "running",
                     "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "sliding",
                     "ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "peers",
                     "RANGE BETWEEN CURRENT ROW AND CURRENT ROW");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "numeric",
                     "RANGE BETWEEN 0.75 PRECEDING AND CURRENT ROW");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "empty-first",
                     "ROWS BETWEEN 2 PRECEDING AND 1 PRECEDING");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "last",
                     "ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING");
 
-                yield return new TheoryDataRow<bool, string, string>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string>(
+                    mariaDb,
                     "nth",
                     "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW");
             }
@@ -62,7 +69,8 @@ public sealed partial class MySqlWindowFunctionTests
         // Assert
         Assert.Contains(expected, sql, StringComparison.Ordinal);
         Assert.DoesNotContain("1.0 PRECEDING", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -147,7 +155,8 @@ public sealed partial class MySqlWindowFunctionTests
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
         Assert.Contains("literal window-frame offsets", exception.Message, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

@@ -25,7 +25,8 @@ internal sealed class MySqlQueryCompiler : QueryCompiler
         ICurrentDbContext currentContext,
         IEvaluatableExpressionFilter evaluatableExpressionFilter,
         IModel model
-    ) : base(queryContextFactory,
+    ) : base(
+        queryContextFactory,
         compiledQueryCache,
         compiledQueryCacheKeyGenerator,
         database,
@@ -59,7 +60,8 @@ internal sealed class MySqlQueryCompiler : QueryCompiler
         // a query root in a DbSet slot. The receipt is invocation-local and discarded
         // before caching; owner identity cannot be inferred from a shared IModel.
         var receiptExpression = Expression.Call(s_readTarget, call.Arguments[1]);
-        var extracted = base.ExtractParameters(receiptExpression,
+        var extracted = base.ExtractParameters(
+            receiptExpression,
             parameters,
             logger,
             compiledQuery: true);
@@ -77,7 +79,8 @@ internal sealed class MySqlQueryCompiler : QueryCompiler
 
         // WHY: Visiting both roots in one normal extraction preserves EF's provider
         // identity check and detaches providers before its existing cache sees them.
-        return base.ExtractParameters(lowered,
+        return base.ExtractParameters(
+            lowered,
             parameters,
             logger,
             compiledQuery: true);
@@ -95,7 +98,8 @@ internal sealed class MySqlQueryCompiler : QueryCompiler
             throw new InvalidOperationException("A compiled INSERT SELECT requires an EF target set.");
         }
 
-        return new TargetReceipt(root.EntityType,
+        return new TargetReceipt(
+            root.EntityType,
             provider,
             infrastructure.Instance.GetRequiredService<ICurrentDbContext>()
                 .Context);

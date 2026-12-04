@@ -148,7 +148,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // Assert
         Assert.Equal([60m, 60m, 60m, 5m, 15m, 0m], rows.Select(row => row.Range));
         Assert.Equal([30m, 60m, 50m, 20m, 20m, 0m], rows.Select(row => row.Rows));
-        Assert.Equal(mariaDb
+        Assert.Equal(
+            mariaDb
                 ? [60m, 60m, 60m, 5m, 15m, 0m]
                 : [30m, 30m, 30m, 5m, 15m, 0m],
             rows.Select(row => row.IntegerKeyFractionalRange));
@@ -199,7 +200,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         else
         {
             var group = Assert.Single(rows);
-            Assert.Equal((6, 6L, 80m, 16m, 5m, 30m),
+            Assert.Equal(
+                (6, 6L, 80m, 16m, 5m, 30m),
                 (group.Count, group.LongCount, group.Sum, group.Average, group.Minimum, group.Maximum));
 
             Assert.Equal([1, 2, 3, 4, 5, 6], group.Members);
@@ -245,17 +247,20 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         var rows = await query.ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(ignoreFilters
+        Assert.Equal(
+            ignoreFilters
                 ? [1, 2, 3, 4, 5, 6]
                 : [1, 3, 6],
             rows.Select(row => row.Id));
 
-        Assert.Equal<string>(ignoreFilters
+        Assert.Equal<string>(
+            ignoreFilters
                 ? ["first", "first", "first", "second", "second", "third"]
                 : ["first", "first", "third"],
             rows.Select(row => row.Target));
 
-        Assert.Equal(ignoreFilters
+        Assert.Equal(
+            ignoreFilters
                 ? [1, 2, 3, 1, 2, 1]
                 : [1, 2, 1],
             rows.Select(row => row.Position));
@@ -346,7 +351,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .ToArray();
 
         Assert.Equal([2, 2, 2], ordered.Select(row => row.Count));
-        Assert.Equal([1, 2, 3, 4, 5, 6],
+        Assert.Equal(
+            [1, 2, 3, 4, 5, 6],
             ordered
                 .SelectMany(row => row.Members)
                 .Select(row => row.Id));
@@ -355,12 +361,14 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Null(ordered[1].Key);
 
         // WHY: SQL may choose either equivalent spelling as the representative group key.
-        Assert.Equal("ALPHA",
+        Assert.Equal(
+            "ALPHA",
             ordered[0].Key!
                 .TrimEnd()
                 .ToUpperInvariant());
 
-        Assert.Equal("BETA",
+        Assert.Equal(
+            "BETA",
             ordered[2].Key!
                 .TrimEnd()
                 .ToUpperInvariant());
@@ -403,7 +411,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         // Assert
         Assert.Equal([2, 3], rows.Select(row => row.Id));
-        Assert.Equal(before
+        Assert.Equal(
+            before
                 ? new long[] { 1, 2 }
                 : [2L, 3L],
             rows.Select(row => row.Position));
@@ -484,7 +493,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         // Assert
         Assert.IsType<OverflowException>(error);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

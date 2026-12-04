@@ -14,187 +14,82 @@ public sealed class MySqlTransactionOperabilityTests
     /// <summary>Reports ambient-transaction rollback independently per selected engine.</summary>
     public static TheoryData<string> RollbackTargets => CreateRollbackTargets();
 
-    /// <summary>
-    /// Verifies every reusable transaction-operability contract against MySQL 9.7.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task MySql97_satisfies_the_transaction_operability_contract()
-        => AssertTransactionOperabilityContractAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
-
-    /// <summary>
-    /// Verifies every reusable transaction-operability contract against MariaDB 10.11.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task MariaDb1011_satisfies_the_transaction_operability_contract()
-        => AssertTransactionOperabilityContractAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
-
-    /// <summary>
-    /// Verifies every reusable transaction-operability contract against MariaDB 12.3.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task MariaDb123_satisfies_the_transaction_operability_contract()
-        => AssertTransactionOperabilityContractAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
 
     /// <summary>
     /// Verifies that rolling back to a savepoint preserves the pre-savepoint state.
     /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Savepoints_preserve_the_pre_savepoint_state()
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Savepoints_preserve_the_pre_savepoint_state(
+        string targetName
+    )
     {
-        await AssertSavepointsPreserveStateAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
+
+        return VerifySavepointsPreserveStateAsync(
+            target,
+            IntegrationTestEnvironment.GetServerVersion(target),
+            CancellationToken.None);
     }
 
     /// <summary>
-    /// Verifies that MariaDB 11.4 savepoints preserve the pre-savepoint state.
+    /// Verifies that retry-enabled execution strategies reject user-managed transactions outside the explicit
+    /// retry boundary.
     /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_savepoints_preserve_the_pre_savepoint_state()
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Retrying_execution_strategy_rejects_user_managed_transactions_outside_the_retry_boundary(
+        string targetName
+    )
     {
-        await AssertSavepointsPreserveStateAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
 
-    /// <summary>
-    /// Verifies that MariaDB 11.8 savepoints preserve the pre-savepoint state.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_savepoints_preserve_the_pre_savepoint_state()
-    {
-        await AssertSavepointsPreserveStateAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that retry-enabled execution strategies reject user-managed transactions outside the explicit retry boundary.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Retrying_execution_strategy_rejects_user_managed_transactions_outside_the_retry_boundary()
-    {
-        await AssertUserManagedTransactionsAreRejectedAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that MariaDB 11.4 rejects user-managed transactions outside the
-    /// explicit retry boundary.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task
-        MariaDb114_retrying_execution_strategy_rejects_user_managed_transactions_outside_the_retry_boundary()
-    {
-        await AssertUserManagedTransactionsAreRejectedAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that MariaDB 11.8 rejects user-managed transactions outside the explicit retry boundary.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task
-        MariaDb118_retrying_execution_strategy_rejects_user_managed_transactions_outside_the_retry_boundary()
-    {
-        await AssertUserManagedTransactionsAreRejectedAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
+        return VerifyUserManagedTransactionsAreRejectedAsync(
+            target,
+            IntegrationTestEnvironment.GetServerVersion(target),
+            CancellationToken.None);
     }
 
     /// <summary>
     /// Verifies that the documented verify-succeeded execution-strategy pattern runs successfully.
     /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Execute_in_transaction_async_supports_the_verify_succeeded_pattern()
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Execute_in_transaction_async_supports_the_verify_succeeded_pattern(
+        string targetName
+    )
     {
-        await AssertVerifySucceededPatternAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
 
-    /// <summary>
-    /// Verifies that MariaDB 11.4 supports the verify-succeeded execution-strategy pattern.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_execute_in_transaction_async_supports_the_verify_succeeded_pattern()
-    {
-        await AssertVerifySucceededPatternAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that MariaDB 11.8 supports the verify-succeeded execution-strategy pattern.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_execute_in_transaction_async_supports_the_verify_succeeded_pattern()
-    {
-        await AssertVerifySucceededPatternAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
+        return VerifySucceededPatternAsync(
+            target,
+            IntegrationTestEnvironment.GetServerVersion(target),
+            CancellationToken.None);
     }
 
     /// <summary>
     /// Verifies that the supported async ambient transaction path commits successfully when completed.
     /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Transaction_scope_async_flow_commits_when_completed()
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Transaction_scope_async_flow_commits_when_completed(
+        string targetName
+    )
     {
-        await AssertTransactionScopeAsyncFlowAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                complete: true,
-                cancellationToken: CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
 
-    /// <summary>
-    /// Verifies that MariaDB 11.4 supports the async ambient transaction path.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_transaction_scope_async_flow_commits_when_completed()
-    {
-        await AssertTransactionScopeAsyncFlowAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                complete: true,
-                cancellationToken: CancellationToken.None)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that MariaDB 11.8 supports the async ambient transaction path when completed.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_transaction_scope_async_flow_commits_when_completed()
-    {
-        await AssertTransactionScopeAsyncFlowAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                complete: true,
-                cancellationToken: CancellationToken.None)
-            .ConfigureAwait(false);
+        return VerifyTransactionScopeAsyncFlowAsync(
+            target,
+            IntegrationTestEnvironment.GetServerVersion(target),
+            complete: true,
+            cancellationToken: CancellationToken.None);
     }
 
     /// <summary>Verifies ambient transaction rollback on every selected engine.</summary>
@@ -206,7 +101,7 @@ public sealed class MySqlTransactionOperabilityTests
     {
         var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
 
-        return AssertTransactionScopeAsyncFlowAsync(
+        return VerifyTransactionScopeAsyncFlowAsync(
             target,
             IntegrationTestEnvironment.GetServerVersion(target),
             complete: false,
@@ -226,31 +121,7 @@ public sealed class MySqlTransactionOperabilityTests
         return cases;
     }
 
-    private static async Task AssertTransactionOperabilityContractAsync(
-        IntegrationDatabaseTarget target,
-        CancellationToken cancellationToken
-    )
-    {
-        var serverVersion = IntegrationTestEnvironment.GetServerVersion(target);
-
-        await AssertSavepointsPreserveStateAsync(target, serverVersion, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertUserManagedTransactionsAreRejectedAsync(target, serverVersion, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertVerifySucceededPatternAsync(target, serverVersion, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertTransactionScopeAsyncFlowAsync(
-                target,
-                serverVersion,
-                complete: true,
-                cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    private static async Task AssertSavepointsPreserveStateAsync(
+    private static async Task VerifySavepointsPreserveStateAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -346,7 +217,7 @@ public sealed class MySqlTransactionOperabilityTests
         }
     }
 
-    private static async Task AssertUserManagedTransactionsAreRejectedAsync(
+    private static async Task VerifyUserManagedTransactionsAreRejectedAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -384,7 +255,7 @@ public sealed class MySqlTransactionOperabilityTests
         Assert.Contains("does not support user-initiated transactions", exception.Message, StringComparison.Ordinal);
     }
 
-    private static async Task AssertVerifySucceededPatternAsync(
+    private static async Task VerifySucceededPatternAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken callerCancellationToken
@@ -444,7 +315,7 @@ public sealed class MySqlTransactionOperabilityTests
         }
     }
 
-    private static async Task AssertTransactionScopeAsyncFlowAsync(
+    private static async Task VerifyTransactionScopeAsyncFlowAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         bool complete,

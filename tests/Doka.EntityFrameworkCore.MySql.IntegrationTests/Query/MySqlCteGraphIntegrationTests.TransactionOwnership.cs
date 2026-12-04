@@ -17,7 +17,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         await using var context = store.CreateContext(commands, pooled: false);
         await context.Database.OpenConnectionAsync(safety.Token);
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
-        await context.Database.ExecuteSqlRawAsync("UPDATE GraphVertices SET Name='caller-owned' WHERE Id=1;",
+        await context.Database.ExecuteSqlRawAsync(
+            "UPDATE GraphVertices SET Name='caller-owned' WHERE Id=1;",
             safety.Token);
 
         commands.Writes.Clear();
@@ -53,7 +54,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.True(moved);
         Assert.Equal(1, first);
         Assert.Same(transaction, retained);
-        Assert.Equal(ConnectionState.Open,
+        Assert.Equal(
+            ConnectionState.Open,
             context.Database.GetDbConnection()
                 .State);
 

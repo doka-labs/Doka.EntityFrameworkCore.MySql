@@ -91,6 +91,7 @@ public partial class QueryEnumerationBenchmark : IDisposable
     [Benchmark]
     public object ExecuteCompletePipeline() => _operation();
 
+    // WHY: One dispatch table from scenario name to its measured operation; the arms share no logic to factor out.
     private Func<object> CreateOperation()
     {
         switch (Scenario)

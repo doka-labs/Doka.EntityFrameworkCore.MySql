@@ -6,15 +6,15 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     /// Verifies initial defaults for the integration contract.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    private static async Task AssertInitialDefaultsAsync(
-        MySqlConnection connection,
-        string tableName,
+    /// <param name="table">The migrated table the defaults are read from.</param>
+    private static async Task VerifyInitialDefaultsAsync(
+        DefaultTable table,
         CancellationToken cancellationToken
     )
     {
         // Arrange
+        var connection = table.Connection;
+        var tableName = table.Name;
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT DATE_FORMAT(`DateValue`, '%Y-%m-%d'), "
             + "TIME_FORMAT(`TimeValue`, '%H:%i:%s.%f'), HEX(`CharValue`), "
@@ -52,15 +52,15 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     /// Verifies json metadata for the integration contract.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    private static async Task AssertJsonMetadataAsync(
-        MySqlConnection connection,
-        string tableName,
+    /// <param name="table">The migrated table the defaults are read from.</param>
+    private static async Task VerifyJsonMetadataAsync(
+        DefaultTable table,
         CancellationToken cancellationToken
     )
     {
         // Arrange
+        var connection = table.Connection;
+        var tableName = table.Name;
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT COLUMN_COMMENT, EXTRA FROM information_schema.COLUMNS "
             + "WHERE TABLE_SCHEMA = DATABASE() "
@@ -88,74 +88,80 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     /// Verifies guid default metadata for the integration contract.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertGuidDefaultMetadataAsync(
-        MySqlConnection connection,
-        string tableName,
-        MySqlServerVersion serverVersion,
+    /// <param name="table">The migrated table whose GUID default is read.</param>
+    private static async Task VerifyGuidCatalogDefaultAsync(
+        DefaultTable table,
         CancellationToken cancellationToken
     )
     {
         // Arrange
-        await using var catalogCommand = connection.CreateCommand();
+        var serverVersion = table.ServerVersion;
+        await using var catalogCommand = table.Connection.CreateCommand();
         catalogCommand.CommandText = "SELECT HEX(COLUMN_DEFAULT), OCTET_LENGTH(COLUMN_DEFAULT) "
             + "FROM information_schema.COLUMNS "
             + "WHERE TABLE_SCHEMA = DATABASE() "
             + "AND TABLE_NAME = @tableName "
             + "AND COLUMN_NAME = 'GuidValue';";
 
-        catalogCommand.Parameters.AddWithValue("@tableName", tableName);
+        catalogCommand.Parameters.AddWithValue("@tableName", table.Name);
 
-        await using (var reader = await catalogCommand
+        // Act
+        await using var reader = await catalogCommand
             .ExecuteReaderAsync(cancellationToken)
-            .ConfigureAwait(false))
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.True(
+            await reader
+                .ReadAsync(cancellationToken)
+                .ConfigureAwait(false));
+
+        var catalogDefaultHex = reader.GetString(0);
+        var catalogLength = reader.GetInt64(1);
+
+        if (!serverVersion.IsMariaDb)
         {
-            Assert.True(
-                await reader
-                    .ReadAsync(cancellationToken)
-                    .ConfigureAwait(false));
+            Assert.Equal(
+                "30783031393842464532353537333730",
+                catalogDefaultHex,
+                ignoreCase: true);
 
-            var catalogDefaultHex = reader.GetString(0);
-            var catalogLength = reader.GetInt64(1);
-
-            if (!serverVersion.IsMariaDb)
-            {
-                Assert.Equal(
-                    "30783031393842464532353537333730",
-                    catalogDefaultHex,
-                    ignoreCase: true);
-
-                Assert.Equal(16L, catalogLength);
-            }
-            else if (serverVersion.Version >= new Version(11, 8))
-            {
-                var expectedCatalogText = $"x'{GuidDefaultHex.ToLowerInvariant()}'";
-                var expectedCatalogHex = Convert.ToHexString(
-                    expectedCatalogText
-                        .Select(static character => (byte)character)
-                        .ToArray());
-
-                Assert.Equal(expectedCatalogHex, catalogDefaultHex, ignoreCase: true);
-                Assert.Equal(expectedCatalogText.Length, catalogLength);
-            }
-            else
-            {
-                var completeTextHex = Convert.ToHexString(
-                    GuidDefaultHex
-                        .ToLowerInvariant()
-                        .Select(static character => (byte)character)
-                        .ToArray());
-
-                Assert.DoesNotContain(GuidDefaultHex, catalogDefaultHex, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain(completeTextHex, catalogDefaultHex, StringComparison.OrdinalIgnoreCase);
-                Assert.True(catalogLength < 35L);
-            }
+            Assert.Equal(16L, catalogLength);
         }
+        else if (serverVersion.Version >= new Version(11, 8))
+        {
+            var expectedCatalogText = $"x'{GuidDefaultHex.ToLowerInvariant()}'";
+            var expectedCatalogHex = Convert.ToHexString(
+                expectedCatalogText
+                    .Select(static character => (byte)character)
+                    .ToArray());
 
-        await using var showCreateCommand = connection.CreateCommand();
-        showCreateCommand.CommandText = $"SHOW CREATE TABLE `{tableName}`;";
+            Assert.Equal(expectedCatalogHex, catalogDefaultHex, ignoreCase: true);
+            Assert.Equal(expectedCatalogText.Length, catalogLength);
+        }
+        else
+        {
+            var completeTextHex = Convert.ToHexString(
+                GuidDefaultHex
+                    .ToLowerInvariant()
+                    .Select(static character => (byte)character)
+                    .ToArray());
+
+            Assert.DoesNotContain(GuidDefaultHex, catalogDefaultHex, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(completeTextHex, catalogDefaultHex, StringComparison.OrdinalIgnoreCase);
+            Assert.True(catalogLength < 35L);
+        }
+    }
+
+    private static async Task VerifyGuidShowCreateDefaultAsync(
+        DefaultTable table,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        var serverVersion = table.ServerVersion;
+        await using var showCreateCommand = table.Connection.CreateCommand();
+        showCreateCommand.CommandText = $"SHOW CREATE TABLE `{table.Name}`;";
 
         // Act
         await using var showCreateReader = await showCreateCommand
@@ -181,41 +187,29 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
         }
     }
 
-    /// <summary>
-    /// Verifies added defaults for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="connection">The open database connection.</param>
-    /// <param name="tableName">The table name.</param>
-    /// <param name="id">The id.</param>
-    /// <param name="expectedTime">The expected time.</param>
-    private static async Task AssertAddedDefaultsAsync(
-        MySqlConnection connection,
-        string tableName,
+    private static async Task<AddedDefaults> ReadAddedDefaultsAsync(
+        DefaultTable table,
         int id,
-        string expectedTime,
         CancellationToken cancellationToken
     )
     {
-        // Arrange
-        await using var command = connection.CreateCommand();
+        await using var command = table.Connection.CreateCommand();
         command.CommandText = "SELECT DATE_FORMAT(`AddedDate`, '%Y-%m-%d'), "
-            + $"TIME_FORMAT(`AddedTime`, '%H:%i:%s.%f') FROM `{tableName}` WHERE `Id` = @id;";
+            + $"TIME_FORMAT(`AddedTime`, '%H:%i:%s.%f') FROM `{table.Name}` WHERE `Id` = @id;";
 
         command.Parameters.AddWithValue("@id", id);
 
-        // Act
         await using var reader = await command
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        // Assert
-        Assert.True(
-            await reader
-                .ReadAsync(cancellationToken)
-                .ConfigureAwait(false));
+        if (!await reader
+            .ReadAsync(cancellationToken)
+            .ConfigureAwait(false))
+        {
+            throw new InvalidOperationException($"Row {id} does not exist in the column default table.");
+        }
 
-        Assert.Equal("2027-01-02", reader.GetString(0));
-        Assert.Equal(expectedTime, reader.GetString(1));
+        return new AddedDefaults(reader.GetString(0), reader.GetString(1));
     }
 }

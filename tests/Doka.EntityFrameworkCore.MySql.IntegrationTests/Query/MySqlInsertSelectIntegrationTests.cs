@@ -52,30 +52,35 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Value > threshold)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Code, source => source.Label + suffix)
                     .SetProperty(row => row.Value, source => source.Value),
                 safety.Token);
 
-        var rows = await ReadNativeAsync(store.Observer,
+        var rows = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,HEX(`order`) FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(empty
+        Assert.Equal(
+            empty
                 ? 0
                 : 2,
             count);
 
-        Assert.Equal(empty
+        Assert.Equal(
+            empty
                 ? 0
                 : 2,
             rows.Length);
 
         if (!empty)
         {
-            Assert.Equal([
+            Assert.Equal(
+                [
                     "20|" + Convert.ToHexString(Encoding.UTF8.GetBytes("beta" + suffix)),
                     "30|" + Convert.ToHexString(Encoding.UTF8.GetBytes("gamma" + suffix)),
                 ],
@@ -125,21 +130,24 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Code, source => source.Label)
                     .SetProperty(row => row.Value, source => source.Value),
                 safety.Token);
 
         var subsequentSave = await context.SaveChangesAsync(safety.Token);
-        var native = await ReadNativeAsync(store.Observer,
+        var native = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`Computed` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
         Assert.Equal(1, count);
         Assert.Equal(0, subsequentSave);
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             context
                 .ChangeTracker
                 .Entries()
@@ -147,7 +155,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         Assert.Equal(originalId, trackedTarget.Id);
         Assert.Equal(14, trackedTarget.Computed);
-        Assert.Equal(originalValue,
+        Assert.Equal(
+            originalValue,
             context
                 .Entry(trackedSource)
                 .Property(row => row.Value)

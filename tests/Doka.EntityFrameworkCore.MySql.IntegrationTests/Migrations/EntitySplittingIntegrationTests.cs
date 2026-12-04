@@ -365,11 +365,20 @@ public sealed class EntitySplittingIntegrationTests
         .UseMySql(connectionString, serverVersion)
         .Options;
 
-    private sealed class EmptyEntitySplitContext(DbContextOptions<EmptyEntitySplitContext> options)
-        : DbContext(options);
-
-    private sealed class EntitySplitContext(DbContextOptions<EntitySplitContext> options) : DbContext(options)
+    private sealed class EmptyEntitySplitContext
+        : DbContext
     {
+        public EmptyEntitySplitContext(
+            DbContextOptions<EmptyEntitySplitContext> options
+        ) : base(options) { }
+    }
+
+    private sealed class EntitySplitContext : DbContext
+    {
+        public EntitySplitContext(
+            DbContextOptions<EntitySplitContext> options
+        ) : base(options) { }
+
         /// <summary>Gets inventory rows with GUIDs stored in their secondary table.</summary>
         public DbSet<EntitySplitInventory> Inventory => Set<EntitySplitInventory>();
 

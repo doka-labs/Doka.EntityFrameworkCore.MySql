@@ -156,8 +156,6 @@ public sealed class MySqlJsonValidParsingTests
         string checkClause
     )
     {
-        // Arrange: The theory supplies checkClause.
-
         // Act
         var actual = ScaffoldingHelpers.ExtractJsonValidColumnName(checkClause);
 

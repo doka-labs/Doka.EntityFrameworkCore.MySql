@@ -34,7 +34,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var releaseFailure = CreateNativeFailure(1305);
         scope.Database.LocalControlFailure = sql => sql.StartsWith("RELEASE SAVEPOINT", StringComparison.Ordinal)
             ? releaseFailure
-            : sql.StartsWith(emulatedAmbient
+            : sql.StartsWith(
+                emulatedAmbient
                     ? "SAVEPOINT"
                     : "ROLLBACK TO",
                 StringComparison.Ordinal)
@@ -56,16 +57,20 @@ public sealed partial class MySqlLockingReadCommandTests
             .Flatten()
             .InnerExceptions;
 
-        Assert.Collection(failures,
+        Assert.Collection(
+            failures,
             failure => Assert.Same(receiptFailure, failure),
             failure => Assert.Same(releaseFailure, failure));
 
-        Assert.All(failures,
-            failure => Assert.Equal(1305,
+        Assert.All(
+            failures,
+            failure => Assert.Equal(
+                1305,
                 Assert.IsType<MySqlException>(failure)
                     .Number));
 
-        Assert.Equal(emulatedAmbient
+        Assert.Equal(
+            emulatedAmbient
                 ? 2
                 : 3,
             scope.Database.LocalControlSql.Count);
@@ -145,11 +150,13 @@ public sealed partial class MySqlLockingReadCommandTests
             .Flatten()
             .InnerExceptions;
 
-        Assert.Collection(failures,
+        Assert.Collection(
+            failures,
             failure => Assert.Same(callbackFailure, failure),
             failure => Assert.Same(releaseFailure, failure));
 
-        Assert.Equal(emulatedAmbient
+        Assert.Equal(
+            emulatedAmbient
                 ? 2
                 : 1,
             scope.Database.LocalControlSql.Count);
@@ -200,7 +207,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         var receiptFailure = CreateNativeFailure(1305);
         var callbackFailure = new IOException("receipt-release-callback-canary");
-        scope.Database.LocalControlFailure = sql => sql.StartsWith(emulatedAmbient
+        scope.Database.LocalControlFailure = sql => sql.StartsWith(
+            emulatedAmbient
                 ? "SAVEPOINT"
                 : "ROLLBACK TO",
             StringComparison.Ordinal)
@@ -230,11 +238,13 @@ public sealed partial class MySqlLockingReadCommandTests
             .Flatten()
             .InnerExceptions;
 
-        Assert.Collection(failures,
+        Assert.Collection(
+            failures,
             failure => Assert.Same(receiptFailure, failure),
             failure => Assert.Same(callbackFailure, failure));
 
-        Assert.Equal(emulatedAmbient
+        Assert.Equal(
+            emulatedAmbient
                 ? 2
                 : 3,
             scope.Database.LocalControlSql.Count);

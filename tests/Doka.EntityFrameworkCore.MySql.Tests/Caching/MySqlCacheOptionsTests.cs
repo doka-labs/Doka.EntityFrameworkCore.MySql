@@ -279,8 +279,6 @@ public sealed class MySqlCacheOptionsTests
         string quotedName
     )
     {
-        // Arrange: The theory supplies schemaName, tableName, quotedName.
-
         // Act
         var script = MySqlCacheSchema.GetCreateScript(schemaName, tableName);
 
@@ -422,8 +420,8 @@ public sealed class MySqlCacheOptionsTests
         "trailing_space" => "trailing ",
         "supplementary_character" => "\ud83d\ude00",
         "oversized" => new string('a', 65),
-        "unpaired_high_surrogate" => "name\ud800",
-        "unpaired_low_surrogate" => "name\udfff",
+        "unpaired_high_surrogate" => "name" + (char)0xD800,
+        "unpaired_low_surrogate" => "name" + (char)0xDFFF,
         _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
     };
 

@@ -48,7 +48,8 @@ public sealed partial class MySqlOptionsExtension
             && _extension.DefaultGuidFormat == otherInfo._extension.DefaultGuidFormat
             && _extension.ParameterizedCollectionMode == otherInfo._extension.ParameterizedCollectionMode
             && string.Equals(_extension.DefaultCharSet, otherInfo._extension.DefaultCharSet, StringComparison.Ordinal)
-            && string.Equals(_extension.DefaultCollation,
+            && string.Equals(
+                _extension.DefaultCollation,
                 otherInfo._extension.DefaultCollation,
                 StringComparison.Ordinal)
             && _extension.Connection is not null == otherInfo._extension.Connection is not null

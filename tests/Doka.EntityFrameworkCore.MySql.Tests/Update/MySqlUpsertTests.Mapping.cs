@@ -28,7 +28,8 @@ public sealed partial class MySqlUpsertTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var error = Record.Exception(() => shape.BindNextBatch(context,
+        var error = Record.Exception(() => shape.BindNextBatch(
+            context,
             parameterFactory,
             new[] { input },
             ref next,
@@ -36,13 +37,15 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("permanent values",
+        Assert.Contains(
+            "permanent values",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.True(entry.Property(row => row.Id)
-            .IsTemporary);
+        Assert.True(
+            entry.Property(row => row.Id)
+                .IsTemporary);
 
         Assert.Equal(1, input.Id);
         Assert.Equal(0, capture.Count);
@@ -67,7 +70,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("explicit CLR value",
+        Assert.Contains(
+            "explicit CLR value",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -94,7 +98,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("read-only",
+        Assert.Contains(
+            "read-only",
             Assert.IsType<ArgumentException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -121,7 +126,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("before-save behavior forbids",
+        Assert.Contains(
+            "before-save behavior forbids",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -149,7 +155,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("computed property",
+        Assert.Contains(
+            "computed property",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -176,7 +183,8 @@ public sealed partial class MySqlUpsertTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             new[] { input },
             ref next,
@@ -187,11 +195,13 @@ public sealed partial class MySqlUpsertTests
         var parameters = Assert.Single(batch.Rows)
             .Parameters;
 
-        Assert.Null(parameters[Array.FindIndex(context.Model.FindEntityType(typeof(Row))!
-                .GetProperties()
-                .Where(property => property.Name != nameof(Row.Computed))
-                .ToArray(),
-            property => property.Name == nameof(Row.Id))]);
+        Assert.Null(
+            parameters[Array.FindIndex(
+                context.Model.FindEntityType(typeof(Row))!
+                    .GetProperties()
+                    .Where(property => property.Name != nameof(Row.Computed))
+                    .ToArray(),
+                property => property.Name == nameof(Row.Id))]);
 
         Assert.True(key.IsTemporary);
         Assert.True(wasTemporary);
@@ -224,7 +234,8 @@ public sealed partial class MySqlUpsertTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             new[] { input },
             ref next,
@@ -232,12 +243,14 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None);
 
         // Assert
-        Assert.Contains(Assert.Single(batch.Rows)
+        Assert.Contains(
+            Assert.Single(batch.Rows)
                 .Parameters,
             parameter => Equals(parameter?.Value, "explicit-shadow"));
 
         Assert.Single(context.ChangeTracker.Entries());
-        Assert.Equal("explicit-shadow",
+        Assert.Equal(
+            "explicit-shadow",
             context
                 .Entry(input)
                 .Property("ShadowDefault")
@@ -252,10 +265,12 @@ public sealed partial class MySqlUpsertTests
         using var original = CreateContext(new Opens());
         var model = original.Model;
         var capture = new Opens();
-        using var context = new OfflineContext(new DbContextOptionsBuilder<OfflineContext>()
+        using var context = new OfflineContext(
+            new DbContextOptionsBuilder<OfflineContext>()
                 .UseInternalServiceProvider(_services)
                 .UseModel(model)
-                .UseMySql("Server=localhost;Database=unused;User ID=root;Password=unused;",
+                .UseMySql(
+                    "Server=localhost;Database=unused;User ID=root;Password=unused;",
                     MySqlServerVersion.MySql(new Version(8, 4, 13)))
                 .AddInterceptors(capture)
                 .Options,
@@ -268,7 +283,8 @@ public sealed partial class MySqlUpsertTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             new[]
             {
@@ -282,7 +298,8 @@ public sealed partial class MySqlUpsertTests
             ref pending,
             CancellationToken.None);
 
-        var command = shape.BuildCommand(batch,
+        var command = shape.BuildCommand(
+            batch,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 

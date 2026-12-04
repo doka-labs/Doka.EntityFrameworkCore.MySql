@@ -80,7 +80,8 @@ public sealed partial class MySqlCteTranslationTests
         // Assert
         AssertOrdinary(sql, 2);
         Assert.Equal(1, CountOccurrences(sql, "FROM `CteRows`"));
-        Assert.True(sql.IndexOf("`__doka_cte_0` (", StringComparison.Ordinal)
+        Assert.True(
+            sql.IndexOf("`__doka_cte_0` (", StringComparison.Ordinal)
             < sql.IndexOf("`__doka_cte_1` (", StringComparison.Ordinal),
             sql);
     }
@@ -171,7 +172,8 @@ public sealed partial class MySqlCteTranslationTests
                 row.Name,
                 row.OptionalName,
             })
-            .WithCte(rows => rows.Join(rows,
+            .WithCte(rows => rows.Join(
+                rows,
                 row => row.Id,
                 row => row.Id,
                 (left, right) => new
@@ -331,7 +333,8 @@ public sealed partial class MySqlCteTranslationTests
                 row.Id,
                 Token = Guid.NewGuid(),
             })
-            .WithCte(rows => rows.Join(rows,
+            .WithCte(rows => rows.Join(
+                rows,
                 row => row.Id,
                 row => row.Id,
                 (left, right) => new
@@ -410,7 +413,8 @@ public sealed partial class MySqlCteTranslationTests
         Assert.Equal(1, Regex.Count(sql, @"(?m)^WITH\r?$"));
         Assert.DoesNotContain("WITH RECURSIVE", sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("WHERE 1 = 0", sql, StringComparison.Ordinal);
-        Assert.Equal(definitionCount,
+        Assert.Equal(
+            definitionCount,
             Regex.Count(sql, @"`__doka_cte_\d+(?:_\d+)?` \("));
     }
 

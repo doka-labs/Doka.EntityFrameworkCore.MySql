@@ -26,7 +26,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Contains("COUNT(*) OVER", overflow.OriginalSql, StringComparison.Ordinal);
         Assert.Equal(1, overflow.Readers);
         Assert.IsType<OverflowException>(error);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -91,7 +92,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             });
 
         var query = materialized
-            ? source.WithMaterializedSource(shared => shared.Join(shared,
+            ? source.WithMaterializedSource(shared => shared.Join(
+                shared,
                 left => left.Id,
                 right => right.Id,
                 (left, right) => new
@@ -105,7 +107,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                         .OrderBy(left.Id)
                         .RowNumber(),
                 }))
-            : source.WithCte(shared => shared.Join(shared,
+            : source.WithCte(shared => shared.Join(
+                shared,
                 left => left.Id,
                 right => right.Id,
                 (left, right) => new

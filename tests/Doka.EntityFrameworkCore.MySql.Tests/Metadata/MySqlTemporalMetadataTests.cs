@@ -146,8 +146,6 @@ public sealed class MySqlTemporalMetadataTests
         string actionStatement
     )
     {
-        // Arrange: The theory supplies actionStatement.
-
         // Act
         var recognized = MySqlTemporalMetadata.TryParseEmulationMarker(
             actionStatement,

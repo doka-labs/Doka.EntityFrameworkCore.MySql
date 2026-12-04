@@ -26,7 +26,8 @@ public sealed partial class MySqlIndexedSelectTests
         Assert.Equal(original, reconstructed);
         Assert.Equal(original.GetHashCode(), reconstructed.GetHashCode());
         Assert.Equal(typeof(int), reconstructed.TypeMapping?.ClrType);
-        Assert.Equal(typeof(int),
+        Assert.Equal(
+            typeof(int),
             reconstructed.TypeMapping?.GetDataReaderMethod()
                 .ReturnType);
 
@@ -42,7 +43,8 @@ public sealed partial class MySqlIndexedSelectTests
         Assert.Equal(originalOrdinal.Partitions, reconstructedOrdinal.Partitions);
         Assert.Equal(originalOrdinal.Orderings, reconstructedOrdinal.Orderings);
         Assert.Equal(originalOrdinal.TypeMapping, reconstructedOrdinal.TypeMapping);
-        Assert.Equal(partitioned
+        Assert.Equal(
+            partitioned
                 ? 1
                 : 0,
             reconstructedOrdinal.Partitions.Count);
@@ -70,7 +72,8 @@ public sealed partial class MySqlIndexedSelectTests
         var expression = helper.Expression(original.Quote(), namespaces, unsafeAccessors, null, null);
 #pragma warning restore EF1001
         var code = "#nullable enable\n"
-            + string.Join("\n",
+            + string.Join(
+                "\n",
                 namespaces
                     .Order(StringComparer.Ordinal)
                     .Select(name => "using " + name + ";"))
@@ -91,7 +94,8 @@ public sealed partial class MySqlIndexedSelectTests
         // Assert
         Assert.Equal(original, reconstructed);
         Assert.DoesNotContain("Doka.EntityFrameworkCore.MySql.", expression, StringComparison.Ordinal);
-        Assert.Equal(typeof(int),
+        Assert.Equal(
+            typeof(int),
             reconstructed.TypeMapping?.GetDataReaderMethod()
                 .ReturnType);
 
@@ -100,7 +104,8 @@ public sealed partial class MySqlIndexedSelectTests
             Assert.IsType<SqlBinaryExpression>(reconstructed.Operand)
                 .Left);
 
-        Assert.Equal(partitioned
+        Assert.Equal(
+            partitioned
                 ? 1
                 : 0,
             reconstructedOrdinal.Partitions.Count);
@@ -120,7 +125,8 @@ public sealed partial class MySqlIndexedSelectTests
         using var context = CreateContext(false);
         var source = context.GetService<IRelationalTypeMappingSource>();
         var original = CreateRowNumberExpression(source, partitioned: true);
-        var replacement = new ColumnExpression("Changed",
+        var replacement = new ColumnExpression(
+            "Changed",
             "other",
             typeof(int),
             source.FindMapping(typeof(int)),
@@ -143,13 +149,16 @@ public sealed partial class MySqlIndexedSelectTests
         Assert.Equal(partitions, updated.Partitions);
         Assert.Equal(orderings, updated.Orderings);
         Assert.Same(original.TypeMapping, updated.TypeMapping);
-        Assert.Equal("AccountId",
+        Assert.Equal(
+            "AccountId",
             Assert.IsType<ColumnExpression>(Assert.Single(original.Partitions))
                 .Name);
 
-        Assert.Equal("Id",
-            Assert.IsType<ColumnExpression>(Assert.Single(original.Orderings)
-                    .Expression)
+        Assert.Equal(
+            "Id",
+            Assert.IsType<ColumnExpression>(
+                    Assert.Single(original.Orderings)
+                        .Expression)
                 .Name);
     }
 
@@ -205,7 +214,8 @@ public sealed partial class MySqlIndexedSelectTests
             ? original.Partitions[0]
             : original.Orderings[0].Expression;
 
-        var replacement = new ColumnExpression("Changed",
+        var replacement = new ColumnExpression(
+            "Changed",
             "other",
             typeof(int),
             source.FindMapping(typeof(int)),
@@ -219,12 +229,14 @@ public sealed partial class MySqlIndexedSelectTests
         // Assert
         var updated = Assert.IsType<RowNumberExpression>(visited);
         Assert.NotSame(original, updated);
-        Assert.Same(replacePartition
+        Assert.Same(
+            replacePartition
                 ? replacement
                 : original.Partitions[0],
             Assert.Single(updated.Partitions));
 
-        Assert.Same(replacePartition
+        Assert.Same(
+            replacePartition
                 ? original.Orderings[0].Expression
                 : replacement,
             Assert.Single(updated.Orderings)
@@ -232,13 +244,16 @@ public sealed partial class MySqlIndexedSelectTests
 
         Assert.Equal(original.Orderings[0].IsAscending, updated.Orderings[0].IsAscending);
         Assert.Same(original.TypeMapping, updated.TypeMapping);
-        Assert.Equal("AccountId",
+        Assert.Equal(
+            "AccountId",
             Assert.IsType<ColumnExpression>(Assert.Single(original.Partitions))
                 .Name);
 
-        Assert.Equal("Id",
-            Assert.IsType<ColumnExpression>(Assert.Single(original.Orderings)
-                    .Expression)
+        Assert.Equal(
+            "Id",
+            Assert.IsType<ColumnExpression>(
+                    Assert.Single(original.Orderings)
+                        .Expression)
                 .Name);
     }
 
@@ -250,7 +265,8 @@ public sealed partial class MySqlIndexedSelectTests
         using var context = CreateContext(false);
         var source = context.GetService<IRelationalTypeMappingSource>();
         var original = CreateRowNumberExpression(source, partitioned: true);
-        var unrelated = new ColumnExpression("Other",
+        var unrelated = new ColumnExpression(
+            "Other",
             "other",
             typeof(int),
             source.FindMapping(typeof(int)),
@@ -263,11 +279,13 @@ public sealed partial class MySqlIndexedSelectTests
 
         // Assert
         Assert.Same(original, visited);
-        Assert.Same(original.Partitions,
+        Assert.Same(
+            original.Partitions,
             Assert.IsType<RowNumberExpression>(visited)
                 .Partitions);
 
-        Assert.Same(original.Orderings,
+        Assert.Same(
+            original.Orderings,
             Assert.IsType<RowNumberExpression>(visited)
                 .Orderings);
     }
@@ -282,7 +300,8 @@ public sealed partial class MySqlIndexedSelectTests
         var wide = source.FindMapping(typeof(long))!;
         var ordinal = CreateRowNumberExpression(source, partitioned);
 
-        var zeroBased = new SqlBinaryExpression(ExpressionType.Subtract,
+        var zeroBased = new SqlBinaryExpression(
+            ExpressionType.Subtract,
             ordinal,
             new SqlConstantExpression(1L, wide),
             typeof(long),
@@ -305,7 +324,8 @@ public sealed partial class MySqlIndexedSelectTests
                 ? [new ColumnExpression("AccountId", "row", typeof(int), integer, nullable: false)]
                 : [],
             [
-                new OrderingExpression(new ColumnExpression("Id", "row", typeof(int), integer, nullable: false),
+                new OrderingExpression(
+                    new ColumnExpression("Id", "row", typeof(int), integer, nullable: false),
                     ascending: true),
             ],
             source.FindMapping(typeof(long))!);
@@ -327,11 +347,12 @@ public sealed partial class MySqlIndexedSelectTests
             ?? [];
 
         var paths = platform
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in paths)

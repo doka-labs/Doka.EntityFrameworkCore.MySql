@@ -114,7 +114,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         Assert.True(cancellation.IsCancellationRequested);
         Assert.True(released);
         var secondaryFailures = Assert.IsType<AggregateException>(primaryFailure.Data[nameof(CompleteLockProbeAsync)]);
-        Assert.Equal(releaseFails
+        Assert.Equal(
+            releaseFails
                 ? 2
                 : 1,
             secondaryFailures.InnerExceptions.Count);

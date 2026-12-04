@@ -34,8 +34,15 @@ public sealed partial class MySqlConnector3CompatibilityTests
         var cancellationToken = CancellationToken.None;
         await using var connection = new MySqlConnection(CreateConnectionString(target));
         await connection.OpenAsync(cancellationToken);
-        await ExecuteAsync(connection, "CREATE TEMPORARY TABLE `C3VariableBinary` (`Value` varbinary(16) NULL);", cancellationToken);
-        var literal = payloadHex is null ? "NULL" : $"X'{payloadHex}'";
+        await ExecuteAsync(
+            connection,
+            "CREATE TEMPORARY TABLE `C3VariableBinary` (`Value` varbinary(16) NULL);",
+            cancellationToken);
+
+        var literal = payloadHex is null
+            ? "NULL"
+            : $"X'{payloadHex}'";
+
         await ExecuteAsync(connection, $"INSERT INTO `C3VariableBinary` VALUES ({literal});", cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT `Value` FROM `C3VariableBinary`;";
@@ -63,7 +70,11 @@ public sealed partial class MySqlConnector3CompatibilityTests
         else if (payloadHex.Length == 32)
         {
             Assert.Null(failure);
-            Assert.Equal(Convert.FromHexString(payloadHex), Assert.IsType<Guid>(actual).ToByteArray(bigEndian: true));
+            Assert.Equal(
+                Convert.FromHexString(payloadHex),
+                Assert
+                    .IsType<Guid>(actual)
+                    .ToByteArray(bigEndian: true));
         }
         else
         {
@@ -89,8 +100,15 @@ public sealed partial class MySqlConnector3CompatibilityTests
         var cancellationToken = CancellationToken.None;
         await using var connection = new MySqlConnection(CreateConnectionString(target));
         await connection.OpenAsync(cancellationToken);
-        await ExecuteAsync(connection, "CREATE TEMPORARY TABLE `C3TypedGuid` (`Value` varbinary(16) NULL);", cancellationToken);
-        var literal = payloadHex is null ? "NULL" : $"X'{payloadHex}'";
+        await ExecuteAsync(
+            connection,
+            "CREATE TEMPORARY TABLE `C3TypedGuid` (`Value` varbinary(16) NULL);",
+            cancellationToken);
+
+        var literal = payloadHex is null
+            ? "NULL"
+            : $"X'{payloadHex}'";
+
         await ExecuteAsync(connection, $"INSERT INTO `C3TypedGuid` VALUES ({literal});", cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT `Value` FROM `C3TypedGuid`;";
@@ -111,7 +129,8 @@ public sealed partial class MySqlConnector3CompatibilityTests
             Assert.NotNull(actual);
             Assert.Equal(Convert.FromHexString(payloadHex), actual.Value.ToByteArray(bigEndian: true));
         }
-        else if (!UsesConnector3 && payloadHex is not null)
+        else if (!UsesConnector3
+            && payloadHex is not null)
         {
             var invalid = Assert.IsType<ArgumentException>(failure);
             Assert.Equal("b", invalid.ParamName);
@@ -137,7 +156,11 @@ public sealed partial class MySqlConnector3CompatibilityTests
         var cancellationToken = CancellationToken.None;
         await using var connection = new MySqlConnection(CreateConnectionString(target));
         await connection.OpenAsync(cancellationToken);
-        await ExecuteAsync(connection, "CREATE TEMPORARY TABLE `C3FixedGuid` (`Value` binary(16) NOT NULL);", cancellationToken);
+        await ExecuteAsync(
+            connection,
+            "CREATE TEMPORARY TABLE `C3FixedGuid` (`Value` binary(16) NOT NULL);",
+            cancellationToken);
+
         await ExecuteAsync(connection, $"INSERT INTO `C3FixedGuid` VALUES (X'{hex}');", cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT `Value` FROM `C3FixedGuid`;";
@@ -148,6 +171,10 @@ public sealed partial class MySqlConnector3CompatibilityTests
         var actual = reader.GetValue(0);
 
         // Assert
-        Assert.Equal(Convert.FromHexString(hex), Assert.IsType<Guid>(actual).ToByteArray(bigEndian: true));
+        Assert.Equal(
+            Convert.FromHexString(hex),
+            Assert
+                .IsType<Guid>(actual)
+                .ToByteArray(bigEndian: true));
     }
 }

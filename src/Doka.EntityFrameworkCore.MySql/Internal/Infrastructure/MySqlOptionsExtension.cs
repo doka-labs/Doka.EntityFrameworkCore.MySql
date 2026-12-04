@@ -116,6 +116,14 @@ public sealed partial class MySqlOptionsExtension : RelationalOptionsExtension
                 ServerVersion.Profile);
         }
 
+        ValidateConnectionPath(options);
+    }
+
+    /// <summary>Requires exactly one connection path and checks a borrowed connection or data source against the provider contract.</summary>
+    private void ValidateConnectionPath(
+        IDbContextOptions options
+    )
+    {
         var configuredInputCount = 0;
 
         if (!string.IsNullOrWhiteSpace(ConnectionString))

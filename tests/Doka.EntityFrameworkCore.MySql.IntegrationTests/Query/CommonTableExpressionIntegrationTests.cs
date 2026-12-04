@@ -38,41 +38,59 @@ public sealed class CommonTableExpressionIntegrationTests
         SET `items`.`Category` = @category;
         """;
 
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
+
+    /// <summary>Verifies a composed recursive CTE query materializes tracked entities.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Composed_cte_query_materializes_tracked_entities(
+        string targetName
+    ) => WithSeededItemsAsync(targetName, VerifyTrackedCompositionAsync, CancellationToken.None);
+
+    /// <summary>Verifies a composed recursive CTE query honors no-tracking execution.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Composed_cte_query_honors_no_tracking(
+        string targetName
+    ) => WithSeededItemsAsync(targetName, VerifyUntrackedCompositionAsync, CancellationToken.None);
+
+    /// <summary>Verifies aggregates compose over a recursive CTE query.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Composed_cte_query_supports_aggregates(
+        string targetName
+    ) => WithSeededItemsAsync(targetName, VerifyAggregateCompositionAsync, CancellationToken.None);
+
+    /// <summary>Verifies a composed CTE query forwards the caller's cancellation token to the command.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Composed_cte_query_forwards_the_cancellation_token(
+        string targetName
+    ) => WithSeededItemsAsync(
+        targetName,
+        (_, target, cancellationToken) => VerifyCancellationContractAsync(target, cancellationToken),
+        CancellationToken.None);
+
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Cte_contract_executes_on_mysql84()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Cte_update_executes_on_mysql84() => RunUpdateContractAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Cte_contract_executes_on_mysql97()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Cte_contract_executes_on_mariadb1011()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Cte_contract_executes_on_mariadb114()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Cte_contract_executes_on_mariadb118()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Cte_update_executes_on_mysql97() => RunUpdateContractAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Cte_contract_executes_on_mariadb123()
-        => RunQueryContractAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Cte_update_executes_on_mysql84()
-        => RunUpdateContractAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Cte_update_executes_on_mysql97()
-        => RunUpdateContractAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
-
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Cte_update_executes_on_mariadb123()
-        => RunUpdateContractAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Cte_update_executes_on_mariadb123() => RunUpdateContractAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     /// <summary>Runs the update contract integration scenario.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
@@ -82,6 +100,7 @@ public sealed class CommonTableExpressionIntegrationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         await using var context = CreateContext(target);
         await SetupAsync(context, cancellationToken);
 
@@ -89,12 +108,11 @@ public sealed class CommonTableExpressionIntegrationTests
         {
             await SeedAsync(context, cancellationToken);
 
+            // Act
             var affectedRows = await context.Database.ExecuteSqlRawAsync(
                 UpdateCteSql,
                 new object[] { new MySqlParameter("@minimumScore", 20), new MySqlParameter("@category", "updated") },
                 cancellationToken);
-
-            Assert.Equal(2, affectedRows);
 
             var updatedNames = await context
                 .Items
@@ -103,6 +121,8 @@ public sealed class CommonTableExpressionIntegrationTests
                 .Select(item => item.Name)
                 .ToListAsync(cancellationToken: cancellationToken);
 
+            // Assert
+            Assert.Equal(2, affectedRows);
             Assert.Equal(["bravo", "charlie"], updatedNames);
         }
         finally
@@ -111,14 +131,14 @@ public sealed class CommonTableExpressionIntegrationTests
         }
     }
 
-    /// <summary>Runs the query contract integration scenario.</summary>
-    /// <param name="target">The database engine selected for this scenario.</param>
-    /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task RunQueryContractAsync(
-        IntegrationDatabaseTarget target,
+    private static async Task WithSeededItemsAsync(
+        string targetName,
+        Func<CteContext, IntegrationDatabaseTarget, CancellationToken, Task> scenario,
         CancellationToken cancellationToken
     )
     {
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
+
         await using var context = CreateContext(target);
         await SetupAsync(context, cancellationToken);
 
@@ -127,44 +147,7 @@ public sealed class CommonTableExpressionIntegrationTests
             await SeedAsync(context, cancellationToken);
             context.ChangeTracker.Clear();
 
-            // The first CTE proves recursion while the second proves that a CTE can
-            // consume another CTE. The outer LINQ predicate verifies composition.
-            var trackedItems = await CreateComposedQuery(context, 2)
-                .Where(item => item.Category == "selected")
-                .OrderBy(item => item.Id)
-                .ToListAsync(cancellationToken: cancellationToken);
-
-            Assert.Equal(["alpha", "bravo"], trackedItems.Select(item => item.Name));
-            Assert.All(
-                trackedItems,
-                item => Assert.Equal(
-                    EntityState.Unchanged,
-                    context.Entry(item)
-                        .State));
-
-            context.ChangeTracker.Clear();
-
-            var untrackedItems = CreateComposedQuery(context, 3)
-                .AsNoTracking()
-                .OrderByDescending(item => item.Id)
-                .ToList();
-
-            Assert.Equal(["charlie", "bravo", "alpha"], untrackedItems.Select(item => item.Name));
-            Assert.Empty(context.ChangeTracker.Entries());
-
-            Assert.Equal(
-                3,
-                await CreateComposedQuery(context, 3)
-                    .CountAsync(cancellationToken: cancellationToken));
-
-            Assert.Equal(
-                60,
-                await CreateComposedQuery(context, 3)
-                    .SumAsync(
-                        item => item.Score,
-                        cancellationToken: cancellationToken));
-
-            await AssertCancellationContractAsync(target, cancellationToken);
+            await scenario(context, target, cancellationToken);
         }
         finally
         {
@@ -172,10 +155,76 @@ public sealed class CommonTableExpressionIntegrationTests
         }
     }
 
+    private static async Task VerifyTrackedCompositionAsync(
+        CteContext context,
+        IntegrationDatabaseTarget target,
+        CancellationToken cancellationToken
+    )
+    {
+        // Act
+        // WHY: The first CTE proves recursion while the second proves that a CTE can
+        // consume another CTE. The outer LINQ predicate verifies composition.
+        var trackedItems = await CreateComposedQuery(context, 2)
+            .Where(item => item.Category == "selected")
+            .OrderBy(item => item.Id)
+            .ToListAsync(cancellationToken: cancellationToken);
+
+        // Assert
+        Assert.Equal(["alpha", "bravo"], trackedItems.Select(item => item.Name));
+        Assert.All(
+            trackedItems,
+            item => Assert.Equal(
+                EntityState.Unchanged,
+                context.Entry(item)
+                    .State));
+    }
+
+    private static Task VerifyUntrackedCompositionAsync(
+        CteContext context,
+        IntegrationDatabaseTarget target,
+        CancellationToken cancellationToken
+    )
+    {
+        // WHY: This scenario covers synchronous enumeration; the token only guards entry.
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Act
+        var untrackedItems = CreateComposedQuery(context, 3)
+            .AsNoTracking()
+            .OrderByDescending(item => item.Id)
+            .ToList();
+
+        // Assert
+        Assert.Equal(["charlie", "bravo", "alpha"], untrackedItems.Select(item => item.Name));
+        Assert.Empty(context.ChangeTracker.Entries());
+
+        return Task.CompletedTask;
+    }
+
+    private static async Task VerifyAggregateCompositionAsync(
+        CteContext context,
+        IntegrationDatabaseTarget target,
+        CancellationToken cancellationToken
+    )
+    {
+        // Act
+        var count = await CreateComposedQuery(context, 3)
+            .CountAsync(cancellationToken: cancellationToken);
+
+        var sum = await CreateComposedQuery(context, 3)
+            .SumAsync(
+                item => item.Score,
+                cancellationToken: cancellationToken);
+
+        // Assert
+        Assert.Equal(3, count);
+        Assert.Equal(60, sum);
+    }
+
     /// <summary>Verifies the cancellation contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCancellationContractAsync(
+    private static async Task VerifyCancellationContractAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -204,7 +253,7 @@ public sealed class CommonTableExpressionIntegrationTests
         int upperBound
     ) =>
 
-        // SQL identifiers are deliberately fixed in the trusted command text.
+        // WHY: SQL identifiers are deliberately fixed in the trusted command text.
         // Only runtime data is parameterized; relational providers cannot bind
         // table or column names through database parameters.
         // ReSharper disable once FormatStringProblem

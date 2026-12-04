@@ -7,7 +7,7 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertChar36TransitionPreservesPopulatedRelationshipAsync(
+    private static async Task VerifyChar36TransitionPreservesPopulatedRelationshipAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

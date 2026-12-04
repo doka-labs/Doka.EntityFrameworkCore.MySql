@@ -5,7 +5,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the distinct global filter parameters contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertDistinctGlobalFilterParametersAsync(
+    private static async Task VerifyDistinctGlobalFilterParametersAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -33,7 +33,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// </summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+    private static async Task VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -112,7 +112,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the paged global filter applied only to source contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertPagedGlobalFilterAppliedOnlyToSourceAsync(
+    private static async Task VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -154,7 +154,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="ignoreOnSource">Whether the bound source opts out of filters before composition.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+    private static async Task VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
         IntegrationDatabaseTarget target,
         bool ignoreOnSource,
         CancellationToken cancellationToken

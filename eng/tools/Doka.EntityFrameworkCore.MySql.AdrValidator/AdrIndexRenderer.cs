@@ -166,7 +166,7 @@ internal static class AdrIndexRenderer
         AdrDocument document
     )
     {
-        var entries = new List<string>();
+        List<string> entries = [];
         AddRelationships(entries, "supersedes", document.Supersedes);
         AddRelationships(entries, "superseded by", document.SupersededBy);
         AddRelationships(entries, "amends", document.Amends);

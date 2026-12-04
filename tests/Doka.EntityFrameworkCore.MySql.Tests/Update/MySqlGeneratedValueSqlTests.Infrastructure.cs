@@ -33,7 +33,7 @@ public sealed partial class MySqlGeneratedValueSqlTests
 
         for (var row = 0; row < count; row++)
         {
-            var modifications = new List<IColumnModification>();
+            List<IColumnModification> modifications = [];
             var key = firstKey + row;
 
             for (var index = 0; index < table.PrimaryKey!.Columns.Count; index++)

@@ -35,7 +35,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         await using (var context = store.CreateContext(capture, connection))
         {
             await context.Database.UseTransactionAsync(transaction, CancellationToken.None);
-            affected = await context.ExecuteUpsertRangeAsync(inputs,
+            affected = await context.ExecuteUpsertRangeAsync(
+                inputs,
                 new[] { nameof(UpsertRow.Name) },
                 CancellationToken.None);
 
@@ -90,7 +91,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         Assert.Equal(1000, count);
         Assert.Equal("last-candidate", firstName);
         Assert.Equal(2, capture.Statements.Count);
-        Assert.All(capture.ParameterCounts,
+        Assert.All(
+            capture.ParameterCounts,
             countValue => Assert.InRange(countValue, 1, MySqlUpsertCommandBuilder.MaximumParameters));
 
         Assert.Null(context.Database.CurrentTransaction);
@@ -170,7 +172,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         // Assert
         Assert.IsType<ControlledBindFailure>(error);
         Assert.Single(capture.Statements);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? s_priorWorkIds
                 : Array.Empty<int>(),
             remaining);
@@ -210,7 +213,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         rows[^1].UniqueKey = "key-2";
 
         // Act
-        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertRangeAsync(rows,
+        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertRangeAsync(
+            rows,
             new[] { nameof(UpsertRow.Name), nameof(UpsertRow.UniqueKey) },
             CancellationToken.None));
 
@@ -226,12 +230,14 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArrayAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(error)
                 .Number);
 
         Assert.Equal(2, capture.Statements.Count);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? s_originalAndPriorWorkIds
                 : s_originalIds,
             values.Select(row => row.Id));
@@ -271,7 +277,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         var count = await context.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsType<OperationCanceledException>(error)
                 .CancellationToken);
 

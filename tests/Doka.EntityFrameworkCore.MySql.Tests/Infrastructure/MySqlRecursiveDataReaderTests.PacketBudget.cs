@@ -49,7 +49,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var scope = new CommandScope();
         var policy = Policy([]);
         var command = scope.Command(policy);
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);
@@ -104,7 +105,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         };
 
         var command = scope.Command(Policy([]));
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);
@@ -123,7 +125,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
             .Flatten()
             .InnerExceptions;
 
-        Assert.Contains(failures,
+        Assert.Contains(
+            failures,
             failure => failure is InvalidOperationException && failure.Message == PacketBudgetDiagnostic);
 
         Assert.Contains(cleanup, failures);

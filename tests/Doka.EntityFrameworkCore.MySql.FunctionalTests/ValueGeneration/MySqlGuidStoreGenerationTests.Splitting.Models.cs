@@ -44,14 +44,27 @@ public sealed partial class MySqlGuidStoreGenerationTests
         : MySqlServerVersion.MySql(new Version(8, 4, 0));
 
     /// <summary>Maps a GUID to a secondary fragment while retaining unrelated data on the primary table.</summary>
-    private sealed class FragmentGuidContext(
-        DbContextOptions<FragmentGuidContext> options,
-        MySqlGuidFormat format,
-        bool nullable,
-        string expression,
-        MySqlValueGenerationStrategy? strategy
-    ) : DbContext(options)
+    private sealed class FragmentGuidContext : DbContext
     {
+        private readonly string _expression;
+        private readonly MySqlGuidFormat _format;
+        private readonly bool _nullable;
+        private readonly MySqlValueGenerationStrategy? _strategy;
+
+        public FragmentGuidContext(
+            DbContextOptions<FragmentGuidContext> options,
+            MySqlGuidFormat format,
+            bool nullable,
+            string expression,
+            MySqlValueGenerationStrategy? strategy
+        ) : base(options)
+        {
+            _format = format;
+            _nullable = nullable;
+            _expression = expression;
+            _strategy = strategy;
+        }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -61,31 +74,31 @@ public sealed partial class MySqlGuidStoreGenerationTests
             entity.ToTable("FragmentGuidPayload");
             entity.HasKey(row => row.Id);
             entity.Ignore(
-                nullable
+                _nullable
                     ? nameof(FragmentGuidRow.Token)
                     : nameof(FragmentGuidRow.OptionalToken));
 
-            if (expression != "computed")
+            if (_expression != "computed")
             {
                 entity.Ignore(row => row.Source);
             }
 
-            var propertyName = nullable
+            var propertyName = _nullable
                 ? nameof(FragmentGuidRow.OptionalToken)
                 : nameof(FragmentGuidRow.Token);
 
             var property = entity.Property(propertyName);
 
-            if (expression == "computed")
+            if (_expression == "computed")
             {
                 property.HasComputedColumnSql("`Source`", stored: true);
             }
-            else if (expression == "sql")
+            else if (_expression == "sql")
             {
-                property.HasDefaultValueSql(DefaultSql(format));
+                property.HasDefaultValueSql(DefaultSql(_format));
             }
 
-            if (strategy is { } configured)
+            if (_strategy is { } configured)
             {
                 property.HasMySqlValueGenerationStrategy(configured);
             }
@@ -95,7 +108,7 @@ public sealed partial class MySqlGuidStoreGenerationTests
                 table =>
                 {
                     table.Property(propertyName);
-                    if (expression == "computed")
+                    if (_expression == "computed")
                     {
                         table.Property(row => row.Source);
                     }
@@ -104,11 +117,18 @@ public sealed partial class MySqlGuidStoreGenerationTests
     }
 
     /// <summary>Shares secondary GUID columns without copying the principal's default annotations.</summary>
-    private sealed class SharedFragmentGuidContext(
-        DbContextOptions<SharedFragmentGuidContext> options,
-        bool hasDefault
-    ) : DbContext(options)
+    private sealed class SharedFragmentGuidContext : DbContext
     {
+        private readonly bool _hasDefault;
+
+        public SharedFragmentGuidContext(
+            DbContextOptions<SharedFragmentGuidContext> options,
+            bool hasDefault
+        ) : base(options)
+        {
+            _hasDefault = hasDefault;
+        }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -134,7 +154,7 @@ public sealed partial class MySqlGuidStoreGenerationTests
                         table.Property(row => row.Literal);
                     });
 
-                if (hasDefault)
+                if (_hasDefault)
                 {
                     entity
                         .Property(row => row.Token)
@@ -158,7 +178,7 @@ public sealed partial class MySqlGuidStoreGenerationTests
                     .Property(row => row.Token)
                     .ValueGeneratedOnAdd();
 
-                if (hasDefault)
+                if (_hasDefault)
                 {
                     entity
                         .Property(row => row.ComputedToken)

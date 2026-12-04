@@ -42,12 +42,14 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(async () =>
         {
             affected = update
-                ? await query.ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Name, "updated"),
+                ? await query.ExecuteUpdateAsync(
+                    setters => setters.SetProperty(row => row.Name, "updated"),
                     safety.Token)
                 : await query.ExecuteDeleteAsync(safety.Token);
         });
 
-        var names = await store.ReadScalarAsync("SELECT GROUP_CONCAT(Name ORDER BY Id) FROM GraphVertices;",
+        var names = await store.ReadScalarAsync(
+            "SELECT GROUP_CONCAT(Name ORDER BY Id) FROM GraphVertices;",
             safety.Token);
 
         // Assert
@@ -55,13 +57,15 @@ public sealed partial class MySqlCteGraphIntegrationTests
         {
             Assert.Null(failure);
             Assert.Equal(2, affected);
-            Assert.Equal(update
+            Assert.Equal(
+                update
                     ? "updated,updated,three,four,five,six"
                     : "three,four,five,six",
                 names);
 
             var write = Assert.Single(commands.Writes);
-            Assert.Matches(update
+            Assert.Matches(
+                update
                     ? @"(?m)^UPDATE `GraphVertices` AS "
                     : @"(?m)^DELETE `[^`]+`\r?\nFROM `GraphVertices` AS ",
                 write.Sql);
@@ -77,7 +81,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         }
 
         Assert.Empty(commands.Reads);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -115,7 +120,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.Equal(2, Convert.ToInt32(count, CultureInfo.InvariantCulture));
         Assert.Empty(commands.Writes);
         Assert.Empty(commands.Reads);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -143,7 +149,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(async () =>
         {
             _ = update
-                ? await query.ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Name, "must-not-write"),
+                ? await query.ExecuteUpdateAsync(
+                    setters => setters.SetProperty(row => row.Name, "must-not-write"),
                     safety.Token)
                 : await query.ExecuteDeleteAsync(safety.Token);
         });
@@ -153,7 +160,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             safety.Token);
 
         // Assert
-        Assert.Contains("read queries only",
+        Assert.Contains(
+            "read queries only",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -191,7 +199,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             safety.Token);
 
         // Assert
-        Assert.Contains("Self-referencing",
+        Assert.Contains(
+            "Self-referencing",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);

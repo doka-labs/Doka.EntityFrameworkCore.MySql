@@ -239,7 +239,7 @@ public class StoredProcedureEnumerationBenchmark : IDisposable
     )
     {
         var table = new DataTable("Outputs") { Locale = CultureInfo.InvariantCulture };
-        var values = new List<object>();
+        List<object> values = [];
 
         foreach (var modification in command.ColumnModifications)
         {

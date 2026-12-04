@@ -20,7 +20,7 @@ internal sealed class RequiresSupportedDatabaseTargetTheoryAttribute : TheoryAtt
 
         // Empty MemberData is a test failure. An
         // explicit mysql80-only run should skip these six-engine contracts.
-        if (!selectedTargets.Any(supportedTargets.Contains))
+        if (selectedTargets.All(target => !supportedTargets.Contains(target)))
         {
             Skip = IntegrationTestEnvironment.GetTargetSelectionSkipReason(supportedTargets);
         }

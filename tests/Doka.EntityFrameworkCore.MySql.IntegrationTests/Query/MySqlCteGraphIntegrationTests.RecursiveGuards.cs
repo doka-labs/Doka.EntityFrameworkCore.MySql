@@ -40,7 +40,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(() => query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains(expectedReason,
+        Assert.Contains(
+            expectedReason,
             Assert
                 .IsType<InvalidOperationException>(failure)
                 .ToString(),
@@ -48,7 +49,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         Assert.Empty(commands.Reads);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -67,7 +69,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         "nested" => frontier => frontier.WithCte(rows => rows),
         "paging" => frontier => frontier.Take(1),
         "outer" => frontier => frontier
-            .GroupJoin(context.Edges,
+            .GroupJoin(
+                context.Edges,
                 id => id,
                 edge => edge.ParentId,
                 (id, edges) => new
@@ -75,7 +78,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                     Id = id,
                     Edges = edges,
                 })
-            .SelectMany(pair => pair.Edges.DefaultIfEmpty(),
+            .SelectMany(
+                pair => pair.Edges.DefaultIfEmpty(),
                 (pair, edge) => edge == null
                     ? pair.Id
                     : edge.ChildId),

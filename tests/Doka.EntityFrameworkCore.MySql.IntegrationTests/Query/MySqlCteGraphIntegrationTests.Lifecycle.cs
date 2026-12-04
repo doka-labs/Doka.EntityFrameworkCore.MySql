@@ -77,7 +77,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         {
             // WHY: The shared probe cleanup also drains non-locking native work. There is
             // no held lock here, but cancellation/drain failures must preserve the primary error.
-            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(cancellation,
+            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                cancellation,
                 static () => Task.CompletedTask,
                 pending,
                 primary,
@@ -95,7 +96,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsAssignableFrom<OperationCanceledException>(observed)
                 .CancellationToken);
 
@@ -106,7 +108,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.Equal(3, reads.Length);
         Assert.Equal(cancellation.Token, reads[0].Token);
         Assert.DoesNotContain("SET SESSION", reads[0].Sql, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             pooled.Database.GetDbConnection()
                 .State);
     }
@@ -164,7 +167,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var reads = commands.Reads.ToArray();
         Assert.Equal(2, reads.Length);
         Assert.DoesNotContain("WITH", reads[1].Sql, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             second.Database.GetDbConnection()
                 .State);
     }

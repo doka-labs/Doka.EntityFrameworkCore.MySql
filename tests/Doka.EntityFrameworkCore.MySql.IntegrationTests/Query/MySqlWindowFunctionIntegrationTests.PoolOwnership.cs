@@ -66,7 +66,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 observer);
 
             presence.Parameters.AddWithValue("@worker", originalOwnedThread);
-            var ownedBefore = Convert.ToInt32(await presence.ExecuteScalarAsync(safety.Token),
+            var ownedBefore = Convert.ToInt32(
+                await presence.ExecuteScalarAsync(safety.Token),
                 CultureInfo.InvariantCulture);
 
             // Act
@@ -75,7 +76,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
             do
             {
-                ownedAfter = Convert.ToInt32(await presence.ExecuteScalarAsync(safety.Token),
+                ownedAfter = Convert.ToInt32(
+                    await presence.ExecuteScalarAsync(safety.Token),
                     CultureInfo.InvariantCulture);
 
                 if (ownedAfter != 0)

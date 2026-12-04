@@ -17,19 +17,22 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var second = store.CreateContext(commands);
 
         // WHY: This EF overload returns the terminal's Task<int> directly; CompileAsyncQuery would add an unwanted Task layer.
-        var compiled = EF.CompileQuery((InsertContext context, int minimum, CancellationToken token) => context
-            .Set<InsertSource>()
-            .Where(row => row.Value > minimum)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
-                setters => setters
-                    .SetProperty(row => row.Value, row => row.Value)
-                    .SetProperty(row => row.Code, row => row.Label),
-                token));
+        var compiled = EF.CompileQuery((InsertContext context, int minimum, CancellationToken cancellationToken)
+            => context
+                .Set<InsertSource>()
+                .Where(row => row.Value > minimum)
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
+                    setters => setters
+                        .SetProperty(row => row.Value, row => row.Value)
+                        .SetProperty(row => row.Code, row => row.Label),
+                    cancellationToken));
 
         // Act
         var firstCount = await compiled(first, 15, safety.Token);
         var secondCount = await compiled(second, 25, safety.Token);
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -64,7 +67,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             first
                 .Set<InsertSource>()
                 .Where(row => row.Id == 1)
-                .ExecuteInsertFromQueryAsync(first.Set<InsertTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    first.Set<InsertTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.Value + 1)
                         .SetProperty(row => row.Code, row => "first"),
@@ -72,17 +76,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             second
                 .Set<InsertSource>()
                 .Where(row => row.Id == 2)
-                .ExecuteInsertFromQueryAsync(second.Set<InsertTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    second.Set<InsertTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.Value + 2)
                         .SetProperty(row => row.Code, row => "second"),
                     safety.Token));
 
-        var firstRows = await ReadNativeAsync(firstStore.Observer,
+        var firstRows = await ReadNativeAsync(
+            firstStore.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}`;",
             safety.Token);
 
-        var secondRows = await ReadNativeAsync(secondStore.Observer,
+        var secondRows = await ReadNativeAsync(
+            secondStore.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}`;",
             safety.Token);
 

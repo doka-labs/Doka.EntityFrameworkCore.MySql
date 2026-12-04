@@ -32,7 +32,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, _ => "recursive-insert")
                 .SetProperty(row => row.Value, value => value),
@@ -43,14 +44,16 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var sql = Assert.Single(observation.Commands)
             .Sql;
 
-        Assert.StartsWith("INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
+        Assert.StartsWith(
+            "INSERT INTO `insert``Target` (`Data``Name`, `payload value`)",
             sql,
             StringComparison.Ordinal);
 
         Assert.Equal(0, sql.LastIndexOf("INSERT INTO", StringComparison.Ordinal));
         Assert.Contains("WITH RECURSIVE", sql, StringComparison.Ordinal);
         Assert.Contains("SELECT (SELECT NULL UNION ALL SELECT NULL)", sql, StringComparison.Ordinal);
-        Assert.Contains(mariaDb
+        Assert.Contains(
+            mariaDb
                 ? "@@max_recursive_iterations"
                 : "@@cte_max_recursion_depth",
             sql,

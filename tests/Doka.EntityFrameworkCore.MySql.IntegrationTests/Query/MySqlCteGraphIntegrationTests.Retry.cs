@@ -23,7 +23,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         // ordinary fixture provider would fail before this intended reader/retry boundary.
         var options = IntegrationTestDbContextOptions
             .Create<GraphContext>()
-            .UseMySql(store.ConnectionString,
+            .UseMySql(
+                store.ConnectionString,
                 store.Version,
                 provider => provider.EnableRetryOnFailure(1, TimeSpan.FromMilliseconds(1)))
             .UseInternalServiceProvider(services)
@@ -50,7 +51,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.All(commands.Reads, command => Assert.Equal(safety.Token, command.Token));
         Assert.Empty(commands.Writes);
         Assert.Empty(context.ChangeTracker.Entries());
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -74,7 +76,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var retry = new CteFirstReaderFailure(expected);
         var options = IntegrationTestDbContextOptions
             .Create<GraphContext>()
-            .UseMySql(store.ConnectionString,
+            .UseMySql(
+                store.ConnectionString,
                 store.Version,
                 provider => provider.EnableRetryOnFailure(1, TimeSpan.FromMilliseconds(1)))
             .UseInternalServiceProvider(services)
@@ -102,7 +105,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.Equal(2, retry.NativeReaders);
         Assert.Equal(2, commands.Reads.Count);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

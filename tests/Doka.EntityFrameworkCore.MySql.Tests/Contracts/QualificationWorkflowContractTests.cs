@@ -551,7 +551,9 @@ public sealed class QualificationWorkflowContractTests
             "\n",
             route[(start + marker.Length)..]
                 .Split('\n')
-                .Select(static line => line.StartsWith("          ", StringComparison.Ordinal) ? line[10..] : line));
+                .Select(static line => line.StartsWith("          ", StringComparison.Ordinal)
+                    ? line[10..]
+                    : line));
 
         var info = new ProcessStartInfo("bash")
         {

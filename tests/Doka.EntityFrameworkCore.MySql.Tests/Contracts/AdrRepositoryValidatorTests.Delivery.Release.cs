@@ -519,7 +519,7 @@ public sealed partial class AdrRepositoryValidatorTests
                 "tests",
                 "Doka.EntityFrameworkCore.MySql.IntegrationTests",
                 "TestUtilities",
-                "TlsDatabaseTestGroup.cs"));
+                "TlsDatabaseFixture.cs"));
 
         // Assert
         Assert.Contains("qualify-engine.sh", workflow, StringComparison.Ordinal);

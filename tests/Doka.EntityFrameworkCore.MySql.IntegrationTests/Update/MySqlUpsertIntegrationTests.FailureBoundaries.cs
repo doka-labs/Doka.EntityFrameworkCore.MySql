@@ -46,7 +46,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         // Assert
         Assert.IsType<InvalidOperationException>(error);
         Assert.Single(capture.Statements);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? s_priorWorkIds
                 : Array.Empty<int>(),
             remaining);

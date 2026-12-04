@@ -12,9 +12,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql80)]
     public void Resolved_mysql80_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql80);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql80));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -23,9 +26,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public void Resolved_mysql84_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql84);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql84));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -34,9 +40,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public void Resolved_mysql97_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql97);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MySql97));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -45,9 +54,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public void Resolved_mariadb1011_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb1011);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb1011));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -56,9 +68,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public void Resolved_mariadb118_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb118);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb118));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -67,9 +82,12 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public void Resolved_mariadb114_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb114);
+        // Act
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb114));
 
-        AssertConnectionString(connectionString);
+        // Assert
+        AssertEndpointAndUser(builder);
     }
 
     /// <summary>
@@ -78,25 +96,18 @@ public sealed class IntegrationConnectionStringTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public void Resolved_mariadb123_connection_string_is_parseable()
     {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb123);
-
-        AssertConnectionString(connectionString);
-    }
-
-    private static void AssertConnectionString(
-        string? connectionString
-    )
-    {
-        // Arrange
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            return;
-        }
-
         // Act
-        var builder = new MySqlConnectionStringBuilder(connectionString);
+        var builder = new MySqlConnectionStringBuilder(
+            IntegrationTestEnvironment.GetConnectionString(IntegrationDatabaseTarget.MariaDb123));
 
         // Assert
+        AssertEndpointAndUser(builder);
+    }
+
+    private static void AssertEndpointAndUser(
+        MySqlConnectionStringBuilder builder
+    )
+    {
         Assert.False(string.IsNullOrWhiteSpace(builder.Server));
         Assert.False(string.IsNullOrWhiteSpace(builder.Database));
         Assert.False(string.IsNullOrWhiteSpace(builder.UserID));

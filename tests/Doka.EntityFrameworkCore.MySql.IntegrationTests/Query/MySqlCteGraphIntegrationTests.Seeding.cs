@@ -49,7 +49,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 _ => throw new ArgumentOutOfRangeException(nameof(topology)),
             };
 
-            return ExecuteAsync("DELETE FROM `GraphEdges`;"
+            return ExecuteAsync(
+                "DELETE FROM `GraphEdges`;"
                 + (edges is null
                     ? string.Empty
                     : " INSERT INTO `GraphEdges` (`Id`,`ParentId`,`ChildId`,`TenantId`) VALUES " + edges + ";"),

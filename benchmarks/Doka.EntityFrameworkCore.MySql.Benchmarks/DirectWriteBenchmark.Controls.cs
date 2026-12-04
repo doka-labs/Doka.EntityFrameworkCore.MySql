@@ -7,41 +7,7 @@ public partial class DirectWriteBenchmark
         CancellationToken cancellationToken
     )
     {
-        var model = Context.GetService<IDesignTimeModel>()
-            .Model;
-
-        var sourceType = _width == 3
-            ? typeof(NarrowSource)
-            : typeof(WideSource);
-
-        var targetType = _width == 3
-            ? typeof(NarrowTarget)
-            : typeof(WideTarget);
-
-        var source = model.FindEntityType(sourceType)
-            ?? throw new InvalidOperationException("The source model is missing.");
-
-        var target = model.FindEntityType(targetType)
-            ?? throw new InvalidOperationException("The target model is missing.");
-
-        if (source
-                .GetProperties()
-                .Count()
-            != _width
-            || target
-                .GetProperties()
-                .Count()
-            != _width
-            || target
-                .GetTableMappings()
-                .Single()
-                .Table
-                .Columns
-                .Count()
-            != _width)
-        {
-            throw new InvalidOperationException("The direct-write model does not have its declared physical width.");
-        }
+        var target = RequireDeclaredModelWidth();
 
         await Context
             .DisposeAsync()
@@ -60,47 +26,7 @@ public partial class DirectWriteBenchmark
             : await ExecuteInsertAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-        var expectedCommands = upsert
-            ? (_rowCount + MySqlUpsertCommandBuilder.MaximumRows - 1) / MySqlUpsertCommandBuilder.MaximumRows
-            : 1;
-
-        var expectedTransactions = upsert && _rowCount > MySqlUpsertCommandBuilder.MaximumRows
-            ? 1
-            : 0;
-
-        if (affected != _rowCount
-            || commands.Readers != 0
-            || commands.DataCommands != expectedCommands
-            || commands.NonDataCommands != 0
-            || transactions.Starts != expectedTransactions
-            || transactions.Commits != expectedTransactions
-            || Context.Database.CurrentTransaction is not null
-            || Context
-                .ChangeTracker
-                .Entries()
-                .Any())
-        {
-            throw new InvalidOperationException(
-                "The direct write bypassed its expected command, transaction or no-materialization contract.");
-        }
-
-        if (upsert && commands.ParameterCounts.Sum() != checked(_rowCount * _width))
-        {
-            throw new InvalidOperationException("The UPSERT fixture did not bind every mapped scalar input.");
-        }
-
-        if (commands.ParameterCounts.Any(count => count > MySqlUpsertCommandBuilder.MaximumParameters)
-            || commands.UpsertCommands
-            != (upsert
-                ? expectedCommands
-                : 0)
-            || commands.InsertSelectCommands
-            != (upsert
-                ? 0
-                : 1))
-        {
-            throw new InvalidOperationException("The direct-write statement did not use its selected native protocol.");
-        }
+        RequireDirectWriteContract(upsert, affected, commands, transactions);
 
         await VerifyAllValuesAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -150,11 +76,105 @@ public partial class DirectWriteBenchmark
             .ConfigureAwait(false);
     }
 
+    /// <summary>Returns the target entity type after checking that source and target have the declared physical width.</summary>
+    private IEntityType RequireDeclaredModelWidth()
+    {
+        var model = Context.GetService<IDesignTimeModel>()
+            .Model;
+
+        var sourceType = _width == 3
+            ? typeof(NarrowSource)
+            : typeof(WideSource);
+
+        var targetType = _width == 3
+            ? typeof(NarrowTarget)
+            : typeof(WideTarget);
+
+        var source = model.FindEntityType(sourceType)
+            ?? throw new InvalidOperationException("The source model is missing.");
+
+        var target = model.FindEntityType(targetType)
+            ?? throw new InvalidOperationException("The target model is missing.");
+
+        if (source
+                .GetProperties()
+                .Count()
+            != _width
+            || target
+                .GetProperties()
+                .Count()
+            != _width
+            || target
+                .GetTableMappings()
+                .Single()
+                .Table
+                .Columns
+                .Count()
+            != _width)
+        {
+            throw new InvalidOperationException("The direct-write model does not have its declared physical width.");
+        }
+
+        return target;
+    }
+
+    /// <summary>Requires the observed commands, transactions and parameters of one direct write to match its contract.</summary>
+    private void RequireDirectWriteContract(
+        bool upsert,
+        long affected,
+        WriteObservation commands,
+        TransactionObservation transactions
+    )
+    {
+        var expectedCommands = upsert
+            ? (_rowCount + MySqlUpsertCommandBuilder.MaximumRows - 1) / MySqlUpsertCommandBuilder.MaximumRows
+            : 1;
+
+        var expectedTransactions = upsert && _rowCount > MySqlUpsertCommandBuilder.MaximumRows
+            ? 1
+            : 0;
+
+        if (affected != _rowCount
+            || commands.Readers != 0
+            || commands.DataCommands != expectedCommands
+            || commands.NonDataCommands != 0
+            || transactions.Starts != expectedTransactions
+            || transactions.Commits != expectedTransactions
+            || Context.Database.CurrentTransaction is not null
+            || Context
+                .ChangeTracker
+                .Entries()
+                .Any())
+        {
+            throw new InvalidOperationException(
+                "The direct write bypassed its expected command, transaction or no-materialization contract.");
+        }
+
+        if (upsert && commands.ParameterCounts.Sum() != checked(_rowCount * _width))
+        {
+            throw new InvalidOperationException("The UPSERT fixture did not bind every mapped scalar input.");
+        }
+
+        if (commands.ParameterCounts.Any(count => count > MySqlUpsertCommandBuilder.MaximumParameters)
+            || commands.UpsertCommands
+            != (upsert
+                ? expectedCommands
+                : 0)
+            || commands.InsertSelectCommands
+            != (upsert
+                ? 0
+                : 1))
+        {
+            throw new InvalidOperationException("The direct-write statement did not use its selected native protocol.");
+        }
+    }
+
     private async Task VerifyAllValuesAsync(
         CancellationToken cancellationToken
     )
     {
-        var columns = string.Join(", ",
+        var columns = string.Join(
+            ", ",
             Enumerable
                 .Range(0, _width)
                 .Select(index => "`" + FieldName(index) + "`"));
@@ -266,7 +286,8 @@ public partial class DirectWriteBenchmark
 
             DataCommands++;
             ParameterCounts.Add(command.Parameters.Count);
-            Fingerprints.Add(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(command.CommandText)))
+            Fingerprints.Add(
+                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(command.CommandText)))
                 + ":"
                 + command.Parameters.Count.ToString(CultureInfo.InvariantCulture));
 

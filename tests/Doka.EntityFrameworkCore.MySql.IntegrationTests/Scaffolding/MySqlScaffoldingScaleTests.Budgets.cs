@@ -63,7 +63,8 @@ public sealed partial class MySqlScaffoldingScaleTests
 
             // Assert
             var failure = Assert.IsType<TrueException>(exception);
-            Assert.Contains(allocationOverrun
+            Assert.Contains(
+                allocationOverrun
                     ? "allocated"
                     : "grew the managed heap",
                 failure.Message);

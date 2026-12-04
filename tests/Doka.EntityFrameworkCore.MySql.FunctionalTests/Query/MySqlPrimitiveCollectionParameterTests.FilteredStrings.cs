@@ -105,7 +105,8 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
         Assert.Contains("`value` longtext PATH '$'", sql, StringComparison.Ordinal);
         Assert.Contains("FROM_BASE64(", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("`value` varchar(64)", sql, StringComparison.Ordinal);
-        Assert.Contains(scenario switch
+        Assert.Contains(
+            scenario switch
             {
                 "lower" or "nested" => "LOWER(",
                 "upper" => "UPPER(",
@@ -216,7 +217,8 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
         if (scenario != "from-sql")
         {
             Assert.Contains("LIMIT", sql, StringComparison.Ordinal);
-            Assert.True(sql.IndexOf("LIMIT", StringComparison.Ordinal)
+            Assert.True(
+                sql.IndexOf("LIMIT", StringComparison.Ordinal)
                 < sql.IndexOf("JSON_TABLE", StringComparison.Ordinal));
         }
     }

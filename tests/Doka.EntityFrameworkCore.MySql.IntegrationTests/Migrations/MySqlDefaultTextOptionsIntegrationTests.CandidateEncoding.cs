@@ -35,14 +35,15 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             new CandidateEncodingContext(CreateSpecialOptions<CandidateEncodingContext>(database));
 
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new CandidateEncodingRow
-        {
-            Id = 1,
-            Candidate = matches
-                ? member
-                : "Cafe",
-            Tags = [member],
-        });
+        context.Add(
+            new CandidateEncodingRow
+            {
+                Id = 1,
+                Candidate = matches
+                    ? member
+                    : "Cafe",
+                Tags = [member],
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
 
@@ -66,31 +67,36 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(CancellationToken.None);
 
-        var candidateCharSet = await ReadColumnFactAsync(database.Connection,
+        var candidateCharSet = await ReadColumnFactAsync(
+            database.Connection,
             CandidateEncodingTable,
             nameof(CandidateEncodingRow.Candidate),
             true,
             CancellationToken.None);
 
-        var candidateBytes = await ReadScalarAsync(database.Connection,
+        var candidateBytes = await ReadScalarAsync(
+            database.Connection,
             $"SELECT HEX(`Candidate`) FROM `{CandidateEncodingTable}` WHERE `Id` = 1;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matches != negated
+        Assert.Equal(
+            matches != negated
                 ? 1
                 : 0,
             ids.Length);
 
         Assert.All(ids, static id => Assert.Equal(1, id));
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? member
                 : "Cafe",
             stored.Candidate);
 
         Assert.Equal([member], stored.Tags);
         Assert.Equal("latin1", candidateCharSet);
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? "436166E9"
                 : "43616665",
             candidateBytes);

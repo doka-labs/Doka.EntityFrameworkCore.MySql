@@ -463,13 +463,15 @@ public sealed class CoverageContractTests
         Assert.Collection(
             evaluation.Errors,
             error => Assert.StartsWith($"assembly Provider {metric} coverage", error, StringComparison.Ordinal),
-            error => Assert.StartsWith($"critical class Provider.Critical {metric} coverage",
+            error => Assert.StartsWith(
+                $"critical class Provider.Critical {metric} coverage",
                 error,
                 StringComparison.Ordinal));
 
         Assert.All(
             evaluation.Results,
-            result => Assert.Contains(metric == "line"
+            result => Assert.Contains(
+                metric == "line"
                     ? "lines 1/2"
                     : "branches 1/2",
                 result,

@@ -25,7 +25,8 @@ public sealed partial class MySqlWindowFunctionTests
 
         // Assert
         Assert.Contains("ROWS BETWEEN CURRENT ROW AND CURRENT ROW", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -54,7 +55,8 @@ public sealed partial class MySqlWindowFunctionTests
         // Assert
         Assert.Contains("COUNT(*) OVER", sql, StringComparison.Ordinal);
         Assert.Contains("ROWS BETWEEN CURRENT ROW AND CURRENT ROW", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -82,7 +84,8 @@ public sealed partial class MySqlWindowFunctionTests
 
         // Assert
         Assert.Contains("RANGE BETWEEN CURRENT ROW AND 0.75 FOLLOWING", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -110,12 +113,14 @@ public sealed partial class MySqlWindowFunctionTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("typed markers inside the query expression",
+        Assert.Contains(
+            "typed markers inside the query expression",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

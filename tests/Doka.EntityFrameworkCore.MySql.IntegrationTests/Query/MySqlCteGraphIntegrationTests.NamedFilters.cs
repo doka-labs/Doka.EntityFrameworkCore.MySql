@@ -51,7 +51,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal(expected, actual.Select(row => row.Id));
-        Assert.Equal(expected.Select(id => "field-" + id.ToString(CultureInfo.InvariantCulture)),
+        Assert.Equal(
+            expected.Select(id => "field-" + id.ToString(CultureInfo.InvariantCulture)),
             actual.Select(row => row.Note));
 
         Assert.Equal(expected.Select(id => id + 100), actual.Select(row => row.Number));
@@ -96,7 +97,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal(expected, actual.Select(row => row.Id));
-        Assert.Equal(ignoreTarget
+        Assert.Equal(
+            ignoreTarget
                 ? 1
                 : 0,
             actual.Count(row => row.Name == "hidden"));
@@ -149,7 +151,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                     .WithMany()
                     .HasForeignKey(row => row.TargetId);
 
-                entity.OwnsOne(row => row.Detail,
+                entity.OwnsOne(
+                    row => row.Detail,
                     owned =>
                     {
                         owned

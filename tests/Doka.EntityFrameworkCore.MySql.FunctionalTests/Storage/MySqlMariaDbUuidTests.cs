@@ -354,15 +354,23 @@ public sealed class MySqlMariaDbUuidTests
         public Guid OtherId { get; set; }
     }
 
-    private sealed class DefaultUuidContext(DbContextOptions<DefaultUuidContext> options) : DbContext(options)
+    private sealed class DefaultUuidContext : DbContext
     {
+        public DefaultUuidContext(
+            DbContextOptions<DefaultUuidContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         ) => modelBuilder.Entity<UuidRecord>();
     }
 
-    private sealed class PropertyUuidContext(DbContextOptions<PropertyUuidContext> options) : DbContext(options)
+    private sealed class PropertyUuidContext : DbContext
     {
+        public PropertyUuidContext(
+            DbContextOptions<PropertyUuidContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -374,8 +382,12 @@ public sealed class MySqlMariaDbUuidTests
         }
     }
 
-    private sealed class ColumnTypeUuidContext(DbContextOptions<ColumnTypeUuidContext> options) : DbContext(options)
+    private sealed class ColumnTypeUuidContext : DbContext
     {
+        public ColumnTypeUuidContext(
+            DbContextOptions<ColumnTypeUuidContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -406,8 +418,12 @@ public sealed class MySqlMariaDbUuidTests
         public Guid ExternalId { get; set; }
     }
 
-    private sealed class ComplexUuidContext(DbContextOptions<ComplexUuidContext> options) : DbContext(options)
+    private sealed class ComplexUuidContext : DbContext
     {
+        public ComplexUuidContext(
+            DbContextOptions<ComplexUuidContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -422,8 +438,12 @@ public sealed class MySqlMariaDbUuidTests
         }
     }
 
-    private sealed class ConvertedBytesContext(DbContextOptions<ConvertedBytesContext> options) : DbContext(options)
+    private sealed class ConvertedBytesContext : DbContext
     {
+        public ConvertedBytesContext(
+            DbContextOptions<ConvertedBytesContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -435,10 +455,12 @@ public sealed class MySqlMariaDbUuidTests
         }
     }
 
-    private sealed class LegacyConvertedBytesContext(
-        DbContextOptions<LegacyConvertedBytesContext> options
-    ) : DbContext(options)
+    private sealed class LegacyConvertedBytesContext : DbContext
     {
+        public LegacyConvertedBytesContext(
+            DbContextOptions<LegacyConvertedBytesContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )

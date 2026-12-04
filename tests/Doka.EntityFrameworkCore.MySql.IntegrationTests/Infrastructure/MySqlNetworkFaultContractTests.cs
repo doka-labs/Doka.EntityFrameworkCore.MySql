@@ -13,78 +13,56 @@ public sealed class MySqlNetworkFaultContractTests
 {
     private const string TableName = "DokaNetworkFaultContract";
 
-    /// <summary>Verifies mysql84 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task MySql84_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
 
-    /// <summary>Verifies mysql97 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public async Task MySql97_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MySql97,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a connection dropped before a query fails that query only.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Disconnect_before_query_fails_the_query_and_leaves_the_server_reachable(
+        string targetName
+    ) => WithFaultTableAsync(targetName, VerifyDisconnectBeforeQueryAsync, CancellationToken.None);
 
-    /// <summary>Verifies mariadb1011 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public async Task MariaDb1011_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MariaDb1011,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a connection dropped while rows stream fails the read only.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Disconnect_during_read_fails_the_read_and_leaves_the_server_reachable(
+        string targetName
+    ) => WithFaultTableAsync(targetName, VerifyDisconnectDuringReadAsync, CancellationToken.None);
 
-    /// <summary>Verifies mariadb114 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a lost COMMIT request fails the commit without a stored effect.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Lost_commit_request_fails_the_commit_without_an_effect(
+        string targetName
+    ) => WithFaultTableAsync(targetName, VerifyCommitRequestLossAsync, CancellationToken.None);
 
-    /// <summary>Verifies mariadb118 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a lost COMMIT response is reported as unknown and replays at most once.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Disconnect_before_commit_response_reports_an_unknown_commit_and_replays_at_most_once(
+        string targetName
+    ) => WithFaultTableAsync(targetName, VerifyDisconnectBeforeCommitResponseAsync, CancellationToken.None);
 
-    /// <summary>Verifies mariadb123 satisfies the complete network fault contract.</summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public async Task MariaDb123_satisfies_the_complete_network_fault_contract()
-    {
-        await AssertFaultContractAsync(
-                IntegrationDatabaseTarget.MariaDb123,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a connection dropped after the COMMIT response keeps the committed effect.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Disconnect_after_commit_response_keeps_the_committed_effect(
+        string targetName
+    ) => WithFaultTableAsync(targetName, VerifyDisconnectAfterCommitResponseAsync, CancellationToken.None);
 
-    private static async Task AssertFaultContractAsync(
-        IntegrationDatabaseTarget target,
-        MySqlServerVersion serverVersion,
+    private static async Task WithFaultTableAsync(
+        string targetName,
+        Func<string, MySqlServerVersion, CancellationToken, Task> scenario,
         CancellationToken cancellationToken
     )
     {
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
         var directConnectionString = IntegrationTestEnvironment.GetConnectionString(target);
 
         await ResetTableAsync(directConnectionString, cancellationToken)
@@ -92,19 +70,10 @@ public sealed class MySqlNetworkFaultContractTests
 
         try
         {
-            await AssertDisconnectBeforeQueryAsync(directConnectionString, serverVersion, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertDisconnectDuringReadAsync(directConnectionString, serverVersion, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertCommitRequestLossAsync(directConnectionString, serverVersion, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertDisconnectBeforeCommitResponseAsync(directConnectionString, serverVersion, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertDisconnectAfterCommitResponseAsync(directConnectionString, serverVersion, cancellationToken)
+            await scenario(
+                    directConnectionString,
+                    IntegrationTestEnvironment.GetServerVersion(target),
+                    cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -115,7 +84,7 @@ public sealed class MySqlNetworkFaultContractTests
         }
     }
 
-    private static async Task AssertDisconnectBeforeQueryAsync(
+    private static async Task VerifyDisconnectBeforeQueryAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -149,7 +118,7 @@ public sealed class MySqlNetworkFaultContractTests
         Assert.Equal(1, directResult);
     }
 
-    private static async Task AssertDisconnectDuringReadAsync(
+    private static async Task VerifyDisconnectDuringReadAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -208,7 +177,7 @@ public sealed class MySqlNetworkFaultContractTests
         Assert.Equal(1, directResult);
     }
 
-    private static async Task AssertCommitRequestLossAsync(
+    private static async Task VerifyCommitRequestLossAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -255,7 +224,7 @@ public sealed class MySqlNetworkFaultContractTests
         Assert.Equal(0, operationCount);
     }
 
-    private static async Task AssertDisconnectBeforeCommitResponseAsync(
+    private static async Task VerifyDisconnectBeforeCommitResponseAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -344,7 +313,7 @@ public sealed class MySqlNetworkFaultContractTests
         Assert.Equal(1, operationCountAfterReplay);
     }
 
-    private static async Task AssertDisconnectAfterCommitResponseAsync(
+    private static async Task VerifyDisconnectAfterCommitResponseAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken

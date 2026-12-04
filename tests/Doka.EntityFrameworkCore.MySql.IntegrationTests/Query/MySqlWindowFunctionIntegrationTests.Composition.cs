@@ -100,7 +100,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         await using var context = store.CreateContext();
         var query = context
             .Rows
-            .Join(context.Rows,
+            .Join(
+                context.Rows,
                 left => left.Group,
                 right => right.Group,
                 (left, right) => new
@@ -178,13 +179,16 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(distinctFirst
+        Assert.Equal(
+            distinctFirst
                 ? [1, 2, 3]
                 : [1, 1, 1, 2, 2, 3],
             rows.Select(row => row.Group));
 
-        Assert.Equal(Enumerable
-                .Range(1,
+        Assert.Equal(
+            Enumerable
+                .Range(
+                    1,
                     distinctFirst
                         ? 3
                         : 6)
@@ -207,10 +211,11 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .Rows
             .Where(row => row.Id <= 3)
             .Select(row => row.Group)
-            .Union(context
-                .Rows
-                .Where(row => row.Id >= 3)
-                .Select(row => row.Group));
+            .Union(
+                context
+                    .Rows
+                    .Where(row => row.Id >= 3)
+                    .Select(row => row.Group));
 
         var query = source
             .Select(group => new
@@ -324,7 +329,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                     : [6];
 
             Assert.Equal(ids, row.Members.Select(member => member.Id));
-            Assert.Equal(Enumerable
+            Assert.Equal(
+                Enumerable
                     .Range(1, ids.Length)
                     .Select(value => (long)value),
                 row.Members.Select(member => member.Position));
@@ -377,10 +383,13 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
     }
 
     /// <summary>MariaDB reports the existing engine boundary rather than executing an unqualified correlated window scope.</summary>
-    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb1011,
+    [RequiresDatabaseTargetsTheory(
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
         IntegrationDatabaseTarget.MariaDb114,
         IntegrationDatabaseTarget.MariaDb118,
-        IntegrationDatabaseTarget.MariaDb123])]
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(UnsupportedCorrelatedWindowTargets))]
     public async Task Correlated_split_window_reports_the_mariadb_lateral_boundary(
         string target
@@ -419,7 +428,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         var error = await Record.ExceptionAsync(async () => await query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains("MDB-CORRELATED-DERIVED-TABLE",
+        Assert.Contains(
+            "MDB-CORRELATED-DERIVED-TABLE",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -427,7 +437,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // WHY: Split execution can read its parent command before generating the unsupported
         // child command. This is an engine boundary, not a claim of zero parent reads.
         Assert.InRange(probe.Readers, 0, 1);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -492,7 +503,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                     : [6];
 
             Assert.Equal(ids, row.Members.Select(member => member.Id));
-            Assert.Equal(Enumerable
+            Assert.Equal(
+                Enumerable
                     .Range(1, ids.Length)
                     .Select(value => (long)value),
                 row.Members.Select(member => member.Position));

@@ -65,8 +65,9 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Equal(1, affected);
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(2, scope.Database.NonQueryCount);
         Assert.NotNull(scope.Database.Enlisted);
@@ -121,9 +122,10 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         scope.Connection.Open();
         scope.Connection.EnlistTransaction(ambient);
-        var command = scope.Command(write
-            ? MySqlLockingReadMode.None
-            : MySqlLockingReadMode.Update);
+        var command = scope.Command(
+            write
+                ? MySqlLockingReadMode.None
+                : MySqlLockingReadMode.Update);
 
         command.IsDirectWrite = write;
         using var cancellationSource = new CancellationTokenSource();
@@ -176,9 +178,10 @@ public sealed partial class MySqlLockingReadCommandTests
             ? nativeFailure
             : null;
 
-        var command = scope.Command(write
-            ? MySqlLockingReadMode.None
-            : MySqlLockingReadMode.Update);
+        var command = scope.Command(
+            write
+                ? MySqlLockingReadMode.None
+                : MySqlLockingReadMode.Update);
 
         command.IsDirectWrite = write;
         using var cancellationSource = new CancellationTokenSource();
@@ -201,7 +204,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Same(nativeFailure, exception);
-        Assert.Collection(scope.Database.ControlCommands,
+        Assert.Collection(
+            scope.Database.ControlCommands,
             control => AssertAmbientBatch(control.Sql),
             control => Assert.StartsWith("RELEASE SAVEPOINT __doka_ambient_", control.Sql, StringComparison.Ordinal));
 

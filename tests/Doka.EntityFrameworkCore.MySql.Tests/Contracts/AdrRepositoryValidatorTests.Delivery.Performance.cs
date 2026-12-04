@@ -198,12 +198,14 @@ public sealed partial class AdrRepositoryValidatorTests
         var repositoryRoot = FindRepositoryRoot();
 
         // Act
-        var performanceGate = File.ReadAllText(
-            Path.Combine(
-                repositoryRoot,
-                "benchmarks",
-                "Doka.EntityFrameworkCore.MySql.Benchmarks",
-                "PerformanceGate.cs"));
+        // WHY: The gate is one partial type; the offline rule holds for every part of it.
+        var performanceGate = string.Concat(
+            Directory
+                .EnumerateFiles(
+                    Path.Combine(repositoryRoot, "benchmarks", "Doka.EntityFrameworkCore.MySql.Benchmarks"),
+                    "PerformanceGate.*")
+                .Order(StringComparer.Ordinal)
+                .Select(File.ReadAllText));
 
         // Assert
         Assert.Contains("OriginalValues", performanceGate, StringComparison.Ordinal);

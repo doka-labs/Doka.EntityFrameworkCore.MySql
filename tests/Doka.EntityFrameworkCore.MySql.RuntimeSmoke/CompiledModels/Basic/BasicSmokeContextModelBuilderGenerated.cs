@@ -35,7 +35,7 @@ namespace Doka.EntityFrameworkCore.MySql.RuntimeSmoke.CompiledModels.Basic
 
             var basicSmokeEntity = FindEntityType("Doka.EntityFrameworkCore.MySql.RuntimeSmoke.Program+BasicSmokeEntity")!;
 
-            var defaultTableMappings = new List<TableMappingBase<ColumnMappingBase>>();
+            List<TableMappingBase<ColumnMappingBase>> defaultTableMappings = [];
             basicSmokeEntity.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings);
             var dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramBasicSmokeEntityTableBase = new TableBase("Doka.EntityFrameworkCore.MySql.RuntimeSmoke.Program+BasicSmokeEntity", null, relationalModel);
             var idColumnBase = new ColumnBase<ColumnMappingBase>("Id", "int", dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramBasicSmokeEntityTableBase);
@@ -49,7 +49,7 @@ namespace Doka.EntityFrameworkCore.MySql.RuntimeSmoke.CompiledModels.Basic
             RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)idColumnBase, basicSmokeEntity.FindProperty("Id")!, dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramBasicSmokeEntityMappingBase);
             RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)nameColumnBase, basicSmokeEntity.FindProperty("Name")!, dokaEntityFrameworkCoreMySqlRuntimeSmokeProgramBasicSmokeEntityMappingBase);
 
-            var tableMappings = new List<TableMapping>();
+            List<TableMapping> tableMappings = [];
             basicSmokeEntity.SetRuntimeAnnotation("Relational:TableMappings", tableMappings);
             var basicEntitiesTable = new Table("BasicEntities", null, relationalModel);
             var idColumn = new Column("Id", "int", basicEntitiesTable);

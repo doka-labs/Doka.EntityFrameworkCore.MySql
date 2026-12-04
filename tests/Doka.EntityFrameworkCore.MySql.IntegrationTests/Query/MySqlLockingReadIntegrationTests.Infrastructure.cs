@@ -28,7 +28,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         MySqlConnection worker,
         Task pending,
         CancellationToken cancellationToken
-    ) => MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+    ) => MySqlNativeLockWaitObserver.ObserveAsync(
+        store.Version.IsMariaDb,
         store.Observer,
         worker,
         pending,
@@ -57,7 +58,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
     {
         await using var command = new MySqlCommand($"SELECT `Value` FROM `{RowsTable}` WHERE `Id` = 1;", connection);
 
-        return Convert.ToInt32(await command
+        return Convert.ToInt32(
+            await command
                 .ExecuteScalarAsync(cancellationToken)
                 .ConfigureAwait(false),
             CultureInfo.InvariantCulture);
@@ -85,7 +87,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var rows = new List<LockRow>();
+        List<LockRow> rows = [];
 
         await foreach (var row in query
             .WithCancellation(cancellationToken)
@@ -175,6 +177,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
     }
 
     /// <summary>Owns its schema and service graph while every actor receives a distinct nonpooled connection.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class LockStore : IAsyncDisposable
     {
         private readonly string _database;
@@ -239,7 +243,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     .ToString("N", CultureInfo.InvariantCulture);
 
             var builder =
-                new MySqlConnectionStringBuilder(baseConnectionString
+                new MySqlConnectionStringBuilder(
+                    baseConnectionString
                     ?? IntegrationTestEnvironment.GetBaseConnectionString(selected))
                 {
                     Database = string.Empty,
@@ -261,7 +266,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     .OpenAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                await ExecuteNativeAsync(observer,
+                await ExecuteNativeAsync(
+                        observer,
                         $"CREATE DATABASE `{database}` CHARACTER SET utf8mb4;",
                         cancellationToken)
                     .ConfigureAwait(false);
@@ -279,7 +285,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     .ExecuteSqlRawAsync(context.Database.GenerateCreateScript(), cancellationToken)
                     .ConfigureAwait(false);
 
-                context.AddRange(new LockParent
+                context.AddRange(
+                    new LockParent
                     {
                         Id = 1,
                         Name = "first",
@@ -290,7 +297,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                         Name = "second",
                     });
 
-                context.AddRange(new LockRow
+                context.AddRange(
+                    new LockRow
                     {
                         Id = 1,
                         ParentId = 1,
@@ -321,7 +329,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
                     + "AND TABLE_NAME IN ('LockingReadRows', 'LockingReadParents') AND ENGINE = 'InnoDB';",
                     observer);
 
-                if (Convert.ToInt32(await engine
+                if (Convert.ToInt32(
+                        await engine
                             .ExecuteScalarAsync(cancellationToken)
                             .ConfigureAwait(false),
                         CultureInfo.InvariantCulture)
@@ -402,7 +411,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         public ServiceProvider CreatePooledServices(
             LockCommands commands
         ) => new ServiceCollection()
-            .AddPooledDbContextFactory<LockContext>(builder => builder
+            .AddPooledDbContextFactory<LockContext>(
+                builder => builder
                     .UseInternalServiceProvider(_services)
                     .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
                     .UseMySql(ConnectionString, Version)

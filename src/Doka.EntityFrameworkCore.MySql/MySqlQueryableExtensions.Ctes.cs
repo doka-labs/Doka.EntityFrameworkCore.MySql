@@ -34,11 +34,12 @@ public static partial class MySqlQueryableExtensions
 
         var provider = GetCteProvider(source);
 
-        return provider.CreateQuery<TResult>(Expression.Call(
-            null,
-            CteMethods<TSource, TResult>.Ordinary,
-            source.Expression,
-            Expression.Quote(compose)));
+        return provider.CreateQuery<TResult>(
+            Expression.Call(
+                null,
+                CteMethods<TSource, TResult>.Ordinary,
+                source.Expression,
+                Expression.Quote(compose)));
     }
 
     /// <summary>Binds an anchor and a server-side UNION ALL recursive step with an explicit maximum depth.</summary>
@@ -76,13 +77,14 @@ public static partial class MySqlQueryableExtensions
 
         var provider = GetCteProvider(anchor);
 
-        return provider.CreateQuery<TResult>(Expression.Call(
-            null,
-            CteMethods<TSource, TResult>.Recursive,
-            anchor.Expression,
-            Expression.Quote(recursiveStep),
-            Expression.Quote(compose),
-            Expression.Constant(maximumDepth)));
+        return provider.CreateQuery<TResult>(
+            Expression.Call(
+                null,
+                CteMethods<TSource, TResult>.Recursive,
+                anchor.Expression,
+                Expression.Quote(recursiveStep),
+                Expression.Quote(compose),
+                Expression.Constant(maximumDepth)));
     }
 
     /// <summary>Rejects query providers that could silently discard an unknown server-side binding marker.</summary>

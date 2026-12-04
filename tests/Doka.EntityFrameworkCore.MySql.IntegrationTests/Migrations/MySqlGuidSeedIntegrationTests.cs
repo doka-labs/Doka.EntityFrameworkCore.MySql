@@ -16,50 +16,56 @@ public sealed class MySqlGuidSeedIntegrationTests
     /// Verifies my sql84 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task MySql84_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies my sql97 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task MySql97_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task MySql97_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db1011 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task MariaDb1011_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task MariaDb1011_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db114 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task MariaDb114_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task MariaDb114_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db118 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task MariaDb118_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db123 executes Guid seed relationships.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task MariaDb123_executes_guid_seed_relationships()
-        => AssertGuidSeedRelationshipsAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task MariaDb123_executes_guid_seed_relationships() => VerifyGuidSeedRelationshipsAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies guid seed relationships for the integration contract.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertGuidSeedRelationshipsAsync(
+    private static async Task VerifyGuidSeedRelationshipsAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -205,8 +211,8 @@ public sealed class MySqlGuidSeedIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var observedIds = new List<string>();
-        var binaryLengths = new List<int>();
+        List<string> observedIds = [];
+        List<int> binaryLengths = [];
         var nullCount = 0;
         while (await reader
             .ReadAsync(cancellationToken)
@@ -240,159 +246,4 @@ public sealed class MySqlGuidSeedIntegrationTests
             .ExecuteNonQueryAsync(cancellationToken)
             .ConfigureAwait(false);
     }
-}
-
-internal static class GuidSeedIntegrationContract
-{
-    /// <summary>
-    /// The principal table used by this migration fixture.
-    /// </summary>
-    public const string PrincipalTable = "DokaGuidSeedPrincipals";
-
-    /// <summary>
-    /// The dependent table used by this migration fixture.
-    /// </summary>
-    public const string DependentTable = "DokaGuidSeedDependents";
-}
-
-internal sealed class GuidSeedIntegrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the GuidSeedIntegrationContext fixture.
-    /// </summary>
-    public GuidSeedIntegrationContext(
-        DbContextOptions<GuidSeedIntegrationContext> options
-    ) : base(options) { }
-
-    /// <inheritdoc />
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    )
-    {
-        modelBuilder.HasCharSet("utf8mb4");
-
-        modelBuilder.Entity<GuidSeedIntegrationPrincipal>(entity =>
-        {
-            entity.ToTable(GuidSeedIntegrationContract.PrincipalTable);
-            entity.HasKey(principal => principal.Id);
-            entity
-                .Property(principal => principal.Binary16)
-                .HasMySqlGuidFormat(MySqlGuidFormat.Binary16);
-
-            entity.HasData(
-                new GuidSeedIntegrationPrincipal
-                {
-                    Id = new Guid("bf1da273-beed-4197-ab57-4cf8395244d4"),
-                    Binary16 = new Guid("89a78261-ea26-494e-a520-b518f51ed3d1"),
-                    OptionalChar36 = new Guid("1e15bed0-86cb-408e-b1cf-08952340a095"),
-                    Name = "first",
-                },
-                new GuidSeedIntegrationPrincipal
-                {
-                    Id = new Guid("a5e91c65-450d-47fa-9683-b6471d3df651"),
-                    Binary16 = new Guid("79cf7ff0-1bb0-4007-8ef4-b345386a6f41"),
-                    OptionalChar36 = null,
-                    Name = "second",
-                });
-        });
-
-        modelBuilder.Entity<GuidSeedIntegrationDependent>(entity =>
-        {
-            entity.ToTable(GuidSeedIntegrationContract.DependentTable);
-            entity.HasKey(dependent => dependent.Id);
-            entity
-                .HasOne(dependent => dependent.Principal)
-                .WithMany(principal => principal.RequiredDependents)
-                .HasForeignKey(dependent => dependent.PrincipalId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity
-                .HasOne(dependent => dependent.OptionalPrincipal)
-                .WithMany(principal => principal.OptionalDependents)
-                .HasForeignKey(dependent => dependent.OptionalPrincipalId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            entity.HasData(
-                new GuidSeedIntegrationDependent
-                {
-                    Id = 1,
-                    PrincipalId = new Guid("bf1da273-beed-4197-ab57-4cf8395244d4"),
-                    OptionalPrincipalId = new Guid("a5e91c65-450d-47fa-9683-b6471d3df651"),
-                    Name = "related",
-                },
-                new GuidSeedIntegrationDependent
-                {
-                    Id = 2,
-                    PrincipalId = new Guid("a5e91c65-450d-47fa-9683-b6471d3df651"),
-                    OptionalPrincipalId = null,
-                    Name = "nullable-related",
-                });
-        });
-    }
-}
-
-internal sealed class GuidSeedIntegrationPrincipal
-{
-    /// <summary>
-    /// Gets or sets the id.
-    /// </summary>
-    public Guid Id { get; set; }
-
-    /// <summary>
-    /// Gets or sets the binary16.
-    /// </summary>
-    public Guid Binary16 { get; set; }
-
-    /// <summary>
-    /// Gets or sets the optional char36.
-    /// </summary>
-    public Guid? OptionalChar36 { get; set; }
-
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets the required dependents.
-    /// </summary>
-    public ICollection<GuidSeedIntegrationDependent> RequiredDependents { get; } = [];
-
-    /// <summary>
-    /// Gets the optional dependents.
-    /// </summary>
-    public ICollection<GuidSeedIntegrationDependent> OptionalDependents { get; } = [];
-}
-
-internal sealed class GuidSeedIntegrationDependent
-{
-    /// <summary>
-    /// Gets or sets the id.
-    /// </summary>
-    public int Id { get; set; }
-
-    /// <summary>
-    /// Gets or sets the principal id.
-    /// </summary>
-    public Guid PrincipalId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the optional principal id.
-    /// </summary>
-    public Guid? OptionalPrincipalId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the principal.
-    /// </summary>
-    public GuidSeedIntegrationPrincipal Principal { get; set; } = null!;
-
-    /// <summary>
-    /// Gets or sets the optional principal.
-    /// </summary>
-    public GuidSeedIntegrationPrincipal? OptionalPrincipal { get; set; }
 }

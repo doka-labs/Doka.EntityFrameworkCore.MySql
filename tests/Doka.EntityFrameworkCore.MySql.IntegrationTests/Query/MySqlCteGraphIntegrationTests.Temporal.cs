@@ -19,7 +19,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         commands.Reads.Clear();
         var source = context.Nodes.TemporalAsOf(instant);
         var query = recursive
-            ? source.WithRecursiveCte(frontier => frontier,
+            ? source.WithRecursiveCte(
+                frontier => frontier,
                 rows => rows.Select(row => new
                 {
                     row.Id,
@@ -36,12 +37,14 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var actual = await query.ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? 2
                 : 1,
             actual.Length);
 
-        Assert.All(actual,
+        Assert.All(
+            actual,
             row =>
             {
                 Assert.Equal(1, row.Id);
@@ -80,7 +83,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var actual = await query.ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? 2
                 : 1,
             actual.Length);
@@ -150,7 +154,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(() => query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains("temporal",
+        Assert.Contains(
+            "temporal",
             Assert
                 .IsType<InvalidOperationException>(failure)
                 .ToString(),
@@ -189,7 +194,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains("boundaries",
+        Assert.Contains(
+            "boundaries",
             Assert
                 .IsType<InvalidOperationException>(failure)
                 .ToString(),

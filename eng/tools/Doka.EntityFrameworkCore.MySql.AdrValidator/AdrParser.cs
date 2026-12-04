@@ -77,7 +77,7 @@ internal static partial class AdrParser
         string relativePath
     )
     {
-        var errors = new List<AdrValidationError>();
+        List<AdrValidationError> errors = [];
         var bytes = File.ReadAllBytes(path);
 
         for (var index = 0; index < bytes.Length; index++)
@@ -143,7 +143,7 @@ internal static partial class AdrParser
         }
 
         bodyStart = closingIndex + 1;
-        var observedKeys = new List<string>();
+        List<string> observedKeys = [];
 
         for (var index = 1; index < closingIndex; index++)
         {
@@ -727,7 +727,7 @@ internal static partial class AdrParser
             }
         }
 
-        var sourceEntries = new List<(string Text, int LineNumber)>();
+        List<(string Text, int LineNumber)> sourceEntries = [];
         var references = new Dictionary<string, (string Url, int LineNumber)>(StringComparer.OrdinalIgnoreCase);
 
         for (var index = sourcesIndex + 1; index < lines.Length; index++)

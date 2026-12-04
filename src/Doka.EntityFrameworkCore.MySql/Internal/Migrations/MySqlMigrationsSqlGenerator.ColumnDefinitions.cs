@@ -101,9 +101,10 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 .Append(collation);
         }
 
-        builder.Append(operation.IsNullable
-            ? " NULL"
-            : " NOT NULL");
+        builder.Append(
+            operation.IsNullable
+                ? " NULL"
+                : " NOT NULL");
 
         DefaultValue(operation.DefaultValue, operation.DefaultValueSql, columnType, builder);
     }

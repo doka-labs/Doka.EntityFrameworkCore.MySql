@@ -124,9 +124,3 @@ public sealed class MySqlMigrationOperationResult
         }
     }
 }
-
-internal enum MySqlMigrationOperationResultKind : byte
-{
-    Generated = 1,
-    Consumed = 2,
-}

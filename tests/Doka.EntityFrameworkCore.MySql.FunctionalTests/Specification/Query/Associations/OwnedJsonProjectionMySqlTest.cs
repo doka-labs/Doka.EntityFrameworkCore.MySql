@@ -1,0 +1,14 @@
+using OwnedJson = Microsoft.EntityFrameworkCore.Query.Associations.OwnedJson;
+
+namespace Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.Associations;
+
+[Trait("Category", "Spec")]
+[Collection(FunctionalDatabaseTestGroup.Name)]
+public sealed partial class
+    OwnedJsonProjectionMySqlTest : OwnedJson.OwnedJsonProjectionRelationalTestBase<OwnedJsonMySqlFixture>
+{
+    public OwnedJsonProjectionMySqlTest(
+        OwnedJsonMySqlFixture fixture,
+        ITestOutputHelper testOutputHelper
+    ) : base(fixture, testOutputHelper) { }
+}

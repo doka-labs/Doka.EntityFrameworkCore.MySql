@@ -128,18 +128,25 @@ public sealed partial class MySqlIndexByteBudgetTests
         }
     }
 
-    private sealed class BudgetContext(
-        DbContextOptions<BudgetContext> options,
-        string scenario
-    ) : DbContext(options)
+    private sealed class BudgetContext : DbContext
     {
-        internal string Scenario => scenario;
+        private readonly string _scenario;
+
+        public BudgetContext(
+            DbContextOptions<BudgetContext> options,
+            string scenario
+        ) : base(options)
+        {
+            _scenario = scenario;
+        }
+
+        internal string Scenario => _scenario;
 
         protected override void ConfigureConventions(
             ModelConfigurationBuilder configurationBuilder
         )
         {
-            if (scenario == "twice")
+            if (_scenario == "twice")
             {
                 configurationBuilder.Conventions.Add(services =>
                     new MySqlIndexLengthConvention(services.GetRequiredService<IRelationalTypeMappingSource>()));
@@ -151,9 +158,9 @@ public sealed partial class MySqlIndexByteBudgetTests
         )
         {
             modelBuilder.HasCharSet("utf8mb4");
-            if (scenario.StartsWith("owned-table-", StringComparison.Ordinal))
+            if (_scenario.StartsWith("owned-table-", StringComparison.Ordinal))
             {
-                var narrowOwner = scenario is "owned-table-narrow"
+                var narrowOwner = _scenario is "owned-table-narrow"
                     or "owned-table-first-wins"
                     or "owned-table-collation-first-wins";
 
@@ -171,7 +178,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                                 ? "latin1"
                                 : "utf8mb4");
 
-                    if (scenario == "owned-table-collation-first-wins")
+                    if (_scenario == "owned-table-collation-first-wins")
                     {
                         owner.HasAnnotation(RelationalAnnotationNames.Collation, "latin1_bin");
                     }
@@ -184,27 +191,27 @@ public sealed partial class MySqlIndexByteBudgetTests
                             detail
                                 .Property(value => value.A)
                                 .HasMaxLength(
-                                    scenario.EndsWith("first-wins", StringComparison.Ordinal)
+                                    _scenario.EndsWith("first-wins", StringComparison.Ordinal)
                                         ? 1200
                                         : 700);
 
-                            if (scenario.EndsWith("first-wins", StringComparison.Ordinal))
+                            if (_scenario.EndsWith("first-wins", StringComparison.Ordinal))
                             {
                                 detail.HasAnnotation(MySqlAnnotationNames.CharSet, "utf8mb4");
                             }
 
-                            if (scenario == "owned-table-collation-first-wins")
+                            if (_scenario == "owned-table-collation-first-wins")
                             {
                                 detail.HasAnnotation(RelationalAnnotationNames.Collation, "utf8mb4_bin");
                             }
 
-                            if (scenario == "owned-table-overlong")
+                            if (_scenario == "owned-table-overlong")
                             {
                                 detail
                                     .Property(value => value.B)
                                     .HasMaxLength(100);
                             }
-                            else if (scenario == "owned-table-property-collation")
+                            else if (_scenario == "owned-table-property-collation")
                             {
                                 detail
                                     .Property(value => value.A)
@@ -226,7 +233,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                 return;
             }
 
-            if (scenario is "defaults-tph" or "defaults-tpt")
+            if (_scenario is "defaults-tph" or "defaults-tpt")
             {
                 modelBuilder.Entity<BudgetDefaultBase>(entity =>
                 {
@@ -234,7 +241,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                         .ToTable("DefaultBaseBudget")
                         .HasCharSet("latin1");
 
-                    if (scenario == "defaults-tph")
+                    if (_scenario == "defaults-tph")
                     {
                         entity.UseTphMappingStrategy();
                     }
@@ -248,7 +255,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                     .Entity<BudgetDefaultDerived>()
                     .HasCharSet("utf8mb4");
 
-                if (scenario == "defaults-tpt")
+                if (_scenario == "defaults-tpt")
                 {
                     derived.ToTable("DefaultDerivedBudget");
                 }
@@ -256,7 +263,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                 return;
             }
 
-            if (scenario == "tpc")
+            if (_scenario == "tpc")
             {
                 modelBuilder.HasCharSet("latin1");
                 modelBuilder.Entity<BudgetTpcBase>(entity =>
@@ -280,7 +287,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                 return;
             }
 
-            if (scenario is "shared-binary" or "shared-binary-mixed")
+            if (_scenario is "shared-binary" or "shared-binary-mixed")
             {
                 modelBuilder.Entity<BudgetBinaryOwner>(owner =>
                 {
@@ -305,7 +312,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                         .Navigation(value => value.Detail)
                         .IsRequired();
 
-                    if (scenario == "shared-binary-mixed")
+                    if (_scenario == "shared-binary-mixed")
                     {
                         owner.OwnsOne(
                             value => value.StoreDetail,
@@ -331,12 +338,12 @@ public sealed partial class MySqlIndexByteBudgetTests
                 return;
             }
 
-            if (scenario.StartsWith("shared-", StringComparison.Ordinal))
+            if (_scenario.StartsWith("shared-", StringComparison.Ordinal))
             {
                 modelBuilder.Entity<BudgetOwner>(owner =>
                 {
                     owner.ToTable(
-                        scenario == "shared-split"
+                        _scenario == "shared-split"
                             ? "BudgetMain"
                             : "SharedBudget");
 
@@ -344,7 +351,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                         .Property(value => value.Code)
                         .HasColumnName("Code");
 
-                    if (scenario is "shared-explicit-length" or "shared-explicit-store")
+                    if (_scenario is "shared-explicit-length" or "shared-explicit-store")
                     {
                         owner.HasIndex(value => new
                         {
@@ -357,7 +364,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                         owner.HasIndex(value => value.Code);
                     }
 
-                    if (scenario == "shared-split")
+                    if (_scenario == "shared-split")
                     {
                         owner.SplitToTable(
                             "SharedBudget",
@@ -384,13 +391,13 @@ public sealed partial class MySqlIndexByteBudgetTests
                                 .Property(value => value.Wide)
                                 .HasMaxLength(700);
 
-                            if (scenario == "shared-explicit-length")
+                            if (_scenario == "shared-explicit-length")
                             {
                                 detail
                                     .Property(value => value.Code)
                                     .HasMaxLength(700);
                             }
-                            else if (scenario == "shared-explicit-store")
+                            else if (_scenario == "shared-explicit-store")
                             {
                                 detail
                                     .Property(value => value.Code)
@@ -415,13 +422,13 @@ public sealed partial class MySqlIndexByteBudgetTests
             }
 
             var entity = modelBuilder.SharedTypeEntity<Dictionary<string, object>>("Budget");
-            if (scenario is "forward" or "reverse" or "repeat" or "twice")
+            if (_scenario is "forward" or "reverse" or "repeat" or "twice")
             {
-                ConfigureReportEntity(entity, scenario == "reverse");
+                ConfigureReportEntity(entity, _scenario == "reverse");
             }
             else
             {
-                ConfigureFacetEntity(modelBuilder, entity, scenario);
+                ConfigureFacetEntity(modelBuilder, entity, _scenario);
             }
         }
     }

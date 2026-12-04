@@ -132,7 +132,8 @@ public sealed partial class MySqlLockingReadCommandTests
             ? null
             : new RecordingCommand(scope.Database);
 
-        var command = new MySqlRelationalCommand(scope.Dependencies,
+        var command = new MySqlRelationalCommand(
+            scope.Dependencies,
             "INSERT canary",
             "INSERT <redacted>",
             [new CreationStageParameter(interceptor)]) { IsDirectWrite = true };
@@ -151,7 +152,8 @@ public sealed partial class MySqlLockingReadCommandTests
         Assert.Equal(["creating", "created", "binding", "initialized", "executing"], interceptor.Events);
         Assert.Same(interceptor.Replacement ?? interceptor.Created, interceptor.Executed);
         Assert.Equal("INSERT canary", interceptor.Executed?.CommandText);
-        Assert.Equal(replacementStage is "created" or "initialized"
+        Assert.Equal(
+            replacementStage is "created" or "initialized"
                 ? 2
                 : 1,
             scope.Database.CommandDisposeCount);
@@ -228,7 +230,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
     private static RelationalCommandParameterObject CreationParameters(
         CommandScope scope
-    ) => new(scope.Connection,
+    ) => new(
+        scope.Connection,
         null,
         null,
         scope.Context,

@@ -17,32 +17,39 @@ public sealed class MySqlIntervalTranslationTests
     private const string TableName = "IntervalQueryItems";
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Parametrized_AddDays_filters_server_side_on_mysql84()
-        => await RunParametrizedAddDaysAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public async Task Parametrized_AddDays_filters_server_side_on_mysql84() => await RunParametrizedAddDaysAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public async Task Parametrized_AddDays_filters_server_side_on_mysql97()
-        => await RunParametrizedAddDaysAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public async Task Parametrized_AddDays_filters_server_side_on_mysql97() => await RunParametrizedAddDaysAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public async Task Parametrized_AddDays_filters_server_side_on_mariadb1011()
-        => await RunParametrizedAddDaysAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public async Task Parametrized_AddDays_filters_server_side_on_mariadb1011() => await RunParametrizedAddDaysAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task Parametrized_AddDays_filters_server_side_on_mariadb118()
-        => await RunParametrizedAddDaysAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public async Task Parametrized_AddDays_filters_server_side_on_mariadb118() => await RunParametrizedAddDaysAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public async Task Parametrized_AddDays_filters_server_side_on_mariadb123()
-        => await RunParametrizedAddDaysAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public async Task Parametrized_AddDays_filters_server_side_on_mariadb123() => await RunParametrizedAddDaysAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Parametrized_AddHours_filters_server_side_on_mysql84()
-        => await RunParametrizedAddHoursAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public async Task Parametrized_AddHours_filters_server_side_on_mysql84() => await RunParametrizedAddHoursAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task Constant_AddDays_still_filters_server_side_on_mysql84()
-        => await RunConstantAddDaysAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public async Task Constant_AddDays_still_filters_server_side_on_mysql84() => await RunConstantAddDaysAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>Runs the parametrized add days integration scenario.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
@@ -52,6 +59,7 @@ public sealed class MySqlIntervalTranslationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
         await using var context = new IntervalContext(CreateOptions(connectionString, target));
         await SetupAsync(context, cancellationToken);
@@ -75,14 +83,12 @@ public sealed class MySqlIntervalTranslationTests
                 .ConfigureAwait(false);
 
             var offsetDays = 1;
+
+            // Act
             var sql = context
                 .Items
                 .Where(i => i.CreatedAt.AddDays(offsetDays) > anchor)
                 .ToQueryString();
-
-            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
-            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
-            Assert.Contains(" Day)", sql, StringComparison.OrdinalIgnoreCase);
 
             var matched = await context
                 .Items
@@ -91,6 +97,10 @@ public sealed class MySqlIntervalTranslationTests
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Assert
+            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
+            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
+            Assert.Contains(" Day)", sql, StringComparison.OrdinalIgnoreCase);
             Assert.Equal(1, matched);
         }
         finally
@@ -108,6 +118,7 @@ public sealed class MySqlIntervalTranslationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
         await using var context = new IntervalContext(CreateOptions(connectionString, target));
         await SetupAsync(context, cancellationToken);
@@ -131,14 +142,12 @@ public sealed class MySqlIntervalTranslationTests
                 .ConfigureAwait(false);
 
             var offsetHours = 1;
+
+            // Act
             var sql = context
                 .Items
                 .Where(i => i.CreatedAt.AddHours(offsetHours) > anchor)
                 .ToQueryString();
-
-            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
-            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
-            Assert.Contains(" Hour)", sql, StringComparison.OrdinalIgnoreCase);
 
             var matched = await context
                 .Items
@@ -147,6 +156,10 @@ public sealed class MySqlIntervalTranslationTests
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Assert
+            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
+            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
+            Assert.Contains(" Hour)", sql, StringComparison.OrdinalIgnoreCase);
             Assert.Equal(1, matched);
         }
         finally
@@ -164,6 +177,7 @@ public sealed class MySqlIntervalTranslationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
         await using var context = new IntervalContext(CreateOptions(connectionString, target));
         await SetupAsync(context, cancellationToken);
@@ -186,14 +200,11 @@ public sealed class MySqlIntervalTranslationTests
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Act
             var sql = context
                 .Items
                 .Where(i => i.CreatedAt.AddDays(1) > anchor)
                 .ToQueryString();
-
-            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
-            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
-            Assert.Contains(" Day)", sql, StringComparison.OrdinalIgnoreCase);
 
             var matched = await context
                 .Items
@@ -202,6 +213,10 @@ public sealed class MySqlIntervalTranslationTests
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Assert
+            Assert.Contains("DATE_ADD(", sql, StringComparison.Ordinal);
+            Assert.Contains("INTERVAL ", sql, StringComparison.Ordinal);
+            Assert.Contains(" Day)", sql, StringComparison.OrdinalIgnoreCase);
             Assert.Equal(1, matched);
         }
         finally

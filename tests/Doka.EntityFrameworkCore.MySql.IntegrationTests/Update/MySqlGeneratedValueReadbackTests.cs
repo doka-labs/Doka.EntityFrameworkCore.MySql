@@ -6,7 +6,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 {
     /// <summary>Reads all generated outputs for a normal bounded MySQL group.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task KnownIntegerKeysReadBack64Rows() => AssertGeneratedValuesAsync<int, StandardMode>(
+    public Task KnownIntegerKeysReadBack64Rows() => VerifyGeneratedValuesAsync<int, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => value,
@@ -14,7 +14,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Treats zero as a stable key when the column is not auto-incrementing.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task NonGeneratedZeroKeyRemainsEligible() => AssertGeneratedValuesAsync<int, StandardMode>(
+    public Task NonGeneratedZeroKeyRemainsEligible() => VerifyGeneratedValuesAsync<int, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => value - 1,
@@ -22,7 +22,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Exercises MySQL's largest supported insert group.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task KnownIntegerKeysReadBack1000Rows() => AssertGeneratedValuesAsync<int, StandardMode>(
+    public Task KnownIntegerKeysReadBack1000Rows() => VerifyGeneratedValuesAsync<int, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         1000,
         value => value,
@@ -30,7 +30,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Resets relative result ordinals at the next insert batch.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task KnownIntegerKeysReadBackAcross1001Rows() => AssertGeneratedValuesAsync<int, StandardMode>(
+    public Task KnownIntegerKeysReadBackAcross1001Rows() => VerifyGeneratedValuesAsync<int, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         1001,
         value => value,
@@ -62,7 +62,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Preserves MariaDB's existing INSERT RETURNING path.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDbGeneratedValuesKeepReturning() => AssertGeneratedValuesAsync<int, StandardMode>(
+    public Task MariaDbGeneratedValuesKeepReturning() => VerifyGeneratedValuesAsync<int, StandardMode>(
         IntegrationDatabaseTarget.MariaDb118,
         64,
         value => value,
@@ -70,7 +70,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Correlates signed 64-bit keys without narrowing them to integers.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task SignedLongKeysKeepTheirFullWidth() => AssertGeneratedValuesAsync<long, StandardMode>(
+    public Task SignedLongKeysKeepTheirFullWidth() => VerifyGeneratedValuesAsync<long, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => long.MaxValue - value,
@@ -78,7 +78,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Correlates unsigned keys above the signed 64-bit range.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task UnsignedLongKeysKeepTheirFullWidth() => AssertGeneratedValuesAsync<ulong, StandardMode>(
+    public Task UnsignedLongKeysKeepTheirFullWidth() => VerifyGeneratedValuesAsync<ulong, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => ulong.MaxValue - (ulong)value,
@@ -86,7 +86,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Correlates supplied binary GUID keys through the installed type mapping.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task SuppliedBinaryGuidKeysRemainCorrelated() => AssertGeneratedValuesAsync<Guid, StandardMode>(
+    public Task SuppliedBinaryGuidKeysRemainCorrelated() => VerifyGeneratedValuesAsync<Guid, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         CreateGuid,
@@ -94,7 +94,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Correlates supplied character GUID keys through their value converter.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task SuppliedCharacterGuidKeysRemainCorrelated() => AssertGeneratedValuesAsync<Guid, CharacterGuidMode>(
+    public Task SuppliedCharacterGuidKeysRemainCorrelated() => VerifyGeneratedValuesAsync<Guid, CharacterGuidMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         CreateGuid,
@@ -102,7 +102,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Uses provider values when a key has a custom CLR value converter.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task ConvertedKeysRemainCorrelated() => AssertGeneratedValuesAsync<StoredKey, StandardMode>(
+    public Task ConvertedKeysRemainCorrelated() => VerifyGeneratedValuesAsync<StoredKey, StandardMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => new StoredKey(value),
@@ -110,7 +110,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Reads composite shadow keys with the column's native comparison rules.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task CompositeShadowKeysUseNativeCollation() => AssertGeneratedValuesAsync<long, ShadowCompositeMode>(
+    public Task CompositeShadowKeysUseNativeCollation() => VerifyGeneratedValuesAsync<long, ShadowCompositeMode>(
         IntegrationDatabaseTarget.MySql84,
         64,
         value => value,
@@ -123,7 +123,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
     /// <param name="count">The number of rows in the insert group.</param>
     /// <param name="keyFactory">The deterministic supplied-key factory.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertGeneratedValuesAsync<TKey, TMode>(
+    private static async Task VerifyGeneratedValuesAsync<TKey, TMode>(
         IntegrationDatabaseTarget target,
         int count,
         Func<int, TKey> keyFactory,
@@ -148,7 +148,8 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         AddRows(context, rows);
         capture.Enabled = true;
 
-        // Act: persistence and its readback are one dependent round trip.
+        // Act
+        // WHY: Persistence and its readback are one dependent round trip.
         var written = await context.SaveChangesAsync(cancellationToken);
 
         capture.Enabled = false;

@@ -48,7 +48,7 @@ internal static class CoverageContract
             throw new InvalidDataException("Coverage report root must be 'coverage'.");
         }
 
-        var errors = new List<string>();
+        List<string> errors = [];
         var packages = new Dictionary<string, XElement>(StringComparer.Ordinal);
 
         foreach (var package in Descendants(root, "package"))
@@ -117,7 +117,7 @@ internal static class CoverageContract
     {
         var policy = ReadPolicy(policyPath);
         var now = nowTimestamp ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var errors = new List<string>();
+        List<string> errors = [];
         foreach (var reportPath in reportPaths)
         {
             var root = XDocument.Load(reportPath)
@@ -150,7 +150,7 @@ internal static class CoverageContract
             return new CoverageEvaluation([], freshnessErrors);
         }
 
-        var errors = new List<string>();
+        List<string> errors = [];
         var packages = new Dictionary<string, XElement>(StringComparer.Ordinal);
         // WHY: Keep registration and duplicate diagnostics together in one streaming pass.
         // ReSharper disable once LoopCanBeConvertedToQuery
@@ -163,7 +163,7 @@ internal static class CoverageContract
             }
         }
 
-        var resultLines = new List<string>();
+        List<string> resultLines = [];
         var declaredAssemblies = new HashSet<string>(StringComparer.Ordinal);
         foreach (var assembly in policy.Assemblies)
         {
@@ -394,7 +394,7 @@ internal static class CoverageContract
         double? minimumBranchPercent
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         if (metrics.LinesValid == 0)
         {
             errors.Add($"{label} has no instrumented lines.");

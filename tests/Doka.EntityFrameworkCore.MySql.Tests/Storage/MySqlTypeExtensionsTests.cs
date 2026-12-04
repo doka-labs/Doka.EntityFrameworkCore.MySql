@@ -17,8 +17,6 @@ public sealed class MySqlTypeExtensionsTests
         Type expected
     )
     {
-        // Arrange: The theory supplies type, expected.
-
         // Act
         var actual = type.UnwrapNullableType();
 

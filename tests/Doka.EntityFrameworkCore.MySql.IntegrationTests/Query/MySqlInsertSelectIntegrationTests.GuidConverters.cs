@@ -22,12 +22,13 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         await using var setup = store.CreateContext();
-        setup.Add(new CustomGuidSource
-        {
-            Id = 1,
-            N = s_firstGuid,
-            LittleEndian = s_secondGuid,
-        });
+        setup.Add(
+            new CustomGuidSource
+            {
+                Id = 1,
+                N = s_firstGuid,
+                LittleEndian = s_secondGuid,
+            });
 
         await setup.SaveChangesAsync(safety.Token);
         var commands = new InsertCommands();
@@ -37,18 +38,21 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = format == "char32"
             ? await context
                 .Set<CustomGuidSource>()
-                .ExecuteInsertFromQueryAsync(context.Set<NFormatGuidTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<NFormatGuidTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.N),
                     safety.Token)
             : await context
                 .Set<CustomGuidSource>()
-                .ExecuteInsertFromQueryAsync(context.Set<LittleEndianGuidTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<LittleEndianGuidTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.LittleEndian),
                     safety.Token);
 
-        var persisted = await ReadNativeAsync(store.Observer,
+        var persisted = await ReadNativeAsync(
+            store.Observer,
             format == "char32"
                 ? "SELECT `Value` FROM InsertGuidN;"
                 : "SELECT HEX(`Value`) FROM InsertGuidLittle;",
@@ -69,12 +73,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         // Assert
         Assert.Equal(1, count);
-        Assert.Equal(format == "char32"
+        Assert.Equal(
+            format == "char32"
                 ? s_firstGuid
                 : s_secondGuid,
             actual);
 
-        Assert.Equal([
+        Assert.Equal(
+            [
                 format == "char32"
                     ? s_firstGuid.ToString("N", CultureInfo.InvariantCulture)
                     : Convert.ToHexString(s_secondGuid.ToByteArray()),
@@ -97,12 +103,13 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         await using var setup = store.CreateContext();
-        setup.Add(new CustomGuidSource
-        {
-            Id = 1,
-            N = s_firstGuid,
-            LittleEndian = s_secondGuid,
-        });
+        setup.Add(
+            new CustomGuidSource
+            {
+                Id = 1,
+                N = s_firstGuid,
+                LittleEndian = s_secondGuid,
+            });
 
         await setup.SaveChangesAsync(safety.Token);
         var commands = new InsertCommands();
@@ -111,7 +118,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context
             .Set<CustomGuidSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<CanonicalGuidTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<CanonicalGuidTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.LittleEndian),
                 safety.Token));
@@ -180,7 +188,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         PropertyBuilder<Guid> property
     ) => property
         .HasColumnType("char(32)")
-        .HasConversion(value => value.ToString("N", CultureInfo.InvariantCulture),
+        .HasConversion(
+            value => value.ToString("N", CultureInfo.InvariantCulture),
             value => Guid.ParseExact(value, "N"));
 
     /// <summary>Preserves the custom CLR byte-array layout rather than assuming RFC network-order binary storage.</summary>

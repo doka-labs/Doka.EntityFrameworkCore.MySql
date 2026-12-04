@@ -74,18 +74,19 @@ internal sealed partial class MySqlQuerySqlGenerator
 
         var engine = Profile.Engine;
         Sql.AppendLine();
-        Sql.Append(mode switch
-        {
-            MySqlLockingReadMode.Update => "FOR UPDATE",
-            MySqlLockingReadMode.Share when engine.Has(EngineCapability.SharedLockingReadUsesLockInShareMode)
-                => "LOCK IN SHARE MODE",
-            MySqlLockingReadMode.Share when engine.Has(EngineCapability.ForShareClause) => "FOR SHARE",
-            MySqlLockingReadMode.NoWait when engine.Has(EngineCapability.ForUpdateNoWaitClause)
-                => "FOR UPDATE NOWAIT",
-            MySqlLockingReadMode.SkipLocked when engine.Has(EngineCapability.ForUpdateSkipLockedClause)
-                => "FOR UPDATE SKIP LOCKED",
-            _ => throw new InvalidOperationException(
-                "The locking read mode is not supported by the configured engine capabilities."),
-        });
+        Sql.Append(
+            mode switch
+            {
+                MySqlLockingReadMode.Update => "FOR UPDATE",
+                MySqlLockingReadMode.Share when engine.Has(EngineCapability.SharedLockingReadUsesLockInShareMode)
+                    => "LOCK IN SHARE MODE",
+                MySqlLockingReadMode.Share when engine.Has(EngineCapability.ForShareClause) => "FOR SHARE",
+                MySqlLockingReadMode.NoWait when engine.Has(EngineCapability.ForUpdateNoWaitClause)
+                    => "FOR UPDATE NOWAIT",
+                MySqlLockingReadMode.SkipLocked when engine.Has(EngineCapability.ForUpdateSkipLockedClause)
+                    => "FOR UPDATE SKIP LOCKED",
+                _ => throw new InvalidOperationException(
+                    "The locking read mode is not supported by the configured engine capabilities."),
+            });
     }
 }

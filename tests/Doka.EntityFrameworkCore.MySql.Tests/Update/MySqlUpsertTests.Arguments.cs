@@ -31,7 +31,8 @@ public sealed partial class MySqlUpsertTests
         Func<Task<long>> invocation = argument switch
         {
             "context" => ()
-                => MySqlDbContextExtensions.ExecuteUpsertAsync(null!,
+                => MySqlDbContextExtensions.ExecuteUpsertAsync(
+                    null!,
                     input,
                     new[] { nameof(Row.Name) },
                     CancellationToken.None),
@@ -47,7 +48,8 @@ public sealed partial class MySqlUpsertTests
         var error = await Record.ExceptionAsync(invocation);
 
         // Assert
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentNullException>(error)
                 .ParamName);
 
@@ -76,7 +78,8 @@ public sealed partial class MySqlUpsertTests
             => context.ExecuteUpsertRangeAsync(rows, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("not mapped",
+        Assert.Contains(
+            "not mapped",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -103,7 +106,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("requires a Doka",
+        Assert.Contains(
+            "requires a Doka",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -169,7 +173,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("stored-procedure",
+        Assert.Contains(
+            "stored-procedure",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -191,7 +196,8 @@ public sealed partial class MySqlUpsertTests
             => context.ExecuteUpsertAsync(input, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("missing permanent",
+        Assert.Contains(
+            "missing permanent",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -211,13 +217,15 @@ public sealed partial class MySqlUpsertTests
         var engine = EngineProfileTable.Resolve(EngineFamily.MySql, new Version(8, 0, 18));
 
         // Act
-        var error = Record.Exception(() => MySqlUpsertCommandBuilder.Create(entity,
+        var error = Record.Exception(() => MySqlUpsertCommandBuilder.Create(
+            entity,
             new[] { nameof(Row.Name) },
             engine,
             context.GetService<ISqlGenerationHelper>()));
 
         // Assert
-        Assert.Contains("input-reference syntax",
+        Assert.Contains(
+            "input-reference syntax",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);

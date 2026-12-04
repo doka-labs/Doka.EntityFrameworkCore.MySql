@@ -950,7 +950,8 @@ public sealed partial class QualificationStageExecutionTests
             "process-1");
 
         // Assert
-        Assert.Equal(fails
+        Assert.Equal(
+            fails
                 ? 31
                 : 1,
             result.ExitCode);
@@ -1202,7 +1203,8 @@ public sealed partial class QualificationStageExecutionTests
         var results = Path.Combine(repository.Root, "artifacts/spec-tests/mariadb118");
         if (scenario == "stale")
         {
-            repository.Write("artifacts/spec-tests/mariadb118/spec-mariadb118-previous.coverage.cobertura.123.xml",
+            repository.Write(
+                "artifacts/spec-tests/mariadb118/spec-mariadb118-previous.coverage.cobertura.123.xml",
                 "<coverage />");
         }
 
@@ -1211,11 +1213,13 @@ public sealed partial class QualificationStageExecutionTests
 
         // Assert
         Assert.Equal(1, result.ExitCode);
-        Assert.Contains("Expected exactly one current native coverage report",
+        Assert.Contains(
+            "Expected exactly one current native coverage report",
             result.StandardError,
             StringComparison.Ordinal);
 
-        Assert.DoesNotContain(repository.Events,
+        Assert.DoesNotContain(
+            repository.Events,
             entry => entry.StartsWith("coverage-modules|", StringComparison.Ordinal));
 
         Assert.DoesNotContain($"reconcile|mariadb118|{results}", repository.Events);

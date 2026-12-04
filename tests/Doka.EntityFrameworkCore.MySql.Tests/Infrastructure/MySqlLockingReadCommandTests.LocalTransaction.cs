@@ -28,7 +28,8 @@ public sealed partial class MySqlLockingReadCommandTests
         }
 
         // Assert
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("ROLLBACK TO", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
@@ -57,7 +58,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.StartsWith("__doka_tx_", marker, StringComparison.Ordinal);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.Contains(marker, sql, StringComparison.Ordinal),
             sql => Assert.Contains(marker, sql, StringComparison.Ordinal));
 
@@ -116,7 +118,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Same(failure, exception);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
 
@@ -278,7 +281,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.IsAssignableFrom<OperationCanceledException>(exception);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
 

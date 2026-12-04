@@ -214,17 +214,24 @@ public sealed partial class MySqlIndexByteBudgetTests
     /// <summary>
     /// Builds the relationship and index shapes exclusively through public EF APIs.
     /// </summary>
-    /// <param name="options">The disconnected provider options.</param>
-    /// <param name="scenario">The relationship contract under examination.</param>
-    private sealed class RelationshipBudgetContext(
-        DbContextOptions<RelationshipBudgetContext> options,
-        string scenario
-    ) : DbContext(options)
+    private sealed class RelationshipBudgetContext : DbContext
     {
+        private readonly string _scenario;
+
+        /// <param name="options">The disconnected provider options.</param>
+        /// <param name="scenario">The relationship contract under examination.</param>
+        public RelationshipBudgetContext(
+            DbContextOptions<RelationshipBudgetContext> options,
+            string scenario
+        ) : base(options)
+        {
+            _scenario = scenario;
+        }
+
         /// <summary>
         /// Gets the model-cache discriminator for this contract case.
         /// </summary>
-        internal string Scenario => scenario;
+        internal string Scenario => _scenario;
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -238,7 +245,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                 .Property(node => node.Id)
                 .ValueGeneratedNever();
 
-            if (scenario == "owned-principal")
+            if (_scenario == "owned-principal")
             {
                 entity.ToTable("RelationshipBudgetNodes");
                 entity
@@ -270,12 +277,12 @@ public sealed partial class MySqlIndexByteBudgetTests
                 entity.Ignore(node => node.Detail);
             }
 
-            if (scenario == "reverse")
+            if (_scenario == "reverse")
             {
-                ConfigureRelationshipBudgetIndex(entity, scenario);
+                ConfigureRelationshipBudgetIndex(entity, _scenario);
             }
 
-            if (scenario == "composite")
+            if (_scenario == "composite")
             {
                 entity
                     .HasOne<RelationshipBudgetNode>()
@@ -299,41 +306,41 @@ public sealed partial class MySqlIndexByteBudgetTests
                     .HasForeignKey(node => node.ParentId);
             }
 
-            if (scenario != "reverse")
+            if (_scenario != "reverse")
             {
-                ConfigureRelationshipBudgetIndex(entity, scenario);
+                ConfigureRelationshipBudgetIndex(entity, _scenario);
             }
 
-            if (scenario is "explicit-dependent" or "explicit-both")
+            if (_scenario is "explicit-dependent" or "explicit-both")
             {
                 entity
                     .Property(node => node.ParentId)
                     .HasMaxLength(100);
             }
-            else if (scenario == "store-dependent")
+            else if (_scenario == "store-dependent")
             {
                 entity
                     .Property(node => node.ParentId)
                     .HasColumnType("varchar(100)");
             }
-            else if (scenario == "store-principal")
+            else if (_scenario == "store-principal")
             {
                 entity
                     .Property(node => node.Id)
                     .HasColumnType("varchar(100)");
             }
 
-            if (scenario is "explicit-principal" or "explicit-both")
+            if (_scenario is "explicit-principal" or "explicit-both")
             {
                 entity
                     .Property(node => node.Id)
                     .HasMaxLength(
-                        scenario == "explicit-both"
+                        _scenario == "explicit-both"
                             ? 120
                             : 100);
             }
 
-            if (scenario == "transitive")
+            if (_scenario == "transitive")
             {
                 modelBuilder.Entity<RelationshipBudgetLink>(link =>
                 {
@@ -356,7 +363,7 @@ public sealed partial class MySqlIndexByteBudgetTests
                 });
             }
 
-            if (scenario == "impossible")
+            if (_scenario == "impossible")
             {
                 entity
                     .HasIndex(node => node.Scope)

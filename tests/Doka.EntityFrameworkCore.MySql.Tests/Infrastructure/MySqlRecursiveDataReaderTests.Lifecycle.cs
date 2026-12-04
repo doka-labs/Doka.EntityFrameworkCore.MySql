@@ -176,7 +176,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         };
 
         var command = scope.Command(Policy([]));
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);

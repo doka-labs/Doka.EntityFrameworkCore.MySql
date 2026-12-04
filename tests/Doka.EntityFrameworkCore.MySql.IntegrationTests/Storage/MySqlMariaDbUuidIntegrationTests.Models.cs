@@ -3,10 +3,12 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 /// <summary>Defines native UUID models alongside explicit binary, text, and application-converter mappings.</summary>
 public sealed partial class MySqlMariaDbUuidIntegrationTests
 {
-    internal sealed class NativeUuidContext(
-        DbContextOptions<NativeUuidContext> options
-    ) : DbContext(options)
+    internal sealed class NativeUuidContext : DbContext
     {
+        public NativeUuidContext(
+            DbContextOptions<NativeUuidContext> options
+        ) : base(options) { }
+
         /// <summary>Provides principals and their native UUID relationships.</summary>
         public DbSet<NativeUuidPrincipal> Principals => Set<NativeUuidPrincipal>();
 
@@ -92,10 +94,12 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
         public NativeUuidPrincipal Principal { get; set; } = null!;
     }
 
-    private sealed class NativeUuidOptInContext(
-        DbContextOptions<NativeUuidOptInContext> options
-    ) : DbContext(options)
+    private sealed class NativeUuidOptInContext : DbContext
     {
+        public NativeUuidOptInContext(
+            DbContextOptions<NativeUuidOptInContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -120,10 +124,12 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
         public Guid BinaryId { get; set; }
     }
 
-    internal sealed class VersionedUuidContext(
-        DbContextOptions<VersionedUuidContext> options
-    ) : DbContext(options)
+    internal sealed class VersionedUuidContext : DbContext
     {
+        public VersionedUuidContext(
+            DbContextOptions<VersionedUuidContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -155,10 +161,12 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
         public Guid CharId { get; set; }
     }
 
-    private sealed class Char36BytesContext(
-        DbContextOptions<Char36BytesContext> options
-    ) : DbContext(options)
+    private sealed class Char36BytesContext : DbContext
     {
+        public Char36BytesContext(
+            DbContextOptions<Char36BytesContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )

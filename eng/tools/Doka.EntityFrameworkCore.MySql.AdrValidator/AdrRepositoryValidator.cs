@@ -19,8 +19,8 @@ internal static class AdrRepositoryValidator
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repositoryRoot);
 
-        var errors = new List<AdrValidationError>();
-        var documents = new List<AdrDocument>();
+        List<AdrValidationError> errors = [];
+        List<AdrDocument> documents = [];
         var decisionsDirectory = Path.Combine(repositoryRoot, DecisionsRelativePath);
         if (!Directory.Exists(decisionsDirectory))
         {

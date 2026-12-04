@@ -18,37 +18,44 @@ public sealed class MySqlBoxedStringConversionIntegrationTests
             .GetSupportedTargets()
             .Where(IntegrationTestEnvironment.IsTargetSelected))
         {
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.StringRole),
                 "Admin");
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.NumericRole),
                 "Admin");
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.Number),
                 "42");
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.Enabled),
                 "True");
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.Text),
                 "value");
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Binary16,
                 nameof(ConversionRow.Token),
                 GuidText);
 
-            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+            yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                target.ToString(),
                 MySqlGuidFormat.Char36,
                 nameof(ConversionRow.Token),
                 GuidText);
@@ -58,7 +65,8 @@ public sealed class MySqlBoxedStringConversionIntegrationTests
                 or IntegrationDatabaseTarget.MariaDb118
                 or IntegrationDatabaseTarget.MariaDb123)
             {
-                yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(target.ToString(),
+                yield return new TheoryDataRow<string, MySqlGuidFormat, string, string>(
+                    target.ToString(),
                     MySqlGuidFormat.Uuid,
                     nameof(ConversionRow.Token),
                     GuidText);
@@ -172,8 +180,12 @@ public sealed class MySqlBoxedStringConversionIntegrationTests
         CancellationToken cancellationToken
     ) => context.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS `{TableName}`;", cancellationToken);
 
-    private sealed class ConversionContext(DbContextOptions<ConversionContext> options) : DbContext(options)
+    private sealed class ConversionContext : DbContext
     {
+        public ConversionContext(
+            DbContextOptions<ConversionContext> options
+        ) : base(options) { }
+
         public DbSet<ConversionRow> Rows => Set<ConversionRow>();
 
         protected override void OnModelCreating(

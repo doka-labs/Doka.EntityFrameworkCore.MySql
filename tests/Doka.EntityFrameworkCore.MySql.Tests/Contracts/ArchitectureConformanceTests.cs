@@ -91,7 +91,7 @@ public sealed class ArchitectureConformanceTests
         // Act
         var violations = Enum
             .GetValues<EngineCapability>()
-            .Where(capability => !sources.Any(source => source.Content.Contains(
+            .Where(capability => sources.All(source => !source.Content.Contains(
                 $"EngineCapability.{capability}",
                 StringComparison.Ordinal)))
             .ToArray();
@@ -119,7 +119,7 @@ public sealed class ArchitectureConformanceTests
         // Act
         var violations = Enum
             .GetValues<ProviderCapability>()
-            .Where(capability => !sources.Any(source => source.Content.Contains(
+            .Where(capability => sources.All(source => !source.Content.Contains(
                 $"ProviderCapability.{capability}",
                 StringComparison.Ordinal)))
             .ToArray();
@@ -135,8 +135,6 @@ public sealed class ArchitectureConformanceTests
     [Fact]
     public void Provider_support_statuses_never_blame_the_provider()
     {
-        // Arrange: The public support-status enum defines the complete input.
-
         // Act
         var actual = Enum.GetValues<ProviderSupportStatus>();
 

@@ -252,8 +252,6 @@ public sealed class MySqlCacheExpirationTests
         long expectedMicroseconds
     )
     {
-        // Arrange: The theory supplies ticks, expectedMicroseconds.
-
         // Act
         var actual = MySqlCacheExpiration.ToMicroseconds(TimeSpan.FromTicks(ticks), "value");
 

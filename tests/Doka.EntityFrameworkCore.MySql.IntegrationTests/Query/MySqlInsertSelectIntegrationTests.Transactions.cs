@@ -23,7 +23,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
@@ -46,7 +47,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Assert
         Assert.Equal(3, count);
         Assert.Equal(["0"], before);
-        Assert.Equal([
+        Assert.Equal(
+            [
                 commit
                     ? "3"
                     : "0",
@@ -77,7 +79,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
@@ -116,14 +119,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         DbConnection? usedConnection;
 
         // Act
-        using (var scope = new TransactionScope(TransactionScopeOption.Required,
+        using (var scope = new TransactionScope(
+            TransactionScopeOption.Required,
             new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
             TransactionScopeAsyncFlowOption.Enabled))
         {
             await using var context = store.CreateContext(commands);
             count = await context
                 .Set<InsertSource>()
-                .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.Value)
                         .SetProperty(row => row.Code, row => row.Label),
@@ -143,7 +148,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Assert
         Assert.Equal(3, count);
         Assert.Equal(["0"], before);
-        Assert.Equal([
+        Assert.Equal(
+            [
                 complete
                     ? "3"
                     : "0",
@@ -173,7 +179,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
@@ -216,7 +223,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var firstCount = await first
             .Set<InsertSource>()
             .Where(row => row.Value > threshold)
-            .ExecuteInsertFromQueryAsync(first.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                first.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
@@ -229,13 +237,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var secondCount = await second
             .Set<InsertSource>()
             .Where(row => row.Value > threshold)
-            .ExecuteInsertFromQueryAsync(second.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                second.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -266,20 +276,23 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             : new InvalidOperationException("post-write observer failed");
 
         var interceptor = new AfterWriteFailure(primary, cancellation, cancel);
-        await using var context = new InsertContext(new DbContextOptionsBuilder<InsertContext>(store.CreateOptions())
-            .AddInterceptors(interceptor)
-            .Options);
+        await using var context = new InsertContext(
+            new DbContextOptionsBuilder<InsertContext>(store.CreateOptions())
+                .AddInterceptors(interceptor)
+                .Options);
 
         // Act
         var error = await Record.ExceptionAsync(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
                 cancellation.Token));
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 

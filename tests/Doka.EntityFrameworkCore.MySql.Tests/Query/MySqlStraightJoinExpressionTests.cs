@@ -387,27 +387,45 @@ public sealed class MySqlStraightJoinExpressionTests
             .Options);
 
     /// <summary>Exercises inherited JoinExpressionBase.Clone through its real child visitor dispatch.</summary>
-    private sealed class ReplaceSource(
-        TableExpressionBase original,
-        TableExpressionBase replacement
-    ) : ExpressionVisitor
+    private sealed class ReplaceSource : ExpressionVisitor
     {
+        private readonly TableExpressionBase _original;
+        private readonly TableExpressionBase _replacement;
+
+        public ReplaceSource(
+            TableExpressionBase original,
+            TableExpressionBase replacement
+        )
+        {
+            _original = original;
+            _replacement = replacement;
+        }
+
         /// <inheritdoc />
         public override Expression? Visit(
             Expression? node
-        ) => ReferenceEquals(node, original)
-            ? replacement
+        ) => ReferenceEquals(node, _original)
+            ? _replacement
             : base.Visit(node);
     }
 
     /// <summary>Binds the same placeholder consumed by EF's generated command reconstruction.</summary>
-    private sealed class BindMappings(IRelationalTypeMappingSource source) : ExpressionVisitor
+    private sealed class BindMappings : ExpressionVisitor
     {
+        private readonly IRelationalTypeMappingSource _source;
+
+        public BindMappings(
+            IRelationalTypeMappingSource source
+        )
+        {
+            _source = source;
+        }
+
         /// <inheritdoc />
         protected override Expression VisitParameter(
             ParameterExpression node
         ) => node.Name == "relationalTypeMappingSource"
-            ? Expression.Constant(source, node.Type)
+            ? Expression.Constant(_source, node.Type)
             : base.VisitParameter(node);
     }
 }

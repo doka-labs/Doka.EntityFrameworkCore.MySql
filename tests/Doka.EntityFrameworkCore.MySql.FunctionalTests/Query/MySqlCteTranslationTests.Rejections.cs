@@ -20,7 +20,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("context",
+        Assert.Contains(
+            "context",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);

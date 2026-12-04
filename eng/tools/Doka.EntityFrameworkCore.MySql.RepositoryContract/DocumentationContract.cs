@@ -198,7 +198,7 @@ internal static partial class DocumentationContract
     )
     {
         var documents = DiscoverDocuments(repositoryRoot);
-        var errors = new List<ContractError>();
+        List<ContractError> errors = [];
         var anchorCache = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var linkCount = 0;
         foreach (var document in documents)
@@ -732,9 +732,3 @@ internal static partial class DocumentationContract
         RegexOptions.CultureInvariant)]
     private static partial Regex DocumentedMethodPattern();
 }
-
-internal sealed record DocumentationValidationResult(
-    int DocumentCount,
-    int LinkCount,
-    IReadOnlyList<ContractError> Errors
-);

@@ -98,10 +98,12 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         int input
     ) => Guid.Parse("00112233-4455-6677-8899-" + input.ToString("D12", CultureInfo.InvariantCulture));
 
-    private sealed class GuidDefaultsContext<TMapping, TMode>(
-        DbContextOptions<GuidDefaultsContext<TMapping, TMode>> options
-    ) : DbContext(options)
+    private sealed class GuidDefaultsContext<TMapping, TMode> : DbContext
     {
+        public GuidDefaultsContext(
+            DbContextOptions<GuidDefaultsContext<TMapping, TMode>> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

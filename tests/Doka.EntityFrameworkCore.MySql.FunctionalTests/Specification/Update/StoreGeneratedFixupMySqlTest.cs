@@ -24,28 +24,30 @@ public sealed class StoreGeneratedFixupMySqlTest
     [Fact]
     public Task Temp_values_can_be_made_permanent() => ExecuteWithStrategyInTransactionAsync(async context =>
     {
+        // Arrange
         await context
             .Set<TestTemp>()
             .ExecuteDeleteAsync();
 
         var entry = context.Add(new TestTemp());
+        var keyWasTemporary = entry.Property(e => e.Id)
+            .IsTemporary;
 
-        Assert.True(
-            entry.Property(e => e.Id)
-                .IsTemporary);
-
-        Assert.False(
-            entry.Property(e => e.NotId)
-                .IsTemporary);
+        var nonKeyWasTemporary = entry.Property(e => e.NotId)
+            .IsTemporary;
 
         var temporaryValue = entry.Property(e => e.Id)
             .CurrentValue;
 
+        // Act
         entry.Property(e => e.Id)
             .IsTemporary = false;
 
         await context.SaveChangesAsync();
 
+        // Assert
+        Assert.True(keyWasTemporary);
+        Assert.False(nonKeyWasTemporary);
         Assert.False(
             entry.Property(e => e.Id)
                 .IsTemporary);

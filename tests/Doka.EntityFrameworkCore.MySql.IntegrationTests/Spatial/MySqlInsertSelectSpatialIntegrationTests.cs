@@ -37,7 +37,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         var count = await context
             .Set<SpatialSource>()
             .OrderBy(row => row.Id)
-            .ExecuteInsertFromQueryAsync(context.Set<SpatialTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<SpatialTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.Location, row => row.Location),
@@ -55,7 +56,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         Assert.Equal(2, count);
         Assert.Equal(2, expected.Length);
         Assert.Equal(expected, actual);
-        Assert.Collection(actual,
+        Assert.Collection(
+            actual,
             row =>
             {
                 Assert.Equal(1, row.Id);
@@ -71,7 +73,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
                 Assert.Equal(4326, row.Srid);
             });
 
-        Assert.Collection(materialized,
+        Assert.Collection(
+            materialized,
             row =>
             {
                 Assert.Equal(1, row.Id);
@@ -104,7 +107,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         safety.CancelAfter(TimeSpan.FromMinutes(2));
         await using var store = await SpatialStore.CreateAsync(target, safety.Token);
         await store.SeedAsync(includeInvalidSrid: true, safety.Token);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             $"INSERT INTO `{TargetTable}` (`Id`,`Location`) VALUES (999,{store.PointSql("9.5 10.75", 4326)});",
             safety.Token);
 
@@ -116,31 +120,36 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         var failure = await Record.ExceptionAsync(() => context
             .Set<SpatialSource>()
             .OrderBy(row => row.Id)
-            .ExecuteInsertFromQueryAsync(context.Set<SpatialTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<SpatialTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.Location, row => row.Location),
                 safety.Token));
 
         var after = await store.ReadPointsAsync(TargetTable, safety.Token);
-        var sourceSrid = await ReadScalarIntAsync(store.Observer,
+        var sourceSrid = await ReadScalarIntAsync(
+            store.Observer,
             $"SELECT ST_SRID(`Location`) FROM `{SourceTable}` WHERE `Id`=2;",
             safety.Token);
 
         // Assert
         // WHY: MySQL enforces a native column SRID; MariaDB uses Doka's generated SRID CHECK.
-        Assert.Equal(store.Version.IsMariaDb
+        Assert.Equal(
+            store.Version.IsMariaDb
                 ? 4025
                 : 3643,
             Assert.IsType<MySqlException>(failure)
                 .Number);
 
         Assert.Equal(before, after);
-        Assert.Equal(999,
+        Assert.Equal(
+            999,
             Assert.Single(after)
                 .Id);
 
-        Assert.Equal(4326,
+        Assert.Equal(
+            4326,
             Assert.Single(after)
                 .Srid);
 

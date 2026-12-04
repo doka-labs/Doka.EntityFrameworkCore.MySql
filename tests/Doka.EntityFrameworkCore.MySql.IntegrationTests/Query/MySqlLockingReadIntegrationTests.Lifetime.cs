@@ -91,7 +91,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         await using var update =
             new MySqlCommand($"UPDATE `{RowsTable}` SET `Value` = `Value` + 1 WHERE `Id` = 1;", writer);
 
-        var scope = new TransactionScope(TransactionScopeOption.RequiresNew,
+        var scope = new TransactionScope(
+            TransactionScopeOption.RequiresNew,
             new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
             TransactionScopeAsyncFlowOption.Enabled);
 
@@ -177,11 +178,13 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var held = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
 
         // Assert
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.Single(firstRows)
                 .Id);
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.Single(secondRows)
                 .Id);
 
@@ -372,7 +375,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
             }
             finally
             {
-                await DatabaseLockProbeCleanup.CompleteLockProbeAsync(cancellation,
+                await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                    cancellation,
                     () => RollbackOwnedAsync(transaction),
                     pending,
                     primary,
@@ -387,7 +391,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
         if (cancellationFailure)
         {
-            Assert.Equal(observerCancellation.Token,
+            Assert.Equal(
+                observerCancellation.Token,
                 Assert.IsAssignableFrom<OperationCanceledException>(actual)
                     .CancellationToken);
         }

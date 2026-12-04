@@ -91,5 +91,20 @@
     <Compile Update="MySqlQueryableExtensions.*.cs">
       <DependentUpon>MySqlQueryableExtensions.cs</DependentUpon>
     </Compile>
+    <Compile Update="Internal/Diagnostics/MySqlLoggerMessages.*.cs">
+      <DependentUpon>MySqlLoggerMessages.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Internal/Infrastructure/MySqlRecursiveRelationalDataReader.*.cs">
+      <DependentUpon>MySqlRecursiveRelationalDataReader.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Internal/Query/Translation/Translators/MySqlMethodCallTranslator.*.cs">
+      <DependentUpon>MySqlMethodCallTranslator.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Internal/Scaffolding/Loaders/TemporalTableLoader.*.cs">
+      <DependentUpon>TemporalTableLoader.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Internal/Storage/TypeMappings/MySqlTypeMappingSource.*.cs">
+      <DependentUpon>MySqlTypeMappingSource.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

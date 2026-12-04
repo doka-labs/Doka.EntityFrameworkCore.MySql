@@ -83,10 +83,3 @@ internal static class MySqlApplicationTimeMetadata
         ? value
         : throw new InvalidOperationException($"The application-time {component} name is not configured.");
 }
-
-internal sealed record MySqlApplicationTimeTableMetadata(
-    string PeriodName,
-    string PeriodStartColumn,
-    string PeriodEndColumn,
-    bool WithoutOverlaps
-);

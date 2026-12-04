@@ -42,7 +42,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal(1, before);
         Assert.IsType<ArgumentOutOfRangeException>(exception);
         Assert.Equal(before, commands.Readers);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -90,7 +91,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal([1, 2, 3, 4, 5, 6], rows.Select(row => row.Id));
         Assert.Equal(expected, rows.Select(row => row.Value));
         Assert.Equal(2, commands.Readers);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -146,7 +148,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             Assert.Equal(1, commands.Readers);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -202,7 +205,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             Assert.Equal(1, commands.Readers);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -231,7 +235,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         "offset" => EF.CompileAsyncQuery((WindowContext context, long value) => context
             .Rows
             .OrderBy(row => row.Id)
-            .Select(row => new WindowParameterRow(row.Id,
+            .Select(row => new WindowParameterRow(
+                row.Id,
                 EF
                     .Functions
                     .Window()
@@ -241,7 +246,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         "buckets" => EF.CompileAsyncQuery((WindowContext context, long value) => context
             .Rows
             .OrderBy(row => row.Id)
-            .Select(row => new WindowParameterRow(row.Id,
+            .Select(row => new WindowParameterRow(
+                row.Id,
                 EF
                     .Functions
                     .Window()
@@ -251,7 +257,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         "position" => EF.CompileAsyncQuery((WindowContext context, long value) => context
             .Rows
             .OrderBy(row => row.Id)
-            .Select(row => new WindowParameterRow(row.Id,
+            .Select(row => new WindowParameterRow(
+                row.Id,
                 EF
                     .Functions
                     .Window()
@@ -270,7 +277,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var rows = new List<WindowParameterRow>();
+        List<WindowParameterRow> rows = [];
 
         await foreach (var row in query(context, value)
             .WithCancellation(cancellationToken)

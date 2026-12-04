@@ -15,7 +15,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task Command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -28,7 +28,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task MySql97_command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -41,7 +41,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task MariaDb1011_command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -55,7 +55,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task MariaDb114_command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -68,7 +68,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task MariaDb118_command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -81,7 +81,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task MariaDb123_command_timeout_logs_timeout_exhaustion()
     {
-        await AssertCommandTimeoutAsync(
+        await VerifyCommandTimeoutAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
@@ -94,7 +94,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task Cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -107,7 +107,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task MySql97_cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -120,7 +120,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task MariaDb1011_cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -134,7 +134,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task MariaDb114_cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -147,7 +147,7 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task MariaDb118_cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -160,14 +160,14 @@ public sealed class MySqlOperabilityBaselineTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task MariaDb123_cancellation_token_honors_driver_cancellation_and_logs_cancellation_path()
     {
-        await AssertCancellationAsync(
+        await VerifyCancellationAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
             .ConfigureAwait(false);
     }
 
-    private static async Task AssertCommandTimeoutAsync(
+    private static async Task VerifyCommandTimeoutAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -212,7 +212,7 @@ public sealed class MySqlOperabilityBaselineTests
         Assert.DoesNotContain(sink.Entries, entry => entry.EventId.Id == MySqlEventId.RetryAttempt.Id);
     }
 
-    private static async Task AssertCancellationAsync(
+    private static async Task VerifyCancellationAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken

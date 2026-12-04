@@ -18,7 +18,7 @@ internal static class TrxContract
         string dispositionPath
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         var expectation = discovery.Targets.FirstOrDefault(item => item.Target == target);
         if (expectation is null)
         {
@@ -49,21 +49,7 @@ internal static class TrxContract
                 group => group.First(),
                 StringComparer.Ordinal);
 
-        var expectedIds = expectation.TestIds.ToHashSet(StringComparer.Ordinal);
-
-        // WHY: Keep each inventory mismatch and its diagnostic in the same control-flow step.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var missing in expectedIds.Except(uniqueResults.Keys, StringComparer.Ordinal))
-        {
-            errors.Add($"TRX is missing expected test ID '{missing}'.");
-        }
-
-        // WHY: Keep unexpected results visible beside the complementary missing-ID check.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var unexpected in uniqueResults.Keys.Except(expectedIds, StringComparer.Ordinal))
-        {
-            errors.Add($"TRX contains unexpected specification test ID '{unexpected}'.");
-        }
+        ReportInventoryMismatch(expectation.TestIds, uniqueResults, errors);
 
         var permittedNotExecuted = LoadPermittedNotExecuted(dispositionPath, discovery, target, errors);
         var passed = 0;
@@ -113,6 +99,30 @@ internal static class TrxContract
         }
 
         return new TrxContractReport(uniqueResults.Count, passed, notExecuted, failed, errors);
+    }
+
+    /// <summary>Reports expected test IDs without a result and results without an expected test ID.</summary>
+    private static void ReportInventoryMismatch(
+        IEnumerable<string> expectedTestIds,
+        Dictionary<string, TrxTestResult> uniqueResults,
+        List<string> errors
+    )
+    {
+        var expectedIds = expectedTestIds.ToHashSet(StringComparer.Ordinal);
+
+        // WHY: Keep each inventory mismatch and its diagnostic in the same control-flow step.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var missing in expectedIds.Except(uniqueResults.Keys, StringComparer.Ordinal))
+        {
+            errors.Add($"TRX is missing expected test ID '{missing}'.");
+        }
+
+        // WHY: Keep unexpected results visible beside the complementary missing-ID check.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var unexpected in uniqueResults.Keys.Except(expectedIds, StringComparer.Ordinal))
+        {
+            errors.Add($"TRX contains unexpected specification test ID '{unexpected}'.");
+        }
     }
 
     private static IReadOnlyList<TrxTestResult> ParseResults(
@@ -237,8 +247,8 @@ internal static class TrxContract
 
     /// <summary>Reproduces the native reporter's exact display-name transport.</summary>
     /// <remarks>
-    /// Matches xUnit XmlUtility.Escape at commit 384aa7f0b49f7c41e41df57516afd79de83359db
-    /// (MIT source). That internal utility is not a reusable public API.
+    /// Matches xUnit XmlUtility.Escape (MIT source). That internal utility is not a reusable public API.
+    /// https://github.com/xunit/xunit/blob/384aa7f0b49f7c41e41df57516afd79de83359db/src/xunit.v3.runner.common/Utility/XmlUtility.cs
     /// </remarks>
     private static string EncodeNativeXunitDisplayName(
         string value
@@ -283,7 +293,7 @@ internal static class TrxContract
                     .Append(((int)character).ToString("x2", CultureInfo.InvariantCulture));
             }
             else if (char.IsSurrogate(character)
-                || character is '\uFFFE' or '\uFFFF')
+                || character is (char)0xFFFE or (char)0xFFFF)
             {
                 encoded
                     .Append(@"\x")
@@ -431,16 +441,6 @@ internal static class TrxContract
                 errors.Add($"Disposition '{dispositionId}' has no exact discovered test IDs.");
             }
 
-            // WHY: Keep each duplicate's group key attached to its disposition diagnostic.
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            foreach (var duplicate in ids
-                .GroupBy(id => id, StringComparer.Ordinal)
-                .Where(group => group.Count() > 1)
-                .Select(group => group.Key))
-            {
-                errors.Add($"Disposition '{dispositionId}' repeats discovery ID '{duplicate}'.");
-            }
-
             var methodNames = disposition
                 .GetProperty("testMethods")
                 .EnumerateArray()
@@ -448,54 +448,8 @@ internal static class TrxContract
                 .Select(method => method[(method.IndexOf('.', StringComparison.Ordinal) + 1)..])
                 .ToArray();
 
-            foreach (var id in ids)
-            {
-                if (!id.StartsWith($"{fixture}.", StringComparison.Ordinal))
-                {
-                    errors.Add(
-                        $"Disposition '{dispositionId}' discovery ID '{id}' does not belong "
-                        + $"to fixture '{fixture}'.");
-                }
-
-                if (!methodNames.Any(method => IsMethodDisplayId(id, method)))
-                {
-                    errors.Add(
-                        $"Disposition '{dispositionId}' discovery ID '{id}' has no matching " + "testMethods entry.");
-                }
-            }
-
-            // WHY: Preserve one explicit diagnostic for each declared method without an exact display ID.
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            foreach (var methodName in methodNames)
-            {
-                if (!ids.Any(id => IsMethodDisplayId(id, methodName)))
-                {
-                    errors.Add(
-                        $"Disposition '{dispositionId}' method '{methodName}' has no exact " + "discovered test ID.");
-                }
-            }
-
-            foreach (var dispositionTarget in targets)
-            {
-                var targetExpectation = discovery.Targets.FirstOrDefault(item => item.Target == dispositionTarget);
-                if (targetExpectation is null)
-                {
-                    errors.Add($"Disposition '{dispositionId}' references unknown target " + $"'{dispositionTarget}'.");
-                    continue;
-                }
-
-                // WHY: Retain the selected target in each individual missing-ID diagnostic.
-                // ReSharper disable once LoopCanBeConvertedToQuery
-                foreach (var id in ids)
-                {
-                    if (!targetExpectation.TestIds.Contains(id, StringComparer.Ordinal))
-                    {
-                        errors.Add(
-                            $"Disposition '{dispositionId}' references discovery ID '{id}' "
-                            + $"which is absent for target '{dispositionTarget}'.");
-                    }
-                }
-            }
+            ValidateDispositionIds(dispositionId, fixture, ids, methodNames, errors);
+            ValidateDispositionTargets(dispositionId, targets, ids, discovery, errors);
 
             if (targets.Contains(target, StringComparer.Ordinal))
             {
@@ -514,6 +468,85 @@ internal static class TrxContract
         return permitted;
     }
 
+    /// <summary>Requires the discovered IDs of a disposition to be unique, to belong to its fixture and to match its declared methods both ways.</summary>
+    private static void ValidateDispositionIds(
+        string dispositionId,
+        string fixture,
+        string[] ids,
+        string[] methodNames,
+        List<string> errors
+    )
+    {
+        // WHY: Keep each duplicate's group key attached to its disposition diagnostic.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var duplicate in ids
+            .GroupBy(id => id, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key))
+        {
+            errors.Add($"Disposition '{dispositionId}' repeats discovery ID '{duplicate}'.");
+        }
+
+        foreach (var id in ids)
+        {
+            if (!id.StartsWith($"{fixture}.", StringComparison.Ordinal))
+            {
+                errors.Add(
+                    $"Disposition '{dispositionId}' discovery ID '{id}' does not belong "
+                    + $"to fixture '{fixture}'.");
+            }
+
+            if (methodNames.All(method => !IsMethodDisplayId(id, method)))
+            {
+                errors.Add(
+                    $"Disposition '{dispositionId}' discovery ID '{id}' has no matching " + "testMethods entry.");
+            }
+        }
+
+        // WHY: Preserve one explicit diagnostic for each declared method without an exact display ID.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var methodName in methodNames)
+        {
+            if (ids.All(id => !IsMethodDisplayId(id, methodName)))
+            {
+                errors.Add(
+                    $"Disposition '{dispositionId}' method '{methodName}' has no exact " + "discovered test ID.");
+            }
+        }
+    }
+
+    /// <summary>Requires every target of a disposition to be known and to contain each of its discovered IDs.</summary>
+    private static void ValidateDispositionTargets(
+        string dispositionId,
+        string[] targets,
+        string[] ids,
+        DiscoveryContractDocument discovery,
+        List<string> errors
+    )
+    {
+        foreach (var dispositionTarget in targets)
+        {
+            var targetExpectation = discovery.Targets.FirstOrDefault(item => item.Target == dispositionTarget);
+            if (targetExpectation is null)
+            {
+                errors.Add($"Disposition '{dispositionId}' references unknown target " + $"'{dispositionTarget}'.");
+                continue;
+            }
+
+            // WHY: Retain the selected target in each individual missing-ID diagnostic.
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            foreach (var id in ids)
+            {
+                if (!targetExpectation.TestIds.Contains(id, StringComparer.Ordinal))
+                {
+                    errors.Add(
+                        $"Disposition '{dispositionId}' references discovery ID '{id}' "
+                        + $"which is absent for target '{dispositionTarget}'.");
+                }
+            }
+        }
+    }
+
     private static bool IsMethodDisplayId(
         string testId,
         string methodName
@@ -529,20 +562,4 @@ internal static class TrxContract
         var suffix = methodStart + marker.Length;
         return suffix == testId.Length || testId[suffix] == '(';
     }
-}
-
-internal sealed record TrxTestResult(
-    string TestId,
-    string Outcome
-);
-
-internal sealed record TrxContractReport(
-    int Total,
-    int Passed,
-    int NotExecuted,
-    int Failed,
-    IReadOnlyList<string> Errors
-)
-{
-    internal bool IsValid => Errors.Count == 0;
 }

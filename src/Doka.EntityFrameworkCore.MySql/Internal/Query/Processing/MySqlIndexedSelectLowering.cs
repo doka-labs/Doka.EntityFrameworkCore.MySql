@@ -74,7 +74,8 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
         {
             _containsWindows = true;
             var selector = UnwrapLambda(visited.Arguments[1]);
-            var body = ReplacingExpressionVisitor.Replace(selector.Parameters[1],
+            var body = ReplacingExpressionVisitor.Replace(
+                selector.Parameters[1],
                 Expression.Call(IndexMethod),
                 selector.Body);
 
@@ -97,10 +98,12 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
         if (_containsWindows
             && visited.Method.IsGenericMethod
             && visited.Method.GetGenericMethodDefinition() == QueryableMethods.Select
-            && ContainsWindowCall(UnwrapLambda(visited.Arguments[1])
-                .Body))
+            && ContainsWindowCall(
+                UnwrapLambda(visited.Arguments[1])
+                    .Body))
         {
-            return CompleteProjection(visited,
+            return CompleteProjection(
+                visited,
                 visited
                     .Method
                     .GetGenericArguments()[1]);
@@ -197,6 +200,7 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
     // before later Where/GroupBy can substitute a window back into an illegal predicate.
     private static IQueryable<T> Complete<T>(
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         IQueryable<T> source
     ) => throw new InvalidOperationException(
@@ -208,18 +212,23 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
     // WHY: Translation reads every marker argument from its expression tree; the CLR body must never run.
     private static int PartitionIndex(
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         IReadOnlyList<object?> partitions,
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         IReadOnlyList<object?> orderings,
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         bool[] descending,
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         bool included,
 
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         long skipped
     ) => throw new InvalidOperationException("A partitioned index can be consumed only by Doka query translation.");

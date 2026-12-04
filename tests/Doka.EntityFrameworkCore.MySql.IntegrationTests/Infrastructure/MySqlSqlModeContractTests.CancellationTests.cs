@@ -80,7 +80,7 @@ public sealed partial class MySqlSqlModeContractTests
         long remainingTables = -1;
 
         // Act
-        var failure = await Record.ExceptionAsync(() => AssertCanceledMigrationRestoresSessionAsync(
+        var failure = await Record.ExceptionAsync(() => VerifyCanceledMigrationRestoresSessionAsync(
             connectionString,
             connection,
             context,
@@ -143,7 +143,7 @@ public sealed partial class MySqlSqlModeContractTests
         var observedBinaryStatement = false;
 
         // Act
-        var failure = await Record.ExceptionAsync(() => AssertCanceledMigrationRestoresSessionAsync(
+        var failure = await Record.ExceptionAsync(() => VerifyCanceledMigrationRestoresSessionAsync(
             connectionString,
             connection,
             context,
@@ -196,7 +196,7 @@ public sealed partial class MySqlSqlModeContractTests
         var absentSessionMatched = true;
 
         // Act
-        await AssertCanceledMigrationRestoresSessionAsync(
+        await VerifyCanceledMigrationRestoresSessionAsync(
             connectionString,
             connection,
             context,

@@ -40,10 +40,12 @@ public sealed partial class MySqlPrimitiveCollectionFacetIntegrationTests
 
     private static readonly TimeSpan s_minimumStoredTimeSpan = -s_maximumStoredTimeSpan;
 
-    private sealed class PrimitiveCollectionFacetContext(
-        DbContextOptions<PrimitiveCollectionFacetContext> options
-    ) : DbContext(options)
+    private sealed class PrimitiveCollectionFacetContext : DbContext
     {
+        public PrimitiveCollectionFacetContext(
+            DbContextOptions<PrimitiveCollectionFacetContext> options
+        ) : base(options) { }
+
         public DbSet<PrimitiveCollectionFacetEntity> Items => Set<PrimitiveCollectionFacetEntity>();
 
         protected override void OnModelCreating(

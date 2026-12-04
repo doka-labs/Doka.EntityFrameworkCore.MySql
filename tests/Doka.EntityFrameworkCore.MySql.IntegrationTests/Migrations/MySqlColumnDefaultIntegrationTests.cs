@@ -16,83 +16,115 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
         + TimeSpan.FromMinutes(59)
         + TimeSpan.FromSeconds(59);
 
-    /// <summary>
-    /// Verifies my sql84 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task MySql84_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 11)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
 
-    /// <summary>
-    /// Verifies my sql97 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public async Task MySql97_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MySql97,
-                MySqlServerVersion.MySql(new Version(9, 7, 2)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a new row receives every declared column default.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task New_row_receives_every_declared_default(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.Created,
+        VerifyInitialDefaultsAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db1011 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public async Task MariaDb1011_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MariaDb1011,
-                MySqlServerVersion.MariaDb(new Version(10, 11, 18)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies the JSON default column keeps its comment and invisibility.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Json_default_column_keeps_comment_and_invisibility(
+        string targetName
+    ) => WithDefaultTableAsync(targetName, DefaultTableStage.Created, VerifyJsonMetadataAsync, CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db114 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 12)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies the catalog stores the binary GUID default in the form of its engine.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Catalog_stores_the_guid_default_in_the_form_of_its_engine(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.Created,
+        VerifyGuidCatalogDefaultAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db118 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 8)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies SHOW CREATE TABLE reports the GUID default where the engine preserves it.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Show_create_table_reports_the_guid_default_where_the_engine_preserves_it(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.Created,
+        VerifyGuidShowCreateDefaultAsync,
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies maria db123 executes column default matrix.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public async Task MariaDb123_executes_column_default_matrix()
-    {
-        await AssertColumnDefaultMatrixAsync(
-                IntegrationDatabaseTarget.MariaDb123,
-                MySqlServerVersion.MariaDb(new Version(12, 3, 2)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies added required columns backfill existing rows with their defaults.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Added_required_columns_backfill_existing_rows_with_their_defaults(
+        string targetName
+    ) => WithDefaultTableAsync(targetName, DefaultTableStage.Created, VerifyAddedColumnsAsync, CancellationToken.None);
+
+    /// <summary>Verifies an altered default applies to new rows and keeps existing values.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Altered_default_applies_to_new_rows_and_keeps_existing_values(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.ColumnsAdded,
+        VerifyAlteredDefaultAsync,
+        CancellationToken.None);
+
+    /// <summary>Verifies nullable temporal columns become required when a default repairs their rows.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Nullable_temporal_columns_become_required_with_a_repairing_default(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.DefaultAltered,
+        VerifyNullableTemporalRepairAsync,
+        CancellationToken.None);
+
+    /// <summary>Verifies a repair default the server rejects leaves the column nullable.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Rejected_temporal_repair_default_leaves_the_column_nullable(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.DefaultAltered,
+        VerifyInvalidTemporalRepairAsync,
+        CancellationToken.None);
+
+    /// <summary>Verifies constrained nullable columns are not repaired without an explicit default.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Constrained_nullable_columns_require_an_explicit_repair_default(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.DefaultAltered,
+        VerifyImplicitConstrainedRepairAsync,
+        CancellationToken.None);
+
+    /// <summary>Verifies constrained nullable columns become required with explicit repair defaults.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Constrained_nullable_columns_become_required_with_explicit_repair_defaults(
+        string targetName
+    ) => WithDefaultTableAsync(
+        targetName,
+        DefaultTableStage.DefaultAltered,
+        VerifyExplicitConstrainedRepairAsync,
+        CancellationToken.None);
 
     private static MySqlConnection CreateConnection(
         IntegrationDatabaseTarget target
@@ -103,27 +135,18 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             Pooling = false,
         }.ConnectionString);
 
-    /// <summary>
-    /// Verifies column default matrix for the integration contract.
-    /// </summary>
-    /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
-    /// <param name="target">The database target used by the test.</param>
-    /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertColumnDefaultMatrixAsync(
-        IntegrationDatabaseTarget target,
-        MySqlServerVersion serverVersion,
+    private static async Task WithDefaultTableAsync(
+        string targetName,
+        DefaultTableStage stage,
+        Func<DefaultTable, CancellationToken, Task> scenario,
         CancellationToken cancellationToken
     )
     {
+        var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
+        var serverVersion = IntegrationTestEnvironment.GetServerVersion(target);
         var tableName = $"ColumnDefaults_{Guid.NewGuid():N}";
-        var connectionString = new MySqlConnectionStringBuilder(
-            IntegrationTestEnvironment.GetConnectionString(target))
-        {
-            GuidFormat = MySqlConnector.MySqlGuidFormat.Binary16,
-            Pooling = false,
-        }.ConnectionString;
 
-        await using var connection = new MySqlConnection(connectionString);
+        await using var connection = CreateConnection(target);
         await connection
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -134,97 +157,41 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
                 .UseMySql(connection, serverVersion)
                 .Options);
 
-        var generator = context.GetService<IMigrationsSqlGenerator>();
-        var relationalConnection = context.GetService<IRelationalConnection>();
+        var table = new DefaultTable(
+            tableName,
+            connection,
+            serverVersion,
+            context.GetService<IMigrationsSqlGenerator>(),
+            context.Model,
+            context.GetService<IRelationalConnection>());
 
         try
         {
-            var createTable = CreateTableOperation(tableName);
-            await ExecuteAsync(generator, context.Model, relationalConnection, [createTable], cancellationToken)
+            await ExecuteAsync(table, [CreateTableOperation(tableName)], cancellationToken)
                 .ConfigureAwait(false);
 
             await ExecuteRawAsync(connection, $"INSERT INTO `{tableName}` (`Id`) VALUES (1);", cancellationToken)
                 .ConfigureAwait(false);
 
-            await AssertInitialDefaultsAsync(connection, tableName, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertJsonMetadataAsync(connection, tableName, cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertGuidDefaultMetadataAsync(connection, tableName, serverVersion, cancellationToken)
-                .ConfigureAwait(false);
-
-            var addedDate = CreateColumn(
-                tableName,
-                "AddedDate",
-                typeof(DateOnly),
-                "date",
-                new DateOnly(2027, 1, 2));
-
-            var addedTime = CreateColumn(
-                tableName,
-                "AddedTime",
-                typeof(TimeOnly),
-                "time(6)",
-                new TimeOnly(3, 4, 5).Add(TimeSpan.FromTicks(7_654_321)));
-
-            await ExecuteAsync(
-                    generator,
-                    context.Model,
-                    relationalConnection,
-                    [addedDate, addedTime],
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertAddedDefaultsAsync(connection, tableName, 1, "03:04:05.765432", cancellationToken)
-                .ConfigureAwait(false);
-
-            var alterTime = new AlterColumnOperation
+            if (stage >= DefaultTableStage.ColumnsAdded)
             {
-                Table = tableName,
-                Name = addedTime.Name,
-                ClrType = typeof(TimeOnly),
-                ColumnType = "time(6)",
-                IsNullable = false,
-                DefaultValue = new TimeOnly(23, 59, 58).Add(TimeSpan.FromTicks(1_234_567)),
-                OldColumn =
-                {
-                    ClrType = typeof(TimeOnly),
-                    ColumnType = "time(6)",
-                    IsNullable = false,
-                    DefaultValue = addedTime.DefaultValue,
-                },
-            };
+                await ExecuteAsync(
+                        table,
+                        [CreateAddedDateColumn(tableName), CreateAddedTimeColumn(tableName)],
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
 
-            await ExecuteAsync(generator, context.Model, relationalConnection, [alterTime], cancellationToken)
-                .ConfigureAwait(false);
+            if (stage >= DefaultTableStage.DefaultAltered)
+            {
+                await ExecuteAsync(table, [CreateAddedTimeDefaultChange(tableName)], cancellationToken)
+                    .ConfigureAwait(false);
 
-            await ExecuteRawAsync(connection, $"INSERT INTO `{tableName}` (`Id`) VALUES (2);", cancellationToken)
-                .ConfigureAwait(false);
+                await ExecuteRawAsync(connection, $"INSERT INTO `{tableName}` (`Id`) VALUES (2);", cancellationToken)
+                    .ConfigureAwait(false);
+            }
 
-            await AssertAddedDefaultsAsync(connection, tableName, 1, "03:04:05.765432", cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertAddedDefaultsAsync(connection, tableName, 2, "23:59:58.123456", cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertNullableTemporalRepairAsync(
-                    generator,
-                    context.Model,
-                    relationalConnection,
-                    connection,
-                    tableName,
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-            await AssertConstrainedNullableRepairAsync(
-                    generator,
-                    context.Model,
-                    relationalConnection,
-                    connection,
-                    tableName,
-                    cancellationToken)
+            await scenario(table, cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -233,4 +200,123 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
                 .ConfigureAwait(false);
         }
     }
+
+    private static Task ExecuteAsync(
+        DefaultTable table,
+        IReadOnlyList<MigrationOperation> operations,
+        CancellationToken cancellationToken
+    ) => ExecuteAsync(
+        table.Generator,
+        table.Model,
+        table.RelationalConnection,
+        operations,
+        cancellationToken);
+
+    private static AddColumnOperation CreateAddedDateColumn(
+        string tableName
+    ) => CreateColumn(
+        tableName,
+        "AddedDate",
+        typeof(DateOnly),
+        "date",
+        new DateOnly(2027, 1, 2));
+
+    private static AddColumnOperation CreateAddedTimeColumn(
+        string tableName
+    ) => CreateColumn(
+        tableName,
+        "AddedTime",
+        typeof(TimeOnly),
+        "time(6)",
+        new TimeOnly(3, 4, 5).Add(TimeSpan.FromTicks(7_654_321)));
+
+    private static AlterColumnOperation CreateAddedTimeDefaultChange(
+        string tableName
+    ) => new()
+    {
+        Table = tableName,
+        Name = "AddedTime",
+        ClrType = typeof(TimeOnly),
+        ColumnType = "time(6)",
+        IsNullable = false,
+        DefaultValue = new TimeOnly(23, 59, 58).Add(TimeSpan.FromTicks(1_234_567)),
+        OldColumn =
+        {
+            ClrType = typeof(TimeOnly),
+            ColumnType = "time(6)",
+            IsNullable = false,
+            DefaultValue = CreateAddedTimeColumn(tableName)
+                .DefaultValue,
+        },
+    };
+
+    private static async Task VerifyAddedColumnsAsync(
+        DefaultTable table,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        MigrationOperation[] operations =
+        [
+            CreateAddedDateColumn(table.Name),
+            CreateAddedTimeColumn(table.Name),
+        ];
+
+        // Act
+        await ExecuteAsync(table, operations, cancellationToken)
+            .ConfigureAwait(false);
+
+        var existingRow = await ReadAddedDefaultsAsync(table, 1, cancellationToken)
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.Equal(new AddedDefaults("2027-01-02", "03:04:05.765432"), existingRow);
+    }
+
+    private static async Task VerifyAlteredDefaultAsync(
+        DefaultTable table,
+        CancellationToken cancellationToken
+    )
+    {
+        // Arrange
+        MigrationOperation[] operations = [CreateAddedTimeDefaultChange(table.Name)];
+
+        // Act
+        await ExecuteAsync(table, operations, cancellationToken)
+            .ConfigureAwait(false);
+
+        await ExecuteRawAsync(table.Connection, $"INSERT INTO `{table.Name}` (`Id`) VALUES (2);", cancellationToken)
+            .ConfigureAwait(false);
+
+        var existingRow = await ReadAddedDefaultsAsync(table, 1, cancellationToken)
+            .ConfigureAwait(false);
+
+        var newRow = await ReadAddedDefaultsAsync(table, 2, cancellationToken)
+            .ConfigureAwait(false);
+
+        // Assert
+        Assert.Equal(new AddedDefaults("2027-01-02", "03:04:05.765432"), existingRow);
+        Assert.Equal(new AddedDefaults("2027-01-02", "23:59:58.123456"), newRow);
+    }
+
+    private enum DefaultTableStage
+    {
+        Created,
+        ColumnsAdded,
+        DefaultAltered,
+    }
+
+    private sealed record DefaultTable(
+        string Name,
+        MySqlConnection Connection,
+        MySqlServerVersion ServerVersion,
+        IMigrationsSqlGenerator Generator,
+        IModel Model,
+        IRelationalConnection RelationalConnection
+    );
+
+    private sealed record AddedDefaults(
+        string Date,
+        string Time
+    );
 }

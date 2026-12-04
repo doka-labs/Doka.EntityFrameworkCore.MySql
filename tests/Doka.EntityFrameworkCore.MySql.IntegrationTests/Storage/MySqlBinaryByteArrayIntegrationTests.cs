@@ -278,7 +278,7 @@ public sealed partial class MySqlBinaryByteArrayIntegrationTests
             .OrderBy(item => item.Id);
 
         var query = EF.CompileAsyncQuery(expression);
-        var actual = new List<BinaryItem>();
+        List<BinaryItem> actual = [];
 
         // Act
         await foreach (var item in query(context)

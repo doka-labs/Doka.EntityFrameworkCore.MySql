@@ -22,7 +22,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 row.Id,
                 Token = Guid.NewGuid(),
             })
-            .WithCte(rows => rows.Join(rows,
+            .WithCte(rows => rows.Join(
+                rows,
                 left => left.Id,
                 right => right.Id,
                 (left, right) => new
@@ -38,7 +39,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal([1, 2], values.Select(row => row.Id));
-        Assert.All(values,
+        Assert.All(
+            values,
             row =>
             {
                 Assert.NotEqual(Guid.Empty, row.First);

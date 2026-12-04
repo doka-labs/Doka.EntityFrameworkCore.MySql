@@ -38,6 +38,39 @@ internal sealed partial class MySqlQuerySqlGenerator
             return;
         }
 
+        ValidateMaterializedSourceRoot(queryExpression, inventory);
+        var names = AssignMaterializedSourceNames(inventory);
+        GenerateWithClause(inventory, names);
+
+        if (_recursiveCteShapes is { Count: > 0 }
+            && queryExpression is SelectExpression recursiveSelect)
+        {
+            GenerateTagsHeaderComment(recursiveSelect.Tags);
+
+            if (_isInsertSelectSource)
+            {
+                GenerateGuardedRecursiveInsertSource(recursiveSelect);
+            }
+            else
+            {
+                GenerateGuardedRecursiveSelect(recursiveSelect);
+            }
+        }
+        else
+        {
+            base.GenerateRootCommand(queryExpression);
+        }
+
+        _materializedSourceNames = null;
+        _recursiveCteShapes = null;
+    }
+
+    /// <summary>Rejects root commands that cannot carry a WITH clause.</summary>
+    private void ValidateMaterializedSourceRoot(
+        Expression queryExpression,
+        MaterializedSourceInventory inventory
+    )
+    {
         if (!Profile.Supports(ProviderCapability.CommonTableExpressions))
         {
             throw new InvalidOperationException(
@@ -56,8 +89,15 @@ internal sealed partial class MySqlQuerySqlGenerator
         {
             throw new InvalidOperationException("Locking reads cannot target materialized sources.");
         }
+    }
 
-        _materializedSourceNames = [];
+    /// <summary>Gives every source definition a name that collides with no table and no raw SQL text.</summary>
+    private Dictionary<int, string> AssignMaterializedSourceNames(
+        MaterializedSourceInventory inventory
+    )
+    {
+        Dictionary<int, string> names = [];
+        _materializedSourceNames = names;
         _recursiveCteShapes = null;
 
         foreach (var definition in inventory.Definitions)
@@ -82,7 +122,7 @@ internal sealed partial class MySqlQuerySqlGenerator
             }
 
             inventory.PhysicalNames.Add(name);
-            _materializedSourceNames.Add(definition.BindingId, name);
+            names.Add(definition.BindingId, name);
 
             if (definition.Kind == MySqlSourceBindingKind.Recursive)
             {
@@ -90,16 +130,26 @@ internal sealed partial class MySqlQuerySqlGenerator
             }
         }
 
+        return names;
+    }
+
+    /// <summary>Writes the WITH clause with one definition per source, in dependency order.</summary>
+    private void GenerateWithClause(
+        MaterializedSourceInventory inventory,
+        Dictionary<int, string> names
+    )
+    {
         // WHY: Only the explicit shared-value fence needs the unreachable recursive arm.
         // Ordinary CTEs retain the native optimizer's merge and evaluation decisions.
-        Sql.AppendLine(inventory.Definitions.Any(definition => definition.Kind != MySqlSourceBindingKind.Ordinary)
-            ? "WITH RECURSIVE"
-            : "WITH");
+        Sql.AppendLine(
+            inventory.Definitions.Any(definition => definition.Kind != MySqlSourceBindingKind.Ordinary)
+                ? "WITH RECURSIVE"
+                : "WITH");
 
         for (var index = 0; index < inventory.Definitions.Count; index++)
         {
             var definition = inventory.Definitions[index];
-            var name = _materializedSourceNames[definition.BindingId];
+            var name = names[definition.BindingId];
             var projections = definition.Source.Projection;
             var columns = projections.Count == 0
                 ? ["__empty"]
@@ -159,28 +209,6 @@ internal sealed partial class MySqlQuerySqlGenerator
                         : "),")
                 .AppendLine();
         }
-
-        if (_recursiveCteShapes is { Count: > 0 }
-            && queryExpression is SelectExpression recursiveSelect)
-        {
-            GenerateTagsHeaderComment(recursiveSelect.Tags);
-
-            if (_isInsertSelectSource)
-            {
-                GenerateGuardedRecursiveInsertSource(recursiveSelect);
-            }
-            else
-            {
-                GenerateGuardedRecursiveSelect(recursiveSelect);
-            }
-        }
-        else
-        {
-            base.GenerateRootCommand(queryExpression);
-        }
-
-        _materializedSourceNames = null;
-        _recursiveCteShapes = null;
     }
 
     protected override Expression VisitExtension(

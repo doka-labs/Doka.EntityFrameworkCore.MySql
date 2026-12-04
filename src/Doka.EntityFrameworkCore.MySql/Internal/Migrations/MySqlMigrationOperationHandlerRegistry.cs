@@ -18,7 +18,7 @@ internal sealed class MySqlMigrationOperationHandlerRegistry
     {
         ArgumentNullException.ThrowIfNull(handlers);
 
-        var candidates = new List<Registration>();
+        List<Registration> candidates = [];
 
         foreach (var handler in handlers)
         {

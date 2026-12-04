@@ -20,7 +20,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("descriptor cannot escape",
+        Assert.Contains(
+            "descriptor cannot escape",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -52,7 +53,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("descriptor cannot escape",
+        Assert.Contains(
+            "descriptor cannot escape",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -153,7 +155,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("projected before",
+        Assert.Contains(
+            "projected before",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -190,7 +193,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("projected before",
+        Assert.Contains(
+            "projected before",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -325,7 +329,8 @@ public sealed partial class MySqlIndexedSelectTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("projected before",
+        Assert.Contains(
+            "projected before",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);

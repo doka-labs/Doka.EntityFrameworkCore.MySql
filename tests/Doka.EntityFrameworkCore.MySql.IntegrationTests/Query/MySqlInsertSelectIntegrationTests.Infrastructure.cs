@@ -39,7 +39,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var rows = new List<string>();
+        List<string> rows = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -270,7 +270,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .HasColumnName("SharedCode")
                     .HasMaxLength(100);
 
-                entity.OwnsOne(row => row.Details,
+                entity.OwnsOne(
+                    row => row.Details,
                     owned =>
                     {
                         owned
@@ -471,6 +472,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
     }
 
     /// <summary>Owns one schema and provider graph; actor connections never borrow another test's session.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class InsertStore : IAsyncDisposable
     {
         private readonly string _database;
@@ -531,7 +534,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .ToString("N", CultureInfo.InvariantCulture);
 
             var builder =
-                new MySqlConnectionStringBuilder(baseConnectionString
+                new MySqlConnectionStringBuilder(
+                    baseConnectionString
                     ?? IntegrationTestEnvironment.GetBaseConnectionString(selected))
                 {
                     Database = string.Empty,
@@ -553,7 +557,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .OpenAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                await ExecuteNativeAsync(observer,
+                await ExecuteNativeAsync(
+                        observer,
                         $"CREATE DATABASE `{database}` CHARACTER SET utf8mb4;",
                         cancellationToken)
                     .ConfigureAwait(false);
@@ -571,14 +576,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .ExecuteSqlRawAsync(context.Database.GenerateCreateScript(), cancellationToken)
                     .ConfigureAwait(false);
 
-                await ExecuteNativeAsync(observer,
+                await ExecuteNativeAsync(
+                        observer,
                         $"INSERT INTO `{ParentsTable}` (`Id`,`Visible`) VALUES (1,1),(2,0); "
                         + $"INSERT INTO `{SourceTable}` (`Id`,`Value`,`quoted `` source`,`TenantId`,`IsDeleted`,`ParentId`) "
                         + "VALUES (1,10,'alpha',1,0,1),(2,20,'beta',1,0,1),(3,30,'gamma',1,0,2),(4,40,'deleted',1,1,1),(5,50,'other',2,0,1);",
                         cancellationToken)
                     .ConfigureAwait(false);
 
-                var engines = await ReadNativeAsync(observer,
+                var engines = await ReadNativeAsync(
+                        observer,
                         "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='Insert select target';",
                         cancellationToken)
                     .ConfigureAwait(false);
@@ -680,7 +687,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         public ServiceProvider CreatePooledServices(
             InsertCommands commands
         ) => new ServiceCollection()
-            .AddPooledDbContextFactory<InsertContext>(builder => builder
+            .AddPooledDbContextFactory<InsertContext>(
+                builder => builder
                     .UseInternalServiceProvider(_services)
                     .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
                     .UseMySql(ConnectionString, Version)
@@ -723,11 +731,12 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             }
 
             Statements.Add(command.CommandText);
-            Parameters.Add(command
-                .Parameters
-                .Cast<DbParameter>()
-                .Select(parameter => parameter.Value)
-                .ToArray());
+            Parameters.Add(
+                command
+                    .Parameters
+                    .Cast<DbParameter>()
+                    .Select(parameter => parameter.Value)
+                    .ToArray());
 
             Connections.Add(command.Connection);
             Tokens.Add(cancellationToken);

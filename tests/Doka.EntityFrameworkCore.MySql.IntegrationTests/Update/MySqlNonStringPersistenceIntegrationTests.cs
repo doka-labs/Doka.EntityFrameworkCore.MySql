@@ -36,7 +36,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
         string targetName,
         bool noBackslashEscapes,
         char value
-    ) => AssertCharInsertAsync(
+    ) => VerifyCharInsertAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         noBackslashEscapes,
         value,
@@ -51,7 +51,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
         string targetName,
         bool noBackslashEscapes,
         char value
-    ) => AssertCharUpdateAsync(
+    ) => VerifyCharUpdateAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         noBackslashEscapes,
         value,
@@ -65,7 +65,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     public Task Binary_insert_preserves_special_bytes(
         string targetName,
         bool noBackslashEscapes
-    ) => AssertBinaryInsertAsync(
+    ) => VerifyBinaryInsertAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         noBackslashEscapes,
         CancellationToken.None);
@@ -78,7 +78,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     public Task Binary_update_preserves_special_bytes(
         string targetName,
         bool noBackslashEscapes
-    ) => AssertBinaryUpdateAsync(
+    ) => VerifyBinaryUpdateAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         noBackslashEscapes,
         CancellationToken.None);
@@ -88,7 +88,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     /// <param name="noBackslashEscapes">Whether the session enables NO_BACKSLASH_ESCAPES.</param>
     /// <param name="value">The value used by this operation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertCharInsertAsync(
+    private static async Task VerifyCharInsertAsync(
         IntegrationDatabaseTarget target,
         bool noBackslashEscapes,
         char value,
@@ -131,7 +131,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     /// <param name="noBackslashEscapes">Whether the session enables NO_BACKSLASH_ESCAPES.</param>
     /// <param name="value">The value used by this operation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertCharUpdateAsync(
+    private static async Task VerifyCharUpdateAsync(
         IntegrationDatabaseTarget target,
         bool noBackslashEscapes,
         char value,
@@ -186,7 +186,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     /// <param name="target">The database target used for this operation.</param>
     /// <param name="noBackslashEscapes">Whether the session enables NO_BACKSLASH_ESCAPES.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertBinaryInsertAsync(
+    private static async Task VerifyBinaryInsertAsync(
         IntegrationDatabaseTarget target,
         bool noBackslashEscapes,
         CancellationToken cancellationToken
@@ -227,7 +227,7 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     /// <param name="target">The database target used for this operation.</param>
     /// <param name="noBackslashEscapes">Whether the session enables NO_BACKSLASH_ESCAPES.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertBinaryUpdateAsync(
+    private static async Task VerifyBinaryUpdateAsync(
         IntegrationDatabaseTarget target,
         bool noBackslashEscapes,
         CancellationToken cancellationToken
@@ -361,20 +361,17 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
     {
         // Read raw bytes so an EF read conversion cannot conceal a write error.
 
-        // Arrange
         await using var command = connection.CreateCommand();
         command.CommandText = $"SELECT HEX(`{columnName}`) FROM `{TableName}` ORDER BY `Id`;";
 
-        // Act
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var actualHex = new List<string>();
+        List<string> actualHex = [];
 
         while (await reader.ReadAsync(cancellationToken))
         {
             actualHex.Add(reader.GetString(0));
         }
 
-        // Assert
         Assert.Equal(expectedHex, actualHex);
     }
 

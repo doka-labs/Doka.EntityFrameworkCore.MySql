@@ -26,7 +26,7 @@ internal static class PerformanceSoakRunner
             ? configuredProfile
             : throw new InvalidDataException($"Performance contract does not define profile '{profileName}'.");
 
-        var results = new List<SoakScenarioResult>();
+        List<SoakScenarioResult> results = [];
 
         BenchmarkEnvironment.EnsureInitialized();
 

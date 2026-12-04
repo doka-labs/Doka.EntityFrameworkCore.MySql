@@ -37,7 +37,7 @@ public sealed partial class MySqlScaffoldingScaleTests
                 rootConnectionString,
                 account);
 
-            await AssertTableAccessDeniedAsync(
+            await VerifyTableAccessDeniedAsync(
                     restrictedConnectionString,
                     tableNames[visibleTableCount],
                     cancellationToken)
@@ -86,7 +86,7 @@ public sealed partial class MySqlScaffoldingScaleTests
             await DropRestrictedAccountAsync(rootConnectionString, account)
                 .ConfigureAwait(false);
 
-            await AssertRestrictedAccountRemovedAsync(rootConnectionString, account, CancellationToken.None)
+            await VerifyRestrictedAccountRemovedAsync(rootConnectionString, account, CancellationToken.None)
                 .ConfigureAwait(false);
         }
 
@@ -162,7 +162,7 @@ public sealed partial class MySqlScaffoldingScaleTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="rootConnectionString">The root connection string.</param>
     /// <param name="account">The account.</param>
-    private static async Task AssertRestrictedAccountRemovedAsync(
+    private static async Task VerifyRestrictedAccountRemovedAsync(
         string rootConnectionString,
         RestrictedAccount account,
         CancellationToken cancellationToken
@@ -190,7 +190,7 @@ public sealed partial class MySqlScaffoldingScaleTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="restrictedConnectionString">The restricted connection string.</param>
     /// <param name="deniedTableName">The denied table name.</param>
-    private static async Task AssertTableAccessDeniedAsync(
+    private static async Task VerifyTableAccessDeniedAsync(
         string restrictedConnectionString,
         string deniedTableName,
         CancellationToken cancellationToken

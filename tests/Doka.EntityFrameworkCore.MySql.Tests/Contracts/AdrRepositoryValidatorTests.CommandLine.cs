@@ -60,8 +60,6 @@ public sealed partial class AdrRepositoryValidatorTests
         string option
     )
     {
-        // Arrange: The theory supplies option.
-
         // Act
         var exitCode = Program.Main([option]);
 
@@ -79,8 +77,6 @@ public sealed partial class AdrRepositoryValidatorTests
         string option
     )
     {
-        // Arrange: The theory supplies option.
-
         // Act
         var exitCode = Program.Main([option]);
 

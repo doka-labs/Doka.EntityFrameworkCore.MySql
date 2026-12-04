@@ -18,6 +18,7 @@ public static partial class MySqlDbFunctionsExtensions
     /// <see cref="Guid" />, and their nullable value-type forms. This method has
     /// no in-memory implementation and may only be used in EF Core queries.
     /// </remarks>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static bool Like<T>(

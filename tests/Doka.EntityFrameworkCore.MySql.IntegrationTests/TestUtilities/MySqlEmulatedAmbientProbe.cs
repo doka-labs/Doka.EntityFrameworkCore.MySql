@@ -17,24 +17,28 @@ internal static class MySqlEmulatedAmbientProbe
                 foreach (var route in Enumerable.Range(0, 2))
                 {
                     var automatic = route == 1;
-                    yield return new TheoryDataRow<string, bool, string, bool>(target.ToString(),
+                    yield return new TheoryDataRow<string, bool, string, bool>(
+                        target.ToString(),
                         automatic,
                         "valid",
                         false);
 
-                    yield return new TheoryDataRow<string, bool, string, bool>(target.ToString(),
+                    yield return new TheoryDataRow<string, bool, string, bool>(
+                        target.ToString(),
                         automatic,
                         "deadlock",
                         false);
 
-                    yield return new TheoryDataRow<string, bool, string, bool>(target.ToString(),
+                    yield return new TheoryDataRow<string, bool, string, bool>(
+                        target.ToString(),
                         automatic,
                         "timeout",
                         false);
 
                     if (target is IntegrationDatabaseTarget.MySql84 or IntegrationDatabaseTarget.MariaDb123)
                     {
-                        yield return new TheoryDataRow<string, bool, string, bool>(target.ToString(),
+                        yield return new TheoryDataRow<string, bool, string, bool>(
+                            target.ToString(),
                             automatic,
                             "timeout",
                             true);
@@ -61,7 +65,8 @@ internal static class MySqlEmulatedAmbientProbe
     internal static Task<int> PrepareAsync(
         MySqlConnection observer,
         CancellationToken cancellationToken
-    ) => ExecuteAsync(observer,
+    ) => ExecuteAsync(
+        observer,
         "CREATE TABLE EmulatedAmbientProbe (`Id` INT PRIMARY KEY,`Value` INT NOT NULL) ENGINE=InnoDB;"
         + "INSERT INTO EmulatedAmbientProbe VALUES (1,10),(2,20);"
         + "CREATE TABLE EmulatedAmbientWeight (`Id` INT PRIMARY KEY) ENGINE=InnoDB;",
@@ -103,7 +108,8 @@ internal static class MySqlEmulatedAmbientProbe
             .BeginTransactionAsync(probe.Token)
             .ConfigureAwait(false);
 
-        await ExecuteAsync(holder,
+        await ExecuteAsync(
+                holder,
                 "UPDATE EmulatedAmbientProbe SET `Value`=99 WHERE `Id`=2;",
                 probe.Token,
                 heldTransaction)
@@ -118,12 +124,14 @@ internal static class MySqlEmulatedAmbientProbe
             if (mode == "deadlock")
             {
                 // WHY: Separate undo weight makes the worker the native victim without range-locking its independent PK.
-                var weight = string.Join(',',
+                var weight = string.Join(
+                    ',',
                     Enumerable
                         .Range(1, 2000)
                         .Select(id => "(" + id.ToString(CultureInfo.InvariantCulture) + ")"));
 
-                await ExecuteAsync(holder,
+                await ExecuteAsync(
+                        holder,
                         "INSERT INTO EmulatedAmbientWeight VALUES " + weight + ";",
                         probe.Token,
                         heldTransaction)
@@ -137,7 +145,8 @@ internal static class MySqlEmulatedAmbientProbe
                     .ObserveAsync(mariaDb, observer, worker, pending, probe.Token)
                     .ConfigureAwait(false);
 
-                await ExecuteAsync(holder,
+                await ExecuteAsync(
+                        holder,
                         "UPDATE EmulatedAmbientProbe SET `Value`=66 WHERE `Id`=1;",
                         probe.Token,
                         heldTransaction)
@@ -156,9 +165,10 @@ internal static class MySqlEmulatedAmbientProbe
                 throw new ArgumentOutOfRangeException(nameof(mode));
             }
 
-            nativeFailure = Assert.IsType<MySqlException>(await Record
-                .ExceptionAsync(async () => _ = await pending.ConfigureAwait(false))
-                .ConfigureAwait(false));
+            nativeFailure = Assert.IsType<MySqlException>(
+                await Record
+                    .ExceptionAsync(async () => _ = await pending.ConfigureAwait(false))
+                    .ConfigureAwait(false));
 
             primary = nativeFailure;
         }
@@ -171,7 +181,8 @@ internal static class MySqlEmulatedAmbientProbe
         {
             // WHY: Only the holder is rolled back; the misleading ambient worker association must survive until the public API guard.
             await DatabaseLockProbeCleanup
-                .CompleteLockProbeAsync(probe,
+                .CompleteLockProbeAsync(
+                    probe,
                     () => heldTransaction.RollbackAsync(CancellationToken.None),
                     pending,
                     primary,
@@ -191,7 +202,8 @@ internal static class MySqlEmulatedAmbientProbe
     {
         await using var command = new MySqlCommand(sql, connection);
 
-        return Convert.ToInt32(await command
+        return Convert.ToInt32(
+            await command
                 .ExecuteScalarAsync(cancellationToken)
                 .ConfigureAwait(false),
             CultureInfo.InvariantCulture);
@@ -211,8 +223,10 @@ internal static class MySqlEmulatedAmbientProbe
             : [exception];
 
         Assert.NotEmpty(causes);
-        Assert.All(causes,
-            cause => Assert.Equal(1305,
+        Assert.All(
+            causes,
+            cause => Assert.Equal(
+                1305,
                 Assert.IsType<MySqlException>(cause)
                     .Number));
     }

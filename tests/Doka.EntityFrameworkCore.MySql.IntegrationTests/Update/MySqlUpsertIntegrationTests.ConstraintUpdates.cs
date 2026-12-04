@@ -20,7 +20,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     )
     {
         // Arrange
-        await using var store = await UpsertStore.CreateAsync(target,
+        await using var store = await UpsertStore.CreateAsync(
+            target,
             constraint == "foreign"
                 ? "ordinary"
                 : constraint,
@@ -28,7 +29,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         if (constraint == "foreign")
         {
-            await ExecuteNativeAsync(store.Observer,
+            await ExecuteNativeAsync(
+                store.Observer,
                 "CREATE TABLE `UpsertParent` (`Id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB; INSERT INTO `UpsertParent` VALUES (1); ALTER TABLE `UpsertRows` ADD CONSTRAINT `FK_Upsert_Number` FOREIGN KEY (`Number`) REFERENCES `UpsertParent` (`Id`);",
                 CancellationToken.None);
         }
@@ -41,7 +43,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         var capture = new Writes();
         await using var context = store.CreateContext(capture);
-        var input = NewRow(1,
+        var input = NewRow(
+            1,
             constraint == "null-converter"
                 ? "force-null"
                 : "must-not-persist");
@@ -61,7 +64,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         };
 
         // Act
-        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(input,
+        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(
+            input,
             new[] { nameof(UpsertRow.Name), nameof(UpsertRow.Number) },
             CancellationToken.None));
 
@@ -71,7 +75,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .SingleAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(expectedCode,
+        Assert.Equal(
+            expectedCode,
             Assert.IsType<MySqlException>(error)
                 .Number);
 
@@ -115,11 +120,13 @@ public sealed partial class MySqlUpsertIntegrationTests
         var visibleCount = await context.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(nameof(UpsertRow.Id),
+        Assert.Equal(
+            nameof(UpsertRow.Id),
             Assert.Single(entityType.FindPrimaryKey()!.Properties)
                 .Name);
 
-        Assert.Contains(entityType.GetIndexes(),
+        Assert.Contains(
+            entityType.GetIndexes(),
             index => index.IsUnique
                 && index.Properties.Count == 2
                 && index.Properties[0].Name == nameof(UpsertRow.TenantId));

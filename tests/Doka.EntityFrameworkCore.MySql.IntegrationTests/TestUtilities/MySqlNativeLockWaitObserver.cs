@@ -34,7 +34,8 @@ internal static class MySqlNativeLockWaitObserver
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (Convert.ToInt64(await command
+            if (Convert.ToInt64(
+                    await command
                         .ExecuteScalarAsync(cancellationToken)
                         .ConfigureAwait(false),
                     CultureInfo.InvariantCulture)
@@ -47,7 +48,8 @@ internal static class MySqlNativeLockWaitObserver
             // Native wait data alone proves readiness, never the polling interval or elapsed time.
             // Fresh nonpooled workers exclude a prior command's wait on a reused session.
             await Task
-                .Delay(mariaDb
+                .Delay(
+                    mariaDb
                         ? 200
                         : 25,
                     cancellationToken)

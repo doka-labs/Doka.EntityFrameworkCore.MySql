@@ -158,7 +158,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // WHY: This sealed connection's protected callback is EF's actual re-enlistment seam.
         // Invoke it directly to isolate failed driver transition from EF's ambient-stack bookkeeping.
-        var callback = typeof(MySqlRelationalConnection).GetMethod("ConnectionEnlistTransaction",
+        var callback = typeof(MySqlRelationalConnection).GetMethod(
+            "ConnectionEnlistTransaction",
             BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
         Assert.NotNull(callback);
@@ -168,7 +169,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = Record.Exception(scope.Connection.ValidateLockingReadTransaction);
 
         // Assert
-        Assert.Same(driverFailure,
+        Assert.Same(
+            driverFailure,
             Assert.IsType<TargetInvocationException>(setupFailure)
                 .InnerException);
 
@@ -239,7 +241,8 @@ public sealed partial class MySqlLockingReadCommandTests
         // Assert
         Assert.Same(interceptor.Failure, exception);
         Assert.Equal(ConnectionState.Open, scope.Database.State);
-        Assert.Equal(callerScope
+        Assert.Equal(
+            callerScope
                 ? 1
                 : 0,
             scope.Database.CloseCount);

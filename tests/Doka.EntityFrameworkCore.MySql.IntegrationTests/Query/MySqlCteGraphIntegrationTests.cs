@@ -33,7 +33,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var values = new List<T>();
+        List<T> values = [];
 
         await foreach (var value in query
             .WithCancellation(cancellationToken)

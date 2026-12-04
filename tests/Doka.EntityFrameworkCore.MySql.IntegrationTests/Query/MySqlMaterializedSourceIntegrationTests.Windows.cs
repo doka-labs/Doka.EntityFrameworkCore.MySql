@@ -4,7 +4,8 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 {
     /// <summary>Temporal source instants survive window projection and preserve historical navigated values.</summary>
     [RequiresSupportedDatabaseTargetTheory]
-    [MemberData(nameof(MySqlWindowFunctionIntegrationTests.WindowFlagTargets),
+    [MemberData(
+        nameof(MySqlWindowFunctionIntegrationTests.WindowFlagTargets),
         MemberType = typeof(MySqlWindowFunctionIntegrationTests))]
     public async Task Temporal_source_window_preserves_historical_rows_and_navigation(
         string target,

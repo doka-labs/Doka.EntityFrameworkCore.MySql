@@ -173,7 +173,7 @@ public sealed class MySqlMigrationRenameColumnTests
             verifyCommand.CommandText =
                 "SELECT `Renamed` FROM `RenameItems` ORDER BY `Id`;";
 
-            var roundtripped = new List<string>();
+            List<string> roundtripped = [];
             await using (var reader = await verifyCommand.ExecuteReaderAsync(cancellationToken))
             {
                 while (await reader.ReadAsync(cancellationToken))

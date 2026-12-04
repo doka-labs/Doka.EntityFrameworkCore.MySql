@@ -13,7 +13,7 @@ public sealed partial class MySqlLikeIntegrationTests
     /// </summary>
     private static LikeCase[] CreateScalarCases()
     {
-        var result = new List<LikeCase>();
+        List<LikeCase> result = [];
         string[] numericProperties =
         [
             nameof(LikeItem.ByteValue), nameof(LikeItem.SByteValue),

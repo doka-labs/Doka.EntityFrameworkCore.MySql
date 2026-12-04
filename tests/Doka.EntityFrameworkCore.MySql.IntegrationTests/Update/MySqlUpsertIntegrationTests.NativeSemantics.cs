@@ -25,7 +25,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             ? "`Computed` int GENERATED ALWAYS AS (`Number`+1) STORED"
             : "`Computed` int GENERATED ALWAYS AS (`Number`+1) STORED NOT NULL";
 
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE `BeforeAudit` (`Kind` char(1)); CREATE TRIGGER `UpsertBeforeInsert` BEFORE INSERT ON `UpsertRows` FOR EACH ROW INSERT INTO `BeforeAudit` VALUES ('D'); CREATE TABLE `NativeBefore` (`Id` int NOT NULL PRIMARY KEY,`Number` int NOT NULL,"
             + generatedColumn
             + ") ENGINE=InnoDB; CREATE TRIGGER `NativeBeforeInsert` BEFORE INSERT ON `NativeBefore` FOR EACH ROW INSERT INTO `BeforeAudit` VALUES ('N');",
@@ -66,11 +67,13 @@ public sealed partial class MySqlUpsertIntegrationTests
         {
             // WHY: MySQL also rejects a plain native INSERT for this required-generated-column
             // plus BEFORE-trigger shape. Preserve its constraint error instead of rewriting schema.
-            Assert.Equal(1048,
+            Assert.Equal(
+                1048,
                 Assert.IsType<MySqlException>(expectedError)
                     .Number);
 
-            Assert.Equal(1048,
+            Assert.Equal(
+                1048,
                 Assert.IsType<MySqlException>(actualError)
                     .Number);
 
@@ -80,7 +83,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         {
             Assert.Null(actualError);
             Assert.Equal(nativeAffected, actualAffected);
-            Assert.Equal(2,
+            Assert.Equal(
+                2,
                 Assert.Single(persisted)
                     .Number);
 
@@ -98,7 +102,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         // Arrange
         await using var store = await UpsertStore.CreateAsync(target, "unique-control", CancellationToken.None);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "INSERT INTO `UpsertUnique` (`Id`,`First`,`Second`,`Value`) VALUES (1,'a','x','first'),(2,'b','y','second'); CREATE TABLE `UpsertNative` LIKE `UpsertUnique`; INSERT INTO `UpsertNative` SELECT * FROM `UpsertUnique`;",
             CancellationToken.None);
 
@@ -143,7 +148,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // Assert
         Assert.Equal(expectedCount, actualCount);
-        Assert.Equal(expected.Select(row => (row.Id, row.First, row.Second, row.Value)),
+        Assert.Equal(
+            expected.Select(row => (row.Id, row.First, row.Second, row.Value)),
             actual.Select(row => (row.Id, row.First, row.Second, row.Value)));
 
         Assert.Equal(99, input.Id);
@@ -160,7 +166,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         // Arrange
         await using var store = await UpsertStore.CreateAsync(target, "unique-control", CancellationToken.None);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "INSERT INTO `UpsertUnique` (`Id`,`First`,`Second`,`Value`) VALUES (1,'a','x','first'),(2,'b','y','second'); CREATE TABLE `UpsertNative` LIKE `UpsertUnique`; INSERT INTO `UpsertNative` SELECT * FROM `UpsertUnique`;",
             CancellationToken.None);
 
@@ -179,7 +186,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // Act
         var expectedError = await Record.ExceptionAsync(() => native.ExecuteNonQueryAsync(CancellationToken.None));
-        var actualError = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(input,
+        var actualError = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(
+            input,
             new[] { nameof(UniqueRow.First), nameof(UniqueRow.Second), nameof(UniqueRow.Value) },
             CancellationToken.None));
 
@@ -197,15 +205,18 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArrayAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(expectedError)
                 .Number);
 
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(actualError)
                 .Number);
 
-        Assert.Equal(expected.Select(row => (row.Id, row.First, row.Second, row.Value)),
+        Assert.Equal(
+            expected.Select(row => (row.Id, row.First, row.Second, row.Value)),
             actual.Select(row => (row.Id, row.First, row.Second, row.Value)));
 
         Assert.Equal(99, input.Id);
@@ -220,7 +231,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         // Arrange
         await using var store = await UpsertStore.CreateAsync(target, "ordinary", CancellationToken.None);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE `UpsertAudit` (`Kind` char(1) NOT NULL); CREATE TRIGGER `UpsertAfterInsert` AFTER INSERT ON `UpsertRows` FOR EACH ROW INSERT INTO `UpsertAudit` VALUES ('I'); CREATE TRIGGER `UpsertAfterUpdate` AFTER UPDATE ON `UpsertRows` FOR EACH ROW INSERT INTO `UpsertAudit` VALUES ('U');",
             CancellationToken.None);
 
@@ -236,11 +248,13 @@ public sealed partial class MySqlUpsertIntegrationTests
         var affected =
             await context.ExecuteUpsertRangeAsync(inputs, new[] { nameof(UpsertRow.Name) }, CancellationToken.None);
 
-        var insertEvents = Convert.ToInt32(await audit.ExecuteScalarAsync(CancellationToken.None),
+        var insertEvents = Convert.ToInt32(
+            await audit.ExecuteScalarAsync(CancellationToken.None),
             CultureInfo.InvariantCulture);
 
         kind.Value = "U";
-        var updateEvents = Convert.ToInt32(await audit.ExecuteScalarAsync(CancellationToken.None),
+        var updateEvents = Convert.ToInt32(
+            await audit.ExecuteScalarAsync(CancellationToken.None),
             CultureInfo.InvariantCulture);
 
         var persisted = await context
@@ -266,7 +280,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         // Arrange
         await using var store = await UpsertStore.CreateAsync(target, "ordinary", CancellationToken.None);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE `UpsertParent` (`Id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB; INSERT INTO `UpsertParent` VALUES (1); ALTER TABLE `UpsertRows` ADD CONSTRAINT `FK_Upsert_Number` FOREIGN KEY (`Number`) REFERENCES `UpsertParent` (`Id`);",
             CancellationToken.None);
 
@@ -281,7 +296,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         var count = await context.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1452,
+        Assert.Equal(
+            1452,
             Assert.IsType<MySqlException>(error)
                 .Number);
 
@@ -310,7 +326,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         var count = await context.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1048,
+        Assert.Equal(
+            1048,
             Assert.IsType<MySqlException>(error)
                 .Number);
 

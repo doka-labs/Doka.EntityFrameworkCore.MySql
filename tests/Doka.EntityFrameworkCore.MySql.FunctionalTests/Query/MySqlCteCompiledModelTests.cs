@@ -17,13 +17,15 @@ public sealed class MySqlCteCompiledModelTests
             .Where(row => row.Id == 1)
             .Select(row => row.First);
 
-        var positive = source.WithRecursiveCte(frontier => frontier.SelectMany(_ => target
+        var positive = source.WithRecursiveCte(
+            frontier => frontier.SelectMany(_ => target
                 .Set<TextRow>()
                 .Select(row => row.Second)),
             rows => rows,
             1);
 
-        var negative = source.WithRecursiveCte(frontier => frontier.SelectMany(_ => target
+        var negative = source.WithRecursiveCte(
+            frontier => frontier.SelectMany(_ => target
                 .Set<TextRow>()
                 .Select(row => row.Latin)),
             rows => rows,
@@ -38,27 +40,31 @@ public sealed class MySqlCteCompiledModelTests
         Assert.IsType<InvalidOperationException>(failure);
         Assert.Same(model, target.Model);
         Assert.Equal(0, target.ModelBuilds);
-        Assert.Equal("utf8mb4_unicode_ci",
+        Assert.Equal(
+            "utf8mb4_unicode_ci",
             entity.FindProperty(nameof(TextRow.First))!
                 .FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation)
                 ?.Value);
 
-        Assert.Equal(string.Empty,
+        Assert.Equal(
+            string.Empty,
             entity.FindProperty(nameof(TextRow.Second))!
                 .FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation)
                 ?.Value);
 
-        Assert.Equal("utf8mb4_bin",
+        Assert.Equal(
+            "utf8mb4_bin",
             entity.FindProperty(nameof(TextRow.Override))!
                 .FindOverrides(StoreObjectIdentifier.Table("CompiledCteText"))!
                 .FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation)
                 ?.Value);
 
-        Assert.Null(original
-            .GetService<IDesignTimeModel>()
-            .Model
-            .FindEntityType(typeof(TextRow))!
-            .FindProperty(nameof(TextRow.First))!.FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation));
+        Assert.Null(
+            original
+                .GetService<IDesignTimeModel>()
+                .Model
+                .FindEntityType(typeof(TextRow))!
+                .FindProperty(nameof(TextRow.First))!.FindAnnotation(MySqlRuntimeColumnTextFacets.RuntimeCollation));
     }
 
     private static TextContext CreateContext(
@@ -68,7 +74,8 @@ public sealed class MySqlCteCompiledModelTests
     {
         var builder = MySqlFunctionalTestOptions
             .CreateTransientBuilder<TextContext>()
-            .UseMySql("Server=localhost;Database=unused;User ID=unused;",
+            .UseMySql(
+                "Server=localhost;Database=unused;User ID=unused;",
                 MySqlServerVersion.MySql(new Version(8, 4, 13)));
 
         if (model is not null)
@@ -100,7 +107,8 @@ public sealed class MySqlCteCompiledModelTests
         var files = services
             .GetRequiredService<ICompiledModelCodeGeneratorSelector>()
             .Select(options)
-            .GenerateModel(context.GetService<IDesignTimeModel>()
+            .GenerateModel(
+                context.GetService<IDesignTimeModel>()
                     .Model,
                 options);
 
@@ -115,11 +123,12 @@ public sealed class MySqlCteCompiledModelTests
             ?? [];
 
         var assemblyPaths = platformAssemblies
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in assemblyPaths)

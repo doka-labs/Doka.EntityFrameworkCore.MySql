@@ -35,7 +35,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Id <= 2)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters =>
                 {
                     setters
@@ -49,13 +50,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 },
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`Optional`,`Computed`,`Id`>0 FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
         Assert.Equal(2, count);
-        Assert.Equal(explicitNull
+        Assert.Equal(
+            explicitNull
                 ? s_explicitNullRows
                 : s_defaultRows,
             actual);
@@ -97,12 +100,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var error = await Assert.ThrowsAsync<MySqlException>(() => context
             .Set<InsertSource>()
             .OrderBy(row => row.Id)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters =>
                 {
                     setters
                         .SetProperty(row => row.Value, row => row.Value)
-                        .SetProperty(row => row.Code,
+                        .SetProperty(
+                            row => row.Code,
                             row => constraint == "unique-bag"
                                 ? "duplicate"
                                 : row.Label);
@@ -114,7 +119,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 },
                 safety.Token));
 
-        var persisted = await ReadNativeAsync(store.Observer,
+        var persisted = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -123,7 +129,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             .CountAsync(safety.Token);
 
         // Assert
-        Assert.Equal(constraint switch
+        Assert.Equal(
+            constraint switch
             {
                 "primary" or "unique-bag" => 1062,
                 "foreign-key" => 1452,
@@ -135,7 +142,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             },
             error.Number);
 
-        Assert.Equal(constraint == "primary"
+        Assert.Equal(
+            constraint == "primary"
                 ? s_existingPrimaryRows
                 : [],
             persisted);
@@ -157,7 +165,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE InsertAudit (`Value` INT NOT NULL) ENGINE=InnoDB; "
             + $"CREATE TRIGGER InsertAuditTrigger AFTER INSERT ON `{TargetTable}` FOR EACH ROW "
             + "BEGIN INSERT INTO InsertAudit VALUES (NEW.`Value`),(NEW.`Value` + 1); END;",
@@ -169,17 +178,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
-        var audit = await ReadNativeAsync(store.Observer,
+        var audit = await ReadNativeAsync(
+            store.Observer,
             "SELECT `Value` FROM InsertAudit ORDER BY `Value`;",
             safety.Token);
 
-        var inserted = await ReadNativeAsync(store.Observer,
+        var inserted = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -214,7 +226,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<MySqlException>(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => tooLong),
@@ -251,7 +264,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => tooLong),
@@ -259,7 +273,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         var connection = (MySqlConnection)context.Database.GetDbConnection();
         var warnings = await ReadNativeAsync(connection, "SHOW WARNINGS;", safety.Token);
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT CHAR_LENGTH(`order`) FROM `{TargetTable}`;",
             safety.Token);
 

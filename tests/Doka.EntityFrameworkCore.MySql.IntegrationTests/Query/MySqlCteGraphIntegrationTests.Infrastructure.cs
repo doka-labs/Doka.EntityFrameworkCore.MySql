@@ -3,6 +3,8 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 public sealed partial class MySqlCteGraphIntegrationTests
 {
     /// <summary>Owns a unique schema, its exact client pool, native observer and isolated EF provider graph.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed partial class GraphStore : IAsyncDisposable
     {
         private readonly string _connectionString;
@@ -100,10 +102,12 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 .BuildServiceProvider();
 
             var native =
-                new MySqlConnection(new MySqlConnectionStringBuilder(builder.ConnectionString) { Pooling = false }
-                    .ConnectionString);
+                new MySqlConnection(
+                    new MySqlConnectionStringBuilder(builder.ConnectionString) { Pooling = false }
+                        .ConnectionString);
 
-            var store = new GraphStore(builder.ConnectionString,
+            var store = new GraphStore(
+                builder.ConnectionString,
                 IntegrationTestEnvironment.GetServerVersion(selected),
                 provider,
                 native);
@@ -169,7 +173,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         internal ServiceProvider CreateContextPool(
             GraphCommands commands
         ) => new ServiceCollection()
-            .AddPooledDbContextFactory<GraphContext>(options => options
+            .AddPooledDbContextFactory<GraphContext>(
+                options => options
                     .UseMySql(ConnectionString, Version)
                     .UseInternalServiceProvider(_services)
                     .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
@@ -182,8 +187,9 @@ public sealed partial class MySqlCteGraphIntegrationTests
             CancellationToken cancellationToken
         )
         {
-            var native = new MySqlConnection(new MySqlConnectionStringBuilder(ConnectionString) { Pooling = false }
-                .ConnectionString);
+            var native = new MySqlConnection(
+                new MySqlConnectionStringBuilder(ConnectionString) { Pooling = false }
+                    .ConnectionString);
 
             try
             {

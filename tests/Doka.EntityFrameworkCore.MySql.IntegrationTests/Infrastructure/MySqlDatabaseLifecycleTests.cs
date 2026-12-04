@@ -11,7 +11,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task Database_exists_returns_true_for_existing_database()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -22,7 +22,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task Database_exists_returns_true_on_mysql97()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -33,7 +33,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task Database_exists_returns_true_on_mariadb1011()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -44,7 +44,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task Database_exists_returns_true_on_mariadb114()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -55,7 +55,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task Database_exists_returns_true_on_mariadb118()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -66,7 +66,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task Database_exists_returns_true_on_mariadb123()
     {
-        await AssertDatabaseExistsAsync(
+        await VerifyDatabaseExistsAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
@@ -77,7 +77,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task Advisory_lock_contract_holds_on_mysql84()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -88,7 +88,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task Advisory_lock_contract_holds_on_mysql97()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -99,7 +99,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task Advisory_lock_contract_holds_on_mariadb1011()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -110,7 +110,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task Advisory_lock_contract_holds_on_mariadb114()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -121,7 +121,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task Advisory_lock_contract_holds_on_mariadb118()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -132,7 +132,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task Advisory_lock_contract_holds_on_mariadb123()
     {
-        await AssertAdvisoryLockContractAsync(
+        await VerifyAdvisoryLockContractAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
@@ -143,7 +143,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task Guid_binary16_and_char36_roundtrip_on_mariadb1011()
     {
-        await AssertGuidRoundTripAsync(
+        await VerifyGuidRoundTripAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -154,7 +154,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task Guid_binary16_and_char36_roundtrip_on_mariadb114()
     {
-        await AssertGuidRoundTripAsync(
+        await VerifyGuidRoundTripAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -165,7 +165,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task Guid_binary16_and_char36_roundtrip_on_mariadb118()
     {
-        await AssertGuidRoundTripAsync(
+        await VerifyGuidRoundTripAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -176,14 +176,14 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task Guid_binary16_and_char36_roundtrip_on_mariadb123()
     {
-        await AssertGuidRoundTripAsync(
+        await VerifyGuidRoundTripAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
             .ConfigureAwait(false);
     }
 
-    private static async Task AssertDatabaseExistsAsync(
+    private static async Task VerifyDatabaseExistsAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -205,7 +205,7 @@ public sealed class MySqlDatabaseLifecycleTests
         Assert.True(exists);
     }
 
-    private static async Task AssertAdvisoryLockContractAsync(
+    private static async Task VerifyAdvisoryLockContractAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -250,7 +250,7 @@ public sealed class MySqlDatabaseLifecycleTests
         Assert.Equal(0L, Convert.ToInt64(result, CultureInfo.InvariantCulture));
     }
 
-    private static async Task AssertGuidRoundTripAsync(
+    private static async Task VerifyGuidRoundTripAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -314,7 +314,7 @@ public sealed class MySqlDatabaseLifecycleTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public void Sequence_table_emulation_sync_fetch_returns_start_then_increment()
-        => AssertTableSequenceSync(IntegrationDatabaseTarget.MySql84);
+        => VerifyTableSequenceSync(IntegrationDatabaseTarget.MySql84);
 
     /// <summary>
     /// Verifies that the asynchronous table-emulation API returns the same first
@@ -323,7 +323,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task Sequence_table_emulation_async_fetch_returns_start_then_increment()
     {
-        await AssertTableSequenceAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None)
+        await VerifyTableSequenceAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
@@ -334,12 +334,12 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task MySql97_sequence_table_emulation_preserves_sync_and_async_contracts()
     {
-        AssertTableSequenceSync(IntegrationDatabaseTarget.MySql97);
-        await AssertTableSequenceAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None)
+        VerifyTableSequenceSync(IntegrationDatabaseTarget.MySql97);
+        await VerifyTableSequenceAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
-    private static void AssertTableSequenceSync(
+    private static void VerifyTableSequenceSync(
         IntegrationDatabaseTarget target
     )
     {
@@ -392,7 +392,7 @@ public sealed class MySqlDatabaseLifecycleTests
         }
     }
 
-    private static async Task AssertTableSequenceAsync(
+    private static async Task VerifyTableSequenceAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -466,28 +466,28 @@ public sealed class MySqlDatabaseLifecycleTests
     /// <summary>Verifies mariadb114 native sequence sync fetch returns start then increment.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public void Mariadb114_native_sequence_sync_fetch_returns_start_then_increment()
-        => AssertNativeSequenceSync(IntegrationDatabaseTarget.MariaDb114);
+        => VerifyNativeSequenceSync(IntegrationDatabaseTarget.MariaDb114);
 
     /// <summary>Verifies mariadb1011 native sequence sync fetch returns start then increment.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public void Mariadb1011_native_sequence_sync_fetch_returns_start_then_increment()
-        => AssertNativeSequenceSync(IntegrationDatabaseTarget.MariaDb1011);
+        => VerifyNativeSequenceSync(IntegrationDatabaseTarget.MariaDb1011);
 
     /// <summary>Verifies mariadb118 native sequence sync fetch returns start then increment.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public void Mariadb118_native_sequence_sync_fetch_returns_start_then_increment()
-        => AssertNativeSequenceSync(IntegrationDatabaseTarget.MariaDb118);
+        => VerifyNativeSequenceSync(IntegrationDatabaseTarget.MariaDb118);
 
     /// <summary>Verifies mariadb123 native sequence sync fetch returns start then increment.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public void Mariadb123_native_sequence_sync_fetch_returns_start_then_increment()
-        => AssertNativeSequenceSync(IntegrationDatabaseTarget.MariaDb123);
+        => VerifyNativeSequenceSync(IntegrationDatabaseTarget.MariaDb123);
 
     /// <summary>Verifies mariadb114 native sequence async fetch returns start then increment.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task Mariadb114_native_sequence_async_fetch_returns_start_then_increment()
     {
-        await AssertNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None)
+        await VerifyNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
@@ -495,7 +495,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task Mariadb1011_native_sequence_async_fetch_returns_start_then_increment()
     {
-        await AssertNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None)
+        await VerifyNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
@@ -503,7 +503,7 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task Mariadb118_native_sequence_async_fetch_returns_start_then_increment()
     {
-        await AssertNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None)
+        await VerifyNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
@@ -511,11 +511,11 @@ public sealed class MySqlDatabaseLifecycleTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task Mariadb123_native_sequence_async_fetch_returns_start_then_increment()
     {
-        await AssertNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None)
+        await VerifyNativeSequenceAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None)
             .ConfigureAwait(false);
     }
 
-    private static void AssertNativeSequenceSync(
+    private static void VerifyNativeSequenceSync(
         IntegrationDatabaseTarget target
     )
     {
@@ -559,7 +559,7 @@ public sealed class MySqlDatabaseLifecycleTests
         }
     }
 
-    private static async Task AssertNativeSequenceAsync(
+    private static async Task VerifyNativeSequenceAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

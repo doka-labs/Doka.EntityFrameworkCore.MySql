@@ -20,175 +20,180 @@ internal sealed partial class MySqlQuerySqlGenerator
         var arguments = sqlFunctionExpression.Arguments ?? Array.Empty<SqlExpression>();
         var sentinel = MySqlSentinelContract.Resolve(sqlFunctionExpression.Name, arguments.Count);
 
+        // WHY: Every sentinel kind has exactly one emitter; an unknown kind is a provider defect.
+        if (!TryEmitTextSentinel(sqlFunctionExpression, arguments, sentinel)
+            && !TryEmitTemporalSentinel(sqlFunctionExpression, sentinel)
+            && !TryEmitOperatorSentinel(sqlFunctionExpression, arguments, sentinel))
+        {
+            throw new UnreachableException();
+        }
+
+        return sqlFunctionExpression;
+    }
+
+    /// <summary>Emits text, JSON and aggregate-ordering sentinels.</summary>
+    private bool TryEmitTextSentinel(
+        SqlFunctionExpression expression,
+        IReadOnlyList<SqlExpression> arguments,
+        MySqlSentinel sentinel
+    )
+    {
         switch (sentinel.Kind)
         {
             case MySqlSentinelKind.JsonSet:
-                {
-                    EmitJsonSet(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitJsonSet(expression);
+                return true;
 
             case MySqlSentinelKind.RegularExpression:
-                {
-                    EmitRegularExpression(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitRegularExpression(expression);
+                return true;
 
             case MySqlSentinelKind.Match:
             case MySqlSentinelKind.MatchBoolean:
-                {
-                    Sql.Append("MATCH(");
-                    Visit(arguments[0]);
-                    Sql.Append(") AGAINST(");
-                    Visit(arguments[1]);
-
-                    if (sentinel.Kind == MySqlSentinelKind.MatchBoolean)
-                    {
-                        Sql.Append(" IN BOOLEAN MODE");
-                    }
-
-                    Sql.Append(")");
-
-                    return sqlFunctionExpression;
-                }
+                EmitMatch(arguments, booleanMode: sentinel.Kind == MySqlSentinelKind.MatchBoolean);
+                return true;
 
             case MySqlSentinelKind.GroupConcat:
-                {
-                    EmitGroupConcat(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitGroupConcat(expression);
+                return true;
 
             case MySqlSentinelKind.OrderAscending:
             case MySqlSentinelKind.OrderDescending:
-                {
-                    Visit(arguments[0]);
-                    Sql.Append(
-                        sentinel.Kind == MySqlSentinelKind.OrderAscending
-                            ? " ASC"
-                            : " DESC");
+                Visit(arguments[0]);
+                Sql.Append(
+                    sentinel.Kind == MySqlSentinelKind.OrderAscending
+                        ? " ASC"
+                        : " DESC");
 
-                    return sqlFunctionExpression;
-                }
+                return true;
 
             case MySqlSentinelKind.GuidToString:
-                {
-                    EmitGuidToString(arguments[0]);
-                    return sqlFunctionExpression;
-                }
+                EmitGuidToString(arguments[0]);
+                return true;
 
             case MySqlSentinelKind.StringJsonDecode:
-                {
-                    EmitStringJsonDecode(arguments[0]);
-                    return sqlFunctionExpression;
-                }
+                EmitStringJsonDecode(arguments[0]);
+                return true;
 
             case MySqlSentinelKind.TimeSpanJsonDecode:
-                {
-                    EmitTimeSpanJsonDecode(arguments[0]);
-                    return sqlFunctionExpression;
-                }
+                EmitTimeSpanJsonDecode(arguments[0]);
+                return true;
 
-            case MySqlSentinelKind.IsNotTrue:
-                {
-                    Sql.Append("((");
-                    Visit(arguments[0]);
-                    Sql.Append(") IS NOT TRUE)");
-                    return sqlFunctionExpression;
-                }
+            default:
+                return false;
+        }
+    }
 
+    /// <summary>Emits date and time sentinels.</summary>
+    private bool TryEmitTemporalSentinel(
+        SqlFunctionExpression expression,
+        MySqlSentinel sentinel
+    )
+    {
+        switch (sentinel.Kind)
+        {
             case MySqlSentinelKind.DateTimeOffsetNow:
             case MySqlSentinelKind.DateTimeOffsetUtcNow:
-                {
-                    EmitDateTimeOffsetNow(utc: sentinel.Kind == MySqlSentinelKind.DateTimeOffsetUtcNow);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetNow(utc: sentinel.Kind == MySqlSentinelKind.DateTimeOffsetUtcNow);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetDateTime:
-                {
-                    EmitDateTimeOffsetDateTime(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetDateTime(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetUtcDateTime:
-                {
-                    EmitDateTimeOffsetUtcDateTime(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetUtcDateTime(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetLocalDateTime:
-                {
-                    EmitDateTimeOffsetLocalDateTime(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetLocalDateTime(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetConstruct:
-                {
-                    EmitDateTimeOffsetConstruct(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetConstruct(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetToOffset:
-                {
-                    EmitDateTimeOffsetToOffset(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetToOffset(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeOffsetSubtractTimeSpan:
-                {
-                    EmitDateTimeOffsetSubtractTimeSpan(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeOffsetSubtractTimeSpan(expression);
+                return true;
 
             case MySqlSentinelKind.DateTimeDifferenceTicks:
-                {
-                    EmitDateTimeDifferenceTicks(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitDateTimeDifferenceTicks(expression);
+                return true;
 
             case MySqlSentinelKind.TimeDifferenceTicks:
-                {
-                    EmitTimeDifferenceTicks(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
+                EmitTimeDifferenceTicks(expression);
+                return true;
 
             case MySqlSentinelKind.TimeOfDayTicks:
-                {
-                    EmitTimeOfDayTicks(sqlFunctionExpression);
-                    return sqlFunctionExpression;
-                }
-
-            case MySqlSentinelKind.LeftShift:
-            case MySqlSentinelKind.RightShift:
-                {
-                    EmitShift(
-                        sqlFunctionExpression,
-                        isRightShift: sentinel.Kind == MySqlSentinelKind.RightShift);
-
-                    return sqlFunctionExpression;
-                }
-
-            case MySqlSentinelKind.OnesComplement:
-                {
-                    Sql.Append("CAST((~");
-                    Visit(arguments[0]);
-                    Sql.Append(") AS SIGNED)");
-                    return sqlFunctionExpression;
-                }
+                EmitTimeOfDayTicks(expression);
+                return true;
 
             case MySqlSentinelKind.DateAdd:
             case MySqlSentinelKind.TimeAdd:
-                {
-                    EmitDateAdd(
-                        sqlFunctionExpression,
-                        sentinel.IntervalUnit
-                        ?? throw new InvalidOperationException("Date/time addition sentinel has no interval unit."));
+                EmitDateAdd(
+                    expression,
+                    sentinel.IntervalUnit
+                    ?? throw new InvalidOperationException("Date/time addition sentinel has no interval unit."));
 
-                    return sqlFunctionExpression;
-                }
+                return true;
 
             default:
-                throw new UnreachableException();
+                return false;
         }
+    }
+
+    /// <summary>Emits logical and bitwise operator sentinels.</summary>
+    private bool TryEmitOperatorSentinel(
+        SqlFunctionExpression expression,
+        IReadOnlyList<SqlExpression> arguments,
+        MySqlSentinel sentinel
+    )
+    {
+        switch (sentinel.Kind)
+        {
+            case MySqlSentinelKind.IsNotTrue:
+                Sql.Append("((");
+                Visit(arguments[0]);
+                Sql.Append(") IS NOT TRUE)");
+                return true;
+
+            case MySqlSentinelKind.LeftShift:
+            case MySqlSentinelKind.RightShift:
+                EmitShift(expression, isRightShift: sentinel.Kind == MySqlSentinelKind.RightShift);
+                return true;
+
+            case MySqlSentinelKind.OnesComplement:
+                Sql.Append("CAST((~");
+                Visit(arguments[0]);
+                Sql.Append(") AS SIGNED)");
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    private void EmitMatch(
+        IReadOnlyList<SqlExpression> arguments,
+        bool booleanMode
+    )
+    {
+        Sql.Append("MATCH(");
+        Visit(arguments[0]);
+        Sql.Append(") AGAINST(");
+        Visit(arguments[1]);
+
+        if (booleanMode)
+        {
+            Sql.Append(" IN BOOLEAN MODE");
+        }
+
+        Sql.Append(")");
     }
 
     private void EmitRegularExpression(
@@ -285,240 +290,6 @@ internal sealed partial class MySqlQuerySqlGenerator
         Sql.Append(") USING utf8mb4)))");
     }
 
-    private void EmitTimeSpanJsonDecode(
-        SqlExpression value
-    )
-    {
-        // TIME() extracts a time-of-day and rejects elapsed-hour values above
-        // 23. CAST(... AS TIME(6)) preserves MySQL's full elapsed-time range.
-        Sql.Append("CAST(CASE WHEN ");
-        EmitTimeSpanSeparatorCount(value);
-        Sql.Append(" = 3 THEN CONCAT(CASE WHEN CAST(");
-        EmitTimeSpanDayText(value);
-        Sql.Append(" AS SIGNED) < 0 THEN '-' ELSE '' END, ABS(CAST(");
-        EmitTimeSpanDayText(value);
-        Sql.Append(" AS SIGNED)) * 24 + CAST(");
-        EmitTimeSpanHourText(value);
-        Sql.Append(" AS SIGNED), ");
-        EmitTimeSpanTimeSuffix(value);
-        Sql.Append(") ELSE ");
-        Visit(value);
-        Sql.Append(" END AS TIME(6))");
-    }
-
-    private void EmitTimeSpanSeparatorCount(
-        SqlExpression value
-    )
-    {
-        Sql.Append("(LENGTH(");
-        Visit(value);
-        Sql.Append(") - LENGTH(REPLACE(");
-        Visit(value);
-        Sql.Append(", ':', '')))");
-    }
-
-    private void EmitTimeSpanDayText(
-        SqlExpression value
-    )
-    {
-        Sql.Append("SUBSTRING_INDEX(");
-        Visit(value);
-        Sql.Append(", ':', 1)");
-    }
-
-    private void EmitTimeSpanHourText(
-        SqlExpression value
-    )
-    {
-        Sql.Append("SUBSTRING_INDEX(");
-        EmitTimeSpanTimeText(value);
-        Sql.Append(", ':', 1)");
-    }
-
-    private void EmitTimeSpanTimeText(
-        SqlExpression value
-    )
-    {
-        Sql.Append("SUBSTRING(");
-        Visit(value);
-        Sql.Append(", LOCATE(':', ");
-        Visit(value);
-        Sql.Append(") + 1)");
-    }
-
-    private void EmitTimeSpanTimeSuffix(
-        SqlExpression value
-    )
-    {
-        Sql.Append("SUBSTRING(");
-        EmitTimeSpanTimeText(value);
-        Sql.Append(", LOCATE(':', ");
-        EmitTimeSpanTimeText(value);
-        Sql.Append("))");
-    }
-
-    private void EmitTimeDifferenceTicks(
-        SqlFunctionExpression expression
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 2);
-
-        Sql.Append("CAST((TIMESTAMPDIFF(MICROSECOND, TIMESTAMP('2000-01-01', ");
-        Visit(arguments[1]);
-        Sql.Append("), TIMESTAMP('2000-01-01', ");
-        Visit(arguments[0]);
-        Sql.Append(")) * 10) AS SIGNED)");
-    }
-
-    private void EmitTimeOfDayTicks(
-        SqlFunctionExpression expression
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 1);
-
-        Sql.Append("CAST((TIMESTAMPDIFF(MICROSECOND, DATE(");
-        Visit(arguments[0]);
-        Sql.Append("), ");
-        Visit(arguments[0]);
-        Sql.Append(") * 10) AS SIGNED)");
-    }
-
-    private void EmitShift(
-        SqlFunctionExpression expression,
-        bool isRightShift
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 2);
-        var resultType = expression.Type.UnwrapNullableType();
-        var bitWidth = resultType == typeof(long) || resultType == typeof(ulong)
-            ? 64
-            : 32;
-
-        if (isRightShift)
-        {
-            if (resultType == typeof(uint)
-                || resultType == typeof(ulong))
-            {
-                EmitUnsignedRightShift(arguments[0], arguments[1], bitWidth);
-            }
-            else
-            {
-                EmitSignedRightShift(arguments[0], arguments[1], bitWidth);
-            }
-
-            return;
-        }
-
-        if (resultType == typeof(uint))
-        {
-            Sql.Append("((");
-            Visit(arguments[0]);
-            Sql.Append(" << ");
-            EmitMaskedShift(arguments[1], bitWidth);
-            Sql.Append(") & 4294967295)");
-            return;
-        }
-
-        if (resultType == typeof(ulong))
-        {
-            Sql.Append("(");
-            Visit(arguments[0]);
-            Sql.Append(" << ");
-            EmitMaskedShift(arguments[1], bitWidth);
-            Sql.Append(")");
-            return;
-        }
-
-        if (bitWidth == 32)
-        {
-            EmitSignedInt32LeftShift(arguments[0], arguments[1]);
-            return;
-        }
-
-        Sql.Append("CAST((CAST(");
-        Visit(arguments[0]);
-        Sql.Append(" AS SIGNED) << ");
-        EmitMaskedShift(arguments[1], bitWidth);
-        Sql.Append(") AS SIGNED)");
-    }
-
-    /// <summary>
-    /// Preserves CLR arithmetic right-shift semantics for negative values while
-    /// applying the CLR shift-count mask. MySQL-family bitwise operators otherwise
-    /// interpret the operand as unsigned and zero-fill the high bits.
-    /// </summary>
-    private void EmitSignedRightShift(
-        SqlExpression value,
-        SqlExpression shift,
-        int bitWidth
-    )
-    {
-        Sql.Append("(CASE WHEN ");
-        Visit(value);
-        Sql.Append(" < 0 THEN CAST((~((~");
-        Visit(value);
-        Sql.Append(") >> ");
-        EmitMaskedShift(shift, bitWidth);
-        Sql.Append(")) AS SIGNED) ELSE CAST((");
-        Visit(value);
-        Sql.Append(" >> ");
-        EmitMaskedShift(shift, bitWidth);
-        Sql.Append(") AS SIGNED) END)");
-    }
-
-    private void EmitUnsignedRightShift(
-        SqlExpression value,
-        SqlExpression shift,
-        int bitWidth
-    )
-    {
-        Sql.Append("(");
-
-        if (bitWidth == 32)
-        {
-            Sql.Append("(");
-            Visit(value);
-            Sql.Append(" & 4294967295)");
-        }
-        else
-        {
-            Visit(value);
-        }
-
-        Sql.Append(" >> ");
-        EmitMaskedShift(shift, bitWidth);
-        Sql.Append(")");
-    }
-
-    /// <summary>
-    /// Narrows the engine's unsigned 64-bit shift result back to the signed
-    /// 32-bit domain required by CLR integer promotion.
-    /// </summary>
-    private void EmitSignedInt32LeftShift(
-        SqlExpression value,
-        SqlExpression shift
-    )
-    {
-        Sql.Append("CAST((CAST((((CAST(");
-        Visit(value);
-        Sql.Append(" AS SIGNED) << ");
-        EmitMaskedShift(shift, 32);
-        Sql.Append(") & 4294967295) ^ 2147483648) AS SIGNED) - 2147483648) AS SIGNED)");
-    }
-
-    private void EmitMaskedShift(
-        SqlExpression shift,
-        int bitWidth
-    )
-    {
-        Sql.Append("(");
-        Visit(shift);
-        Sql.Append(
-            bitWidth == 64
-                ? " & 63)"
-                : " & 31)");
-    }
-
     private static IReadOnlyList<SqlExpression> GetRequiredArguments(
         SqlFunctionExpression expression,
         int expectedCount
@@ -551,223 +322,13 @@ internal sealed partial class MySqlQuerySqlGenerator
     }
 
     /// <summary>
-    /// Produces the provider's sortable DateTimeOffset text shape, including the
-    /// current session offset for <see cref="DateTimeOffset.Now" />.
-    /// </summary>
-    private void EmitDateTimeOffsetNow(
-        bool utc
-    )
-    {
-        Sql.Append("CONCAT(DATE_FORMAT(");
-        Sql.Append(
-            utc
-                ? "UTC_TIMESTAMP(6)"
-                : "NOW(6)");
-
-        Sql.Append(", '%Y-%m-%d %H:%i:%s.%f'), '0', ");
-
-        if (utc)
-        {
-            Sql.Append("'+00:00')");
-            return;
-        }
-
-        Sql.Append("CASE WHEN TIMEDIFF(NOW(), UTC_TIMESTAMP()) < 0 ");
-        Sql.Append("THEN TIME_FORMAT(TIMEDIFF(NOW(), UTC_TIMESTAMP()), '%H:%i') ");
-        Sql.Append("ELSE CONCAT('+', TIME_FORMAT(TIMEDIFF(NOW(), UTC_TIMESTAMP()), '%H:%i')) END)");
-    }
-
-    private void EmitDateTimeOffsetDateTime(
-        SqlFunctionExpression expression
-    )
-    {
-        var instance = GetRequiredArguments(expression, 1)[0];
-
-        EmitDateTimeOffsetLocalValue(instance);
-    }
-
-    private void EmitDateTimeOffsetUtcDateTime(
-        SqlFunctionExpression expression
-    )
-    {
-        var instance = GetRequiredArguments(expression, 1)[0];
-
-        EmitDateTimeOffsetUtcValue(instance);
-    }
-
-    private void EmitDateTimeOffsetLocalDateTime(
-        SqlFunctionExpression expression
-    )
-    {
-        var instance = GetRequiredArguments(expression, 1)[0];
-
-        Sql.Append("COALESCE(CONVERT_TZ(");
-        EmitDateTimeOffsetUtcValue(instance);
-        Sql.Append(", '+00:00', @@session.time_zone), TIMESTAMPADD(SECOND, ");
-        Sql.Append("TIME_TO_SEC(TIMEDIFF(NOW(), UTC_TIMESTAMP())), ");
-        EmitDateTimeOffsetUtcValue(instance);
-        Sql.Append("))");
-    }
-
-    private void EmitDateTimeOffsetConstruct(
-        SqlFunctionExpression expression
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 2);
-        EmitCanonicalDateTimeOffset(arguments[0], arguments[1], adjustExistingValue: false);
-    }
-
-    private void EmitDateTimeOffsetToOffset(
-        SqlFunctionExpression expression
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 2);
-        EmitCanonicalDateTimeOffset(arguments[0], arguments[1], adjustExistingValue: true);
-    }
-
-    private void EmitCanonicalDateTimeOffset(
-        SqlExpression value,
-        SqlExpression offset,
-        bool adjustExistingValue
-    )
-    {
-        Sql.Append("CONCAT(DATE_FORMAT(");
-        EmitDateTimeOffsetResultValue(value, offset, adjustExistingValue);
-        Sql.Append(", '%Y-%m-%d %H:%i:%s'), CASE WHEN ");
-        EmitDateTimeOffsetFraction(value, offset, adjustExistingValue);
-        Sql.Append(" = '' THEN '' ELSE CONCAT('.', ");
-        EmitDateTimeOffsetFraction(value, offset, adjustExistingValue);
-        Sql.Append(") END, ");
-        EmitDateTimeOffsetText(offset);
-        Sql.Append(")");
-    }
-
-    private void EmitDateTimeOffsetFraction(
-        SqlExpression value,
-        SqlExpression offset,
-        bool adjustExistingValue
-    )
-    {
-        Sql.Append("TRIM(TRAILING '0' FROM CONCAT(DATE_FORMAT(");
-        EmitDateTimeOffsetResultValue(value, offset, adjustExistingValue);
-        Sql.Append(", '%f'), ");
-
-        if (adjustExistingValue)
-        {
-            Sql.Append("CASE WHEN LOCATE('.', ");
-            Visit(value);
-            Sql.Append(") > 0 THEN SUBSTRING(");
-            Visit(value);
-            Sql.Append(", 27, 1) ELSE '0' END");
-        }
-        else
-        {
-            Sql.Append("'0'");
-        }
-
-        Sql.Append("))");
-    }
-
-    private void EmitDateTimeOffsetResultValue(
-        SqlExpression value,
-        SqlExpression offset,
-        bool adjustExistingValue
-    )
-    {
-        if (!adjustExistingValue)
-        {
-            Visit(value);
-            return;
-        }
-
-        Sql.Append("TIMESTAMPADD(SECOND, TIME_TO_SEC(");
-        Visit(offset);
-        Sql.Append(") - ");
-        EmitDateTimeOffsetSeconds(value);
-        Sql.Append(", ");
-        EmitDateTimeOffsetLocalValue(value);
-        Sql.Append(")");
-    }
-
-    private void EmitDateTimeOffsetLocalValue(
-        SqlExpression instance
-    )
-    {
-        Sql.Append("STR_TO_DATE(LEFT(");
-        Visit(instance);
-        Sql.Append(", CASE WHEN LOCATE('.', ");
-        Visit(instance);
-        Sql.Append(") > 0 THEN 26 ELSE 19 END), '%Y-%m-%d %H:%i:%s.%f')");
-    }
-
-    private void EmitDateTimeOffsetUtcValue(
-        SqlExpression instance
-    )
-    {
-        Sql.Append("TIMESTAMPADD(SECOND, -(");
-        EmitDateTimeOffsetSeconds(instance);
-        Sql.Append("), ");
-        EmitDateTimeOffsetLocalValue(instance);
-        Sql.Append(")");
-    }
-
-    private void EmitDateTimeOffsetSeconds(
-        SqlExpression instance
-    )
-    {
-        Sql.Append("(CASE WHEN SUBSTRING(");
-        Visit(instance);
-        Sql.Append(", -6, 1) = '-' THEN -1 ELSE 1 END * (");
-        Sql.Append("CAST(SUBSTRING(");
-        Visit(instance);
-        Sql.Append(", -5, 2) AS SIGNED) * 3600 + CAST(SUBSTRING(");
-        Visit(instance);
-        Sql.Append(", -2, 2) AS SIGNED) * 60))");
-    }
-
-    private void EmitDateTimeOffsetText(
-        SqlExpression offset
-    )
-    {
-        Sql.Append("CASE WHEN TIME_TO_SEC(");
-        Visit(offset);
-        Sql.Append(") < 0 THEN CONCAT('-', TIME_FORMAT(ABS(");
-        Visit(offset);
-        Sql.Append("), '%H:%i')) ELSE CONCAT('+', TIME_FORMAT(");
-        Visit(offset);
-        Sql.Append(", '%H:%i')) END");
-    }
-
-    /// <summary>
-    /// Subtracts a native <c>TIME</c> value from the local timestamp portion of
-    /// the provider's sortable <see cref="DateTimeOffset" /> text and retains its
-    /// seventh fractional digit and offset.
-    /// </summary>
-    private void EmitDateTimeOffsetSubtractTimeSpan(
-        SqlFunctionExpression expression
-    )
-    {
-        var arguments = GetRequiredArguments(expression, 2);
-
-        Sql.Append("CONCAT(DATE_FORMAT(SUBTIME(STR_TO_DATE(LEFT(");
-        Visit(arguments[0]);
-        Sql.Append(", 26), '%Y-%m-%d %H:%i:%s.%f'), ");
-        Visit(arguments[1]);
-        Sql.Append("), '%Y-%m-%d %H:%i:%s.%f'), SUBSTRING(");
-        Visit(arguments[0]);
-        Sql.Append(", 27, 1), RIGHT(");
-        Visit(arguments[0]);
-        Sql.Append(", 6))");
-    }
-
-    /// <summary>
     /// Emits a signed, range-preserving <see cref="TimeSpan" /> value as
     /// 100-nanosecond ticks.
     /// </summary>
     /// <remarks>
     /// <c>TIMESTAMPDIFF(MICROSECOND, start, end)</c> returns <c>end - start</c>
     /// as an integer on both engines. Multiplying by ten converts microseconds
-    /// to .NET ticks. Sources retrieved 2026-07-28:
+    /// to .NET ticks. Sources:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html#function_timestampdiff">
     /// MySQL TIMESTAMPDIFF</see> and
     /// <see href="https://mariadb.com/docs/server/reference/sql-functions/date-time-functions/timestampdiff">

@@ -41,7 +41,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Equal("Locking reads cannot target materialized sources.",
+        Assert.Equal(
+            "Locking reads cannot target materialized sources.",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message);
 
@@ -72,7 +73,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Equal("Locking reads cannot target materialized sources.",
+        Assert.Equal(
+            "Locking reads cannot target materialized sources.",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message);
 

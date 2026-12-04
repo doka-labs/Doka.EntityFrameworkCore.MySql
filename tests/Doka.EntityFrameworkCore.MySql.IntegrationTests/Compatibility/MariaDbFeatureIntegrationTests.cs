@@ -81,20 +81,24 @@ public sealed class MariaDbFeatureIntegrationTests
     // -- MariaDB JSON Alias (longtext + CHECK) CRUD --
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public async Task MariaDb1011_json_alias_column_crud_roundtrip()
-        => await RunJsonAliasCrudTest(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public async Task MariaDb1011_json_alias_column_crud_roundtrip() => await RunJsonAliasCrudTest(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_json_alias_column_crud_roundtrip()
-        => await RunJsonAliasCrudTest(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public async Task MariaDb118_json_alias_column_crud_roundtrip() => await RunJsonAliasCrudTest(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_json_alias_column_crud_roundtrip()
-        => await RunJsonAliasCrudTest(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public async Task MariaDb114_json_alias_column_crud_roundtrip() => await RunJsonAliasCrudTest(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public async Task MariaDb123_json_alias_column_crud_roundtrip()
-        => await RunJsonAliasCrudTest(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public async Task MariaDb123_json_alias_column_crud_roundtrip() => await RunJsonAliasCrudTest(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     private static async Task RunJsonAliasCrudTest(
         IntegrationDatabaseTarget target,
@@ -162,7 +166,8 @@ public sealed class MariaDbFeatureIntegrationTests
         // produce backticks today; escaping keeps the pattern safe-by-construction.
         var quotedSeqName = seqName.Replace("`", "``", StringComparison.Ordinal);
 
-        // Act: Creation, allocation, and removal form one native sequence lifecycle.
+        // Act
+        // WHY: Creation, allocation, and removal form one native sequence lifecycle.
         var createOps = generator.Generate(
             [
                 new CreateSequenceOperation
@@ -217,7 +222,8 @@ public sealed class MariaDbFeatureIntegrationTests
     /// <summary>Drops the fixture-owned sequence after a failed native sequence scenario.</summary>
     /// <param name="context">The context that owns the fixture connection.</param>
     /// <param name="sequenceName">The unquoted sequence identifier to delimit.</param>
-    [SuppressMessage("Security",
+    [SuppressMessage(
+        "Security",
         "EF1002:Risk of vulnerability to SQL injection",
         Justification = "WHY: DDL identifiers cannot be parameters; this helper doubles backticks"
             + " before delimiting the fixture-owned sequence name.")]
@@ -247,7 +253,8 @@ public sealed class MariaDbFeatureIntegrationTests
 
         try
         {
-            // Act: Every later operation depends on this row's preceding persisted state.
+            // Act
+            // WHY: Every later operation depends on this row's preceding persisted state.
             context.Items.Add(
                 new CrudItem
                 {
@@ -366,15 +373,17 @@ public sealed class MariaDbFeatureIntegrationTests
     // -- MariaDB DateTime/DateOnly Arithmetic --
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_datetime_arithmetic_executes_correctly()
-        => AssertDateTimeArithmeticAsync(addMonths: false, cancellationToken: CancellationToken.None);
+    public Task MariaDb118_datetime_arithmetic_executes_correctly() => VerifyDateTimeArithmeticAsync(
+        addMonths: false,
+        cancellationToken: CancellationToken.None);
 
     /// <summary>Verifies calendar-month arithmetic independently from DateTime day arithmetic.</summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_dateonly_month_arithmetic_executes_correctly()
-        => AssertDateTimeArithmeticAsync(addMonths: true, cancellationToken: CancellationToken.None);
+    public Task MariaDb118_dateonly_month_arithmetic_executes_correctly() => VerifyDateTimeArithmeticAsync(
+        addMonths: true,
+        cancellationToken: CancellationToken.None);
 
-    private static async Task AssertDateTimeArithmeticAsync(
+    private static async Task VerifyDateTimeArithmeticAsync(
         bool addMonths,
         CancellationToken cancellationToken
     )

@@ -15,50 +15,56 @@ public sealed class MySqlConsumedMigrationOperationIntegrationTests
     /// Verifies my sql84 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task MySql84_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies my sql97 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task MySql97_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task MySql97_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db1011 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task MariaDb1011_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task MariaDb1011_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db114 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task MariaDb114_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task MariaDb114_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db118 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task MariaDb118_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db123 records consumed only migration history.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task MariaDb123_records_consumed_only_migration_history()
-        => AssertConsumedOnlyMigrationHistoryAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task MariaDb123_records_consumed_only_migration_history() => VerifyConsumedOnlyMigrationHistoryAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies consumed only migration history for the integration contract.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertConsumedOnlyMigrationHistoryAsync(
+    private static async Task VerifyConsumedOnlyMigrationHistoryAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -259,44 +265,4 @@ public sealed class MySqlConsumedMigrationOperationIntegrationTests
             ) => other is ExtensionInfo;
         }
     }
-}
-
-internal static class ConsumedOnlyMigrationContract
-{
-    /// <summary>
-    /// The history table used by this migration fixture.
-    /// </summary>
-    public const string HistoryTable = "__DokaConsumedOnlyMigrationHistory";
-
-    /// <summary>
-    /// The migration id used by this migration fixture.
-    /// </summary>
-    public const string MigrationId = "20260909000000_ConsumedOnlyMigration";
-}
-
-internal sealed class ConsumedOnlyMigrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the ConsumedOnlyMigrationContext fixture.
-    /// </summary>
-    public ConsumedOnlyMigrationContext(
-        DbContextOptions<ConsumedOnlyMigrationContext> options
-    ) : base(options) { }
-}
-
-internal sealed class ConsumedOnlyMigrationOperation : MigrationOperation;
-
-[DbContext(typeof(ConsumedOnlyMigrationContext))]
-[Migration(ConsumedOnlyMigrationContract.MigrationId)]
-internal sealed class ConsumedOnlyMigration : Migration
-{
-    /// <inheritdoc />
-    protected override void Up(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.Operations.Add(new ConsumedOnlyMigrationOperation());
-
-    /// <inheritdoc />
-    protected override void Down(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.Operations.Add(new ConsumedOnlyMigrationOperation());
 }

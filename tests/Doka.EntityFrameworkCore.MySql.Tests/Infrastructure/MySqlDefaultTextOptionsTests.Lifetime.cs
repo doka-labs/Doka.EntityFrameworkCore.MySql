@@ -22,13 +22,15 @@ public sealed partial class MySqlDefaultTextOptionsTests
         // Assert
         Assert.NotSame(firstModel, secondModel);
         Assert.Same(firstModel, repeatedModel);
-        Assert.Equal("utf8mb4_unicode_ci",
+        Assert.Equal(
+            "utf8mb4_unicode_ci",
             first
                 .GetService<IDesignTimeModel>()
                 .Model
                 .GetCollation());
 
-        Assert.Equal("utf8mb4_bin",
+        Assert.Equal(
+            "utf8mb4_bin",
             second
                 .GetService<IDesignTimeModel>()
                 .Model
@@ -82,7 +84,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         using var services = new ServiceCollection()
             .AddDbContextPool<CachedTextContext>(builder => builder
                 .UseInternalServiceProvider(provider)
-                .UseMySql(ConnectionString,
+                .UseMySql(
+                    ConnectionString,
                     MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
                     options => options
                         .DefaultCharSet("utf8mb4")
@@ -103,7 +106,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
 
         // Assert
         Assert.Same(original, actual);
-        Assert.Equal("utf8mb4_unicode_ci",
+        Assert.Equal(
+            "utf8mb4_unicode_ci",
             reused
                 .GetService<IDesignTimeModel>()
                 .Model
@@ -124,7 +128,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         using var services = new ServiceCollection()
             .AddPooledDbContextFactory<CachedTextContext>(builder => builder
                 .UseInternalServiceProvider(provider)
-                .UseMySql(ConnectionString,
+                .UseMySql(
+                    ConnectionString,
                     MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
                     options => options
                         .DefaultCharSet("utf8mb4")
@@ -144,7 +149,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
 
         // Assert
         Assert.Same(original, actual);
-        Assert.Equal("utf8mb4_bin",
+        Assert.Equal(
+            "utf8mb4_bin",
             reused
                 .GetService<IDesignTimeModel>()
                 .Model
@@ -165,7 +171,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         using var services = new ServiceCollection()
             .AddDbContext<CachedTextContext>(builder => builder
                 .UseInternalServiceProvider(provider)
-                .UseMySql(ConnectionString,
+                .UseMySql(
+                    ConnectionString,
                     MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
                     options => options
                         .DefaultCharSet("utf8mb4")
@@ -200,7 +207,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         var models = new IModel?[16];
 
         // Act
-        Parallel.For(0,
+        Parallel.For(
+            0,
             models.Length,
             index =>
             {
@@ -210,7 +218,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
             });
 
         // Assert
-        Assert.All(models,
+        Assert.All(
+            models,
             model =>
             {
                 Assert.NotNull(model);
@@ -245,7 +254,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         var results = new MixedTextResult?[16];
 
         // Act
-        Parallel.For(0,
+        Parallel.For(
+            0,
             results.Length,
             index =>
             {
@@ -257,7 +267,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
                     _ => new AlternateCachedTextContext(secondLatin),
                 };
 
-                results[index] = new MixedTextResult(context.Model,
+                results[index] = new MixedTextResult(
+                    context.Model,
                     context.GetService<IDesignTimeModel>()
                         .Model,
                     context
@@ -280,12 +291,14 @@ public sealed partial class MySqlDefaultTextOptionsTests
         {
             var result = results[index];
             Assert.NotNull(result);
-            Assert.Equal(index % 2 == 0
+            Assert.Equal(
+                index % 2 == 0
                     ? "utf8mb4"
                     : "latin1",
                 result.Design.GetMySqlCharSet());
 
-            Assert.Equal(index % 2 == 0
+            Assert.Equal(
+                index % 2 == 0
                     ? "utf8mb4_unicode_ci"
                     : "latin1_swedish_ci",
                 result.Design.GetCollation());
@@ -294,7 +307,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
             Assert.NotNull(first);
             Assert.Same(first.Runtime, result.Runtime);
             Assert.Same(first.Design, result.Design);
-            Assert.Contains(index % 4 < 2
+            Assert.Contains(
+                index % 4 < 2
                     ? "`CachedTextRow`"
                     : "`AlternateCachedTextRows`",
                 result.Sql,
@@ -305,7 +319,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
             Assert.Equal(ConnectionState.Closed, result.State);
         }
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             results
                 .Take(4)
                 .Select(result => result?.Runtime)
@@ -324,7 +339,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         // WHY: Each immutable default pair owns its service graph; both context types
         // share only a compatible graph, preserving real EF model-cache identity.
         .UseInternalServiceProvider(services)
-        .UseMySql(ConnectionString,
+        .UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             provider => provider
                 .DefaultCharSet(charSet)
@@ -335,7 +351,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
     private static DbContextOptions<CachedTextContext> ContextOptions(
         string collation
     ) => new DbContextOptionsBuilder<CachedTextContext>()
-        .UseMySql(ConnectionString,
+        .UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet("utf8mb4")

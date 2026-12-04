@@ -77,7 +77,8 @@ public sealed partial class MySqlCteIntegrationTests
             .Rows
             .Where(row => row.Id == 1)
             .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.Select(value => value + 1),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + 1),
                 rows => rows.OrderBy(value => value),
                 depth);
 
@@ -104,7 +105,8 @@ public sealed partial class MySqlCteIntegrationTests
             .Rows
             .Where(row => row.Id == 1)
             .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.Select(value => value + 1),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + 1),
                 rows => rows.Where(value => value > 2),
                 4);
 

@@ -165,8 +165,8 @@ public partial class QueryEnumerationBenchmark
 
     private SelectExpression CreateJsonTable()
     {
-        var columns = new List<MySqlJsonTableExpression.ColumnInfo>();
-        var projections = new List<ProjectionExpression>();
+        List<MySqlJsonTableExpression.ColumnInfo> columns = [];
+        List<ProjectionExpression> projections = [];
 
         // WHY: Build exactly 50 paired column/projection descriptors with matching ordinal-derived names.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -220,8 +220,8 @@ public partial class QueryEnumerationBenchmark
 
         var outerTable = new TableExpression("o", tableMetadata);
         var innerTable = new TableExpression("i", tableMetadata);
-        var innerProjections = new List<ProjectionExpression>();
-        var outerProjections = new List<ProjectionExpression>();
+        List<ProjectionExpression> innerProjections = [];
+        List<ProjectionExpression> outerProjections = [];
 
         // WHY: Use one ordinal to keep all 50 inner aliases aligned with their outer projections.
         // ReSharper disable once ForCanBeConvertedToForeach

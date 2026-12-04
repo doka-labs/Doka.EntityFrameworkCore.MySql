@@ -33,12 +33,14 @@ public sealed partial class MySqlCteIntegrationTests
         var failure = await Record.ExceptionAsync(() => query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains("recursive text capacity exceeds the active server packet limit",
+        Assert.Contains(
+            "recursive text capacity exceeds the active server packet limit",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
@@ -54,7 +56,8 @@ public sealed partial class MySqlCteIntegrationTests
         // captured string would become a SQL parameter and must remain an unknown bound.
         var value = Expression.Parameter(typeof(string), "value");
         var selector = Expression.Lambda<Func<string, string>>(
-            Expression.Call(typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string)])!,
+            Expression.Call(
+                typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string)])!,
                 value,
                 Expression.Constant(suffix)),
             value);
@@ -62,7 +65,8 @@ public sealed partial class MySqlCteIntegrationTests
         var frontier = Expression.Parameter(typeof(IQueryable<string>), "frontier");
 
         return Expression.Lambda<Func<IQueryable<string>, IQueryable<string>>>(
-            Expression.Call(QueryableMethods.Select.MakeGenericMethod(typeof(string), typeof(string)),
+            Expression.Call(
+                QueryableMethods.Select.MakeGenericMethod(typeof(string), typeof(string)),
                 frontier,
                 Expression.Quote(selector)),
             frontier);

@@ -6,6 +6,8 @@ namespace Doka.EntityFrameworkCore.MySql.TestUtilities;
 /// <summary>
 /// Owns the database endpoints used by one live test assembly.
 /// </summary>
+
+// WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
 public sealed class TestDatabaseSession : IAsyncDisposable
 {
     private const string EvidenceFileEnvironmentVariable = "DOKA_TEST_DATABASE_EVIDENCE_FILE";
@@ -88,7 +90,7 @@ public sealed class TestDatabaseSession : IAsyncDisposable
         var evidenceFile = ResolveEvidenceFile(evidenceScope);
 
         var endpoints = new Dictionary<string, TestDatabaseEndpoint>(StringComparer.OrdinalIgnoreCase);
-        var containers = new List<TestDatabaseContainer>();
+        List<TestDatabaseContainer> containers = [];
 
         try
         {

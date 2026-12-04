@@ -18,7 +18,8 @@ public sealed partial class MySqlCteTranslationTests
             .Set<CteWideRow>()
             .AsNoTracking()
             .WithCte(rows =>
-                rows.Join(rows,
+                rows.Join(
+                    rows,
                     first => first.Id,
                     second => second.ParentId ?? 0,
                     (first, second) => new
@@ -55,7 +56,8 @@ public sealed partial class MySqlCteTranslationTests
             .WithRecursiveCte(
                 frontier => frontier
                     .Where(parent => EF.Property<int>(parent, "Payload47") < 10)
-                    .Join(context.Set<CteWideRow>(),
+                    .Join(
+                        context.Set<CteWideRow>(),
                         parent => parent.Id,
                         child => child.ParentId,
                         (_, child) => child),
@@ -64,7 +66,8 @@ public sealed partial class MySqlCteTranslationTests
             .ToQueryString();
 
         // Assert
-        Assert.Equal(["Id", "Payload47", "Payload48", "__doka_depth"],
+        Assert.Equal(
+            ["Id", "Payload47", "Payload48", "__doka_depth"],
             ReadCteHeader(sql, "__doka_recursive_"));
 
         Assert.Contains("`ParentId`", sql, StringComparison.Ordinal);
@@ -160,7 +163,8 @@ public sealed partial class MySqlCteTranslationTests
         string prefix
     )
     {
-        var match = Regex.Match(sql,
+        var match = Regex.Match(
+            sql,
             "`" + Regex.Escape(prefix) + @"\d+(?:_\d+)?` \((?<columns>[^)]+)\) AS \(");
 
         Assert.True(match.Success, sql);

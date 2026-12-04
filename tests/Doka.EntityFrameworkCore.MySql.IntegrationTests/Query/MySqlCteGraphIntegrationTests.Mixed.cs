@@ -34,7 +34,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
                         })
                         .WithMaterializedSource(shared =>
                             shared
-                                .Join(shared,
+                                .Join(
+                                    shared,
                                     left => left.Token,
                                     right => right.Token,
                                     (left, right) => new
@@ -50,7 +51,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal([1, 1, 2, 2], actual.Select(row => row.Id));
-        Assert.All(actual,
+        Assert.All(
+            actual,
             row =>
             {
                 Assert.NotEqual(Guid.Empty, row.First);

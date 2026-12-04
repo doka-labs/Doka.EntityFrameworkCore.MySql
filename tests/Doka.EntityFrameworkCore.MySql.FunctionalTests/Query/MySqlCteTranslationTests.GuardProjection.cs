@@ -18,7 +18,8 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Where(row => row.Id == 1)
             .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.Select(value => value + 1),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + 1),
                 rows => rows.Select(value => value + 2),
                 3)
             .ToQueryString();
@@ -61,7 +62,8 @@ public sealed partial class MySqlCteTranslationTests
         Assert.DoesNotContain("``", capture.Sql!, StringComparison.Ordinal);
         Assert.True(opening.SuppressedOpenings > 0);
         Assert.Equal(opening.Attempts, opening.SuppressedOpenings);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -82,11 +84,13 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Where(row => row.Id == 1)
             .WithRecursiveCte(
-                frontier => frontier.Join(context.Rows,
+                frontier => frontier.Join(
+                    context.Rows,
                     parent => parent.Id,
                     child => child.ParentId,
                     (_, child) => child),
-                rows => rows.Join(context.Rows,
+                rows => rows.Join(
+                    context.Rows,
                     row => row.Id,
                     other => other.Id,
                     (first, second) => new
@@ -98,7 +102,8 @@ public sealed partial class MySqlCteTranslationTests
             .ToQueryString();
 
         var aliases = Regex
-            .Matches(sql,
+            .Matches(
+                sql,
                 @" AS `(?<name>__doka_recursive_col_\d+(?:_\d+)?)`")
             .Select(match => match.Groups["name"].Value)
             .ToArray();
@@ -106,7 +111,8 @@ public sealed partial class MySqlCteTranslationTests
         // Assert
         Assert.Contains("WITH RECURSIVE", sql, StringComparison.Ordinal);
         Assert.True(aliases.Length > 2, sql);
-        Assert.Equal(aliases.Length,
+        Assert.Equal(
+            aliases.Length,
             aliases
                 .Distinct(StringComparer.Ordinal)
                 .Count());

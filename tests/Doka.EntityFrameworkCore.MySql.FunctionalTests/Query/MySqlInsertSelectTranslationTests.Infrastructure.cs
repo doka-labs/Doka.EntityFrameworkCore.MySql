@@ -84,11 +84,13 @@ public sealed partial class MySqlInsertSelectTranslationTests
             DbCommand result
         )
         {
-            _observation.Commands.Add(new InsertCommandSnapshot(result.CommandText,
-                result
-                    .Parameters
-                    .Cast<DbParameter>()
-                    .ToDictionary(parameter => parameter.ParameterName, parameter => parameter.Value)));
+            _observation.Commands.Add(
+                new InsertCommandSnapshot(
+                    result.CommandText,
+                    result
+                        .Parameters
+                        .Cast<DbParameter>()
+                        .ToDictionary(parameter => parameter.ParameterName, parameter => parameter.Value)));
 
             return result;
         }

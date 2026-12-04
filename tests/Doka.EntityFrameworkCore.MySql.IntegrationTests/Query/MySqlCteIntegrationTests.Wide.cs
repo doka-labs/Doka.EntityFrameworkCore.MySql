@@ -24,7 +24,8 @@ public sealed partial class MySqlCteIntegrationTests
         await using var context = new CteContext(options);
         var query = context
             .Rows
-            .WithCte(shared => shared.Join(shared,
+            .WithCte(shared => shared.Join(
+                shared,
                 left => left.Id,
                 right => right.Id,
                 (left, right) => new
@@ -44,14 +45,16 @@ public sealed partial class MySqlCteIntegrationTests
             : throw new InvalidOperationException(
                 "The native-wide fixture must capture its actual data command before requesting its plan.");
 
-        var plan = await ExplainWideCteAsync(context.Database.GetConnectionString()
+        var plan = await ExplainWideCteAsync(
+            context.Database.GetConnectionString()
             ?? throw new InvalidOperationException("The native-wide fixture requires its owned connection identity."),
             dataCommand.Sql,
             safety.Token);
 
         // Assert
         Assert.Equal(14000, rows.Length);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(1, 14000)
                 .Select(id => (id, id * 5)),
             rows.Select(row => (row.Id, row.Sum)));
@@ -65,7 +68,8 @@ public sealed partial class MySqlCteIntegrationTests
         Assert.Single(commands.Statements);
         Assert.Equal(safety.Token, dataCommand.Token);
         Assert.Equal(0, dataCommand.ParameterCount);
-        Assert.Equal(50,
+        Assert.Equal(
+            50,
             context.Model.FindEntityType(typeof(CteRow))!
                 .GetProperties()
                 .Count());

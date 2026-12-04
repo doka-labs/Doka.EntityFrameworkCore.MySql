@@ -111,7 +111,8 @@ public sealed partial class MySqlScaffoldingRoundTripTests
                     ],
                 Array.Empty<string>());
 
-            // Act: The generated assembly recreates the same schema that supplied its model.
+            // Act
+            // WHY: The generated assembly recreates the same schema that supplied its model.
             var scaffoldedModel = scopedServices
                 .GetRequiredService<IReverseEngineerScaffolder>()
                 .ScaffoldModel(
@@ -163,7 +164,6 @@ public sealed partial class MySqlScaffoldingRoundTripTests
         CancellationToken cancellationToken
     )
     {
-        // Arrange
         await using var connection = new MySqlConnection(connectionString);
         await connection
             .OpenAsync(cancellationToken)
@@ -185,7 +185,6 @@ public sealed partial class MySqlScaffoldingRoundTripTests
               AND TABLE_TYPE = 'BASE TABLE';
             """;
 
-        // Act
         var tableCount = await ExecuteScalarInt64Async(
                 connection,
                 $"""
@@ -277,7 +276,6 @@ public sealed partial class MySqlScaffoldingRoundTripTests
         var sequenceCount = await ExecuteScalarInt64Async(connection, sequenceExistsSql, cancellationToken)
             .ConfigureAwait(false);
 
-        // Assert
         Assert.Equal(3L, tableCount);
         Assert.Equal(1L, foreignKeyCount);
         Assert.Equal(1L, checkCount);

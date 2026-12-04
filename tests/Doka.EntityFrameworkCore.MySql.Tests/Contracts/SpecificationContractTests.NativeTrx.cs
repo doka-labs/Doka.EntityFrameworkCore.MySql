@@ -8,13 +8,15 @@ public partial class SpecificationContractTests
     /// <summary>Pairs literal discovery identities with independently specified native reporter payloads.</summary>
     public static IEnumerable<TheoryDataRow<string, string>> NativeTrxDisplayCases()
     {
-        yield return new(".Quote(\"alpha\")", ".Quote(\\\"alpha\\\")");
-        yield return new(@".Path(C:\temp\leaf)", @".Path(C:\\temp\\leaf)");
-        yield return new(@".Literal(\u2764)", @".Literal(\\u2764)");
-        yield return new(@".Literal(\ud83d\udc4d)", @".Literal(\\ud83d\\udc4d)");
-        yield return new(".Unicode(\U0001F44D)", ".Unicode(\U0001F44D)");
-        yield return new(".Invalid(\uFFFE)", @".Invalid(\xfffe)");
-        yield return new(".Control(\0\a\b\f\n\r\t\v\u0001)", @".Control(\0\a\b\f\n\r\t\v\x01)");
+        yield return new TheoryDataRow<string, string>(".Quote(\"alpha\")", ".Quote(\\\"alpha\\\")");
+        yield return new TheoryDataRow<string, string>(@".Path(C:\temp\leaf)", @".Path(C:\\temp\\leaf)");
+        yield return new TheoryDataRow<string, string>(@".Literal(\u2764)", @".Literal(\\u2764)");
+        yield return new TheoryDataRow<string, string>(@".Literal(\ud83d\udc4d)", @".Literal(\\ud83d\\udc4d)");
+        yield return new TheoryDataRow<string, string>(".Unicode(\U0001F44D)", ".Unicode(\U0001F44D)");
+        yield return new TheoryDataRow<string, string>(".Invalid(" + (char)0xFFFE + ")", @".Invalid(\xfffe)");
+        yield return new TheoryDataRow<string, string>(
+            ".Control(\0\a\b\f\n\r\t\v" + (char)0x0001 + ")",
+            @".Control(\0\a\b\f\n\r\t\v\x01)");
     }
 
     /// <summary>Reverses only the identified reporter's transport without altering literal test data.</summary>
@@ -184,16 +186,21 @@ public partial class SpecificationContractTests
                 .NewGuid()
                 .ToString();
 
-            results.Add(new XElement("UnitTestResult",
-                new XAttribute("testId", id),
-                new XAttribute("testName", testId),
-                new XAttribute("outcome", outcome)));
+            results.Add(
+                new XElement(
+                    "UnitTestResult",
+                    new XAttribute("testId", id),
+                    new XAttribute("testName", testId),
+                    new XAttribute("outcome", outcome)));
 
-            definitions.Add(new XElement("UnitTest",
-                new XAttribute("id", id),
-                new XAttribute("name", testId),
-                new XElement("TestMethod",
-                    new XAttribute("adapterTypeName", $"executor://{runId}/xunit.v3/4.0.3"))));
+            definitions.Add(
+                new XElement(
+                    "UnitTest",
+                    new XAttribute("id", id),
+                    new XAttribute("name", testId),
+                    new XElement(
+                        "TestMethod",
+                        new XAttribute("adapterTypeName", $"executor://{runId}/xunit.v3/4.0.3"))));
         }
 
         return new XElement("TestRun", new XAttribute("id", runId), results, definitions).ToString();

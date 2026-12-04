@@ -22,7 +22,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         }
 
         // WHY: Missing instrumentation must be visible rather than silently reporting zero native work.
-        return new WindowSessionCounters(values["Com_select"],
+        return new WindowSessionCounters(
+            values["Com_select"],
             values["Created_tmp_tables"],
             values["Created_tmp_disk_tables"],
             values["Sort_rows"],
@@ -43,7 +44,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         /// <summary>Reports an interval without silently subtracting or clamping engine-specific inspection overhead.</summary>
         public WindowSessionCounters Since(
             WindowSessionCounters before
-        ) => new(Selects - before.Selects,
+        ) => new(
+            Selects - before.Selects,
             TempTables - before.TempTables,
             DiskTempTables - before.DiskTempTables,
             SortRows - before.SortRows,

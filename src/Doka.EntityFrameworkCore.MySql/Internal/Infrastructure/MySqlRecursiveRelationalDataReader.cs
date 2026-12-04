@@ -21,7 +21,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader : RelationalDat
         IRelationalCommandDiagnosticsLogger? logger
     )
     {
-        Initialize(previous.RelationalConnection,
+        Initialize(
+            previous.RelationalConnection,
             previous.DbCommand,
             previous.DbDataReader,
             previous.CommandId,
@@ -106,7 +107,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader : RelationalDat
         {
             if (_logger?.ShouldLogDataReaderClose(DateTimeOffset.UtcNow) == true)
             {
-                suppressed = _logger.DataReaderClosing(RelationalConnection,
+                suppressed = _logger.DataReaderClosing(
+                        RelationalConnection,
                         DbCommand,
                         reader,
                         _commandId,
@@ -154,7 +156,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader : RelationalDat
             if (_logger?.ShouldLogDataReaderClose(DateTimeOffset.UtcNow) == true)
             {
                 var result = await _logger
-                    .DataReaderClosingAsync(RelationalConnection,
+                    .DataReaderClosingAsync(
+                        RelationalConnection,
                         DbCommand,
                         reader,
                         _commandId,

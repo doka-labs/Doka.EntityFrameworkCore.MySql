@@ -7,667 +7,778 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 public sealed partial class MySqlMaterializedSourceIntegrationTests
 {
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Volatile_values_are_shared_on_mysql84()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mysql84() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Volatile_values_are_shared_on_mysql97()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mysql97() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Volatile_values_are_shared_on_mariadb1011()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mariadb1011() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Volatile_values_are_shared_on_mariadb114()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mariadb114() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Volatile_values_are_shared_on_mariadb118()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mariadb118() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Volatile_values_are_shared_on_mariadb123()
-        => AssertVolatileValuesSharedAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Volatile_values_are_shared_on_mariadb123() => VerifyVolatileValuesSharedAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Disjoint_arms_share_random_page_on_mysql84()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mysql84() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Disjoint_arms_share_random_page_on_mysql97()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mysql97() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Disjoint_arms_share_random_page_on_mariadb1011()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mariadb1011() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Disjoint_arms_share_random_page_on_mariadb114()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mariadb114() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Disjoint_arms_share_random_page_on_mariadb118()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mariadb118() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Disjoint_arms_share_random_page_on_mariadb123()
-        => AssertDisjointArmsShareRandomPageAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Disjoint_arms_share_random_page_on_mariadb123() => VerifyDisjointArmsShareRandomPageAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Duplicate_occurrences_are_preserved_on_mysql84()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mysql84() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Duplicate_occurrences_are_preserved_on_mysql97()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mysql97() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Duplicate_occurrences_are_preserved_on_mariadb1011()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mariadb1011() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Duplicate_occurrences_are_preserved_on_mariadb114()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mariadb114() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Duplicate_occurrences_are_preserved_on_mariadb118()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mariadb118() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Duplicate_occurrences_are_preserved_on_mariadb123()
-        => AssertDuplicateOccurrencesAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Duplicate_occurrences_are_preserved_on_mariadb123() => VerifyDuplicateOccurrencesAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Reference_filters_are_independent_on_mysql84()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mysql84() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Reference_filters_are_independent_on_mysql97()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mysql97() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Reference_filters_are_independent_on_mariadb1011()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mariadb1011() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Reference_filters_are_independent_on_mariadb114()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mariadb114() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Reference_filters_are_independent_on_mariadb118()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mariadb118() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Reference_filters_are_independent_on_mariadb123()
-        => AssertReferenceFiltersIndependentAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Reference_filters_are_independent_on_mariadb123() => VerifyReferenceFiltersIndependentAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Empty_source_has_empty_envelope_on_mysql84()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mysql84() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Empty_source_has_empty_envelope_on_mysql97()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mysql97() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Empty_source_has_empty_envelope_on_mariadb1011()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mariadb1011() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Empty_source_has_empty_envelope_on_mariadb114()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mariadb114() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Empty_source_has_empty_envelope_on_mariadb118()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mariadb118() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Empty_source_has_empty_envelope_on_mariadb123()
-        => AssertEmptyEnvelopeAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Empty_source_has_empty_envelope_on_mariadb123() => VerifyEmptyEnvelopeAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Independent_bindings_have_independent_values_on_mysql84()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mysql84() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Independent_bindings_have_independent_values_on_mysql97()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mysql97() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Independent_bindings_have_independent_values_on_mariadb1011()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mariadb1011() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Independent_bindings_have_independent_values_on_mariadb114()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mariadb114() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Independent_bindings_have_independent_values_on_mariadb118()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mariadb118() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Independent_bindings_have_independent_values_on_mariadb123()
-        => AssertIndependentBindingsAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Independent_bindings_have_independent_values_on_mariadb123() => VerifyIndependentBindingsAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Changed_parameters_are_not_reused_on_mysql84()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mysql84() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Changed_parameters_are_not_reused_on_mysql97()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mysql97() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Changed_parameters_are_not_reused_on_mariadb1011()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mariadb1011() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Changed_parameters_are_not_reused_on_mariadb114()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mariadb114() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Changed_parameters_are_not_reused_on_mariadb118()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mariadb118() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Changed_parameters_are_not_reused_on_mariadb123()
-        => AssertChangedParametersAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Changed_parameters_are_not_reused_on_mariadb123() => VerifyChangedParametersAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Repeated_enumeration_recomputes_values_on_mysql84()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mysql84() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Repeated_enumeration_recomputes_values_on_mysql97()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mysql97() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Repeated_enumeration_recomputes_values_on_mariadb1011()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mariadb1011() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Repeated_enumeration_recomputes_values_on_mariadb114()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mariadb114() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Repeated_enumeration_recomputes_values_on_mariadb118()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mariadb118() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Repeated_enumeration_recomputes_values_on_mariadb123()
-        => AssertRepeatedEnumerationAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Repeated_enumeration_recomputes_values_on_mariadb123() => VerifyRepeatedEnumerationAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Compiled_query_preserves_binding_on_mysql84()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mysql84() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Compiled_query_preserves_binding_on_mysql97()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mysql97() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Compiled_query_preserves_binding_on_mariadb1011()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mariadb1011() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Compiled_query_preserves_binding_on_mariadb114()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mariadb114() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Compiled_query_preserves_binding_on_mariadb118()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mariadb118() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Compiled_query_preserves_binding_on_mariadb123()
-        => AssertCompiledQueryAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Compiled_query_preserves_binding_on_mariadb123() => VerifyCompiledQueryAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mysql84()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mysql84() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mysql97()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mysql97() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb1011()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb1011() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb114()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb114() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb118()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb118() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb123()
-        => AssertNativeValuesAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Native_guid_null_collation_and_converter_are_preserved_on_mariadb123() => VerifyNativeValuesAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Entity_results_keep_tracking_on_mysql84()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mysql84() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Entity_results_keep_tracking_on_mysql97()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mysql97() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Entity_results_keep_tracking_on_mariadb1011()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mariadb1011() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Entity_results_keep_tracking_on_mariadb114()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mariadb114() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Entity_results_keep_tracking_on_mariadb118()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mariadb118() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Entity_results_keep_tracking_on_mariadb123()
-        => AssertEntityTrackingAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Entity_results_keep_tracking_on_mariadb123() => VerifyEntityTrackingAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Collection_results_keep_identifiers_on_mysql84()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mysql84() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Collection_results_keep_identifiers_on_mysql97()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mysql97() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Collection_results_keep_identifiers_on_mariadb1011()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mariadb1011() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Collection_results_keep_identifiers_on_mariadb114()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mariadb114() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Collection_results_keep_identifiers_on_mariadb118()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mariadb118() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Collection_results_keep_identifiers_on_mariadb123()
-        => AssertCollectionResultsAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Collection_results_keep_identifiers_on_mariadb123() => VerifyCollectionResultsAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Cancellation_reaches_one_command_on_mysql84()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mysql84() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Cancellation_reaches_one_command_on_mysql97()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mysql97() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Cancellation_reaches_one_command_on_mariadb1011()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mariadb1011() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Cancellation_reaches_one_command_on_mariadb114()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mariadb114() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Cancellation_reaches_one_command_on_mariadb118()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mariadb118() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Cancellation_reaches_one_command_on_mariadb123()
-        => AssertCancellationAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Cancellation_reaches_one_command_on_mariadb123() => VerifyCancellationAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Construction_does_not_execute_on_mysql84()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mysql84() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Construction_does_not_execute_on_mysql97()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mysql97() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Construction_does_not_execute_on_mariadb1011()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mariadb1011() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Construction_does_not_execute_on_mariadb114()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mariadb114() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Construction_does_not_execute_on_mariadb118()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mariadb118() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Construction_does_not_execute_on_mariadb123()
-        => AssertConstructionAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Construction_does_not_execute_on_mariadb123() => VerifyConstructionAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Client_source_projection_is_rejected_before_io_on_mysql84()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mysql84() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Client_source_projection_is_rejected_before_io_on_mysql97()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mysql97() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Client_source_projection_is_rejected_before_io_on_mariadb1011()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mariadb1011() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Client_source_projection_is_rejected_before_io_on_mariadb114()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mariadb114() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Client_source_projection_is_rejected_before_io_on_mariadb118()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mariadb118() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Client_source_projection_is_rejected_before_io_on_mariadb123()
-        => AssertClientProjectionRejectedAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Client_source_projection_is_rejected_before_io_on_mariadb123() => VerifyClientProjectionRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Deferred_collection_source_is_rejected_before_io_on_mysql84()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Deferred_collection_source_is_rejected_before_io_on_mysql84() => VerifyCollectionSourceRejectedAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Deferred_collection_source_is_rejected_before_io_on_mysql97()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Deferred_collection_source_is_rejected_before_io_on_mysql97() => VerifyCollectionSourceRejectedAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Deferred_collection_source_is_rejected_before_io_on_mariadb1011()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+        => VerifyCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb114()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb114() => VerifyCollectionSourceRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb118()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb118() => VerifyCollectionSourceRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb123()
-        => AssertCollectionSourceRejectedAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Deferred_collection_source_is_rejected_before_io_on_mariadb123() => VerifyCollectionSourceRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Foreign_context_is_rejected_before_io_on_mysql84()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mysql84() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Foreign_context_is_rejected_before_io_on_mysql97()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mysql97() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Foreign_context_is_rejected_before_io_on_mariadb1011()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mariadb1011() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Foreign_context_is_rejected_before_io_on_mariadb114()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mariadb114() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Foreign_context_is_rejected_before_io_on_mariadb118()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mariadb118() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Foreign_context_is_rejected_before_io_on_mariadb123()
-        => AssertForeignContextRejectedAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Foreign_context_is_rejected_before_io_on_mariadb123() => VerifyForeignContextRejectedAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Dependent_binding_preserves_outer_values_on_mysql84()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mysql84() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Dependent_binding_preserves_outer_values_on_mysql97()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mysql97() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task Dependent_binding_preserves_outer_values_on_mariadb1011()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mariadb1011() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Dependent_binding_preserves_outer_values_on_mariadb114()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mariadb114() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Dependent_binding_preserves_outer_values_on_mariadb118()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mariadb118() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Dependent_binding_preserves_outer_values_on_mariadb123()
-        => AssertDependentBindingAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task Dependent_binding_preserves_outer_values_on_mariadb123() => VerifyDependentBindingAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mysql84()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mysql97()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mariadb1011()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mariadb114()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mariadb118()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Distinct_global_filter_parameters_are_preserved_on_mariadb123()
-        => AssertDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+        => VerifyDistinctGlobalFilterParametersAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Cached_global_filters_read_current_context_values_on_mysql84()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MySql84,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Cached_global_filters_read_current_context_values_on_mysql97()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MySql97,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Cached_global_filters_read_current_context_values_on_mariadb1011()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Cached_global_filters_read_current_context_values_on_mariadb114()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MariaDb114,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Cached_global_filters_read_current_context_values_on_mariadb118()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MariaDb118,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Cached_global_filters_read_current_context_values_on_mariadb123()
-        => AssertCachedGlobalFiltersUseCurrentContextValuesAsync(
+        => VerifyCachedGlobalFiltersUseCurrentContextValuesAsync(
             IntegrationDatabaseTarget.MariaDb123,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Paged_global_filter_is_not_reapplied_on_mysql84()
-        => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task Paged_global_filter_is_not_reapplied_on_mysql84() => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task Paged_global_filter_is_not_reapplied_on_mysql97()
-        => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task Paged_global_filter_is_not_reapplied_on_mysql97() => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Paged_global_filter_is_not_reapplied_on_mariadb1011()
-        => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(IntegrationDatabaseTarget.MariaDb1011,
+        => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
+            IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task Paged_global_filter_is_not_reapplied_on_mariadb114() => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(
+    public Task Paged_global_filter_is_not_reapplied_on_mariadb114() => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
         IntegrationDatabaseTarget.MariaDb114,
         CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task Paged_global_filter_is_not_reapplied_on_mariadb118() => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(
+    public Task Paged_global_filter_is_not_reapplied_on_mariadb118() => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
         IntegrationDatabaseTarget.MariaDb118,
         CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task Paged_global_filter_is_not_reapplied_on_mariadb123() => AssertPagedGlobalFilterAppliedOnlyToSourceAsync(
+    public Task Paged_global_filter_is_not_reapplied_on_mariadb123() => VerifyPagedGlobalFilterAppliedOnlyToSourceAsync(
         IntegrationDatabaseTarget.MariaDb123,
         CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mysql84()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MySql84,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mysql97()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MySql97,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mariadb1011()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb1011,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mariadb114()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb114,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mariadb118()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb118,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Source_ignore_filters_keeps_query_wide_semantics_on_mariadb123()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb123,
             true,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mysql84()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MySql84,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mysql97()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MySql97,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mariadb1011()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb1011,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mariadb114()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb114,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mariadb118()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb118,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Outer_ignore_filters_keeps_query_wide_semantics_on_mariadb123()
-        => AssertIgnoredFiltersKeepQueryWideSemanticsAsync(
+        => VerifyIgnoredFiltersKeepQueryWideSemanticsAsync(
             IntegrationDatabaseTarget.MariaDb123,
             false,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mysql84()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mysql97()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mariadb1011()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb1011,
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(
+            IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mariadb114()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mariadb118()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Raw_sql_name_collision_keeps_bounded_identifier_on_mariadb123()
-        => AssertRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+        => VerifyRawSqlCollisionHasBoundedIdentifierAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mysql84()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MySql84,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mysql97()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MySql97,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mariadb1011()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MariaDb1011,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mariadb114()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MariaDb114,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mariadb118()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MariaDb118,
             CancellationToken.None);
 
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public Task Supplied_runtime_model_preserves_source_metadata_on_mariadb123()
-        => AssertSuppliedRuntimeModelPreservesSourceMetadataAsync(
+        => VerifySuppliedRuntimeModelPreservesSourceMetadataAsync(
             IntegrationDatabaseTarget.MariaDb123,
             CancellationToken.None);
 }

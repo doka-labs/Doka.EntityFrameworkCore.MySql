@@ -13,20 +13,22 @@ public sealed class MySqlTemporalPrecisionIntegrationTests
     /// Verifies precision-six temporal round trips on MySQL 8.4.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_round_trips_supported_temporal_precision()
-        => AssertTemporalPrecisionAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task MySql84_round_trips_supported_temporal_precision() => VerifyTemporalPrecisionAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies precision-six temporal round trips on MariaDB 11.8.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_round_trips_supported_temporal_precision()
-        => AssertTemporalPrecisionAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task MariaDb118_round_trips_supported_temporal_precision() => VerifyTemporalPrecisionAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     /// <summary>Verifies supported temporal fractions survive a database round trip.</summary>
     /// <param name="target">The database target used for this operation.</param>
     /// <param name="cancellationToken">The token to observe during asynchronous work.</param>
-    private static async Task AssertTemporalPrecisionAsync(
+    private static async Task VerifyTemporalPrecisionAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -101,10 +103,12 @@ public sealed class MySqlTemporalPrecisionIntegrationTests
         $"DROP TABLE IF EXISTS `{TableName}`;",
         cancellationToken);
 
-    private sealed class TemporalPrecisionContext(
-        DbContextOptions<TemporalPrecisionContext> options
-    ) : DbContext(options)
+    private sealed class TemporalPrecisionContext : DbContext
     {
+        public TemporalPrecisionContext(
+            DbContextOptions<TemporalPrecisionContext> options
+        ) : base(options) { }
+
         public DbSet<TemporalPrecisionEntity> Items => Set<TemporalPrecisionEntity>();
 
         protected override void OnModelCreating(

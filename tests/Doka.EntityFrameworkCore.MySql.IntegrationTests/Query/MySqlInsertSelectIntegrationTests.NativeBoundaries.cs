@@ -51,14 +51,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 });
 
         await setup.SaveChangesAsync(safety.Token);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE InsertTemporalControl LIKE InsertTemporalRange;",
             safety.Token);
 
         var commands = new InsertCommands();
         await using var context = store.CreateContext(commands);
         await context.Database.OpenConnectionAsync(safety.Token);
-        await context.Database.ExecuteSqlRawAsync(strict
+        await context.Database.ExecuteSqlRawAsync(
+            strict
                 ? "SET SESSION sql_mode='STRICT_ALL_TABLES';"
                 : "SET SESSION sql_mode='';",
             safety.Token);
@@ -70,7 +72,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             "INSERT INTO InsertTemporalControl VALUES (99,'2024-01-01');"
             + "INSERT INTO InsertTemporalRange VALUES (99,'2024-01-01');",
             safety.Token,
@@ -80,7 +83,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var affected = 0;
 
         // Act
-        var nativeError = await Record.ExceptionAsync(async () => nativeAffected = await ExecuteNativeAsync(worker,
+        var nativeError = await Record.ExceptionAsync(async () => nativeAffected = await ExecuteNativeAsync(
+            worker,
             "INSERT INTO InsertTemporalControl (`Id`,`Moment`) SELECT `Id`,DATE_ADD(`Moment`,INTERVAL 1 YEAR) "
             + "FROM InsertFacetSource ORDER BY `Id`;",
             safety.Token,
@@ -90,7 +94,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var error = await Record.ExceptionAsync(async () => affected = await context
             .Set<FacetSource>()
             .OrderBy(row => row.Id)
-            .ExecuteInsertFromQueryAsync(context.Set<TemporalRangeTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<TemporalRangeTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.Moment, row => row.Moment.AddYears(1)),
@@ -99,18 +104,21 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var warnings = await ReadNativeAsync(worker, "SHOW WARNINGS;", safety.Token, nativeTransaction);
 
         // WHY: Read the real stored representation as text; permissive zero dates must not be hidden by reader conversion options.
-        var native = await ReadNativeAsync(worker,
+        var native = await ReadNativeAsync(
+            worker,
             "SELECT `Id`,CAST(`Moment` AS CHAR) FROM InsertTemporalControl ORDER BY `Id`;",
             safety.Token,
             nativeTransaction);
 
-        var actual = await ReadNativeAsync(worker,
+        var actual = await ReadNativeAsync(
+            worker,
             "SELECT `Id`,CAST(`Moment` AS CHAR) FROM InsertTemporalRange ORDER BY `Id`;",
             safety.Token,
             nativeTransaction);
 
         await transaction.RollbackAsync(safety.Token);
-        var remaining = await ReadNativeAsync(store.Observer,
+        var remaining = await ReadNativeAsync(
+            store.Observer,
             "SELECT (SELECT COUNT(*) FROM InsertTemporalControl),(SELECT COUNT(*) FROM InsertTemporalRange);",
             safety.Token);
 
@@ -130,7 +138,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         }
         else
         {
-            Assert.Equal(Assert.IsType<MySqlException>(nativeError)
+            Assert.Equal(
+                Assert.IsType<MySqlException>(nativeError)
                     .Number,
                 Assert.IsType<MySqlException>(error)
                     .Number);
@@ -139,11 +148,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         }
 
         Assert.NotEmpty(nativeWarnings);
-        Assert.Equal(nativeWarnings.Select(warning => string.Join('|',
+        Assert.Equal(
+            nativeWarnings.Select(warning => string.Join(
+                '|',
                 warning
                     .Split('|')
                     .Take(2))),
-            warnings.Select(warning => string.Join('|',
+            warnings.Select(warning => string.Join(
+                '|',
                 warning
                     .Split('|')
                     .Take(2))));
@@ -167,7 +179,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         await using var connection = await store.OpenNativeAsync(safety.Token);
-        await ExecuteNativeAsync(connection,
+        await ExecuteNativeAsync(
+            connection,
 
             // WHY: Same-name CREATE TEMPORARY ... LIKE collides with the source alias before any self-insert is tested.
             // A distinct permanent structure template keeps both temporary tables physically identical.
@@ -184,7 +197,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var providerCount = 0;
 
         // Act
-        var nativeError = await Record.ExceptionAsync(async () => nativeCount = await ExecuteNativeAsync(connection,
+        var nativeError = await Record.ExceptionAsync(async () => nativeCount = await ExecuteNativeAsync(
+            connection,
             "INSERT INTO InsertTempControl (`Value`,`order`,`TenantId`) SELECT `Value`+100,`order`,`TenantId` "
             + "FROM InsertTempControl WHERE `Value`<30;",
             safety.Token));
@@ -192,17 +206,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var providerError = await Record.ExceptionAsync(async () => providerCount = await context
             .Set<InsertTarget>()
             .Where(row => row.Value < 30)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value + 100)
                     .SetProperty(row => row.Code, row => row.Code),
                 safety.Token));
 
-        var native = await ReadNativeAsync(connection,
+        var native = await ReadNativeAsync(
+            connection,
             "SELECT `Value`,`order` FROM InsertTempControl ORDER BY `Value`;",
             safety.Token);
 
-        var actual = await ReadNativeAsync(connection,
+        var actual = await ReadNativeAsync(
+            connection,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -214,7 +231,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         }
         else
         {
-            Assert.Equal(Assert.IsType<MySqlException>(nativeError)
+            Assert.Equal(
+                Assert.IsType<MySqlException>(nativeError)
                     .Number,
                 Assert.IsType<MySqlException>(providerError)
                     .Number);
@@ -238,15 +256,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         await using var setup = store.CreateContext();
-        setup.Add(new FacetSource
-        {
-            Id = 1,
-            Status = InsertStatus.Approved,
-            Code = new InsertCode(7),
-            Amount = 1234.56m,
-            Moment = new DateTime(2026, 11, 17),
-            Text = "range",
-        });
+        setup.Add(
+            new FacetSource
+            {
+                Id = 1,
+                Status = InsertStatus.Approved,
+                Code = new InsertCode(7),
+                Amount = 1234.56m,
+                Moment = new DateTime(2026, 11, 17),
+                Text = "range",
+            });
 
         await setup.SaveChangesAsync(safety.Token);
         var commands = new InsertCommands();
@@ -266,7 +285,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 _ = await context
                     .Set<InsertSource>()
                     .Where(row => row.Id == 1)
-                    .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+                    .ExecuteInsertFromQueryAsync(
+                        context.Set<InsertTarget>(),
                         setters => setters
                             .SetProperty(row => row.Value, row => row.Value)
                             .SetProperty(row => row.Code, row => null!),
@@ -276,21 +296,24 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             {
                 _ = await context
                     .Set<FacetSource>()
-                    .ExecuteInsertFromQueryAsync(context.Set<NarrowTarget>(),
+                    .ExecuteInsertFromQueryAsync(
+                        context.Set<NarrowTarget>(),
                         setters => setters
                             .SetProperty(row => row.Amount, row => row.Amount),
                         safety.Token);
             }
         });
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             invalid == "required-null"
                 ? $"SELECT COUNT(*) FROM `{TargetTable}`;"
                 : "SELECT COUNT(*) FROM InsertNarrow;",
             safety.Token);
 
         // Assert
-        Assert.Equal(invalid == "required-null"
+        Assert.Equal(
+            invalid == "required-null"
                 ? 1048
                 : 1264,
             Assert.IsType<MySqlException>(error)

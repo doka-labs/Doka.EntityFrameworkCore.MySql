@@ -28,13 +28,18 @@ public sealed partial class MySqlStraightJoinTests
     }
 
     /// <summary>Hosts application filters, converted keys and both collection-shaping paths.</summary>
-    private sealed class JoinContext(
-        DbContextOptions<JoinContext> options,
-        OpeningBlocker blocker
-    ) : DbContext(options)
+    private sealed class JoinContext : DbContext
     {
+        public JoinContext(
+            DbContextOptions<JoinContext> options,
+            OpeningBlocker blocker
+        ) : base(options)
+        {
+            Blocker = blocker;
+        }
+
         /// <summary>Gets the controlled I/O boundary observed by every probe.</summary>
-        public OpeningBlocker Blocker { get; } = blocker;
+        public OpeningBlocker Blocker { get; }
 
         /// <summary>Gets the instance-bound filter input rather than a model-global tenant constant.</summary>
         public Guid TenantId { get; } = Guid.Parse("11111111-1111-1111-1111-111111111111");

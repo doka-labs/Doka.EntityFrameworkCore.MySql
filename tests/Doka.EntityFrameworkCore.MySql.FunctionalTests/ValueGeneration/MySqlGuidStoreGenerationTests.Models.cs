@@ -59,12 +59,21 @@ public sealed partial class MySqlGuidStoreGenerationTests
         }
     }
 
-    private sealed class StoreContext(
-        DbContextOptions<StoreContext> options,
-        string configuration,
-        MySqlGuidFormat format
-    ) : DbContext(options)
+    private sealed class StoreContext : DbContext
     {
+        private readonly string _configuration;
+        private readonly MySqlGuidFormat _format;
+
+        public StoreContext(
+            DbContextOptions<StoreContext> options,
+            string configuration,
+            MySqlGuidFormat format
+        ) : base(options)
+        {
+            _configuration = configuration;
+            _format = format;
+        }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -79,7 +88,7 @@ public sealed partial class MySqlGuidStoreGenerationTests
 
             var key = entity.Property(value => value.Id);
 
-            switch (configuration)
+            switch (_configuration)
             {
                 case "ordinary":
                     break;
@@ -92,13 +101,13 @@ public sealed partial class MySqlGuidStoreGenerationTests
                 case "required-default":
                     entity
                         .Property(value => value.Token)
-                        .HasDefaultValueSql(DefaultSql(format));
+                        .HasDefaultValueSql(DefaultSql(_format));
 
                     break;
                 case "nullable-default":
                     entity
                         .Property(value => value.OptionalToken)
-                        .HasDefaultValueSql(DefaultSql(format));
+                        .HasDefaultValueSql(DefaultSql(_format));
 
                     break;
                 case "required-computed":
@@ -117,7 +126,7 @@ public sealed partial class MySqlGuidStoreGenerationTests
                     entity
                         .ComplexProperty(value => value.Details)
                         .Property(value => value.Token)
-                        .HasDefaultValueSql(DefaultSql(format));
+                        .HasDefaultValueSql(DefaultSql(_format));
 
                     break;
                 case "converted-text":
@@ -134,16 +143,16 @@ public sealed partial class MySqlGuidStoreGenerationTests
 
                     break;
                 default:
-                    if (configuration.EndsWith("-before", StringComparison.Ordinal))
+                    if (_configuration.EndsWith("-before", StringComparison.Ordinal))
                     {
-                        ApplyExplicitConfiguration(key, configuration);
+                        ApplyExplicitConfiguration(key, _configuration);
                     }
 
-                    key.HasDefaultValueSql(DefaultSql(format));
+                    key.HasDefaultValueSql(DefaultSql(_format));
 
-                    if (configuration.EndsWith("-after", StringComparison.Ordinal))
+                    if (_configuration.EndsWith("-after", StringComparison.Ordinal))
                     {
-                        ApplyExplicitConfiguration(key, configuration);
+                        ApplyExplicitConfiguration(key, _configuration);
                     }
 
                     break;

@@ -14,7 +14,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
 
         // WHY: The source is generated in SQL, avoiding an artificial managed 14,000-entity preload in the measurement fixture.
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             """
             CREATE TABLE InsertDigits (`Digit` INT PRIMARY KEY) ENGINE=InnoDB;
             INSERT INTO InsertDigits VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9);
@@ -53,7 +54,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<WideSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<WideTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<WideTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.C01, row => row.C01)
@@ -174,13 +176,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         {
             // WHY: MySQL JSON v2 uses query_plan with an explicit version marker; JSON v1 and MariaDB use query_block.
             // Source: https://dev.mysql.com/doc/refman/9.7/en/explain.html
-            Assert.Equal("2.0",
+            Assert.Equal(
+                "2.0",
                 plan
                     .RootElement
                     .GetProperty("json_schema_version")
                     .GetString());
 
-            Assert.Equal("insert",
+            Assert.Equal(
+                "insert",
                 plan
                     .RootElement
                     .GetProperty("query_type")

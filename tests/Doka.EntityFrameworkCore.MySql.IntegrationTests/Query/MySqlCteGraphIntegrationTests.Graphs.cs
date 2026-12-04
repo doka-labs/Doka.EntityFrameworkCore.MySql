@@ -122,7 +122,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         // Assert
         Assert.Empty(actual);
         Assert.Single(commands.Reads);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

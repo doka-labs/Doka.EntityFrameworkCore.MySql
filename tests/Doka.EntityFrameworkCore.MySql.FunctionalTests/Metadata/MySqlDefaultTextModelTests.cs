@@ -28,8 +28,10 @@ public sealed partial class MySqlDefaultTextModelTests
         // Assert
         Assert.Equal(charSet, model.GetMySqlCharSet());
         Assert.Equal(collation, model.GetCollation());
-        Assert.DoesNotContain(model.GetAnnotations(),
-            annotation => annotation.Name.StartsWith(MySqlAnnotationNames.Prefix + "Runtime",
+        Assert.DoesNotContain(
+            model.GetAnnotations(),
+            annotation => annotation.Name.StartsWith(
+                MySqlAnnotationNames.Prefix + "Runtime",
                 StringComparison.Ordinal));
 
         Assert.Null(model.FindEntityType(typeof(TextRow))!.FindProperty(nameof(TextRow.Name))!.GetCollation());
@@ -127,7 +129,8 @@ public sealed partial class MySqlDefaultTextModelTests
 
         // Assert
         Assert.Equal(0, target.ModelBuilds);
-        Assert.Equal(annotations,
+        Assert.Equal(
+            annotations,
             model
                 .GetAnnotations()
                 .Select(annotation => (annotation.Name, annotation.Value))
@@ -192,7 +195,8 @@ public sealed partial class MySqlDefaultTextModelTests
     )
     {
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<TextContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet(charSet)

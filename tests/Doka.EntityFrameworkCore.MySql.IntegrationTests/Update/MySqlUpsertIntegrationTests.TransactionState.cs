@@ -31,7 +31,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         await using var holder = new MySqlConnection(store.ConnectionString);
         await holder.OpenAsync(safety.Token);
         await using var holderTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "UPDATE `UpsertRows` SET `Unchanged`='held' WHERE `Id`=2;",
             safety.Token,
             holderTransaction);
@@ -45,13 +46,15 @@ public sealed partial class MySqlUpsertIntegrationTests
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
         await ExecuteNativeAsync(worker, "SET SESSION innodb_lock_wait_timeout=1;", safety.Token, nativeTransaction);
-        var timeout = await Record.ExceptionAsync(() => ExecuteNativeAsync(worker,
+        var timeout = await Record.ExceptionAsync(() => ExecuteNativeAsync(
+            worker,
             "UPDATE `UpsertRows` SET `Unchanged`='blocked' WHERE `Id`=2;",
             safety.Token,
             nativeTransaction));
 
         // Act
-        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(NewRow(6000, "must-not-autocommit"),
+        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(
+            NewRow(6000, "must-not-autocommit"),
             new[] { nameof(UpsertRow.Name) },
             safety.Token));
 
@@ -65,7 +68,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(1205,
+        Assert.Equal(
+            1205,
             Assert.IsType<MySqlException>(timeout)
                 .Number);
 
@@ -107,7 +111,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         await using var holder = new MySqlConnection(store.ConnectionString);
         await holder.OpenAsync(safety.Token);
         await using var holderTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "UPDATE `UpsertRows` SET `Unchanged`='held' WHERE `Id`=2;",
             safety.Token,
             holderTransaction);
@@ -120,13 +125,15 @@ public sealed partial class MySqlUpsertIntegrationTests
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
         await ExecuteNativeAsync(worker, "SET SESSION innodb_lock_wait_timeout=1;", safety.Token, nativeTransaction);
-        var timeout = await Record.ExceptionAsync(() => ExecuteNativeAsync(worker,
+        var timeout = await Record.ExceptionAsync(() => ExecuteNativeAsync(
+            worker,
             "UPDATE `UpsertRows` SET `Unchanged`='blocked' WHERE `Id`=2;",
             safety.Token,
             nativeTransaction));
 
         // Act
-        var affected = await context.ExecuteUpsertAsync(NewRow(6000, "caller-owned"),
+        var affected = await context.ExecuteUpsertAsync(
+            NewRow(6000, "caller-owned"),
             new[] { nameof(UpsertRow.Name) },
             safety.Token);
 
@@ -142,7 +149,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(1205,
+        Assert.Equal(
+            1205,
             Assert.IsType<MySqlException>(timeout)
                 .Number);
 
@@ -176,14 +184,16 @@ public sealed partial class MySqlUpsertIntegrationTests
         await context.SaveChangesAsync(safety.Token);
         var nativeError = await MakeCallerTheDeadlockVictimAsync(store, context, safety.Token);
         var connection = (MySqlConnection)context.Database.GetDbConnection();
-        var associated = ReferenceEquals(transaction.GetDbTransaction()
+        var associated = ReferenceEquals(
+            transaction.GetDbTransaction()
                 .Connection,
             connection);
 
         var writesBeforeCall = capture.Statements.Count;
 
         // Act
-        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(NewRow(6000, "must-not-autocommit"),
+        var error = await Record.ExceptionAsync(() => context.ExecuteUpsertAsync(
+            NewRow(6000, "must-not-autocommit"),
             new[] { nameof(UpsertRow.Name) },
             safety.Token));
 
@@ -196,7 +206,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(1213,
+        Assert.Equal(
+            1213,
             Assert.IsType<MySqlException>(nativeError)
                 .Number);
 
@@ -224,37 +235,43 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         using var probeCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var probeToken = probeCancellation.Token;
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TABLE `UpsertDeadlockWeight` (`Id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;",
             probeToken);
 
         await using var holder = new MySqlConnection(store.ConnectionString);
         await holder.OpenAsync(probeToken);
         await using var holderTransaction = await holder.BeginTransactionAsync(probeToken);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "UPDATE `UpsertRows` SET `Unchanged`='holder' WHERE `Id`=2;",
             probeToken,
             holderTransaction);
 
-        var weight = string.Join(',',
+        var weight = string.Join(
+            ',',
             Enumerable
                 .Range(1, 2000)
                 .Select(id => "(" + id.ToString(CultureInfo.InvariantCulture) + ")"));
 
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "INSERT INTO `UpsertDeadlockWeight` VALUES " + weight + ";",
             probeToken,
             holderTransaction);
 
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var workerTransaction = (MySqlTransaction)context.Database.CurrentTransaction!.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             "SET SESSION innodb_lock_wait_timeout=30; UPDATE `UpsertRows` SET `Unchanged`='worker' WHERE `Id`=1;",
             probeToken,
             workerTransaction);
 
         var pending = pendingCall?.Invoke(probeToken)
-            ?? ExecuteNativeAsync(worker,
+            ?? ExecuteNativeAsync(
+                worker,
                 "UPDATE `UpsertRows` SET `Unchanged`='worker' WHERE `Id`=2;",
                 probeToken,
                 workerTransaction);
@@ -264,13 +281,15 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         try
         {
-            await MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+            await MySqlNativeLockWaitObserver.ObserveAsync(
+                store.Version.IsMariaDb,
                 store.Observer,
                 worker,
                 pending,
                 probeToken);
 
-            await ExecuteNativeAsync(holder,
+            await ExecuteNativeAsync(
+                holder,
                 "UPDATE `UpsertRows` SET `Unchanged`='holder' WHERE `Id`=1;",
                 probeToken,
                 holderTransaction);
@@ -288,7 +307,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         {
             // WHY: Fixture teardown must release the holder and drain the real native task
             // even when lock observation or victim selection fails; no delay proves readiness.
-            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(probeCancellation,
+            await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                probeCancellation,
                 () => holderTransaction.RollbackAsync(CancellationToken.None),
                 pending,
                 primary,

@@ -199,7 +199,7 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     public void Quote_rejects_a_cyclic_source_graph()
     {
         // Arrange
-        var tables = new List<TableExpressionBase>();
+        List<TableExpressionBase> tables = [];
         var source = CreateSource("cyclic_seed", tables, []);
         var expression = new MySqlMaterializedSourceExpression("cycle", 41, source);
         tables.Add(expression);
@@ -313,14 +313,23 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     }
 
     /// <summary>Supplies the same mapping-service placeholder binding as EF's generated reconstruction.</summary>
-    private sealed class TypeMappingSourceBindingExpressionVisitor(IRelationalTypeMappingSource source)
+    private sealed class TypeMappingSourceBindingExpressionVisitor
         : ExpressionVisitor
     {
+        private readonly IRelationalTypeMappingSource _source;
+
+        public TypeMappingSourceBindingExpressionVisitor(
+            IRelationalTypeMappingSource source
+        )
+        {
+            _source = source;
+        }
+
         /// <inheritdoc />
         protected override Expression VisitParameter(
             ParameterExpression node
         ) => node.Name == "relationalTypeMappingSource"
-            ? Expression.Constant(source, node.Type)
+            ? Expression.Constant(_source, node.Type)
             : base.VisitParameter(node);
     }
 

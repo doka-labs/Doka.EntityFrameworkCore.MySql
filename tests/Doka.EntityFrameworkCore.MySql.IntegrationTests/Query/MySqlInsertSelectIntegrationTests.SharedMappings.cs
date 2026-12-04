@@ -30,7 +30,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var error = await Record.ExceptionAsync(async () => count = await context
             .Set<InsertSource>()
             .Where(row => row.Id <= 2)
-            .ExecuteInsertFromQueryAsync(context.Set<SharedTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<SharedTarget>(),
                 setters =>
                 {
                     setters.SetProperty(row => row.Code, row => row.Label);
@@ -51,7 +52,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 },
                 safety.Token));
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             "SELECT `SharedCode`,`CompanionNote` FROM InsertShared ORDER BY `SharedCode`;",
             safety.Token);
 
@@ -66,7 +68,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         else
         {
             var rejected = Assert.IsType<InvalidOperationException>(error);
-            Assert.Contains(shape == "conflict"
+            Assert.Contains(
+                shape == "conflict"
                     ? "conflicting assignments for shared column"
                     : "requires a value for physical column",
                 rejected.Message,
@@ -89,7 +92,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        var physical = await ReadNativeAsync(store.Observer,
+        var physical = await ReadNativeAsync(
+            store.Observer,
             "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='InsertMyIsam';",
             safety.Token);
 
@@ -99,7 +103,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<NonTransactionalTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<NonTransactionalTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value),
                 safety.Token));

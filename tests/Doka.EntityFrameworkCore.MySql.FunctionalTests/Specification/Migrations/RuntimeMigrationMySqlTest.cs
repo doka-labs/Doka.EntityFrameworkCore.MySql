@@ -5,17 +5,20 @@ namespace Microsoft.EntityFrameworkCore;
 
 [Trait("Category", "Spec")]
 [Collection(FunctionalDatabaseTestGroup.Name)]
-public sealed class RuntimeMigrationMySqlTest(
-    RuntimeMigrationMySqlTest.RuntimeMigrationMySqlFixture fixture
-) : RuntimeMigrationTestBase<RuntimeMigrationMySqlTest.RuntimeMigrationMySqlFixture>(fixture)
+public sealed class
+    RuntimeMigrationMySqlTest : RuntimeMigrationTestBase<RuntimeMigrationMySqlTest.RuntimeMigrationMySqlFixture>
 {
+    public RuntimeMigrationMySqlTest(
+        RuntimeMigrationMySqlFixture fixture
+    ) : base(fixture) { }
+
     protected override Assembly ProviderAssembly => typeof(MySqlDesignTimeServices).Assembly;
 
     protected override List<string> GetTableNames(
         DbConnection connection
     )
     {
-        var tables = new List<string>();
+        List<string> tables = [];
         using var command = connection.CreateCommand();
         command.CommandText =
             "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES "

@@ -224,7 +224,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         // Assert
         Assert.Equal(worker.ServerThread, nativeProcess.Id);
         Assert.NotEqual(observer.ServerThread, nativeProcess.Id);
-        Assert.True(nativeProcess
+        Assert.True(
+            nativeProcess
                 .Statement
                 .AsSpan()
                 .IndexOf(markerBytes)

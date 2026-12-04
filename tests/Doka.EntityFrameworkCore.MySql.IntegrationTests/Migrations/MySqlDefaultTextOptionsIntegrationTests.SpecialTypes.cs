@@ -59,13 +59,15 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         {
             foreach (var testCase in cases)
             {
-                yield return new TheoryDataRow<string, string, string?, bool, bool>(target.Data,
+                yield return new TheoryDataRow<string, string, string?, bool, bool>(
+                    target.Data,
                     testCase.Document,
                     testCase.Needle,
                     testCase.Matches,
                     false);
 
-                yield return new TheoryDataRow<string, string, string?, bool, bool>(target.Data,
+                yield return new TheoryDataRow<string, string, string?, bool, bool>(
+                    target.Data,
                     testCase.Document,
                     testCase.Needle,
                     testCase.Matches,
@@ -96,19 +98,21 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             new StringMembershipSpecialContext(CreateSpecialOptions<StringMembershipSpecialContext>(database));
 
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new JsonSpecialRow
-        {
-            Id = 1,
-            Name = "membership",
-            Owned = new JsonSpecialOwned { Label = "owner" },
-        });
+        context.Add(
+            new JsonSpecialRow
+            {
+                Id = 1,
+                Name = "membership",
+                Owned = new JsonSpecialOwned { Label = "owner" },
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
 
         // WHY: Native numeric/bool controls must remain distinct from CLR strings; only the predicate
         // is executed against these documents, so invalid List<string> materialization is not involved.
         await using var command =
-            new MySqlCommand("UPDATE `DefaultTextJsonSpecialTypes` SET `Tags` = @document WHERE `Id` = 1;",
+            new MySqlCommand(
+                "UPDATE `DefaultTextJsonSpecialTypes` SET `Tags` = @document WHERE `Id` = 1;",
                 database.Connection);
 
         command.Parameters.AddWithValue("@document", document);
@@ -125,7 +129,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var count = await query.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(matches != negated
+        Assert.Equal(
+            matches != negated
                 ? 1
                 : 0,
             count);
@@ -155,7 +160,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         context
             .Set<JsonSpecialRow>()
-            .AddRange(matching,
+            .AddRange(
+                matching,
                 new JsonSpecialRow
                 {
                     Id = 2,
@@ -172,7 +178,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         // Act
         var actual = await query.SingleAsync(CancellationToken.None);
-        var ownedCollation = await ReadColumnFactAsync(database.Connection,
+        var ownedCollation = await ReadColumnFactAsync(
+            database.Connection,
             JsonSpecialTable,
             "Owned",
             false,
@@ -185,7 +192,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         Assert.Equal(ownerLabel, actual.Owned.Label);
         Assert.Equal(matching.Tags, actual.Tags);
         Assert.Contains("JSON_EXTRACT(", sql, StringComparison.OrdinalIgnoreCase);
-        Assert.True(sql.Contains("JSON_CONTAINS(", StringComparison.OrdinalIgnoreCase)
+        Assert.True(
+            sql.Contains("JSON_CONTAINS(", StringComparison.OrdinalIgnoreCase)
             || sql.Contains("JSON_TABLE(", StringComparison.OrdinalIgnoreCase),
             sql);
 
@@ -212,11 +220,12 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
         await using var context = new GuidSpecialContext(CreateSpecialOptions<GuidSpecialContext>(database, format));
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new GuidSpecialRow
-        {
-            Id = 1,
-            Token = s_externalId,
-        });
+        context.Add(
+            new GuidSpecialRow
+            {
+                Id = 1,
+                Token = s_externalId,
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
 
@@ -226,12 +235,14 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(row => row.Token == s_externalId, CancellationToken.None);
 
-        var storeType = await ReadScalarAsync(database.Connection,
+        var storeType = await ReadScalarAsync(
+            database.Connection,
             "SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "
             + "AND TABLE_NAME = 'DefaultTextGuidSpecialTypes' AND COLUMN_NAME = 'Token';",
             CancellationToken.None);
 
-        var collation = await ReadColumnFactAsync(database.Connection,
+        var collation = await ReadColumnFactAsync(
+            database.Connection,
             GuidSpecialTable,
             "Token",
             false,
@@ -239,7 +250,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         // Assert
         Assert.Equal(s_externalId, actual.Token);
-        Assert.Equal(format switch
+        Assert.Equal(
+            format switch
             {
                 MySqlGuidFormat.Binary16 => "binary(16)",
                 MySqlGuidFormat.Char36 => "char(36)",
@@ -273,13 +285,14 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
         await using var context = new ScalarSpecialContext(CreateSpecialOptions<ScalarSpecialContext>(database));
         await CreateSpecialSchemaAsync(context, CancellationToken.None);
-        context.Add(new ScalarSpecialRow
-        {
-            Id = 1,
-            AsciiText = ascii,
-            ConvertedGuid = s_externalId,
-            Blob = bytes,
-        });
+        context.Add(
+            new ScalarSpecialRow
+            {
+                Id = 1,
+                AsciiText = ascii,
+                ConvertedGuid = s_externalId,
+                Blob = bytes,
+            });
 
         await context.SaveChangesAsync(CancellationToken.None);
 
@@ -289,25 +302,29 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(row => row.AsciiText == ascii && row.ConvertedGuid == s_externalId, CancellationToken.None);
 
-        var asciiCharSet = await ReadColumnFactAsync(database.Connection,
+        var asciiCharSet = await ReadColumnFactAsync(
+            database.Connection,
             ScalarSpecialTable,
             "AsciiText",
             true,
             CancellationToken.None);
 
-        var asciiCollation = await ReadColumnFactAsync(database.Connection,
+        var asciiCollation = await ReadColumnFactAsync(
+            database.Connection,
             ScalarSpecialTable,
             "AsciiText",
             false,
             CancellationToken.None);
 
-        var blobCollation = await ReadColumnFactAsync(database.Connection,
+        var blobCollation = await ReadColumnFactAsync(
+            database.Connection,
             ScalarSpecialTable,
             "Blob",
             false,
             CancellationToken.None);
 
-        var convertedLength = await ReadScalarAsync(database.Connection,
+        var convertedLength = await ReadScalarAsync(
+            database.Connection,
             "SELECT OCTET_LENGTH(`ConvertedGuid`) FROM `DefaultTextScalarSpecialTypes` WHERE `Id` = 1;",
             CancellationToken.None);
 
@@ -341,7 +358,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             _ = context.Model;
         });
 
-        var tables = await ReadScalarAsync(database.Connection,
+        var tables = await ReadScalarAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE();",
             CancellationToken.None);
 
@@ -358,7 +376,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         where TContext : DbContext => IntegrationTestDbContextOptions
         .Create<TContext>()
         .EnableServiceProviderCaching(false)
-        .UseMySql(database.Connection,
+        .UseMySql(
+            database.Connection,
             IntegrationTestEnvironment.GetServerVersion(database.Target),
             provider => provider
                 .DefaultGuidFormat(format)

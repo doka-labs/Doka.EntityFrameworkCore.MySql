@@ -42,33 +42,39 @@ public sealed partial class QualificationStageExecutionTests
             File.ReadAllText(Path.Combine(repository.Root, EfProbeEvidence, "upstream-discovery.json")));
 
         var root = report.RootElement;
-        Assert.Equal("not-qualified",
+        Assert.Equal(
+            "not-qualified",
             root
                 .GetProperty("qualificationStatus")
                 .GetString());
 
-        Assert.Equal("upstream-probe",
+        Assert.Equal(
+            "upstream-probe",
             root
                 .GetProperty("validationScope")
                 .GetString());
 
-        Assert.Equal(resolved,
+        Assert.Equal(
+            resolved,
             root
                 .GetProperty("resolvedVersion")
                 .GetString());
 
-        Assert.Equal(reviewed,
+        Assert.Equal(
+            reviewed,
             root
                 .GetProperty("highestReviewedVersion")
                 .GetString());
 
-        Assert.Empty(root
-            .GetProperty("specificationTargets")
-            .EnumerateArray());
+        Assert.Empty(
+            root
+                .GetProperty("specificationTargets")
+                .EnumerateArray());
 
-        Assert.Empty(root
-            .GetProperty("integrationTargets")
-            .EnumerateArray());
+        Assert.Empty(
+            root
+                .GetProperty("integrationTargets")
+                .EnumerateArray());
 
         Assert.False(File.Exists(Path.Combine(repository.Root, EfProbeEvidence, "efcore-contract-evidence.json")));
         Assert.True(File.Exists(Path.Combine(repository.Root, EfProbeEvidence, "resolved-packages.json")));
@@ -108,7 +114,8 @@ public sealed partial class QualificationStageExecutionTests
         using var receipt = JsonDocument.Parse(
             File.ReadAllText(Path.Combine(repository.Root, EfProbeEvidence, "efcore-contract-evidence.json")));
 
-        Assert.Equal("full",
+        Assert.Equal(
+            "full",
             receipt
                 .RootElement
                 .GetProperty("validationScope")
@@ -325,27 +332,28 @@ public sealed partial class QualificationStageExecutionTests
         repository.Environment["GITHUB_STEP_SUMMARY"] = Path.Combine(repository.Root, "job-summary.md");
         repository.Write(
             "graph.json",
-            JsonSerializer.Serialize(new
-            {
-                projects = new[]
+            JsonSerializer.Serialize(
+                new
                 {
-                    new
+                    projects = new[]
                     {
-                        frameworks = new[]
+                        new
                         {
-                            new
+                            frameworks = new[]
                             {
-                                topLevelPackages = s_efPackages.Select(id => new
+                                new
                                 {
-                                    id,
-                                    requestedVersion = "10.0.*",
-                                    resolvedVersion = resolved,
-                                }),
+                                    topLevelPackages = s_efPackages.Select(id => new
+                                    {
+                                        id,
+                                        requestedVersion = "10.0.*",
+                                        resolvedVersion = resolved,
+                                    }),
+                                },
                             },
                         },
                     },
-                },
-            }));
+                }));
 
         repository.Write(
             "bin/dotnet",
@@ -410,57 +418,60 @@ public sealed partial class QualificationStageExecutionTests
         string[] targets = ["mysql84", "mariadb118"];
         repository.Write(
             $"{EfContracts}/SpecSuiteBaseline.json",
-            JsonSerializer.Serialize(new
-            {
-                schemaVersion = 1,
-                efCoreVersions = versions,
-                supportedTargets = targets,
-                entries = new[]
+            JsonSerializer.Serialize(
+                new
                 {
-                    new
+                    schemaVersion = 1,
+                    efCoreVersions = versions,
+                    supportedTargets = targets,
+                    entries = new[]
                     {
-                        upstreamBaseId = "Base",
-                        suiteDomain = "relational",
-                        efCoreVersions = versions,
-                        targets,
+                        new
+                        {
+                            upstreamBaseId = "Base",
+                            suiteDomain = "relational",
+                            efCoreVersions = versions,
+                            targets,
+                        },
                     },
-                },
-            }));
+                }));
 
         foreach (var version in versions)
         {
             repository.Write(
                 $"{EfContracts}/SpecSuiteInventory.{version}.json",
-                JsonSerializer.Serialize(new
-                {
-                    schemaVersion = 1,
-                    efCoreVersion = version,
-                    testMethods = s_efTestMethods,
-                    baseClasses = new[]
+                JsonSerializer.Serialize(
+                    new
                     {
-                        new
+                        schemaVersion = 1,
+                        efCoreVersion = version,
+                        testMethods = s_efTestMethods,
+                        baseClasses = new[]
                         {
-                            id = "Base",
-                            suiteDomain = "relational",
+                            new
+                            {
+                                id = "Base",
+                                suiteDomain = "relational",
+                            },
                         },
-                    },
-                }));
+                    }));
 
             repository.Write(
                 $"{EfContracts}/SpecDiscovery.{version}.json",
-                JsonSerializer.Serialize(new
-                {
-                    schemaVersion = 1,
-                    efCoreVersion = version,
-                    providerAssembly = "Doka.EntityFrameworkCore.MySql.FunctionalTests",
-                    targets = targets.Select(target => new
+                JsonSerializer.Serialize(
+                    new
                     {
-                        target,
-                        minimumTestCount = 1,
-                        testIds = s_efTestMethods,
-                        fixtureTypes = s_efFixtureTypes,
-                    }),
-                }));
+                        schemaVersion = 1,
+                        efCoreVersion = version,
+                        providerAssembly = "Doka.EntityFrameworkCore.MySql.FunctionalTests",
+                        targets = targets.Select(target => new
+                        {
+                            target,
+                            minimumTestCount = 1,
+                            testIds = s_efTestMethods,
+                            fixtureTypes = s_efFixtureTypes,
+                        }),
+                    }));
         }
     }
 }

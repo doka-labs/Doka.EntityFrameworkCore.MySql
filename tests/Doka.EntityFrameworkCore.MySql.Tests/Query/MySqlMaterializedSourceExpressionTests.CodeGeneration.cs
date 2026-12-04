@@ -1,4 +1,3 @@
-
 namespace Doka.EntityFrameworkCore.MySql.Tests;
 
 public sealed partial class MySqlMaterializedSourceExpressionTests
@@ -103,7 +102,7 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     {
         // Arrange
         using var context = CreateContext();
-        var tables = new List<TableExpressionBase>();
+        List<TableExpressionBase> tables = [];
         var source = CreateSource("cyclic_seed", tables, []);
         var expression = new MySqlMaterializedSourceExpression("cycle", 41, source);
         tables.Add(expression);

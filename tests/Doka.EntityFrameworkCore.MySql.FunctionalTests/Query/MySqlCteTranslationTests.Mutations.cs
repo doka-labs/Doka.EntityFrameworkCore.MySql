@@ -35,7 +35,8 @@ public sealed partial class MySqlCteTranslationTests
         // Assert
         Assert.IsType<CteCommandCapturedException>(exception);
         AssertOrdinary(capture.Sql!, 1);
-        Assert.Contains(update
+        Assert.Contains(
+            update
                 ? "UPDATE `CteTargets`"
                 : "FROM `CteTargets`",
             capture.Sql!,
@@ -76,7 +77,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(() => ExecuteCteMutation(query, update));
 
         // Assert
-        Assert.Contains("CTE UPDATE or DELETE",
+        Assert.Contains(
+            "CTE UPDATE or DELETE",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -116,7 +118,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(() => ExecuteCteMutation(query, update));
 
         // Assert
-        Assert.Contains("read queries only",
+        Assert.Contains(
+            "read queries only",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);

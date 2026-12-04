@@ -104,14 +104,21 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         $"DROP TABLE IF EXISTS `{ChildTable}`; DROP TABLE IF EXISTS `{ItemTable}`;",
         cancellationToken);
 
-    private sealed class BindingFixture(
-        BindingContext context,
-        BindingCommandProbe probe
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class BindingFixture : IAsyncDisposable
     {
-        public BindingContext Context { get; } = context;
+        public BindingFixture(
+            BindingContext context,
+            BindingCommandProbe probe
+        )
+        {
+            Context = context;
+            Probe = probe;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public BindingContext Context { get; }
+
+        public BindingCommandProbe Probe { get; }
 
         public async ValueTask DisposeAsync()
         {
@@ -165,10 +172,12 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         }
     }
 
-    private sealed class BindingContext(
-        DbContextOptions<BindingContext> options
-    ) : DbContext(options)
+    private sealed class BindingContext : DbContext
     {
+        public BindingContext(
+            DbContextOptions<BindingContext> options
+        ) : base(options) { }
+
         public DbSet<BoundItem> Items => Set<BoundItem>();
 
         protected override void OnModelCreating(
@@ -244,11 +253,16 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     }
 
     // WHY: This operator-free reference type requires the SQL comparison to retain its converter.
-    private sealed class BoundCode(
-        string value
-    )
+    private sealed class BoundCode
     {
-        public string Value { get; } = value;
+        public BoundCode(
+            string value
+        )
+        {
+            Value = value;
+        }
+
+        public string Value { get; }
     }
 
     private sealed class BoundSample

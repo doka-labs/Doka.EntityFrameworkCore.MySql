@@ -8,7 +8,7 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     public Task Failed_runtime_migration_preserves_history(
         string targetName,
         bool useDatabaseFacade
-    ) => AssertRuntimeFailureForTargetAsync(
+    ) => RunRuntimeFailureScenarioAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         useDatabaseFacade,
         CancellationToken.None);
@@ -19,7 +19,7 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
     /// <param name="useDatabaseFacade">The use database facade.</param>
-    private static async Task AssertRuntimeFailureForTargetAsync(
+    private static async Task RunRuntimeFailureScenarioAsync(
         IntegrationDatabaseTarget target,
         bool useDatabaseFacade,
         CancellationToken cancellationToken
@@ -30,7 +30,7 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await AssertFailedRuntimeMigrationDoesNotAdvanceHistoryAsync(
+        await VerifyFailedRuntimeMigrationDoesNotAdvanceHistoryAsync(
                 connection,
                 IntegrationTestEnvironment.GetServerVersion(target),
                 useDatabaseFacade,
@@ -45,7 +45,7 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
     /// <param name="useDatabaseFacade">The use database facade.</param>
-    private static async Task AssertFailedRuntimeMigrationDoesNotAdvanceHistoryAsync(
+    private static async Task VerifyFailedRuntimeMigrationDoesNotAdvanceHistoryAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         bool useDatabaseFacade,

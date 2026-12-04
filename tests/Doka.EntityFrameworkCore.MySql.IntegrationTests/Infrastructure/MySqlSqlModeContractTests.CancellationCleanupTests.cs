@@ -9,7 +9,7 @@ public sealed partial class MySqlSqlModeContractTests
     {
         // Arrange
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var events = new List<string>();
+        List<string> events = [];
         var followUpBeforeCompletion = false;
 
         // Act
@@ -38,7 +38,8 @@ public sealed partial class MySqlSqlModeContractTests
 
         // Assert
         Assert.False(followUpBeforeCompletion);
-        Assert.Collection(events,
+        Assert.Collection(
+            events,
             entry => Assert.Equal("release", entry),
             entry => Assert.Equal("follow-up", entry));
     }
@@ -112,7 +113,8 @@ public sealed partial class MySqlSqlModeContractTests
         var aggregate = Assert.IsType<AggregateException>(
             primary.Data[nameof(DatabaseLockProbeCleanup.CompleteLockProbeAsync)]);
 
-        Assert.Collection(aggregate.InnerExceptions,
+        Assert.Collection(
+            aggregate.InnerExceptions,
             exception => Assert.Same(priorFailure, exception),
             exception => Assert.Same(currentFailure, exception));
     }
@@ -142,7 +144,7 @@ public sealed partial class MySqlSqlModeContractTests
     {
         // Arrange
         var expected = new InvalidOperationException("before start");
-        var events = new List<string>();
+        List<string> events = [];
 
         // Act
         await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
@@ -163,7 +165,8 @@ public sealed partial class MySqlSqlModeContractTests
             });
 
         // Assert
-        Assert.Collection(events,
+        Assert.Collection(
+            events,
             entry => Assert.Equal("release", entry),
             entry => Assert.Equal("follow-up", entry));
 

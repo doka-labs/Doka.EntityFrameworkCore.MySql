@@ -331,7 +331,7 @@ public sealed partial class MySqlScaffoldingRoundTripTests
             return;
         }
 
-        // Sources retrieved 2026-07-28:
+        // Sources:
         // MySQL: https://dev.mysql.com/doc/refman/8.4/en/information-schema-statistics-table.html
         // MariaDB: https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index
         // MySQL exposes functional key parts in STATISTICS.EXPRESSION. MariaDB's

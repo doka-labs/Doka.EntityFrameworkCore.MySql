@@ -53,7 +53,7 @@ public class CompiledModelMySqlTest : CompiledModelRelationalTestBase
                 ?? property.GetProviderClrType() ?? property.ClrType;
 
             // MySQL 8.4 section 10.4.7 and the MariaDB InnoDB limitations page
-            // (retrieved 2026-07-28) document the approximately half-page row
+            // document the approximately half-page row
             // limit and the off-page storage available to BLOB/TEXT columns.
             // The upstream stress model combines many independent converter
             // size hints in one table; retaining them as varchar/varbinary

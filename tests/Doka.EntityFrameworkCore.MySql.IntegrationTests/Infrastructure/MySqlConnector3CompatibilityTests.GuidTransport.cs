@@ -66,12 +66,13 @@ public sealed partial class MySqlConnector3CompatibilityTests
 
         await using var insert = connection.CreateCommand();
         insert.CommandText = $"INSERT INTO `{table}` (`Id`, `Token`) VALUES (1, @value);";
-        insert.Parameters.Add(new MySqlParameter
-        {
-            ParameterName = "@value",
-            DbType = DbType.Guid,
-            Value = value,
-        });
+        insert.Parameters.Add(
+            new MySqlParameter
+            {
+                ParameterName = "@value",
+                DbType = DbType.Guid,
+                Value = value,
+            });
 
         if (prepared)
         {
@@ -135,11 +136,12 @@ public sealed partial class MySqlConnector3CompatibilityTests
                     IntegrationTestEnvironment.GetServerVersion(Enum.Parse<IntegrationDatabaseTarget>(target)))
                 .Options);
 
-        context.Add(new GuidTransportRow
-        {
-            Id = 1,
-            Token = Guid.Empty,
-        });
+        context.Add(
+            new GuidTransportRow
+            {
+                Id = 1,
+                Token = Guid.Empty,
+            });
 
         // Act
         var failure = await Record.ExceptionAsync(() => context.SaveChangesAsync(cancellationToken));
@@ -175,10 +177,12 @@ public sealed partial class MySqlConnector3CompatibilityTests
         }
     }
 
-    private sealed class GuidTransportContext(
-        DbContextOptions<GuidTransportContext> options
-    ) : DbContext(options)
+    private sealed class GuidTransportContext : DbContext
     {
+        public GuidTransportContext(
+            DbContextOptions<GuidTransportContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

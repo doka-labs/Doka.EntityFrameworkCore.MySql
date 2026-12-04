@@ -55,13 +55,15 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var tableOverride =
             await ReadColumnFactAsync(database.Connection, OverrideTable, "Name", false, CancellationToken.None);
 
-        var columnOverride = await ReadColumnFactAsync(database.Connection,
+        var columnOverride = await ReadColumnFactAsync(
+            database.Connection,
             OverrideTable,
             "ExternalText",
             false,
             CancellationToken.None);
 
-        var columnCharSet = await ReadColumnFactAsync(database.Connection,
+        var columnCharSet = await ReadColumnFactAsync(
+            database.Connection,
             OverrideTable,
             "ExternalText",
             true,
@@ -118,25 +120,30 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         // Assert
         Assert.Equal(UnicodeCollation, metadata.Collation);
-        Assert.Equal("utf8mb4",
+        Assert.Equal(
+            "utf8mb4",
             metadata.FindAnnotation(MySqlAnnotationNames.CharSet)
                 ?.Value);
 
         var exceptions = metadata.Tables.Single(table => table.Name == OverrideTable);
-        Assert.Equal(BinaryCollation,
+        Assert.Equal(
+            BinaryCollation,
             exceptions.FindAnnotation(RelationalAnnotationNames.Collation)
                 ?.Value);
 
-        Assert.Equal("latin1_swedish_ci",
+        Assert.Equal(
+            "latin1_swedish_ci",
             exceptions.Columns.Single(column => column.Name == "ExternalText")
                 .Collation);
 
         var main = metadata.Tables.Single(table => table.Name == MainTable);
-        Assert.Equal("json",
+        Assert.Equal(
+            "json",
             main.Columns.Single(column => column.Name == "Document")
                 .StoreType);
 
-        Assert.Equal("longtext",
+        Assert.Equal(
+            "longtext",
             main.Columns.Single(column => column.Name == "Json")
                 .StoreType);
 
@@ -157,12 +164,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
         await using var source = CreateContext(database);
         await ApplyModelAsync(source, null, CancellationToken.None);
-        source.Add(new TextRow
-        {
-            Id = 1,
-            Name = "Caf\u00e9 'Test'",
-            ExternalId = s_externalId,
-        });
+        source.Add(
+            new TextRow
+            {
+                Id = 1,
+                Name = "Caf\u00e9 'Test'",
+                ExternalId = s_externalId,
+            });
 
         await source.SaveChangesAsync(CancellationToken.None);
         await using var changed = CreateContext(database, collation: BinaryCollation);
@@ -207,7 +215,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         // Assert
         Assert.Equal(BinaryCollation, actual);
-        Assert.Equal(UnicodeCollation,
+        Assert.Equal(
+            UnicodeCollation,
             context
                 .GetService<IDesignTimeModel>()
                 .Model
@@ -235,12 +244,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         await using var source = CreateContext(database, original);
         await ApplyModelAsync(source, null, CancellationToken.None);
-        source.Add(new TextRow
-        {
-            Id = 1,
-            Name = "original",
-            ExternalId = s_externalId,
-        });
+        source.Add(
+            new TextRow
+            {
+                Id = 1,
+                Name = "original",
+                ExternalId = s_externalId,
+            });
 
         await source.SaveChangesAsync(CancellationToken.None);
         var originalDefinition = await ReadCreateTableAsync(database.Connection, MainTable, CancellationToken.None);
@@ -248,7 +258,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         // Act
         await ApplyModelAsync(inherited, source, CancellationToken.None);
-        var actual = await ReadColumnFactAsync(database.Connection,
+        var actual = await ReadColumnFactAsync(
+            database.Connection,
             MainTable,
             guidColumn
                 ? "ExternalId"
@@ -291,12 +302,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         await using var source = CreateContext(database, original);
         await ApplyModelAsync(source, null, CancellationToken.None);
-        source.Add(new TextRow
-        {
-            Id = 1,
-            Name = "unchanged",
-            ExternalId = s_externalId,
-        });
+        source.Add(
+            new TextRow
+            {
+                Id = 1,
+                Name = "unchanged",
+                ExternalId = s_externalId,
+            });
 
         await source.SaveChangesAsync(CancellationToken.None);
         var before = await ReadCreateTableAsync(database.Connection, MainTable, CancellationToken.None);
@@ -311,7 +323,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var afterFacts =
             await ReadPhysicalColumnDefinitionsAsync(database.Connection, MainTable, CancellationToken.None);
 
-        var collation = await ReadColumnFactAsync(database.Connection,
+        var collation = await ReadColumnFactAsync(
+            database.Connection,
             MainTable,
             guidColumn
                 ? "ExternalId"
@@ -356,12 +369,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
         await using var explicitColumn = CreateContext(database, original);
         await ApplyModelAsync(explicitColumn, null, CancellationToken.None);
-        explicitColumn.Add(new TextRow
-        {
-            Id = 1,
-            Name = "original",
-            ExternalId = s_externalId,
-        });
+        explicitColumn.Add(
+            new TextRow
+            {
+                Id = 1,
+                Name = "original",
+                ExternalId = s_externalId,
+            });
 
         await explicitColumn.SaveChangesAsync(CancellationToken.None);
         await using var inherited = CreateContext(database, original with { ExplicitColumnCollation = false });
@@ -388,7 +402,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
                 : "Name"));
 
         Assert.Equal(UnicodeCollation, column.Collation);
-        Assert.Equal(BinaryCollation,
+        Assert.Equal(
+            BinaryCollation,
             table.FindAnnotation(RelationalAnnotationNames.Collation)
                 ?.Value);
 
@@ -408,7 +423,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
     {
         // Arrange
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
-        await ExecuteAsync(database.Connection,
+        await ExecuteAsync(
+            database.Connection,
             "CREATE TABLE `CharsetOnly` (`Id` int NOT NULL PRIMARY KEY, `Value` varchar(64) CHARACTER SET utf8mb4 NOT NULL) "
             + "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
             CancellationToken.None);
@@ -420,11 +436,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var column =
             await ReadColumnFactAsync(database.Connection, "CharsetOnly", "Value", false, CancellationToken.None);
 
-        var nativeDefault = await ReadScalarAsync(database.Connection,
+        var nativeDefault = await ReadScalarAsync(
+            database.Connection,
             "SELECT DEFAULT_COLLATE_NAME FROM information_schema.CHARACTER_SETS WHERE CHARACTER_SET_NAME = 'utf8mb4';",
             CancellationToken.None);
 
-        var tableDefault = await ReadScalarAsync(database.Connection,
+        var tableDefault = await ReadScalarAsync(
+            database.Connection,
             "SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CharsetOnly';",
             CancellationToken.None);
 
@@ -439,7 +457,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         Assert.Equal(nativeDefault, column);
         Assert.Equal(UnicodeCollation, tableDefault);
         Assert.NotEqual(tableDefault, column);
-        Assert.Equal(nativeDefault,
+        Assert.Equal(
+            nativeDefault,
             physicalModel
                 .Tables
                 .Single()
@@ -458,7 +477,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
     {
         // Arrange
         await using var database = await TextDatabase.CreateAsync(ParseTarget(target), CancellationToken.None);
-        await ExecuteAsync(database.Connection,
+        await ExecuteAsync(
+            database.Connection,
             "CREATE TABLE `LegacyText` (`Id` int NOT NULL PRIMARY KEY, `Value` varchar(64) COLLATE latin1_swedish_ci NOT NULL) "
             + "CHARACTER SET latin1 COLLATE latin1_bin; INSERT INTO `LegacyText` VALUES (1, 'legacy');",
             CancellationToken.None);
@@ -472,7 +492,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var actual =
             await ReadColumnFactAsync(database.Connection, "LegacyText", "Value", false, CancellationToken.None);
 
-        var value = await ReadScalarAsync(database.Connection,
+        var value = await ReadScalarAsync(
+            database.Connection,
             "SELECT `Value` FROM `LegacyText` WHERE `Id` = 1;",
             CancellationToken.None);
 
@@ -495,7 +516,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await ApplyModelAsync(setup, null, CancellationToken.None);
         setup
             .Set<TextRow>()
-            .AddRange(new TextRow
+            .AddRange(
+                new TextRow
                 {
                     Id = 1,
                     Name = "Alpha",
@@ -521,7 +543,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .Select(row => row.Id)
             .ToListAsync(CancellationToken.None);
 
-        var indexColumns = await ReadScalarAsync(database.Connection,
+        var indexColumns = await ReadScalarAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() "
             + "AND TABLE_NAME = 'DefaultTextRecords' AND INDEX_NAME = 'IX_DefaultText_Name' AND COLUMN_NAME = 'Name';",
             CancellationToken.None);
@@ -576,7 +599,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         Assert.Equal(row.Json, actual.Json);
         Assert.Equal(row.Bytes, actual.Bytes);
         using var document = JsonDocument.Parse(actual.Document);
-        Assert.Equal("Caf\u00e9 'Test'",
+        Assert.Equal(
+            "Caf\u00e9 'Test'",
             document
                 .RootElement
                 .GetProperty("value")

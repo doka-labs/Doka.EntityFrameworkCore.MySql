@@ -103,7 +103,8 @@ public sealed partial class MySqlDefaultTextModelTests
 
         // Assert
         Assert.Contains("`Tags`", sql, StringComparison.Ordinal);
-        Assert.True(sql.Contains("JSON_CONTAINS(", StringComparison.OrdinalIgnoreCase)
+        Assert.True(
+            sql.Contains("JSON_CONTAINS(", StringComparison.OrdinalIgnoreCase)
             || sql.Contains("JSON_TABLE(", StringComparison.OrdinalIgnoreCase),
             sql);
 

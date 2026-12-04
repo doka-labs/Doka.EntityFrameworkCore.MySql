@@ -28,8 +28,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -47,8 +45,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -66,8 +62,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -85,8 +79,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -103,8 +95,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -122,8 +112,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -140,8 +128,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -159,8 +145,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -177,8 +161,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -196,8 +178,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -215,8 +195,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 
@@ -288,8 +266,6 @@ public sealed class MySqlScalarConvertTests
         bool expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(input);
 

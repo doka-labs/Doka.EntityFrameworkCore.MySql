@@ -301,7 +301,8 @@ public sealed class MySqlInspectionTraversalTests
         var table = new Table("Rows", null, model);
         var physical = new TableExpression("physical", table);
 #pragma warning restore EF1001
-        var inner = CreateScope("inner",
+        var inner = CreateScope(
+            "inner",
             hasPhysicalOrigin
                 ? [physical]
                 : [],
@@ -311,10 +312,12 @@ public sealed class MySqlInspectionTraversalTests
                     "Text"),
             ]);
 
-        var outer = CreateScope("outer",
+        var outer = CreateScope(
+            "outer",
             [inner],
             [
-                new ProjectionExpression(new CollateExpression(
+                new ProjectionExpression(
+                    new CollateExpression(
                         new ColumnExpression("Text", "inner", typeof(string), projectedMapping, false),
                         "utf8mb4_unicode_ci"),
                     "Text"),

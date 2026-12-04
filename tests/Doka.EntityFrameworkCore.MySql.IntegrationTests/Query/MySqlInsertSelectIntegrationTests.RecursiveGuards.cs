@@ -31,7 +31,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        var limits = await ReadNativeAsync(store.Observer,
+        var limits = await ReadNativeAsync(
+            store.Observer,
             store.Version.IsMariaDb
                 ? "SELECT @@max_recursive_iterations;"
                 : "SELECT @@cte_max_recursion_depth;",
@@ -49,7 +50,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         var nativeTransaction = (MySqlTransaction)transaction.GetDbTransaction();
-        await ExecuteNativeAsync(worker,
+        await ExecuteNativeAsync(
+            worker,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (5000,5000,'prior');",
             safety.Token,
             nativeTransaction);
@@ -70,7 +72,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var error = await Record.ExceptionAsync(() => operation is not null
             ? operation(context, invalidBudget, safety.Token)
             : BuildRecursiveSource(context, payload, invalidBudget)
-                .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, value => value)
                         .SetProperty(row => row.Code, value => "recursive-budget"),
@@ -78,33 +81,39 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         var priorCount = await CountPriorWorkAsync(worker, nativeTransaction, safety.Token);
         await transaction.CommitAsync(safety.Token);
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(1242,
+        Assert.Equal(
+            1242,
             Assert.IsType<MySqlException>(error)
                 .Number);
 
-        Assert.Equal(compiled && payload == "normal"
+        Assert.Equal(
+            compiled && payload == "normal"
                 ? 1
                 : 0,
             warmCount);
 
         Assert.Equal(1, priorCount);
-        Assert.Equal(compiled && payload == "normal"
+        Assert.Equal(
+            compiled && payload == "normal"
                 ? s_warmedRecursiveRows
                 : s_priorRecursiveRows,
             actual);
 
-        Assert.Equal(compiled
+        Assert.Equal(
+            compiled
                 ? 2
                 : 1,
             commands.Statements.Count);
 
         Assert.Equal(0, commands.Readers);
-        Assert.All(commands.Statements,
+        Assert.All(
+            commands.Statements,
             statement => Assert.StartsWith("INSERT INTO", statement.TrimStart(), StringComparison.OrdinalIgnoreCase));
     }
 
@@ -125,17 +134,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         return payload switch
         {
-            "false" => anchor.WithRecursiveCte(frontier => frontier.SelectMany(id => source
+            "false" => anchor.WithRecursiveCte(
+                frontier => frontier.SelectMany(id => source
                     .Where(row => row.Id == id + 1)
                     .Select(row => row.Id)),
                 rows => rows.Where(value => false),
                 maximumDepth),
-            "take-zero" => anchor.WithRecursiveCte(frontier => frontier.SelectMany(id => source
+            "take-zero" => anchor.WithRecursiveCte(
+                frontier => frontier.SelectMany(id => source
                     .Where(row => row.Id == id + 1)
                     .Select(row => row.Id)),
                 rows => rows.Take(0),
                 maximumDepth),
-            "normal" or "empty" => anchor.WithRecursiveCte(frontier => frontier.SelectMany(id => source
+            "normal" or "empty" => anchor.WithRecursiveCte(
+                frontier => frontier.SelectMany(id => source
                     .Where(row => row.Id == id + 1)
                     .Select(row => row.Id)),
                 rows => rows,
@@ -149,66 +161,78 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         string payload
     ) => payload switch
     {
-        "normal" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken token) => context
-            .Set<InsertSource>()
-            .Where(row => row.Id == 1)
-            .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.SelectMany(id => context
-                    .Set<InsertSource>()
-                    .Where(row => row.Id == id + 1)
-                    .Select(row => row.Id)),
-                rows => rows,
-                maximumDepth)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
-                setters => setters
-                    .SetProperty(row => row.Value, value => value)
-                    .SetProperty(row => row.Code, value => "recursive-budget"),
-                token)),
-        "empty" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken token) => context
-            .Set<InsertSource>()
-            .Where(row => row.Id == -1)
-            .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.SelectMany(id => context
-                    .Set<InsertSource>()
-                    .Where(row => row.Id == id + 1)
-                    .Select(row => row.Id)),
-                rows => rows,
-                maximumDepth)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
-                setters => setters
-                    .SetProperty(row => row.Value, value => value)
-                    .SetProperty(row => row.Code, value => "recursive-budget"),
-                token)),
-        "false" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken token) => context
-            .Set<InsertSource>()
-            .Where(row => row.Id == 1)
-            .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.SelectMany(id => context
-                    .Set<InsertSource>()
-                    .Where(row => row.Id == id + 1)
-                    .Select(row => row.Id)),
-                rows => rows.Where(value => false),
-                maximumDepth)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
-                setters => setters
-                    .SetProperty(row => row.Value, value => value)
-                    .SetProperty(row => row.Code, value => "recursive-budget"),
-                token)),
-        "take-zero" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken token) => context
-            .Set<InsertSource>()
-            .Where(row => row.Id == 1)
-            .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.SelectMany(id => context
-                    .Set<InsertSource>()
-                    .Where(row => row.Id == id + 1)
-                    .Select(row => row.Id)),
-                rows => rows.Take(0),
-                maximumDepth)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
-                setters => setters
-                    .SetProperty(row => row.Value, value => value)
-                    .SetProperty(row => row.Code, value => "recursive-budget"),
-                token)),
+        "normal" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken cancellationToken)
+            => context
+                .Set<InsertSource>()
+                .Where(row => row.Id == 1)
+                .Select(row => row.Id)
+                .WithRecursiveCte(
+                    frontier => frontier.SelectMany(id => context
+                        .Set<InsertSource>()
+                        .Where(row => row.Id == id + 1)
+                        .Select(row => row.Id)),
+                    rows => rows,
+                    maximumDepth)
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
+                    setters => setters
+                        .SetProperty(row => row.Value, value => value)
+                        .SetProperty(row => row.Code, value => "recursive-budget"),
+                    cancellationToken)),
+        "empty" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken cancellationToken)
+            => context
+                .Set<InsertSource>()
+                .Where(row => row.Id == -1)
+                .Select(row => row.Id)
+                .WithRecursiveCte(
+                    frontier => frontier.SelectMany(id => context
+                        .Set<InsertSource>()
+                        .Where(row => row.Id == id + 1)
+                        .Select(row => row.Id)),
+                    rows => rows,
+                    maximumDepth)
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
+                    setters => setters
+                        .SetProperty(row => row.Value, value => value)
+                        .SetProperty(row => row.Code, value => "recursive-budget"),
+                    cancellationToken)),
+        "false" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken cancellationToken)
+            => context
+                .Set<InsertSource>()
+                .Where(row => row.Id == 1)
+                .Select(row => row.Id)
+                .WithRecursiveCte(
+                    frontier => frontier.SelectMany(id => context
+                        .Set<InsertSource>()
+                        .Where(row => row.Id == id + 1)
+                        .Select(row => row.Id)),
+                    rows => rows.Where(value => false),
+                    maximumDepth)
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
+                    setters => setters
+                        .SetProperty(row => row.Value, value => value)
+                        .SetProperty(row => row.Code, value => "recursive-budget"),
+                    cancellationToken)),
+        "take-zero" => EF.CompileQuery((InsertContext context, int maximumDepth, CancellationToken cancellationToken)
+            => context
+                .Set<InsertSource>()
+                .Where(row => row.Id == 1)
+                .Select(row => row.Id)
+                .WithRecursiveCte(
+                    frontier => frontier.SelectMany(id => context
+                        .Set<InsertSource>()
+                        .Where(row => row.Id == id + 1)
+                        .Select(row => row.Id)),
+                    rows => rows.Take(0),
+                    maximumDepth)
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<InsertTarget>(),
+                    setters => setters
+                        .SetProperty(row => row.Value, value => value)
+                        .SetProperty(row => row.Code, value => "recursive-budget"),
+                    cancellationToken)),
         _ => throw new ArgumentOutOfRangeException(nameof(payload)),
     };
 }

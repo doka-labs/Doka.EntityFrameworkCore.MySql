@@ -9,7 +9,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var first = CreateWideReference("first", 91);
         var second = first.WithAlias("second");
-        var root = CreateSource("root",
+        var root = CreateSource(
+            "root",
             [first, second],
             [WideProjection("first", "Column01"), WideProjection("second", "Column50")]);
 
@@ -34,7 +35,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var otherLeaf = Assert.IsType<MySqlMaterializedSourceExpression>(leaf.WithAlias("leaf_right"));
         var left = CreateWidePassthrough("left", "left_seed", 92, leaf);
         var right = CreateWidePassthrough("right", "right_seed", 93, otherLeaf);
-        var root = CreateSource("root",
+        var root = CreateSource(
+            "root",
             [left, right],
             [WideProjection("left", "Column01"), WideProjection("right", "Column50")]);
 
@@ -48,11 +50,13 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var secondLeaf = Assert.IsType<MySqlMaterializedSourceExpression>(rightResult.Source.Tables[0]);
         Assert.Same(firstLeaf.Definition, secondLeaf.Definition);
         Assert.Equal(["Column01", "Column50"], firstLeaf.Source.Projection.Select(projection => projection.Alias));
-        Assert.Equal("Column01",
+        Assert.Equal(
+            "Column01",
             Assert.Single(leftResult.Source.Projection)
                 .Alias);
 
-        Assert.Equal("Column50",
+        Assert.Equal(
+            "Column50",
             Assert.Single(rightResult.Source.Projection)
                 .Alias);
 
@@ -74,7 +78,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Assert
         var result = Assert.IsType<MySqlMaterializedSourceExpression>(Assert.Single(pruned.Tables));
         var dependency = Assert.IsType<MySqlMaterializedSourceExpression>(Assert.Single(result.Source.Tables));
-        Assert.Equal("Column01",
+        Assert.Equal(
+            "Column01",
             Assert.Single(result.Source.Projection)
                 .Alias);
 
@@ -89,7 +94,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     {
         // Arrange
         var reference = CreateWideReference("rows", 91);
-        var root = CreateSource("root",
+        var root = CreateSource(
+            "root",
             [reference],
             [new ProjectionExpression(new SqlConstantExpression(1, IntTypeMapping.Default), "Value")]);
 
@@ -115,7 +121,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var exception = Record.Exception(() => PruneCteRoot(root));
 
         // Assert
-        Assert.Contains("canonical schema",
+        Assert.Contains(
+            "canonical schema",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -137,7 +144,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
                 "Column" + index.ToString("D2", CultureInfo.InvariantCulture)))
             .ToList();
 
-        return new MySqlMaterializedSourceExpression(alias,
+        return new MySqlMaterializedSourceExpression(
+            alias,
             bindingId,
             new MySqlMaterializedSourceDefinition(CreateSource("wide_seed", [], projections), kind),
             annotations: null);
@@ -158,9 +166,11 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
                 WideProjection(dependency.Alias!, projection.Alias))
             .ToList();
 
-        return new MySqlMaterializedSourceExpression(alias,
+        return new MySqlMaterializedSourceExpression(
+            alias,
             bindingId,
-            new MySqlMaterializedSourceDefinition(CreateSource(sourceAlias, [dependency], projections),
+            new MySqlMaterializedSourceDefinition(
+                CreateSource(sourceAlias, [dependency], projections),
                 MySqlSourceBindingKind.Ordinary),
             annotations: null);
     }

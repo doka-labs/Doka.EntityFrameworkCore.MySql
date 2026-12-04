@@ -180,7 +180,7 @@ public sealed partial class MySqlGuidSqlDefaultDdlIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var rows = new List<GuidDefaultRow>();
+        List<GuidDefaultRow> rows = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -210,7 +210,7 @@ public sealed partial class MySqlGuidSqlDefaultDdlIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var values = new List<int>();
+        List<int> values = [];
 
         while (await reader
             .ReadAsync(cancellationToken)

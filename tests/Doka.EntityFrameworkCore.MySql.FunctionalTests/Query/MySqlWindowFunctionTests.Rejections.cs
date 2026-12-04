@@ -63,7 +63,8 @@ public sealed partial class MySqlWindowFunctionTests
         Assert.NotNull(exception);
         Assert.True(exception is InvalidOperationException or ArgumentOutOfRangeException);
         Assert.Contains("window", exception.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -87,7 +88,8 @@ public sealed partial class MySqlWindowFunctionTests
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -142,7 +144,8 @@ public sealed partial class MySqlWindowFunctionTests
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
         Assert.Contains("must begin at EF.Functions.Window", exception.Message, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -224,11 +227,12 @@ public sealed partial class MySqlWindowFunctionTests
             .Functions
             .Window()
             .OrderBy(row.Id)
-            .Sum(EF
-                .Functions
-                .Window()
-                .OrderBy(row.Id)
-                .RowNumber()),
+            .Sum(
+                EF
+                    .Functions
+                    .Window()
+                    .OrderBy(row.Id)
+                    .RowNumber()),
         "escaped-definition" => row => ((MySqlWindowDefinition)null!)
             .OrderBy(row.Id)
             .RowNumber(),

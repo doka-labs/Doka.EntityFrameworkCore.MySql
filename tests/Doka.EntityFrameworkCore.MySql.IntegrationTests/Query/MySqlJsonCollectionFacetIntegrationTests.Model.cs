@@ -44,10 +44,12 @@ public sealed partial class MySqlJsonCollectionFacetIntegrationTests
     private static readonly TimeSpan s_negativeOutOfRangeDuration = TimeSpan.FromHours(-839);
     private static readonly byte[] s_exactPayload = [1, 2, 3, 4];
 
-    private sealed class JsonCollectionFacetContext(
-        DbContextOptions<JsonCollectionFacetContext> options
-    ) : DbContext(options)
+    private sealed class JsonCollectionFacetContext : DbContext
     {
+        public JsonCollectionFacetContext(
+            DbContextOptions<JsonCollectionFacetContext> options
+        ) : base(options) { }
+
         public DbSet<JsonCollectionFacetOwner> Owners => Set<JsonCollectionFacetOwner>();
 
         protected override void OnModelCreating(

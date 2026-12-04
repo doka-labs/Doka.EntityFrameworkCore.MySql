@@ -5,7 +5,8 @@ namespace Doka.EntityFrameworkCore.MySql;
 internal static class MySqlMaterializedSourceQuoting
 {
     private static readonly ConstructorInfo s_definitionConstructor =
-        typeof(MySqlMaterializedSourceDefinition).GetConstructor([
+        typeof(MySqlMaterializedSourceDefinition).GetConstructor(
+        [
             typeof(SelectExpression), typeof(MySqlSourceBindingKind),
         ])!;
 
@@ -65,11 +66,13 @@ internal static class MySqlMaterializedSourceQuoting
                 _definitions.Add(expression.Definition, definition);
                 Variables.Add(variable);
                 var source = (SelectExpression)Visit(expression.Source);
-                Initializers.Add(Expression.Assign(variable,
-                    Expression.New(
-                        s_definitionConstructor,
-                        source.Quote(),
-                        Expression.Constant(expression.Kind))));
+                Initializers.Add(
+                    Expression.Assign(
+                        variable,
+                        Expression.New(
+                            s_definitionConstructor,
+                            source.Quote(),
+                            Expression.Constant(expression.Kind))));
 
                 definition.Initialized = true;
             }

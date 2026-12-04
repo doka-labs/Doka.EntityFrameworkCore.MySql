@@ -178,7 +178,8 @@ public sealed class MySqlJsonPredicateMembershipIntegrationTests
     {
         Assert.Contains("SELECT COUNT(*)", sql, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(", sql, StringComparison.Ordinal);
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? ") = 0"
                 : ") > 0",
             sql,
@@ -196,44 +197,45 @@ public sealed class MySqlJsonPredicateMembershipIntegrationTests
     {
         // WHY: Null/non-null outer values, mixed nullable members and an empty array
         // distinguish each polarity from its complement without relying on SQL as an oracle.
-        context.Rows.AddRange(new List<PredicateRow>
-        {
-            new()
+        context.Rows.AddRange(
+            new List<PredicateRow>
             {
-                Id = 1,
-                Values = [1, 12],
-                NullableValues = [1, null],
-                Optional = null,
-            },
-            new()
-            {
-                Id = 2,
-                Values = [2, 3],
-                NullableValues = [2, 3],
-                Optional = 0,
-            },
-            new()
-            {
-                Id = 3,
-                Values = [],
-                NullableValues = [],
-                Optional = null,
-            },
-            new()
-            {
-                Id = 4,
-                Values = [112],
-                NullableValues = [112],
-                Optional = 0,
-            },
-            new()
-            {
-                Id = 5,
-                Values = [12],
-                NullableValues = [null],
-                Optional = null,
-            },
-        });
+                new()
+                {
+                    Id = 1,
+                    Values = [1, 12],
+                    NullableValues = [1, null],
+                    Optional = null,
+                },
+                new()
+                {
+                    Id = 2,
+                    Values = [2, 3],
+                    NullableValues = [2, 3],
+                    Optional = 0,
+                },
+                new()
+                {
+                    Id = 3,
+                    Values = [],
+                    NullableValues = [],
+                    Optional = null,
+                },
+                new()
+                {
+                    Id = 4,
+                    Values = [112],
+                    NullableValues = [112],
+                    Optional = 0,
+                },
+                new()
+                {
+                    Id = 5,
+                    Values = [12],
+                    NullableValues = [null],
+                    Optional = null,
+                },
+            });
 
         await context.SaveChangesAsync(cancellationToken);
         context.ChangeTracker.Clear();
@@ -285,6 +287,8 @@ public sealed class MySqlJsonPredicateMembershipIntegrationTests
     }
 
     /// <summary>Owns only one unique database and its isolated EF service-provider identity.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class PredicateStore : IAsyncDisposable
     {
         private readonly string _connectionString;

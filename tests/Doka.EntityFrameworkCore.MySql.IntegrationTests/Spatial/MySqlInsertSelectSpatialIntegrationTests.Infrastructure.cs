@@ -40,6 +40,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
     }
 
     /// <summary>Owns one generated spatial schema without modifying the main INSERT SELECT fixture.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class SpatialStore : IAsyncDisposable
     {
         private readonly string _connectionString;
@@ -129,7 +131,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
                     .ConfigureAwait(false);
 
                 builder.Database = database;
-                store = new SpatialStore(database,
+                store = new SpatialStore(
+                    database,
                     builder.ConnectionString,
                     observer,
                     IntegrationTestEnvironment.GetServerVersion(selected));
@@ -225,7 +228,8 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         internal Task SeedAsync(
             bool includeInvalidSrid,
             CancellationToken cancellationToken
-        ) => ExecuteNativeAsync(Observer,
+        ) => ExecuteNativeAsync(
+            Observer,
             $"INSERT INTO `{SourceTable}` (`Id`,`Location`) VALUES "
             + $"(1,{PointSql("1.25 2.5", 4326)}),(2,{PointSql("-3.75 4.125", includeInvalidSrid ? 0 : 4326)});",
             cancellationToken);
@@ -256,17 +260,19 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
                 .ExecuteReaderAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            var rows = new List<PointSnapshot>();
+            List<PointSnapshot> rows = [];
 
             while (await reader
                 .ReadAsync(cancellationToken)
                 .ConfigureAwait(false))
             {
-                rows.Add(new PointSnapshot(reader.GetInt32(0),
-                    reader.GetDouble(1),
-                    reader.GetDouble(2),
-                    reader.GetInt32(3),
-                    reader.GetString(4)));
+                rows.Add(
+                    new PointSnapshot(
+                        reader.GetInt32(0),
+                        reader.GetDouble(1),
+                        reader.GetDouble(2),
+                        reader.GetInt32(3),
+                        reader.GetString(4)));
             }
 
             return rows.ToArray();

@@ -32,7 +32,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(() => Mark(source, mode));
 
         // Assert
-        Assert.Equal("source",
+        Assert.Equal(
+            "source",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -54,7 +55,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(() => Mark(source, mode));
 
         // Assert
-        Assert.Contains("provider",
+        Assert.Contains(
+            "provider",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -78,7 +80,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(() => Mark(source, mode));
 
         // Assert
-        Assert.Contains("provider",
+        Assert.Contains(
+            "provider",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -203,13 +206,15 @@ public sealed partial class MySqlLockingReadTests
                     .ForUpdate()
                     .ToQueryString(),
                 "temporal" => rows
-                    .TemporalAsOf(new DateTime(2026,
-                        1,
-                        1,
-                        0,
-                        0,
-                        0,
-                        DateTimeKind.Utc))
+                    .TemporalAsOf(
+                        new DateTime(
+                            2026,
+                            1,
+                            1,
+                            0,
+                            0,
+                            0,
+                            DateTimeKind.Utc))
                     .ForUpdate()
                     .ToQueryString(),
                 "materialized-before" => rows
@@ -228,7 +233,8 @@ public sealed partial class MySqlLockingReadTests
         });
 
         // Assert
-        Assert.Contains("lock",
+        Assert.Contains(
+            "lock",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -264,7 +270,8 @@ public sealed partial class MySqlLockingReadTests
             "min" => () => query.MinAsync(row => row.Value, CancellationToken.None),
             "max" => () => query.MaxAsync(row => row.Value, CancellationToken.None),
             "update" => ()
-                => query.ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Value, 1),
+                => query.ExecuteUpdateAsync(
+                    setters => setters.SetProperty(row => row.Value, 1),
                     CancellationToken.None),
             "delete" => () => query.ExecuteDeleteAsync(CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(terminal)),
@@ -302,7 +309,8 @@ public sealed partial class MySqlLockingReadTests
             .ToQueryString());
 
         // Assert
-        Assert.Contains("InnoDB",
+        Assert.Contains(
+            "InnoDB",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -324,7 +332,8 @@ public sealed partial class MySqlLockingReadTests
         using var context = CreateContext(mariaDb, connections, storageEngine: "MyISAM");
         var query = context
             .Set<LockParent>()
-            .Join(context.Set<LockRow>(),
+            .Join(
+                context.Set<LockRow>(),
                 parent => parent.Id,
                 row => row.ParentId,
                 (parent, row) => new LockProjection
@@ -338,7 +347,8 @@ public sealed partial class MySqlLockingReadTests
         var exception = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("InnoDB",
+        Assert.Contains(
+            "InnoDB",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);

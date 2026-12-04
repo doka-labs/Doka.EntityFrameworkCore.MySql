@@ -21,7 +21,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var observation = new InsertObservation();
         var options = MySqlFunctionalTestOptions
             .CreateTransientBuilder<TargetGuardContext>()
-            .UseMySql("Server=localhost;Database=insert_target_guard;User ID=unused;",
+            .UseMySql(
+                "Server=localhost;Database=insert_target_guard;User ID=unused;",
                 MySqlServerVersion.MariaDb(new Version(12, 3, 3)))
             .AddInterceptors(observation, new InsertCommandObservation(observation))
             .Options;
@@ -31,23 +32,27 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
         Func<Task<int>> operation = shape switch
         {
-            "tpt" => () => context.Sources.ExecuteInsertFromQueryAsync(context.DerivedTargets,
+            "tpt" => () => context.Sources.ExecuteInsertFromQueryAsync(
+                context.DerivedTargets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
                 cancellationToken),
-            "graph" => () => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+            "graph" => () => context.Sources.ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Reference!.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
                 cancellationToken),
-            "guid-converter" => () => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+            "guid-converter" => () => context.Sources.ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Token, row => row.Token),
                 cancellationToken),
-            _ => () => context.Sources.ExecuteInsertFromQueryAsync(context.Targets,
+            _ => () => context.Sources.ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
@@ -70,7 +75,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var actual = await Record.ExceptionAsync(operation);
 
         // Assert
-        Assert.Contains(reason,
+        Assert.Contains(
+            reason,
             Assert.IsType<InvalidOperationException>(actual)
                 .Message,
             StringComparison.Ordinal);
@@ -117,7 +123,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(target, setters, cancellationToken));
 
         // Assert
-        Assert.Equal(argument,
+        Assert.Equal(
+            argument,
             Assert.IsType<ArgumentNullException>(actual)
                 .ParamName);
 

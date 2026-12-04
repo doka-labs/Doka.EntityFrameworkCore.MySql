@@ -69,7 +69,8 @@ public sealed partial class MySqlUpsertIntegrationTests
                     effectivePoolConnectionString = firstNativeConnection.ConnectionString;
                 }
 
-                firstAffected = await first.ExecuteUpsertAsync(new UniqueRow
+                firstAffected = await first.ExecuteUpsertAsync(
+                    new UniqueRow
                     {
                         Id = 1,
                         First = "a",
@@ -90,7 +91,8 @@ public sealed partial class MySqlUpsertIntegrationTests
                     .Entries()
                     .Any();
 
-                secondAffected = await second.ExecuteUpsertAsync(new UniqueRow
+                secondAffected = await second.ExecuteUpsertAsync(
+                    new UniqueRow
                     {
                         Id = 1,
                         First = "a",
@@ -116,7 +118,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             Assert.Equal("second", persisted.Value);
             Assert.Equal(2, capture.Statements.Count);
             Assert.Equal(capture.ServerThreads[0], capture.ServerThreads[1]);
-            Assert.Equal(path == "borrowed-connection"
+            Assert.Equal(
+                path == "borrowed-connection"
                     ? ConnectionState.Open
                     : ConnectionState.Closed,
                 borrowed.State);

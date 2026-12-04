@@ -38,7 +38,7 @@ public sealed class InheritedTheoryDataAttribute : DataAttribute
             .GetCustomAttributes<DataAttribute>(inherit: false)
             .ToArray();
 
-        var dataRows = new List<ITheoryDataRow>();
+        List<ITheoryDataRow> dataRows = [];
         foreach (var dataAttribute in dataAttributes)
         {
             dataRows.AddRange(
@@ -52,37 +52,4 @@ public sealed class InheritedTheoryDataAttribute : DataAttribute
 
     /// <inheritdoc />
     public override bool SupportsDiscoveryEnumeration() => true;
-}
-
-internal static class TheoryDataInheritance
-{
-    internal static MethodInfo? FindNearestDataDeclaration(
-        MethodInfo methodInfo
-    )
-    {
-        var parameterTypes = methodInfo
-            .GetParameters()
-            .Select(static parameter => parameter.ParameterType)
-            .ToArray();
-
-        for (var type = methodInfo.DeclaringType?.BaseType; type is not null; type = type.BaseType)
-        {
-            var candidate = type.GetMethod(
-                methodInfo.Name,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
-                binder: null,
-                parameterTypes,
-                modifiers: null);
-
-            if (candidate is not null
-                && candidate
-                    .GetCustomAttributes<DataAttribute>(inherit: false)
-                    .Any())
-            {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
 }

@@ -156,17 +156,25 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         """,
         cancellationToken);
 
-    private sealed class TemporalLineageFixture(
-        TemporalLineageContext context,
-        BindingCommandProbe probe,
-        DateTime instant
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class TemporalLineageFixture : IAsyncDisposable
     {
-        public TemporalLineageContext Context { get; } = context;
+        public TemporalLineageFixture(
+            TemporalLineageContext context,
+            BindingCommandProbe probe,
+            DateTime instant
+        )
+        {
+            Context = context;
+            Probe = probe;
+            Instant = instant;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public TemporalLineageContext Context { get; }
 
-        public DateTime Instant { get; } = instant;
+        public BindingCommandProbe Probe { get; }
+
+        public DateTime Instant { get; }
 
         public async ValueTask DisposeAsync()
         {
@@ -181,10 +189,12 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         }
     }
 
-    private sealed class TemporalLineageContext(
-        DbContextOptions<TemporalLineageContext> options
-    ) : DbContext(options)
+    private sealed class TemporalLineageContext : DbContext
     {
+        public TemporalLineageContext(
+            DbContextOptions<TemporalLineageContext> options
+        ) : base(options) { }
+
         public DbSet<BoundHistoricalParent> Parents => Set<BoundHistoricalParent>();
 
         public DbSet<BoundHistoricalChild> Children => Set<BoundHistoricalChild>();

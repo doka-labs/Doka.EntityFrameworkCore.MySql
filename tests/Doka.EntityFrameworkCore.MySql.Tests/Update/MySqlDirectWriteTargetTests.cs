@@ -36,7 +36,8 @@ public sealed class MySqlDirectWriteTargetTests
         Assert.Contains(column.PropertyMappings, mapping => ReferenceEquals(mapping.Property, property));
         Assert.Equal(shadow, property.IsShadowProperty());
         Assert.Equal(fieldOnly, property.PropertyInfo is null && property.FieldInfo is not null);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -61,7 +62,8 @@ public sealed class MySqlDirectWriteTargetTests
         var error = Record.Exception(() => target.RequireColumn(property));
 
         // Assert
-        Assert.Contains("not mapped to the direct-write target",
+        Assert.Contains(
+            "not mapped to the direct-write target",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -74,7 +76,8 @@ public sealed class MySqlDirectWriteTargetTests
         if (foreignType == typeof(ViewRow))
         {
             Assert.Empty(property.GetTableColumnMappings());
-            Assert.Equal("stored_value",
+            Assert.Equal(
+                "stored_value",
                 Assert.Single(property.GetViewColumnMappings())
                     .Column.Name);
         }
@@ -87,7 +90,8 @@ public sealed class MySqlDirectWriteTargetTests
             Assert.NotSame(target.Table, foreignColumn.Table);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -111,7 +115,8 @@ public sealed class MySqlDirectWriteTargetTests
         var error = Record.Exception(() => target.RequireColumn(property));
 
         // Assert
-        Assert.Contains("not mapped to the direct-write target",
+        Assert.Contains(
+            "not mapped to the direct-write target",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -123,11 +128,13 @@ public sealed class MySqlDirectWriteTargetTests
         Assert.Equal("stored_value", foreignColumn.Name);
         Assert.NotNull(target.Table.FindColumn(property.Name));
         Assert.NotNull(target.Table.FindColumn(foreignColumn.Name));
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             foreignContext.Database.GetDbConnection()
                 .State);
     }
@@ -144,11 +151,13 @@ public sealed class MySqlDirectWriteTargetTests
         var error = Record.Exception(() => target.RequireColumn(null!));
 
         // Assert
-        Assert.Equal("property",
+        Assert.Equal(
+            "property",
             Assert.IsType<ArgumentNullException>(error)
                 .ParamName);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -157,7 +166,8 @@ public sealed class MySqlDirectWriteTargetTests
     private static MappingContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<MappingContext>()
-            .UseMySql("Server=127.0.0.1;Port=1;Database=direct_write_mapping;User ID=unused",
+            .UseMySql(
+                "Server=127.0.0.1;Port=1;Database=direct_write_mapping;User ID=unused",
                 MySqlServerVersion.MySql(new Version(8, 4, 13)))
 
             // WHY: Separate models expose accidental name-based lookup across otherwise identical metadata.

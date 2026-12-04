@@ -119,6 +119,7 @@ internal sealed partial class MySqlModificationCommandBatch
         }
 
         var readColumnCount = 0;
+
         // WHY: Count read columns directly before validating the native reader shape.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var modification in ModificationCommands[startCommandIndex].ColumnModifications)
@@ -188,7 +189,7 @@ internal sealed partial class MySqlModificationCommandBatch
         Exception exception
     )
     {
-        var entries = new List<IUpdateEntry>();
+        List<IUpdateEntry> entries = [];
         var seenEntries = new HashSet<IUpdateEntry>(ReferenceEqualityComparer.Instance);
         var commandIndex = startCommandIndex;
         do

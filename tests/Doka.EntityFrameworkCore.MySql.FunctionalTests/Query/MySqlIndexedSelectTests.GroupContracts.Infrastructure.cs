@@ -152,13 +152,15 @@ public sealed partial class MySqlIndexedSelectTests
     /// <summary>Uses a separate model whose tenant filter must survive the completed index scope.</summary>
     private static FilteredIndexedContext CreateFilteredContext(
         bool mariaDb
-    ) => new(MySqlFunctionalTestOptions
-        .CreateTransientBuilder<FilteredIndexedContext>()
-        .UseMySql("Server=127.0.0.1;Port=1;Database=filtered_index_offline;User ID=unused;Pooling=false;",
-            mariaDb
-                ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
-                : MySqlServerVersion.MySql(new Version(8, 4, 0)))
-        .Options);
+    ) => new(
+        MySqlFunctionalTestOptions
+            .CreateTransientBuilder<FilteredIndexedContext>()
+            .UseMySql(
+                "Server=127.0.0.1;Port=1;Database=filtered_index_offline;User ID=unused;Pooling=false;",
+                mariaDb
+                    ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
+                    : MySqlServerVersion.MySql(new Version(8, 4, 0)))
+            .Options);
 
     private sealed class FilteredIndexedContext : DbContext
     {

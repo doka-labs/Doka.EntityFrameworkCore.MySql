@@ -20,7 +20,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                         {
                             foreach (var negated in new[] { false, true })
                             {
-                                yield return new TheoryDataRow<bool, string, bool, string, bool>(mariaDb,
+                                yield return new TheoryDataRow<bool, string, bool, string, bool>(
+                                    mariaDb,
                                     root,
                                     nullPath,
                                     decoder,
@@ -43,27 +44,32 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                 yield return
                     new TheoryDataRow<bool, string, string, bool>(mariaDb, "static-path", "'$.items[*]'", true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "outer-index-path",
                     "`e`.`Index`",
                     true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "entity-root",
                     "JSON_TABLE(`e`.`Document`",
                     true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "wrapped-root",
                     "JSON_EXTRACT(@values, '$')",
                     true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "predicate",
                     "`j`.`value` IS NOT NULL",
                     true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "natural-order",
                     "SELECT COUNT(*)",
                     true);
@@ -74,19 +80,22 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                 yield return
                     new TheoryDataRow<bool, string, string, bool>(mariaDb, "offset", "`j`.`ordinal` > 1", true);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "distinct",
                     "SELECT DISTINCT",
                     false);
 
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "reverse-order",
                     "ORDER BY `j`.`ordinal` DESC",
                     false);
 
                 yield return new TheoryDataRow<bool, string, string, bool>(mariaDb, "group", "GROUP BY", false);
                 yield return new TheoryDataRow<bool, string, string, bool>(mariaDb, "having", "HAVING", false);
-                yield return new TheoryDataRow<bool, string, string, bool>(mariaDb,
+                yield return new TheoryDataRow<bool, string, string, bool>(
+                    mariaDb,
                     "predicate-limit",
                     "`__doka_isolated_subquery`",
                     false);
@@ -118,7 +127,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         var actual = Generate(context, query);
 
         // Assert
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? " NOT IN ("
                 : " IN (",
             actual,
@@ -188,7 +198,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         using var context = CreateContext(mariaDb);
 
         // WHY: The native wrapper also matches the independent fallback, so it pins the fast-path ordering.
-        var query = CreateMembership(context,
+        var query = CreateMembership(
+            context,
             root,
             false,
             wrapped

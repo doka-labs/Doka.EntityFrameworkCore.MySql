@@ -16,7 +16,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var actual = await Record.ExceptionAsync(() => context
             .Sources
             .Where(row => identifiers.Contains(row.Id))
-            .ExecuteInsertFromQueryAsync(context.Targets,
+            .ExecuteInsertFromQueryAsync(
+                context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, value => value.Name)
                     .SetProperty(row => row.Value, value => value.Value),
@@ -55,7 +56,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
                 .Contains(row.Id));
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, value => value.Name)
                 .SetProperty(row => row.Value, value => value.Value),
@@ -97,7 +99,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "constructor" => () => context
                 .Sources
                 .Select(_ => new SourceProjectionCanary(callback))
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -105,7 +108,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "projection-method" => () => context
                 .Sources
                 .Select(_ => callback.Projection())
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -113,7 +117,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "projection-getter" => () => context
                 .Sources
                 .Select(_ => callback.Projected)
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -121,7 +126,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "predicate-method" => () => context
                 .Sources
                 .Where(_ => callback.Accept())
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -129,7 +135,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "predicate-getter" => () => context
                 .Sources
                 .Where(_ => callback.Accepted)
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -137,7 +144,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "predicate-delegate" => () => context
                 .Sources
                 .Where(_ => predicate())
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -147,7 +155,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
                 .Where(row => callback
                     .Identifiers()
                     .Contains(row.Id))
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -155,7 +164,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "array-getter" => () => context
                 .Sources
                 .Where(row => callback.IdValues.Contains(row.Id))
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -164,7 +174,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
                 .Sources
                 .Where(row => identifiers()
                     .Contains(row.Id))
-                .ExecuteInsertFromQueryAsync(context.Targets,
+                .ExecuteInsertFromQueryAsync(
+                    context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
@@ -176,7 +187,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var actual = await Record.ExceptionAsync(operation);
 
         // Assert
-        Assert.Contains("source lambdas cannot",
+        Assert.Contains(
+            "source lambdas cannot",
             Assert.IsType<InvalidOperationException>(actual)
                 .Message,
             StringComparison.Ordinal);
@@ -206,7 +218,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             });
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, value => value.Name)
                 .SetProperty(row => row.Value, value => value.Value),
@@ -240,7 +253,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         });
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, value => value.Name)
                 .SetProperty(row => row.Value, value => value.Value),
@@ -248,7 +262,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
 
         // Assert
         Assert.Same(observation.OpenFailure, actual);
-        Assert.Contains("ROW_NUMBER() OVER",
+        Assert.Contains(
+            "ROW_NUMBER() OVER",
             Assert.Single(observation.Commands)
                 .Sql,
             StringComparison.Ordinal);

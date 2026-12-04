@@ -13,6 +13,8 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         // WHY: Callers supply repeatable captured metric collections for both assertions.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.NotEmpty(tagSets);
+
+        // WHY: Callers supply a repeatable captured collection.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.All(tagSets, tags => Assert.Equal(expectedEngine, tags[tagName]));
     }
@@ -30,11 +32,16 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         ) : base(options) { }
     }
 
-    private sealed class OutcomeOperation(
-        bool consume
-    ) : MigrationOperation
+    private sealed class OutcomeOperation : MigrationOperation
     {
-        public bool Consume { get; } = consume;
+        public OutcomeOperation(
+            bool consume
+        )
+        {
+            Consume = consume;
+        }
+
+        public bool Consume { get; }
     }
 
     private sealed class OutcomeHandler : IMySqlMigrationOperationHandler

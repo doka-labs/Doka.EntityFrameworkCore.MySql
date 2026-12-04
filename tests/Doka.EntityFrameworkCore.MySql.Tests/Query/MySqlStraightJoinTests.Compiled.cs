@@ -11,7 +11,7 @@ public sealed partial class MySqlStraightJoinTests
     )
     {
         // Arrange
-        var commands = new List<string>();
+        List<string> commands = [];
         using var services = CreateRecordingServices(commands);
         using var context = CreateContext(mariaDb, services: services);
         var query = EF.CompileQuery((JoinContext db, int minimum) => db
@@ -49,7 +49,7 @@ public sealed partial class MySqlStraightJoinTests
     )
     {
         // Arrange
-        var commands = new List<string>();
+        List<string> commands = [];
         await using var services = CreateRecordingServices(commands);
         await using var context = CreateContext(mariaDb, services: services);
         var query = EF.CompileAsyncQuery((JoinContext db, int minimum) => db

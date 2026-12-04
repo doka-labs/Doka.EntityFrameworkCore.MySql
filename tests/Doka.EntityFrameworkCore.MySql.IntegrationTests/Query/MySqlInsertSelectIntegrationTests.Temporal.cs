@@ -61,20 +61,23 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         var instant = new DateTime(period.From.Ticks + (period.To.Ticks - period.From.Ticks) / 2, DateTimeKind.Utc);
         var commands = new InsertCommands();
-        await using var context = new TemporalInsertContext(new DbContextOptionsBuilder<TemporalInsertContext>(options)
-            .AddInterceptors(commands)
-            .Options);
+        await using var context = new TemporalInsertContext(
+            new DbContextOptionsBuilder<TemporalInsertContext>(options)
+                .AddInterceptors(commands)
+                .Options);
 
         // Act
         var count = await context
             .Set<TemporalInsertSource>()
             .TemporalAsOf(instant)
-            .ExecuteInsertFromQueryAsync(context.Set<TemporalArchive>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<TemporalArchive>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             "SELECT `Value`,`Label` FROM InsertTemporalArchive;",
             safety.Token);
 
@@ -100,7 +103,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         {
             modelBuilder.Entity<TemporalInsertSource>(entity =>
             {
-                entity.ToTable("InsertTemporalSource",
+                entity.ToTable(
+                    "InsertTemporalSource",
                     table => table.IsTemporal(temporal =>
                     {
                         temporal.UseHistoryTable("InsertTemporalHistory");

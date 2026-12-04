@@ -3,10 +3,12 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 /// <summary>Defines collection test mappings and converted value types.</summary>
 public sealed partial class MySqlPrimitiveCollectionParameterIntegrationTests
 {
-    private sealed class PrimitiveCollectionContext(
-        DbContextOptions<PrimitiveCollectionContext> options
-    ) : DbContext(options)
+    private sealed class PrimitiveCollectionContext : DbContext
     {
+        public PrimitiveCollectionContext(
+            DbContextOptions<PrimitiveCollectionContext> options
+        ) : base(options) { }
+
         public DbSet<PrimitiveCollectionEntity> Items => Set<PrimitiveCollectionEntity>();
 
         protected override void OnModelCreating(
@@ -126,10 +128,12 @@ public sealed partial class MySqlPrimitiveCollectionParameterIntegrationTests
         }
     }
 
-    private sealed class CharGuidCollectionContext(
-        DbContextOptions<CharGuidCollectionContext> options
-    ) : DbContext(options)
+    private sealed class CharGuidCollectionContext : DbContext
     {
+        public CharGuidCollectionContext(
+            DbContextOptions<CharGuidCollectionContext> options
+        ) : base(options) { }
+
         public DbSet<CharGuidCollectionEntity> Items => Set<CharGuidCollectionEntity>();
 
         protected override void OnModelCreating(
@@ -151,10 +155,12 @@ public sealed partial class MySqlPrimitiveCollectionParameterIntegrationTests
         }
     }
 
-    private sealed class SqlModeStringCollectionContext(
-        DbContextOptions<SqlModeStringCollectionContext> options
-    ) : DbContext(options)
+    private sealed class SqlModeStringCollectionContext : DbContext
     {
+        public SqlModeStringCollectionContext(
+            DbContextOptions<SqlModeStringCollectionContext> options
+        ) : base(options) { }
+
         public DbSet<SqlModeStringCollectionEntity> Items => Set<SqlModeStringCollectionEntity>();
 
         protected override void OnModelCreating(

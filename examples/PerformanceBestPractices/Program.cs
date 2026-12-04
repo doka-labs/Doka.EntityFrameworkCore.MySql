@@ -38,7 +38,7 @@ try
         .Select(product => new PerformanceProductSummary(product.Name, product.Price))
         .Take(20));
 
-    var results = new List<PerformanceProductSummary>();
+    List<PerformanceProductSummary> results = [];
     await foreach (var product in activeProductsByMinimumPrice(context, 200m)
         .WithCancellation(cancellationToken))
     {

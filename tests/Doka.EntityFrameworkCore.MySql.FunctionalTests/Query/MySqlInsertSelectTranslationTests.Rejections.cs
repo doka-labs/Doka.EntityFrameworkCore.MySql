@@ -82,7 +82,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             "split" => context.Sources.AsSplitQuery(),
             "materialized" => context.Sources.WithMaterializedSource(rows => rows.Where(row => row.Id > 0)),
             "locking" => context.Sources.ForUpdate(),
-            "recursive-materialized" => context.Sources.WithRecursiveCte(frontier => frontier,
+            "recursive-materialized" => context.Sources.WithRecursiveCte(
+                frontier => frontier,
                 rows => rows.WithMaterializedSource(shared => shared),
                 3),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
@@ -99,14 +100,16 @@ public sealed partial class MySqlInsertSelectTranslationTests
         };
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Value, row => row.Value),
             cancellationToken));
 
         // Assert
-        Assert.Contains(reason,
+        Assert.Contains(
+            reason,
             Assert.IsType<InvalidOperationException>(actual)
                 .Message,
             StringComparison.Ordinal);
@@ -165,7 +168,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
             => context.Sources.ExecuteInsertFromQueryAsync(context.Targets, setters, cancellationToken));
 
         // Assert
-        Assert.Contains(reason,
+        Assert.Contains(
+            reason,
             Assert.IsType<InvalidOperationException>(actual)
                 .Message,
             StringComparison.Ordinal);
@@ -248,7 +252,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
-        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(context.Targets,
+        var actual = await Record.ExceptionAsync(() => source.ExecuteInsertFromQueryAsync(
+            context.Targets,
             setters => setters
                 .SetProperty(row => row.Name, row => row.Name)
                 .SetProperty(row => row.Value, row => row.Value),

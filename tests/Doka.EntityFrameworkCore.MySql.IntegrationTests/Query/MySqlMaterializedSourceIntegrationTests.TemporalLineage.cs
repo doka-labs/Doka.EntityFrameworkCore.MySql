@@ -5,7 +5,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the temporal navigation after binding contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertTemporalNavigationAfterBindingAsync(
+    private static async Task VerifyTemporalNavigationAfterBindingAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -37,7 +37,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the projected temporal navigation after binding contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertProjectedTemporalNavigationAfterBindingAsync(
+    private static async Task VerifyProjectedTemporalNavigationAfterBindingAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -70,7 +70,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the matching temporal bindings can concatenate contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertMatchingTemporalBindingsCanConcatenateAsync(
+    private static async Task VerifyMatchingTemporalBindingsCanConcatenateAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -104,7 +104,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// </summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertCurrentAndHistoricalBindingsRejectBeforeIoAsync(
+    private static async Task VerifyCurrentAndHistoricalBindingsRejectBeforeIoAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -133,7 +133,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the different temporal bindings reject before io contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertDifferentTemporalBindingsRejectBeforeIoAsync(
+    private static async Task VerifyDifferentTemporalBindingsRejectBeforeIoAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

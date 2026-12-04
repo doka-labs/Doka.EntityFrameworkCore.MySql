@@ -33,7 +33,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         var command = scope.Command(Policy(["depth"]));
         var template = provider
             ? scope.Command(null)
-            : new RelationalCommand(scope.Context.GetService<RelationalCommandBuilderDependencies>(),
+            : new RelationalCommand(
+                scope.Context.GetService<RelationalCommandBuilderDependencies>(),
                 "SELECT ordinary",
                 "SELECT ordinary",
                 []);
@@ -78,7 +79,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         command.RecursiveWriteDepthParameters = new[] { "depth" };
         var template = provider
             ? scope.Command(null)
-            : new RelationalCommand(scope.Context.GetService<RelationalCommandBuilderDependencies>(),
+            : new RelationalCommand(
+                scope.Context.GetService<RelationalCommandBuilderDependencies>(),
                 "SELECT ordinary",
                 "SELECT ordinary",
                 []);
@@ -194,7 +196,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         Assert.Equal(1, reader.DbDataReader.FieldCount);
         Assert.IsNotType<MySqlRecursiveDataReader>(reader.DbDataReader);
         Assert.Equal(!empty, reader.Read());
-        Assert.Equal(empty
+        Assert.Equal(
+            empty
                 ? 0
                 : 2,
             scope.Database.LastReader.PayloadReads);
@@ -257,7 +260,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         };
 
         var command = scope.Command(Policy([]));
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);

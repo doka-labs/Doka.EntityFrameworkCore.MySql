@@ -81,7 +81,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
         // Assert
         Assert.Equal([1, 2, 3], rows.Select(row => row.Id));
-        Assert.Equal(noTracking
+        Assert.Equal(
+            noTracking
                 ? 0
                 : 3,
             context
@@ -93,7 +94,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
         var sql = Assert.Single(commands.Statements);
         Assert.Contains("WHERE", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("ORDER BY", sql, StringComparison.OrdinalIgnoreCase);
-        Assert.EndsWith(ExpectedClause(store, mode),
+        Assert.EndsWith(
+            ExpectedClause(store, mode),
             sql
                 .Trim()
                 .TrimEnd(';'),
@@ -195,7 +197,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
             .BeginTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using var command = new MySqlCommand($"SELECT `Id` FROM `{table}` WHERE `Id` = @id FOR UPDATE NOWAIT;",
+        await using var command = new MySqlCommand(
+            $"SELECT `Id` FROM `{table}` WHERE `Id` = @id FOR UPDATE NOWAIT;",
             connection,
             transaction);
 
@@ -219,7 +222,8 @@ public sealed partial class MySqlLockingReadIntegrationTests
     private static void AssertNativeConflict(
         LockStore store,
         int code
-    ) => Assert.Equal(store.Version.IsMariaDb
+    ) => Assert.Equal(
+        store.Version.IsMariaDb
             ? 1205
             : 3572,
         code);

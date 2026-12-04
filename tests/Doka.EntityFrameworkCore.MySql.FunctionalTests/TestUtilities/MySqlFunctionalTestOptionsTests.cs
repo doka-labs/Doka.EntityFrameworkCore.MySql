@@ -18,7 +18,7 @@ public sealed class MySqlFunctionalTestOptionsTests
         "Migrations/MySqlMigrationOperationHandlerTests.Infrastructure.cs:CreateContext",
         "Query/MySqlPrimitiveCollectionParameterTests.Infrastructure.cs:CreateContext",
         "Specification/CrossCutting/Infrastructure/MySqlLoggingSpecificationTests.cs:CreateOptionsBuilder",
-        "Specification/Query/RelationalModelQueryMySqlTests.cs:CreateContext",
+        "Specification/Query/NullSemanticsQueryMySqlTest.cs:CreateContext",
         "Specification/Update/TransactionMySqlTest.cs:CreateContextWithConnectionString",
         "TestUtilities/MySqlFunctionalTestOptions.cs:CreateTransientBuilder",
         "TestUtilities/MySqlFunctionalTestOptionsTests.cs:Seeding_context_uses_the_transient_provider_policy",
@@ -31,7 +31,7 @@ public sealed class MySqlFunctionalTestOptionsTests
         "Infrastructure/MySqlOptionsRegistrationTests.cs:Generic_data_source_builder_overload_returns_the_same_builder_instance",
         "Infrastructure/MySqlOptionsRegistrationTests.cs:Repeated_UseMySql_calls_keep_a_single_extension_instance",
         "Infrastructure/MySqlOptionsRegistrationTests.cs:Repeated_UseMySql_calls_replace_the_connection_path_consistently",
-        "Specification/CrossCutting/Infrastructure/MySqlInfrastructureSpecificationTests.cs:CreateTestOptions",
+        "Specification/CrossCutting/Infrastructure/TwoDatabasesMySqlTest.cs:CreateTestOptions",
         "Specification/TestUtilities/MySqlTestHelpers.cs:UseProviderOptions",
         "Specification/TestUtilities/MySqlTestStore.cs:AddProviderOptions",
     ];

@@ -16,7 +16,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task MySql84_implicit_composite_indexes_share_the_physical_byte_budget() => WithBudgetDatabaseAsync(
         IntegrationDatabaseTarget.MySql84,
-        AssertImplicitCompositeBudgetAsync,
+        VerifyImplicitCompositeBudgetAsync,
         CancellationToken.None);
 
     /// <summary>
@@ -26,7 +26,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task MariaDb118_implicit_composite_indexes_share_the_physical_byte_budget() => WithBudgetDatabaseAsync(
         IntegrationDatabaseTarget.MariaDb118,
-        AssertImplicitCompositeBudgetAsync,
+        VerifyImplicitCompositeBudgetAsync,
         CancellationToken.None);
 
     /// <summary>
@@ -36,7 +36,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task MySql84_owned_indexes_use_the_owner_physical_table_character_set() => WithBudgetDatabaseAsync(
         IntegrationDatabaseTarget.MySql84,
-        AssertOwnedTableBudgetAsync,
+        VerifyOwnedTableBudgetAsync,
         CancellationToken.None);
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task MariaDb118_owned_indexes_use_the_owner_physical_table_character_set() => WithBudgetDatabaseAsync(
         IntegrationDatabaseTarget.MariaDb118,
-        AssertOwnedTableBudgetAsync,
+        VerifyOwnedTableBudgetAsync,
         CancellationToken.None);
 
     /// <summary>
@@ -53,8 +53,10 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// actual nine bytes and the remaining implicit string has one character.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_decimal_index_uses_the_native_packed_width()
-        => WithBudgetDatabaseAsync(IntegrationDatabaseTarget.MySql84, AssertDecimalBudgetAsync, CancellationToken.None);
+    public Task MySql84_decimal_index_uses_the_native_packed_width() => WithBudgetDatabaseAsync(
+        IntegrationDatabaseTarget.MySql84,
+        VerifyDecimalBudgetAsync,
+        CancellationToken.None);
 
     /// <summary>
     /// MariaDB accepts the same complete key without a hidden index prefix.
@@ -62,7 +64,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public Task MariaDb118_decimal_index_uses_the_native_packed_width() => WithBudgetDatabaseAsync(
         IntegrationDatabaseTarget.MariaDb118,
-        AssertDecimalBudgetAsync,
+        VerifyDecimalBudgetAsync,
         CancellationToken.None);
 
     /// <summary>
@@ -71,7 +73,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertImplicitCompositeBudgetAsync(
+    private static async Task VerifyImplicitCompositeBudgetAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -175,7 +177,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var columns = new List<(string Name, long? Prefix)>();
+        List<(string Name, long? Prefix)> columns = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -212,7 +214,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertOwnedTableBudgetAsync(
+    private static async Task VerifyOwnedTableBudgetAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -273,7 +275,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var columns = new List<(string Name, long Length, string CharSet)>();
+        List<(string Name, long Length, string CharSet)> columns = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -296,7 +298,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertDecimalBudgetAsync(
+    private static async Task VerifyDecimalBudgetAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -441,10 +443,12 @@ public sealed partial class MySqlIndexKeyIntegrationTests
         public string B { get; set; } = string.Empty;
     }
 
-    private sealed class OwnedBudgetContext(
-        DbContextOptions<OwnedBudgetContext> options
-    ) : DbContext(options)
+    private sealed class OwnedBudgetContext : DbContext
     {
+        public OwnedBudgetContext(
+            DbContextOptions<OwnedBudgetContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -482,10 +486,12 @@ public sealed partial class MySqlIndexKeyIntegrationTests
         }
     }
 
-    private sealed class ImplicitBudgetContext(
-        DbContextOptions<ImplicitBudgetContext> options
-    ) : DbContext(options)
+    private sealed class ImplicitBudgetContext : DbContext
     {
+        public ImplicitBudgetContext(
+            DbContextOptions<ImplicitBudgetContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -525,10 +531,12 @@ public sealed partial class MySqlIndexKeyIntegrationTests
         }
     }
 
-    private sealed class DecimalBudgetContext(
-        DbContextOptions<DecimalBudgetContext> options
-    ) : DbContext(options)
+    private sealed class DecimalBudgetContext : DbContext
     {
+        public DecimalBudgetContext(
+            DbContextOptions<DecimalBudgetContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

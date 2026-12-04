@@ -117,7 +117,7 @@ internal sealed class MySqlAnnotationCodeGenerator : AnnotationCodeGenerator
             .GenerateFluentApiCalls(entityType, annotations)
             .ToList();
 
-        var tableBuilderCalls = new List<MethodCallCodeFragment>();
+        List<MethodCallCodeFragment> tableBuilderCalls = [];
 
         GenerateTemporalTableCall(entityType, annotations, tableBuilderCalls);
         GenerateApplicationTimeTableCall(entityType, annotations, tableBuilderCalls);
@@ -167,7 +167,7 @@ internal sealed class MySqlAnnotationCodeGenerator : AnnotationCodeGenerator
                 entityType,
                 "temporal period-end property");
 
-            var temporalCalls = new List<MethodCallCodeFragment>();
+            List<MethodCallCodeFragment> temporalCalls = [];
 
             var historyTableName = entityType.GetMySqlTemporalHistoryTableName();
             var historyTableSchema = entityType.GetMySqlTemporalHistoryTableSchema();
@@ -428,6 +428,7 @@ internal sealed class MySqlAnnotationCodeGenerator : AnnotationCodeGenerator
                     nameof(MySqlIndexBuilderExtensions.HasPrefixLength),
                     prefixLengths
                         .Cast<object>()
+
                         // WHY: Materialize the annotation arguments explicitly for the generated fluent call.
                         // ReSharper disable once UseCollectionExpression
                         .ToArray()));

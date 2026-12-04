@@ -115,7 +115,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
         // Assert
         Assert.Equal([1, 5], ids);
         Assert.Contains($"`{store.Database}`.`FORMAT_MEMBER_PREFIX`(", sql, StringComparison.Ordinal);
-        Assert.Contains(parameterized
+        Assert.Contains(
+            parameterized
                 ? "@prefix"
                 : "'mapped:'",
             sql,
@@ -300,7 +301,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
 
         // Assert
         Assert.Equal(expectedIds, ids);
-        Assert.Contains(useOr
+        Assert.Contains(
+            useOr
                 ? " OR "
                 : " AND ",
             sql,
@@ -423,6 +425,8 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
     }
 
     /// <summary>Owns one unique database, its stored functions and its isolated EF model cache.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class FunctionIdentityStore : IAsyncDisposable
     {
         private readonly string _connectionString;

@@ -83,8 +83,8 @@ internal sealed partial class MySqlMigrationsModelDiffer
 
         var sourceIndexes = GetProviderIndexDescriptors(source);
         var targetIndexes = GetProviderIndexDescriptors(target);
-        var drops = new List<DropIndexOperation>();
-        var creates = new List<CreateIndexOperation>();
+        List<DropIndexOperation> drops = [];
+        List<CreateIndexOperation> creates = [];
 
         foreach (var sourceIndex in sourceIndexes
             .Values

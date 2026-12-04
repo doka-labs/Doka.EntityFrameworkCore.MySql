@@ -207,7 +207,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(() => ReadCompiledAsync(compiled(second), safety.Token));
 
         // Assert
-        Assert.Contains("different model",
+        Assert.Contains(
+            "different model",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -278,7 +279,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         await using var context = new GraphContext(options) { AlternateVertices = true };
         var model = context.Model;
-        await store.ExecuteAsync("CREATE TABLE `GraphVerticesAlternate` LIKE `GraphVertices`; "
+        await store.ExecuteAsync(
+            "CREATE TABLE `GraphVerticesAlternate` LIKE `GraphVertices`; "
             + "INSERT INTO `GraphVerticesAlternate` (`Id`,`TenantId`,`TargetId`,`Name`,`FieldNote`,`ShadowNumber`,`Kind`,`Tag`) "
             + "SELECT `Id`+100,`TenantId`,`TargetId`,`Name`,`FieldNote`,`ShadowNumber`,`Kind`,`Tag` "
             + "FROM `GraphVertices`;",

@@ -30,7 +30,7 @@ internal static partial class EngineeringSurfaceContract
             "engine-contracts", "sbom", "coverage-gate",
         ];
 
-        var errors = new List<string>();
+        List<string> errors = [];
         var jobsStart = source.IndexOf("\njobs:\n", StringComparison.Ordinal);
         var jobs = jobsStart < 0
             ? string.Empty
@@ -129,6 +129,7 @@ internal static partial class EngineeringSurfaceContract
             : Regex
                 .Matches(required, "^      - ([a-z][a-z0-9-]*)$", RegexOptions.Multiline)
                 .Select(static match => match.Groups[1].Value)
+
                 // WHY: Keep the eager array snapshot explicit at this validation boundary.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray();

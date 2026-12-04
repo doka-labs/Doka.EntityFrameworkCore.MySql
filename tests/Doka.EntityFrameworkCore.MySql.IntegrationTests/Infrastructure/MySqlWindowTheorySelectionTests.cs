@@ -42,7 +42,9 @@ public sealed class MySqlWindowTheorySelectionTests
 
         // WHY: Inspect the actual typed rows and compare their engine values independently of discovery metadata.
         var data = (IEnumerable<TheoryDataRow<string>>)testClass.GetProperty(dataName)!.GetValue(null)!;
-        var actualTargets = data.Select(row => row.Data).ToArray();
+        var actualTargets = data
+            .Select(row => row.Data)
+            .ToArray();
 
         // Assert
         // WHY: Checking the actual attribute type catches a return to the broad

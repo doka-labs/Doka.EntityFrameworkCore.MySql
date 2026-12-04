@@ -30,7 +30,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MySql84_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MySql84, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MySql84, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies my sql97 validates index key contracts.
@@ -41,7 +41,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MySql97_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MySql97, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MySql97, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db1011 validates index key contracts.
@@ -52,7 +52,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MariaDb1011_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MariaDb1011, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MariaDb1011, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db114 validates index key contracts.
@@ -63,7 +63,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MariaDb114_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MariaDb114, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MariaDb114, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db118 validates index key contracts.
@@ -74,7 +74,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MariaDb118_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MariaDb118, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MariaDb118, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db123 validates index key contracts.
@@ -85,14 +85,15 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     [InlineData(IndexKeyScenario.PrefixEvolution)]
     public Task MariaDb123_validates_index_key_contracts(
         IndexKeyScenario scenario
-    ) => AssertIndexKeyContractAsync(IntegrationDatabaseTarget.MariaDb123, scenario, CancellationToken.None);
+    ) => RunIndexKeyScenarioAsync(IntegrationDatabaseTarget.MariaDb123, scenario, CancellationToken.None);
 
     /// <summary>
     /// Verifies maria db118 sync migration rejects silent index shortening.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_sync_migration_rejects_silent_index_shortening()
-        => AssertSyncWarningContractAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task MariaDb118_sync_migration_rejects_silent_index_shortening() => VerifySyncWarningContractAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies index key contract for the integration contract.
@@ -100,7 +101,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
     /// <param name="scenario">The scenario.</param>
-    private static async Task AssertIndexKeyContractAsync(
+    private static async Task RunIndexKeyScenarioAsync(
         IntegrationDatabaseTarget target,
         IndexKeyScenario scenario,
         CancellationToken cancellationToken
@@ -127,11 +128,11 @@ public sealed partial class MySqlIndexKeyIntegrationTests
             await (scenario switch
             {
                 IndexKeyScenario.Overlong =>
-                    AssertOverlongMigrationFailsWithoutHistoryAsync(connection, serverVersion, cancellationToken),
+                    VerifyOverlongMigrationFailsWithoutHistoryAsync(connection, serverVersion, cancellationToken),
                 IndexKeyScenario.Boundary =>
-                    AssertBoundaryMigrationPreservesFullIndexAsync(connection, serverVersion, cancellationToken),
+                    VerifyBoundaryMigrationPreservesFullIndexAsync(connection, serverVersion, cancellationToken),
                 IndexKeyScenario.PrefixEvolution =>
-                    AssertPrefixLengthEvolutionAsync(connection, serverVersion, cancellationToken),
+                    VerifyPrefixLengthEvolutionAsync(connection, serverVersion, cancellationToken),
                 _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, null),
             }).ConfigureAwait(false);
         }
@@ -147,7 +148,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertSyncWarningContractAsync(
+    private static async Task VerifySyncWarningContractAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -207,7 +208,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertOverlongMigrationFailsWithoutHistoryAsync(
+    private static async Task VerifyOverlongMigrationFailsWithoutHistoryAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -260,7 +261,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertBoundaryMigrationPreservesFullIndexAsync(
+    private static async Task VerifyBoundaryMigrationPreservesFullIndexAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -302,7 +303,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="connection">The open database connection.</param>
     /// <param name="serverVersion">The configured database server version.</param>
-    private static async Task AssertPrefixLengthEvolutionAsync(
+    private static async Task VerifyPrefixLengthEvolutionAsync(
         MySqlConnection connection,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -473,218 +474,4 @@ public sealed partial class MySqlIndexKeyIntegrationTests
             .ExecuteNonQueryAsync(cancellationToken)
             .ConfigureAwait(false);
     }
-}
-
-internal static class IndexKeyMigrationContract
-{
-    /// <summary>
-    /// The overlong migration used by this migration fixture.
-    /// </summary>
-    public const string OverlongMigration = "20260831000000_OverlongIndex";
-
-    /// <summary>
-    /// The boundary migration used by this migration fixture.
-    /// </summary>
-    public const string BoundaryMigration = "20260831000100_BoundaryIndex";
-
-    /// <summary>
-    /// The overlong history table used by this migration fixture.
-    /// </summary>
-    public const string OverlongHistoryTable = "__DokaOverlongIndexHistory";
-
-    /// <summary>
-    /// The boundary history table used by this migration fixture.
-    /// </summary>
-    public const string BoundaryHistoryTable = "__DokaBoundaryIndexHistory";
-
-    /// <summary>
-    /// The evolution history table used by this migration fixture.
-    /// </summary>
-    public const string EvolutionHistoryTable = "__DokaIndexEvolutionHistory";
-
-    /// <summary>
-    /// The overlong table used by this migration fixture.
-    /// </summary>
-    public const string OverlongTable = "DokaOverlongIndexProbe";
-
-    /// <summary>
-    /// The boundary table used by this migration fixture.
-    /// </summary>
-    public const string BoundaryTable = "DokaBoundaryIndexProbe";
-
-    /// <summary>
-    /// The evolution table used by this migration fixture.
-    /// </summary>
-    public const string EvolutionTable = "DokaIndexEvolutionProbe";
-
-    /// <summary>
-    /// The overlong index used by this migration fixture.
-    /// </summary>
-    public const string OverlongIndex = "IX_DokaOverlongIndexProbe_Value";
-
-    /// <summary>
-    /// The boundary index used by this migration fixture.
-    /// </summary>
-    public const string BoundaryIndex = "IX_DokaBoundaryIndexProbe_Value";
-
-    /// <summary>
-    /// The evolution index used by this migration fixture.
-    /// </summary>
-    public const string EvolutionIndex = "IX_DokaIndexEvolutionProbe_TenantId_Code";
-}
-
-internal sealed class OverlongIndexMigrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the OverlongIndexMigrationContext fixture.
-    /// </summary>
-    public OverlongIndexMigrationContext(
-        DbContextOptions<OverlongIndexMigrationContext> options
-    ) : base(options) { }
-}
-
-internal sealed class BoundaryIndexMigrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the BoundaryIndexMigrationContext fixture.
-    /// </summary>
-    public BoundaryIndexMigrationContext(
-        DbContextOptions<BoundaryIndexMigrationContext> options
-    ) : base(options) { }
-}
-
-internal sealed class SourceIndexPrefixIntegrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the SourceIndexPrefixIntegrationContext fixture.
-    /// </summary>
-    public SourceIndexPrefixIntegrationContext(
-        DbContextOptions<SourceIndexPrefixIntegrationContext> options
-    ) : base(options) { }
-
-    /// <inheritdoc />
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    ) => ConfigureIndex(modelBuilder, 24);
-
-    internal static void ConfigureIndex(
-        ModelBuilder modelBuilder,
-        int prefixLength
-    )
-    {
-        modelBuilder.Entity<IndexPrefixIntegrationRecord>(entity =>
-        {
-            entity.ToTable(IndexKeyMigrationContract.EvolutionTable);
-            entity.HasKey(record => record.Id);
-            entity
-                .Property(record => record.Code)
-                .HasMaxLength(96);
-
-            entity
-                .HasIndex(record => new
-                {
-                    record.TenantId,
-                    record.Code,
-                })
-                .HasDatabaseName(IndexKeyMigrationContract.EvolutionIndex)
-                .HasPrefixLength(0, prefixLength);
-        });
-    }
-}
-
-internal sealed class TargetIndexPrefixIntegrationContext : DbContext
-{
-    /// <summary>
-    /// Initializes the TargetIndexPrefixIntegrationContext fixture.
-    /// </summary>
-    public TargetIndexPrefixIntegrationContext(
-        DbContextOptions<TargetIndexPrefixIntegrationContext> options
-    ) : base(options) { }
-
-    /// <inheritdoc />
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    ) => SourceIndexPrefixIntegrationContext.ConfigureIndex(modelBuilder, 48);
-}
-
-internal sealed class IndexPrefixIntegrationRecord
-{
-    /// <summary>
-    /// Gets or sets the id.
-    /// </summary>
-    public int Id { get; set; }
-
-    /// <summary>
-    /// Gets or sets the tenant id.
-    /// </summary>
-    public int TenantId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the code.
-    /// </summary>
-    public string Code { get; set; } = string.Empty;
-}
-
-[DbContext(typeof(OverlongIndexMigrationContext))]
-[Migration(IndexKeyMigrationContract.OverlongMigration)]
-internal sealed class OverlongIndexMigration : Migration
-{
-    /// <inheritdoc />
-    protected override void Up(
-        MigrationBuilder migrationBuilder
-    )
-    {
-        migrationBuilder
-            .CreateTable(
-                name: IndexKeyMigrationContract.OverlongTable,
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false),
-                    Value = table.Column<string>(type: "varchar(800)", maxLength: 800, nullable: false),
-                },
-                constraints: table => table.PrimaryKey("PK_DokaOverlongIndexProbe", item => item.Id))
-            .Annotation(MySqlAnnotationNames.CharSet, "utf8mb4");
-
-        migrationBuilder.CreateIndex(
-            name: IndexKeyMigrationContract.OverlongIndex,
-            table: IndexKeyMigrationContract.OverlongTable,
-            column: "Value");
-    }
-
-    /// <inheritdoc />
-    protected override void Down(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.DropTable(IndexKeyMigrationContract.OverlongTable);
-}
-
-[DbContext(typeof(BoundaryIndexMigrationContext))]
-[Migration(IndexKeyMigrationContract.BoundaryMigration)]
-internal sealed class BoundaryIndexMigration : Migration
-{
-    /// <inheritdoc />
-    protected override void Up(
-        MigrationBuilder migrationBuilder
-    )
-    {
-        migrationBuilder
-            .CreateTable(
-                name: IndexKeyMigrationContract.BoundaryTable,
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false),
-                    Value = table.Column<string>(type: "varchar(768)", maxLength: 768, nullable: false),
-                },
-                constraints: table => table.PrimaryKey("PK_DokaBoundaryIndexProbe", item => item.Id))
-            .Annotation(MySqlAnnotationNames.CharSet, "utf8mb4");
-
-        migrationBuilder.CreateIndex(
-            name: IndexKeyMigrationContract.BoundaryIndex,
-            table: IndexKeyMigrationContract.BoundaryTable,
-            column: "Value");
-    }
-
-    /// <inheritdoc />
-    protected override void Down(
-        MigrationBuilder migrationBuilder
-    ) => migrationBuilder.DropTable(IndexKeyMigrationContract.BoundaryTable);
 }

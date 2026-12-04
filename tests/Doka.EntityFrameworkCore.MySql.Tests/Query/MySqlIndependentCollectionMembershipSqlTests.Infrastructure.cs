@@ -44,7 +44,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
 
         if (scenario == "entity-root")
         {
-            root = new ColumnExpression("Document",
+            root = new ColumnExpression(
+                "Document",
                 "e",
                 typeof(string),
                 MySqlStringTypeMapping.Default,
@@ -95,7 +96,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
                 typeof(string),
                 MySqlStringTypeMapping.Default);
 
-            projection = sql.Function("UNHEX",
+            projection = sql.Function(
+                "UNHEX",
                 [replaced],
                 true,
                 [true],
@@ -111,7 +113,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
                 .FindProperty(nameof(MembershipRow.TextId))!
                 .GetRelationalTypeMapping();
 
-            var quoted = sql.Function("JSON_QUOTE",
+            var quoted = sql.Function(
+                "JSON_QUOTE",
                 [value],
                 true,
                 [true],
@@ -128,14 +131,16 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
         }
         else if (decoder == "native-wrapper")
         {
-            var quoted = sql.Function("JSON_QUOTE",
+            var quoted = sql.Function(
+                "JSON_QUOTE",
                 [value],
                 true,
                 [true],
                 typeof(string),
                 MySqlStringTypeMapping.Default);
 
-            projection = sql.Function("JSON_UNQUOTE",
+            projection = sql.Function(
+                "JSON_UNQUOTE",
                 [quoted],
                 true,
                 [true],
@@ -194,7 +199,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
                 ? [projection]
                 : [],
             scenario == "having"
-                ? sql.Constant(true,
+                ? sql.Constant(
+                    true,
                     context
                         .GetService<IRelationalTypeMappingSource>()
                         .FindMapping(typeof(bool)))
@@ -255,17 +261,18 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
 
     private MembershipContext CreateContext(
         bool mariaDb
-    ) => new(new DbContextOptionsBuilder<MembershipContext>()
+    ) => new(
+        new DbContextOptionsBuilder<MembershipContext>()
 
-        // WHY: Every theory row owns its EF graph; SQL-tree assertions do not test
-        // global provider caching and must not depend on unrelated process history.
-        .UseInternalServiceProvider(_services)
-        .UseMySql(
-            "Server=localhost;Database=independent_membership_unit;User ID=test;Password=unused;",
-            mariaDb
-                ? MySqlServerVersion.MariaDb(new Version(12, 3, 0))
-                : MySqlServerVersion.MySql(new Version(8, 4, 0)))
-        .Options);
+            // WHY: Every theory row owns its EF graph; SQL-tree assertions do not test
+            // global provider caching and must not depend on unrelated process history.
+            .UseInternalServiceProvider(_services)
+            .UseMySql(
+                "Server=localhost;Database=independent_membership_unit;User ID=test;Password=unused;",
+                mariaDb
+                    ? MySqlServerVersion.MariaDb(new Version(12, 3, 0))
+                    : MySqlServerVersion.MySql(new Version(8, 4, 0)))
+            .Options);
 
     private sealed class MembershipContext : DbContext
     {

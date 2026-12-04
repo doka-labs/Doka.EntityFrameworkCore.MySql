@@ -86,7 +86,8 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
 
     private static Guid CreateGuid(
         int value
-    ) => new(value,
+    ) => new(
+        value,
         0,
         0,
         0,

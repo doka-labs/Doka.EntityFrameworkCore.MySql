@@ -27,6 +27,7 @@ public class DistributedCacheBenchmark : IDisposable
     private readonly FixedBufferWriter[] _parallelWriters = Enumerable
         .Range(0, ParallelReaders)
         .Select(static _ => new FixedBufferWriter(SmallValueSize))
+
         // WHY: Keep this benchmark's explicit eager materialization and allocation path.
         // ReSharper disable once UseCollectionExpression
         .ToArray();
@@ -141,8 +142,11 @@ public class DistributedCacheBenchmark : IDisposable
     // must not change how occasional cross-thread pool growth is amortized.
     [Benchmark]
     [InvocationCount(128)]
-    public ValueTask SetLargeAsync()
-        => _cache.SetAsync("write-large", _largeSequence, _expiration, CancellationToken.None);
+    public ValueTask SetLargeAsync() => _cache.SetAsync(
+        "write-large",
+        _largeSequence,
+        _expiration,
+        CancellationToken.None);
 
     /// <summary>Measures a warm large write from a multi-segment sequence.</summary>
 
@@ -150,8 +154,11 @@ public class DistributedCacheBenchmark : IDisposable
     // changing the production pool, transport, GC behavior or allocation ceiling.
     [Benchmark]
     [InvocationCount(128)]
-    public ValueTask SetLargeMultiSegmentAsync()
-        => _cache.SetAsync("write-large", _segmentedSequence, _expiration, CancellationToken.None);
+    public ValueTask SetLargeMultiSegmentAsync() => _cache.SetAsync(
+        "write-large",
+        _segmentedSequence,
+        _expiration,
+        CancellationToken.None);
 
     /// <summary>
     /// Measures concurrent buffered reads of an absolute-expiration entry.
@@ -209,9 +216,16 @@ public class DistributedCacheBenchmark : IDisposable
         return written;
     }
 
-    private sealed class FixedBufferWriter(int capacity) : IBufferWriter<byte>
+    private sealed class FixedBufferWriter : IBufferWriter<byte>
     {
-        private readonly byte[] _buffer = new byte[capacity];
+        private readonly byte[] _buffer;
+
+        public FixedBufferWriter(
+            int capacity
+        )
+        {
+            _buffer = new byte[capacity];
+        }
 
         public int WrittenCount { get; private set; }
 

@@ -52,14 +52,16 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         // Assert
         Assert.Equal(2, scope.Database.OpenCalls);
-        Assert.Equal(callerOpen
+        Assert.Equal(
+            callerOpen
                 ? 1
                 : 2,
             scope.Database.CloseCalls);
 
         Assert.Equal(2, scope.Database.CommandsDisposed);
         Assert.Equal(1, raw.DisposeCalls);
-        Assert.Equal(callerOpen
+        Assert.Equal(
+            callerOpen
                 ? ConnectionState.Open
                 : ConnectionState.Closed,
             scope.Database.State);

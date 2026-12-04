@@ -131,7 +131,7 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
         await reader.PrimeAsync(cancellationToken);
-        var values = new List<int>();
+        List<int> values = [];
 
         // Act
         while (asynchronous

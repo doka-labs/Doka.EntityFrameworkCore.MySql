@@ -124,7 +124,8 @@ internal static class MySqlLocalTransactionGuard
 
         if (connection.DbConnection.State != ConnectionState.Open
             || transaction is null
-            || !ReferenceEquals(transaction.GetDbTransaction()
+            || !ReferenceEquals(
+                transaction.GetDbTransaction()
                     .Connection,
                 connection.DbConnection)
             || !transaction.SupportsSavepoints)

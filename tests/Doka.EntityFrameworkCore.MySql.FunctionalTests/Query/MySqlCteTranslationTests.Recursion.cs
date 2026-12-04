@@ -46,7 +46,8 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Where(row => row.Id == 1)
             .WithRecursiveCte(
-                frontier => frontier.Join(context.Rows,
+                frontier => frontier.Join(
+                    context.Rows,
                     parent => parent.Id,
                     child => child.ParentId,
                     (_, child) => child),
@@ -192,7 +193,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("exactly one frontier",
+        Assert.Contains(
+            "exactly one frontier",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -220,7 +222,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("exactly one frontier",
+        Assert.Contains(
+            "exactly one frontier",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -245,7 +248,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("paging",
+        Assert.Contains(
+            "paging",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -270,7 +274,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("locking",
+        Assert.Contains(
+            "locking",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -297,7 +302,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("locking",
+        Assert.Contains(
+            "locking",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);

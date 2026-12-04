@@ -11,9 +11,12 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Has(EngineCapability.CteUpdateDelete));
 
     /// <summary>CTE-N21 preserves the native foreign-key failure and atomic statement effect without a hidden retry.</summary>
-    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql84,
+    [RequiresDatabaseTargetsTheory(
+    [
+        IntegrationDatabaseTarget.MySql84,
         IntegrationDatabaseTarget.MySql97,
-        IntegrationDatabaseTarget.MariaDb123])]
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SupportedMutationTargets))]
     public async Task Constraint_failure_preserves_native_error_and_no_partial_cte_update(
         string target
@@ -38,7 +41,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             await store.ReadScalarAsync("SELECT SUM(TargetId) FROM GraphVertices WHERE Id IN (1,2);", safety.Token);
 
         // Assert
-        Assert.Equal(1452,
+        Assert.Equal(
+            1452,
             Assert.IsType<MySqlException>(failure)
                 .Number);
 
@@ -52,9 +56,12 @@ public sealed partial class MySqlCteGraphIntegrationTests
     }
 
     /// <summary>CTE-N21 executes each native row trigger exactly once and reports the actual affected count.</summary>
-    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql84,
+    [RequiresDatabaseTargetsTheory(
+    [
+        IntegrationDatabaseTarget.MySql84,
         IntegrationDatabaseTarget.MySql97,
-        IntegrationDatabaseTarget.MariaDb123])]
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SupportedMutationTargets))]
     public async Task Native_trigger_runs_once_per_affected_physical_row(
         string target
@@ -76,10 +83,12 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Act
         var affected =
-            await query.ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Name, row => row.Name + "!"),
+            await query.ExecuteUpdateAsync(
+                setters => setters.SetProperty(row => row.Name, row => row.Name + "!"),
                 safety.Token);
 
-        var audit = await store.ReadScalarAsync("SELECT GROUP_CONCAT(Id ORDER BY Id) FROM GraphCteAudit;",
+        var audit = await store.ReadScalarAsync(
+            "SELECT GROUP_CONCAT(Id ORDER BY Id) FROM GraphCteAudit;",
             safety.Token);
 
         var names = await store.ReadScalarAsync(
@@ -95,9 +104,12 @@ public sealed partial class MySqlCteGraphIntegrationTests
     }
 
     /// <summary>CTE-N21 does not turn a failure after native completion into a success, replay or invented rollback.</summary>
-    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql84,
+    [RequiresDatabaseTargetsTheory(
+    [
+        IntegrationDatabaseTarget.MySql84,
         IntegrationDatabaseTarget.MySql97,
-        IntegrationDatabaseTarget.MariaDb123])]
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SupportedMutationTargets))]
     public async Task Failure_after_native_completion_is_preserved_without_replay_or_rollback_claim(
         string target
@@ -128,7 +140,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.Equal("one!,two!", names);
         Assert.Single(commands.Writes);
         Assert.Empty(commands.Reads);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

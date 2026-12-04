@@ -13,13 +13,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(safety.Token);
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES (1,99,'held');",
             safety.Token);
 
         await using var holder = await store.OpenNativeAsync(safety.Token);
         await using var heldTransaction = await holder.BeginTransactionAsync(safety.Token);
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             $"UPDATE `{TargetTable}` SET `Value`=100 WHERE `Id`=1;",
             safety.Token,
             heldTransaction);
@@ -35,7 +37,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var pending = context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.Code, row => row.Label)
@@ -44,7 +47,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         try
         {
-            await MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+            await MySqlNativeLockWaitObserver.ObserveAsync(
+                store.Version.IsMariaDb,
                 store.Observer,
                 worker,
                 pending,
@@ -72,7 +76,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             .CountAsync(safety.Token);
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsAssignableFrom<OperationCanceledException>(observed)
                 .CancellationToken);
 
@@ -97,13 +102,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(safety.Token);
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        var values = string.Join(',',
+        var values = string.Join(
+            ',',
             Enumerable
                 .Range(1, 102)
                 .Select(id =>
                     $"({id.ToString(CultureInfo.InvariantCulture)},100,'existing')"));
 
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             $"INSERT INTO `{TargetTable}` (`Id`,`Value`,`order`) VALUES {values}; "
             + "CREATE TABLE InsertOperationDeadlockWeight (`Id` INT PRIMARY KEY) ENGINE=InnoDB;",
             safety.Token);
@@ -114,17 +121,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // WHY: A range UPDATE excluding PK2 still locks that boundary on qualified MariaDB.
         // Exact PK1 plus undo weight in another table leaves the worker's PK2 setup independent.
         // Native lock observation and 1213 prove the actual cycle/victim, never elapsed time.
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             $"UPDATE `{TargetTable}` SET `Value`=200 WHERE `Id`=1;",
             safety.Token,
             heldTransaction);
 
-        var weight = string.Join(',',
+        var weight = string.Join(
+            ',',
             Enumerable
                 .Range(1, 2000)
                 .Select(id => "(" + id.ToString(CultureInfo.InvariantCulture) + ")"));
 
-        await ExecuteNativeAsync(holder,
+        await ExecuteNativeAsync(
+            holder,
             "INSERT INTO InsertOperationDeadlockWeight VALUES " + weight + ";",
             safety.Token,
             heldTransaction);
@@ -132,7 +142,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var commands = new InsertCommands();
         await using var context = store.CreateContext(commands);
         await using var transaction = await context.Database.BeginTransactionAsync(safety.Token);
-        await context.Database.ExecuteSqlRawAsync($"UPDATE `{TargetTable}` SET `Value`=300 WHERE `Id`=2;",
+        await context.Database.ExecuteSqlRawAsync(
+            $"UPDATE `{TargetTable}` SET `Value`=300 WHERE `Id`=2;",
             safety.Token);
 
         commands.Statements.Clear();
@@ -148,7 +159,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var pending = context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id)
                     .SetProperty(row => row.Code, row => row.Label)
@@ -157,13 +169,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         try
         {
-            await MySqlNativeLockWaitObserver.ObserveAsync(store.Version.IsMariaDb,
+            await MySqlNativeLockWaitObserver.ObserveAsync(
+                store.Version.IsMariaDb,
                 store.Observer,
                 worker,
                 pending,
                 safety.Token);
 
-            await ExecuteNativeAsync(holder,
+            await ExecuteNativeAsync(
+                holder,
                 $"UPDATE `{TargetTable}` SET `Value`=201 WHERE `Id`=2;",
                 safety.Token,
                 heldTransaction);
@@ -175,7 +189,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             // WHY: A newly acknowledged SAVEPOINT alone is not proof of an active transaction.
             // ROLLBACK TO that exact marker supplies the portable native 1305 proof after full rollback.
             await ExecuteNativeAsync(worker, "SAVEPOINT insert_deadlock_state;", safety.Token, nativeTransaction);
-            missingMarker = await Record.ExceptionAsync(() => ExecuteNativeAsync(worker,
+            missingMarker = await Record.ExceptionAsync(() => ExecuteNativeAsync(
+                worker,
                 "ROLLBACK TO SAVEPOINT insert_deadlock_state;",
                 safety.Token,
                 nativeTransaction));
@@ -190,16 +205,19 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             await DatabaseLockProbeCleanup.CompleteLockProbeAsync(cancellation, ReleaseAsync, pending, primary, null);
         }
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value` FROM `{TargetTable}` WHERE `Id` IN (1,2) ORDER BY `Id`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(1213,
+        Assert.Equal(
+            1213,
             Assert.IsType<MySqlException>(observed)
                 .Number);
 
-        Assert.Equal(1305,
+        Assert.Equal(
+            1305,
             Assert.IsType<MySqlException>(missingMarker)
                 .Number);
 

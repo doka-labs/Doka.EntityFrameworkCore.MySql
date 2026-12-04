@@ -104,7 +104,8 @@ public sealed partial class MySqlWindowExpressionTests
         using var context = CreateContext();
         var connection = context.GetService<IRelationalConnection>();
         var command =
-            new MySqlRelationalCommand(context.GetService<RelationalCommandBuilderDependencies>(),
+            new MySqlRelationalCommand(
+                context.GetService<RelationalCommandBuilderDependencies>(),
                 "SELECT 1",
                 "SELECT 1",
                 [])
@@ -112,7 +113,8 @@ public sealed partial class MySqlWindowExpressionTests
                 WindowParameterConstraints = CreateNumericPolicy(positive: true),
             };
 
-        var parameters = new RelationalCommandParameterObject(connection,
+        var parameters = new RelationalCommandParameterObject(
+            connection,
             new Dictionary<string, object?> { ["position"] = 0L },
             null,
             context,
@@ -186,7 +188,8 @@ public sealed partial class MySqlWindowExpressionTests
     {
         // Arrange
         var column = new ColumnExpression("Offset", "row", typeof(long), LongTypeMapping.Default, nullable: false);
-        var window = new MySqlWindowExpression(MySqlWindowFunction.Lag,
+        var window = new MySqlWindowExpression(
+            MySqlWindowFunction.Lag,
             [Constant(1), column],
             [],
             [new OrderingExpression(Constant(1), ascending: true)],
@@ -215,7 +218,8 @@ public sealed partial class MySqlWindowExpressionTests
             ? new SqlExpression[] { parameter }
             : [Constant(1), parameter];
 
-        var window = new MySqlWindowExpression(positive
+        var window = new MySqlWindowExpression(
+            positive
                 ? MySqlWindowFunction.Ntile
                 : MySqlWindowFunction.Lag,
             arguments,
@@ -237,13 +241,15 @@ public sealed partial class MySqlWindowExpressionTests
     {
         var start = new SqlParameterExpression("start", typeof(decimal), DecimalTypeMapping.Default);
         var end = new SqlParameterExpression("end", typeof(decimal), DecimalTypeMapping.Default);
-        var frame = new MySqlWindowFrame(true,
+        var frame = new MySqlWindowFrame(
+            true,
             MySqlWindowBoundKind.Preceding,
             start,
             MySqlWindowBoundKind.Preceding,
             end);
 
-        var window = new MySqlWindowExpression(MySqlWindowFunction.Sum,
+        var window = new MySqlWindowExpression(
+            MySqlWindowFunction.Sum,
             [Constant(1)],
             [],
             [new OrderingExpression(Constant(1), ascending: true)],

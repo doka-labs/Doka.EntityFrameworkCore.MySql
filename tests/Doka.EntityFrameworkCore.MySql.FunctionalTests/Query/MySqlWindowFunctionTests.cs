@@ -80,7 +80,8 @@ public sealed partial class MySqlWindowFunctionTests
         Assert.Contains("ORDER BY", sql, StringComparison.Ordinal);
         Assert.Contains("WHERE", sql, StringComparison.Ordinal);
         Assert.Contains("Active", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -161,11 +162,12 @@ public sealed partial class MySqlWindowFunctionTests
         var query = context.Rows.Select(row => EF
             .Functions
             .Window()
-            .PartitionBy(new
-            {
-                row.AccountId,
-                row.Name,
-            })
+            .PartitionBy(
+                new
+                {
+                    row.AccountId,
+                    row.Name,
+                })
             .OrderByDescending(row.Sequence)
             .ThenBy(row.Id)
             .Rank());
@@ -386,7 +388,8 @@ public sealed partial class MySqlWindowFunctionTests
     {
         var builder = MySqlFunctionalTestOptions
             .CreateTransientBuilder<WindowContext>()
-            .UseMySql("Server=localhost;Database=windows;User ID=unused;",
+            .UseMySql(
+                "Server=localhost;Database=windows;User ID=unused;",
                 mariaDb
                     ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
                     : MySqlServerVersion.MySql(new Version(8, 4, 13)));

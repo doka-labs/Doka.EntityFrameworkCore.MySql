@@ -75,6 +75,6 @@ public sealed partial class AdrRepositoryValidatorTests
     }
 
     /// <summary>Reads delivered workflow text so regressions cannot hide behind a detached green fixture.</summary>
-    private static string ReadSecurityAuditWorkflow()
-        => File.ReadAllText(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "security-audit.yml"));
+    private static string ReadSecurityAuditWorkflow() => File.ReadAllText(
+        Path.Combine(FindRepositoryRoot(), ".github", "workflows", "security-audit.yml"));
 }

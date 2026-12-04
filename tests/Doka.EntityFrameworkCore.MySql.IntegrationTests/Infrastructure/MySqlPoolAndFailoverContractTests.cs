@@ -12,109 +12,64 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 [Trait("VerificationLane", "FullIntegration")]
 public sealed class MySqlPoolAndFailoverContractTests
 {
-    /// <summary>
-    /// Verifies the pool and failover contract against MySQL 8.4.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public async Task MySql84_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MySql84,
-                MySqlServerVersion.MySql(new Version(8, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Returns one independently reported case per selected supported engine.</summary>
+    public static IEnumerable<TheoryDataRow<string>> SelectedSupportedTargets => IntegrationTestEnvironment
+        .GetSelectedTargets()
+        .Where(target => IntegrationTestEnvironment
+            .GetSupportedTargets()
+            .Contains(target))
+        .Select(target => new TheoryDataRow<string>(target.ToString()));
 
-    /// <summary>
-    /// Verifies the pool and failover contract against MySQL 9.7.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public async Task MySql97_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MySql97,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a saturated pool rejects further work and recovers once a connection returns.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Saturated_pool_times_out_and_recovers_after_a_connection_returns(
+        string targetName
+    ) => VerifyPoolSaturationAndRecoveryAsync(
+        GetConnectionString(targetName),
+        GetServerVersion(targetName),
+        CancellationToken.None);
 
-    /// <summary>
-    /// Verifies the pool and failover contract against MariaDB 10.11.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public async Task MariaDb1011_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MariaDb1011,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a caller waiting for a pooled connection can cancel the wait.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Pool_wait_can_be_cancelled(
+        string targetName
+    ) => VerifyPoolWaitCanBeCancelledAsync(GetConnectionString(targetName), CancellationToken.None);
 
-    /// <summary>
-    /// Verifies the pool and failover contract against MariaDB 11.4.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public async Task MariaDb114_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MariaDb114,
-                MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies session state does not leak to the next user of a pooled connection.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Pooled_connection_resets_session_state_before_reuse(
+        string targetName
+    ) => VerifySessionResetAsync(GetConnectionString(targetName), CancellationToken.None);
 
-    /// <summary>
-    /// Verifies the pool and failover contract against MariaDB 11.8.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public async Task MariaDb118_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MariaDb118,
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies a connection killed by the server is not handed out again.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Broken_connection_is_evicted_from_the_pool(
+        string targetName
+    ) => VerifyBrokenConnectionIsEvictedAsync(GetConnectionString(targetName), CancellationToken.None);
 
-    /// <summary>
-    /// Verifies the pool and failover contract against MariaDB 12.3.
-    /// </summary>
-    [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public async Task MariaDb123_satisfies_the_pool_and_failover_contract()
-    {
-        await AssertPoolAndFailoverContractAsync(
-                IntegrationDatabaseTarget.MariaDb123,
-                IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
-                CancellationToken.None)
-            .ConfigureAwait(false);
-    }
+    /// <summary>Verifies an unreachable first host fails over to the next configured host.</summary>
+    [RequiresSupportedDatabaseTargetTheory]
+    [MemberData(nameof(SelectedSupportedTargets))]
+    public Task Unreachable_first_host_fails_over_to_the_next_host(
+        string targetName
+    ) => VerifyMultiHostFailoverAsync(
+        GetConnectionString(targetName),
+        GetServerVersion(targetName),
+        CancellationToken.None);
 
-    private static async Task AssertPoolAndFailoverContractAsync(
-        IntegrationDatabaseTarget target,
-        MySqlServerVersion serverVersion,
-        CancellationToken cancellationToken
-    )
-    {
-        var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
+    private static string GetConnectionString(
+        string targetName
+    ) => IntegrationTestEnvironment.GetConnectionString(Enum.Parse<IntegrationDatabaseTarget>(targetName));
 
-        await AssertPoolSaturationAndRecoveryAsync(connectionString, serverVersion, cancellationToken)
-            .ConfigureAwait(false);
+    private static MySqlServerVersion GetServerVersion(
+        string targetName
+    ) => IntegrationTestEnvironment.GetServerVersion(Enum.Parse<IntegrationDatabaseTarget>(targetName));
 
-        await AssertPoolWaitCanBeCancelledAsync(connectionString, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertSessionResetAsync(connectionString, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertBrokenConnectionIsEvictedAsync(connectionString, cancellationToken)
-            .ConfigureAwait(false);
-
-        await AssertMultiHostFailoverAsync(connectionString, serverVersion, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    private static async Task AssertPoolSaturationAndRecoveryAsync(
+    private static async Task VerifyPoolSaturationAndRecoveryAsync(
         string baseConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken
@@ -189,7 +144,7 @@ public sealed class MySqlPoolAndFailoverContractTests
         }
     }
 
-    private static async Task AssertPoolWaitCanBeCancelledAsync(
+    private static async Task VerifyPoolWaitCanBeCancelledAsync(
         string baseConnectionString,
         CancellationToken cancellationToken
     )
@@ -243,7 +198,7 @@ public sealed class MySqlPoolAndFailoverContractTests
         }
     }
 
-    private static async Task AssertSessionResetAsync(
+    private static async Task VerifySessionResetAsync(
         string baseConnectionString,
         CancellationToken cancellationToken
     )
@@ -325,7 +280,7 @@ public sealed class MySqlPoolAndFailoverContractTests
         }
     }
 
-    private static async Task AssertBrokenConnectionIsEvictedAsync(
+    private static async Task VerifyBrokenConnectionIsEvictedAsync(
         string directConnectionString,
         CancellationToken cancellationToken
     )
@@ -392,7 +347,7 @@ public sealed class MySqlPoolAndFailoverContractTests
         }
     }
 
-    private static async Task AssertMultiHostFailoverAsync(
+    private static async Task VerifyMultiHostFailoverAsync(
         string directConnectionString,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken

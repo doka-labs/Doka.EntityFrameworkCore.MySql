@@ -17,8 +17,6 @@ public sealed class MySqlSqlTokenValidatorTests
         string token
     )
     {
-        // Arrange: The theory supplies token.
-
         // Act
         var actual = MySqlSqlTokenValidator.ValidateIdentifier(token, MySqlAnnotationNames.Collation);
 

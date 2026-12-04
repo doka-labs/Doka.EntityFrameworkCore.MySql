@@ -92,7 +92,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .SingleAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1264,
+        Assert.Equal(
+            1264,
             Assert.IsType<MySqlException>(error)
                 .Number);
 
@@ -115,7 +116,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         await using var context = store.CreateContext();
         var existing = NewRow(1, "original");
         var control = NewRow(2, "ordinary-mapping-control");
-        var incomingTimestamp = new DateTime(2027,
+        var incomingTimestamp = new DateTime(
+            2027,
             11,
             18,
             3,
@@ -230,7 +232,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             .SingleAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(store.Version.IsMariaDb
+        Assert.Equal(
+            store.Version.IsMariaDb
                 ? 4025
                 : 3140,
             Assert.IsType<MySqlException>(error)

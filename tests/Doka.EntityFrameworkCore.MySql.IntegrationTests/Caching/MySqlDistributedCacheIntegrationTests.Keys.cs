@@ -24,7 +24,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             "nul",
             "nul\0",
             "\u00e9",
-            "e\u0301",
+            "e" + (char)0x0301,
             "\ud83d\ude80",
             "'; DROP TABLE cache; --",
             new('a', 1024),
@@ -117,7 +117,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             .GetStoreAsync(ParseTarget(targetName), CancellationToken.None)
             .ConfigureAwait(false);
 
-        const string malformedKey = "invalid\ud800";
+        var malformedKey = "invalid" + (char)0xD800;
 
         // Act
         // WHY: Malformed-key validation must also reject the synchronous Get path.

@@ -395,7 +395,8 @@ public sealed class MySqlMigrationConcurrencyTests
 
                 try
                 {
-                    await WaitForPendingLockAsync(scopedConnectionString,
+                    await WaitForPendingLockAsync(
+                            scopedConnectionString,
                             lockName,
                             pendingAcquire,
                             observationCancellation.Token)
@@ -460,35 +461,40 @@ public sealed class MySqlMigrationConcurrencyTests
             using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
             // Act
-            var reacquireTask = Task.Run(async () =>
-            {
-                try
+            var reacquireTask = Task.Run(
+                async () =>
                 {
-                    // WHY: This test deliberately races reacquisition against disposal;
-                    // both operations finish before the await-using owner leaves scope.
-                    // ReSharper disable once AccessToDisposedClosure
-                    _ = await lockInstance
-                        .ReacquireIfNeededAsync(connectionReopened: true,
-                            transactionRestarted: null,
-                            cancellation.Token)
-                        .ConfigureAwait(false);
-                }
-                catch (ObjectDisposedException)
-                {
-                    // Disposal won the lifecycle gate; terminal disposal is expected.
-                }
-            }, CancellationToken.None);
+                    try
+                    {
+                        // WHY: This test deliberately races reacquisition against disposal;
+                        // both operations finish before the await-using owner leaves scope.
+                        // ReSharper disable once AccessToDisposedClosure
+                        _ = await lockInstance
+                            .ReacquireIfNeededAsync(
+                                connectionReopened: true,
+                                transactionRestarted: null,
+                                cancellation.Token)
+                            .ConfigureAwait(false);
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        // Disposal won the lifecycle gate; terminal disposal is expected.
+                    }
+                },
+                CancellationToken.None);
 
-            var disposeTask = Task.Run(async () =>
-            {
-                // WHY: The race intentionally disposes the borrowed instance early;
-                // its await-using owner still covers setup and task-launch failures.
-                // ReSharper disable once AccessToDisposedClosure
-                // ReSharper disable once DisposeOnUsingVariable
-                await lockInstance
-                    .DisposeAsync()
-                    .ConfigureAwait(false);
-            }, CancellationToken.None);
+            var disposeTask = Task.Run(
+                async () =>
+                {
+                    // WHY: The race intentionally disposes the borrowed instance early;
+                    // its await-using owner still covers setup and task-launch failures.
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once DisposeOnUsingVariable
+                    await lockInstance
+                        .DisposeAsync()
+                        .ConfigureAwait(false);
+                },
+                CancellationToken.None);
 
             await Task
                 .WhenAll(reacquireTask, disposeTask)
@@ -540,7 +546,8 @@ public sealed class MySqlMigrationConcurrencyTests
         );
         """;
 
-        if (Convert.ToInt64(await command
+        if (Convert.ToInt64(
+                await command
                     .ExecuteScalarAsync(cancellationToken)
                     .ConfigureAwait(false),
                 CultureInfo.InvariantCulture)
@@ -563,7 +570,8 @@ public sealed class MySqlMigrationConcurrencyTests
         );
         """;
 
-        while (Convert.ToInt64(await command
+        while (Convert.ToInt64(
+                await command
                     .ExecuteScalarAsync(cancellationToken)
                     .ConfigureAwait(false),
                 CultureInfo.InvariantCulture)
@@ -693,18 +701,15 @@ public sealed class MySqlMigrationConcurrencyTests
         CancellationToken cancellationToken
     )
     {
-        // Arrange
         await using var connection = new MySqlConnection(connectionString);
         await connection
             .OpenAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        // Act
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT IS_FREE_LOCK(@name);";
         command.Parameters.AddWithValue("@name", lockName);
 
-        // Assert
         Assert.Equal(
             1L,
             Convert.ToInt64(

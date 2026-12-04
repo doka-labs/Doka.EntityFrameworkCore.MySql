@@ -90,7 +90,10 @@ public sealed partial class MySqlConnector3CompatibilityTests
                 }
                 finally
                 {
-                    await ExecuteAsync(admin, $"DROP DATABASE IF EXISTS `{alternateDatabase}`;", CancellationToken.None);
+                    await ExecuteAsync(
+                        admin,
+                        $"DROP DATABASE IF EXISTS `{alternateDatabase}`;",
+                        CancellationToken.None);
                 }
             }
         }

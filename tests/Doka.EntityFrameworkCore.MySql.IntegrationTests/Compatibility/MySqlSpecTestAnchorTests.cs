@@ -12,16 +12,17 @@ public sealed class MySqlSpecTestAnchorTests
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public Task Migration_infrastructure_spec_anchor_executes_against_mysql84()
-        => AssertMigrationInfrastructureAnchorAsync(activeProvider: false, cancellationToken: CancellationToken.None);
+        => VerifyMigrationInfrastructureAnchorAsync(activeProvider: false, cancellationToken: CancellationToken.None);
 
     /// <summary>
     /// Verifies the official active-provider specification independently of migration scripting.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task Active_provider_spec_anchor_executes_against_mysql84()
-        => AssertMigrationInfrastructureAnchorAsync(activeProvider: true, cancellationToken: CancellationToken.None);
+    public Task Active_provider_spec_anchor_executes_against_mysql84() => VerifyMigrationInfrastructureAnchorAsync(
+        activeProvider: true,
+        cancellationToken: CancellationToken.None);
 
-    private static async Task AssertMigrationInfrastructureAnchorAsync(
+    private static async Task VerifyMigrationInfrastructureAnchorAsync(
         bool activeProvider,
         CancellationToken cancellationToken
     )
@@ -45,7 +46,8 @@ public sealed class MySqlSpecTestAnchorTests
         {
             var anchor = new MySqlMigrationsInfrastructureAnchor(fixture);
 
-            // Act: Each wrapper selects one inherited specification, including its own assertions.
+            // Act
+            // WHY: Each wrapper selects one inherited specification, including its own assertions.
             var failure = activeProvider
                 ? Record.Exception(anchor.Can_get_active_provider)
                 : await Record

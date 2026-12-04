@@ -19,7 +19,7 @@ public sealed partial class GenericLikeBenchmarkTests
     )
     {
         // Arrange
-        var events = new List<EventData>();
+        List<EventData> events = [];
         using var benchmark = new GenericLikeBenchmark();
         benchmark.Initialize(CreateOptions(isMariaDb, events));
         var contexts = CaptureInitializedContexts(events);
@@ -66,7 +66,7 @@ public sealed partial class GenericLikeBenchmarkTests
     )
     {
         // Arrange
-        var events = new List<EventData>();
+        List<EventData> events = [];
         using var benchmark = new GenericLikeBenchmark();
         benchmark.Initialize(CreateOptions(isMariaDb, events));
         var contexts = CaptureInitializedContexts(events);
@@ -107,7 +107,7 @@ public sealed partial class GenericLikeBenchmarkTests
     )
     {
         // Arrange
-        var events = new List<EventData>();
+        List<EventData> events = [];
         using var benchmark = new GenericLikeBenchmark();
         benchmark.Initialize(CreateOptions(isMariaDb, events));
         var observations = new (
@@ -170,7 +170,7 @@ public sealed partial class GenericLikeBenchmarkTests
     )
     {
         // Arrange
-        var events = new List<EventData>();
+        List<EventData> events = [];
         using var benchmark = new GenericLikeBenchmark();
         benchmark.Initialize(CreateOptions(isMariaDb, events));
         var contexts = CaptureInitializedContexts(events);

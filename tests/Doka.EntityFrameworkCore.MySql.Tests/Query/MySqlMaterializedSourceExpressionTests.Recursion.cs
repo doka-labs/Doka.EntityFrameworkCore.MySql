@@ -21,7 +21,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Assert
         Assert.Equal("frontier", reconstructed.Alias);
         Assert.Equal(73, reconstructed.BindingId);
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             Assert.IsType<SqlConstantExpression>(reconstructed.MaximumDepth)
                 .Value);
 
@@ -59,7 +60,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Contains("integer",
+        Assert.Contains(
+            "integer",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -78,7 +80,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Equal("maximumDepth",
+        Assert.Equal(
+            "maximumDepth",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }

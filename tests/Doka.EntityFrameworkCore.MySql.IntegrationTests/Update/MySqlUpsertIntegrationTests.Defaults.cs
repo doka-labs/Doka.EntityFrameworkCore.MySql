@@ -43,7 +43,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // Act
         var affected =
-            await context.ExecuteUpsertRangeAsync(inputs,
+            await context.ExecuteUpsertRangeAsync(
+                inputs,
                 new[] { nameof(GuidDefaultRow.Name) },
                 CancellationToken.None);
 
@@ -58,7 +59,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         Assert.Equal(3, affected);
         Assert.Equal(3, persisted.Length);
         Assert.All(persisted, row => Assert.NotEqual(Guid.Empty, row.Id));
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             persisted
                 .Select(row => row.Id)
                 .Distinct()
@@ -124,7 +126,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // Act
         var affected =
-            await context.ExecuteUpsertRangeAsync(inputs,
+            await context.ExecuteUpsertRangeAsync(
+                inputs,
                 new[] { nameof(UpsertRow.ServerText) },
                 CancellationToken.None);
 
@@ -172,7 +175,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         // Assert
         Assert.Equal(2, affected);
         using var document = JsonDocument.Parse(json);
-        Assert.Equal("Hallo 'Test'",
+        Assert.Equal(
+            "Hallo 'Test'",
             document
                 .RootElement
                 .GetProperty("text")
@@ -180,12 +184,14 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         var array = document.RootElement.GetProperty("items");
         Assert.Equal(3, array.GetArrayLength());
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             array[0]
                 .GetInt32());
 
         Assert.Equal(JsonValueKind.Null, array[1].ValueKind);
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             array[2]
                 .GetInt32());
     }

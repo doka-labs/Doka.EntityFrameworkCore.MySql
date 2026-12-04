@@ -23,8 +23,7 @@ public sealed class BasicTypesQueryMySqlFixture
     /// </summary>
     /// <remarks>
     /// The official seed deliberately includes seventh-digit 100-nanosecond values,
-    /// while both engine families support at most six fractional digits. Sources
-    /// retrieved 2026-07-29:
+    /// while both engine families support at most six fractional digits. Sources:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/fractional-seconds.html">
     /// MySQL fractional seconds</see> and
     /// <see href="https://mariadb.com/docs/server/reference/sql-functions/date-time-functions/microseconds-in-mariadb">

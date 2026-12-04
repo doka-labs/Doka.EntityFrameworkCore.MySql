@@ -1,6 +1,8 @@
 namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 
 /// <summary>Owns an isolated representative server with startup-only full rollback on lock-wait timeout.</summary>
+
+// WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
 internal sealed class MySqlRollbackOnTimeoutFixture : IAsyncDisposable
 {
     private const string Database = "doka_timeout_policy";
@@ -58,7 +60,8 @@ internal sealed class MySqlRollbackOnTimeoutFixture : IAsyncDisposable
                 .WithCreateParameterModifier(BindLoopback)
                 .WithCommand("--innodb-rollback-on-timeout=ON", "--character-set-server=utf8mb4")
                 .Build(),
-            _ => throw new ArgumentOutOfRangeException(nameof(target),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(target),
                 target,
                 "The alternate timeout policy is qualified on the pinned MySQL 8.4 and MariaDB 12.3 representatives."),
         };
@@ -89,7 +92,8 @@ internal sealed class MySqlRollbackOnTimeoutFixture : IAsyncDisposable
 
             await using var command = new MySqlCommand("SELECT @@innodb_rollback_on_timeout;", connection);
 
-            if (Convert.ToInt32(await command
+            if (Convert.ToInt32(
+                    await command
                         .ExecuteScalarAsync(cancellationToken)
                         .ConfigureAwait(false),
                     CultureInfo.InvariantCulture)
@@ -99,7 +103,8 @@ internal sealed class MySqlRollbackOnTimeoutFixture : IAsyncDisposable
                     "The owned alternate server did not enable rollback-on-timeout at startup.");
             }
 
-            return new MySqlRollbackOnTimeoutFixture(container,
+            return new MySqlRollbackOnTimeoutFixture(
+                container,
                 builder.ConnectionString,
                 IntegrationTestEnvironment.GetServerVersion(target));
         }

@@ -208,69 +208,72 @@ public sealed class FullMigrationsMySqlTest
             "JSON_ARRAY()");
 
     /// <inheritdoc />
-    public override Task Add_column_with_required() => AssertExplicitBackfillRequired(base.Add_column_with_required,
+    public override Task Add_column_with_required() => VerifyExplicitBackfillRequired(
+        base.Add_column_with_required,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Add_column_with_check_constraint() => AssertExplicitBackfillRequired(
+    public override Task Add_column_with_check_constraint() => VerifyExplicitBackfillRequired(
         base.Add_column_with_check_constraint,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Add_json_columns_to_existing_table() => AssertExplicitBackfillRequired(
+    public override Task Add_json_columns_to_existing_table() => VerifyExplicitBackfillRequired(
         base.Add_json_columns_to_existing_table,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Add_primary_key_with_name() => AssertExplicitBackfillRequired(base.Add_primary_key_with_name,
+    public override Task Add_primary_key_with_name() => VerifyExplicitBackfillRequired(
+        base.Add_primary_key_with_name,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Add_required_primitive_collection_to_existing_table() => AssertExplicitBackfillRequired(
+    public override Task Add_required_primitive_collection_to_existing_table() => VerifyExplicitBackfillRequired(
         base.Add_required_primitive_collection_to_existing_table,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
     [Fact]
     public override Task Add_required_primitive_collection_with_custom_converter_to_existing_table()
-        => AssertExplicitBackfillRequired(
+        => VerifyExplicitBackfillRequired(
             base.Add_required_primitive_collection_with_custom_converter_to_existing_table,
             cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Add_required_primitve_collection_to_existing_table() => AssertExplicitBackfillRequired(
+    public override Task Add_required_primitve_collection_to_existing_table() => VerifyExplicitBackfillRequired(
         base.Add_required_primitve_collection_to_existing_table,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
     [Fact]
     public override Task Add_required_primitve_collection_with_custom_converter_to_existing_table()
-        => AssertExplicitBackfillRequired(
+        => VerifyExplicitBackfillRequired(
             base.Add_required_primitve_collection_with_custom_converter_to_existing_table,
             cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Alter_column_make_required() => AssertExplicitBackfillRequired(base.Alter_column_make_required,
+    public override Task Alter_column_make_required() => VerifyExplicitBackfillRequired(
+        base.Alter_column_make_required,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Alter_column_make_required_with_composite_index() => AssertExplicitBackfillRequired(
+    public override Task Alter_column_make_required_with_composite_index() => VerifyExplicitBackfillRequired(
         base.Alter_column_make_required_with_composite_index,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Alter_column_make_required_with_index() => AssertExplicitBackfillRequired(
+    public override Task Alter_column_make_required_with_index() => VerifyExplicitBackfillRequired(
         base.Alter_column_make_required_with_index,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
-    public override Task Alter_column_make_required_with_null_data() => AssertExplicitBackfillRequired(
+    public override Task Alter_column_make_required_with_null_data() => VerifyExplicitBackfillRequired(
         base.Alter_column_make_required_with_null_data,
         cancellationToken: CancellationToken.None);
 
     /// <inheritdoc />
     public override Task Convert_string_column_to_a_json_column_containing_required_reference()
-        => AssertExplicitBackfillRequired(
+        => VerifyExplicitBackfillRequired(
             base.Convert_string_column_to_a_json_column_containing_required_reference,
             cancellationToken: CancellationToken.None);
 
@@ -323,7 +326,7 @@ public sealed class FullMigrationsMySqlTest
     /// </summary>
     /// <param name="cancellationToken">The token observed before invoking the upstream tokenless assertion.</param>
     /// <param name="migrationTest">The upstream migration assertion to invoke.</param>
-    private static async Task AssertExplicitBackfillRequired(
+    private static async Task VerifyExplicitBackfillRequired(
         Func<Task> migrationTest,
         CancellationToken cancellationToken
     )
@@ -331,7 +334,11 @@ public sealed class FullMigrationsMySqlTest
         // WHY: The upstream EF assertion callback does not expose a cancellation token.
         cancellationToken.ThrowIfCancellationRequested();
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(migrationTest);
+        // Act
+        var failure = await Record.ExceptionAsync(migrationTest);
+
+        // Assert
+        var exception = Assert.IsType<InvalidOperationException>(failure);
 
         Assert.Contains(
             "requires an explicit DefaultValue or DefaultValueSql",

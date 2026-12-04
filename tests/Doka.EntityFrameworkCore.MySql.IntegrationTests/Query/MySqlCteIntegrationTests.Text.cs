@@ -26,7 +26,8 @@ public sealed partial class MySqlCteIntegrationTests
 
         // WHY: This nonpooled fixture owns its physical session. Both modes must prove
         // exact text, since a native permissive truncation can succeed without warnings.
-        await context.Database.ExecuteSqlRawAsync(strict
+        await context.Database.ExecuteSqlRawAsync(
+            strict
                 ? "SET SESSION sql_mode='STRICT_ALL_TABLES';"
                 : "SET SESSION sql_mode='';",
             safety.Token);
@@ -36,7 +37,8 @@ public sealed partial class MySqlCteIntegrationTests
             .Rows
             .Where(row => row.Id == 1)
             .Select(row => EF.Functions.Collate(row.Label, "utf8mb4_unicode_ci"))
-            .WithRecursiveCte(frontier => frontier.Select(value => value + "z"),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + "z"),
                 rows => rows.Where(value => value == expected),
                 3);
 
@@ -45,7 +47,8 @@ public sealed partial class MySqlCteIntegrationTests
 
         // Assert
         Assert.Equal([expected], values);
-        Assert.Equal(83,
+        Assert.Equal(
+            83,
             Assert.Single(values)
                 .Length);
 
@@ -67,7 +70,8 @@ public sealed partial class MySqlCteIntegrationTests
         await store.SetAnchorLabelAsync(anchor, safety.Token);
         await using var context = store.CreateContext();
         await context.Database.OpenConnectionAsync(safety.Token);
-        await context.Database.ExecuteSqlRawAsync(strict
+        await context.Database.ExecuteSqlRawAsync(
+            strict
                 ? "SET SESSION sql_mode='STRICT_ALL_TABLES';"
                 : "SET SESSION sql_mode='';",
             safety.Token);
@@ -77,7 +81,8 @@ public sealed partial class MySqlCteIntegrationTests
             .Rows
             .Where(row => row.Id == 1)
             .Select(row => EF.Functions.Collate(row.Label, "utf8mb4_unicode_ci"))
-            .WithRecursiveCte(frontier => frontier.Select(value => value + "\ud83d\ude00"),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + "\ud83d\ude00"),
                 rows => rows.Where(value => value == expected),
                 2);
 

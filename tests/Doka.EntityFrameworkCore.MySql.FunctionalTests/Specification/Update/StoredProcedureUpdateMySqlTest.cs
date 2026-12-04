@@ -199,10 +199,12 @@ public sealed class StoredProcedureUpdateMySqlTest
         bool async
     ) => _executor.Non_sproc_followed_by_sproc_commands_in_the_same_batch(async);
 
-    private sealed class StoredProcedureUpdateMySqlExecutor(
-        NonSharedFixture fixture
-    ) : StoredProcedureUpdateMySqlTestAdapter(fixture)
+    private sealed class StoredProcedureUpdateMySqlExecutor : StoredProcedureUpdateMySqlTestAdapter
     {
+        public StoredProcedureUpdateMySqlExecutor(
+            NonSharedFixture fixture
+        ) : base(fixture) { }
+
         protected override ITestStoreFactory NonSharedTestStoreFactory => MySqlTestStoreFactory.Instance;
 
         protected override async Task CreateStoredProcedures(

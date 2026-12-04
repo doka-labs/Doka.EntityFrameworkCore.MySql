@@ -26,7 +26,8 @@ public sealed partial class MySqlWindowFunctionTests
         Assert.Contains("LEAD(", sql, StringComparison.Ordinal);
         Assert.Contains("`Sequence`", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("COALESCE(LEAD", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -52,12 +53,14 @@ public sealed partial class MySqlWindowFunctionTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("compatible mapped representation",
+        Assert.Contains(
+            "compatible mapped representation",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -88,7 +91,8 @@ public sealed partial class MySqlWindowFunctionTests
         Assert.Contains("`Sequence` DESC,", sql, StringComparison.Ordinal);
         Assert.Contains("`Id` DESC)", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("`Name`", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -116,12 +120,14 @@ public sealed partial class MySqlWindowFunctionTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Contains("exactly one numeric",
+        Assert.Contains(
+            "exactly one numeric",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -146,11 +152,13 @@ public sealed partial class MySqlWindowFunctionTests
         var error = Record.Exception(() => query.ToQueryString());
 
         // Assert
-        Assert.Equal("A window descriptor cannot escape its expression-only terminal calculation.",
+        Assert.Equal(
+            "A window descriptor cannot escape its expression-only terminal calculation.",
             Assert.IsType<InvalidOperationException>(error)
                 .Message);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -190,7 +198,8 @@ public sealed partial class MySqlWindowFunctionTests
         Assert.Contains("ROW_NUMBER() OVER", sql, StringComparison.Ordinal);
         Assert.Contains("LIMIT 1", sql, StringComparison.Ordinal);
         Assert.Contains("PARTITION BY", sql, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

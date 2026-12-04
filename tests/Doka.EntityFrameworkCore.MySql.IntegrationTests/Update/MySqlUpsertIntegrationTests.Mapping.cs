@@ -296,7 +296,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         Assert.Equal(50, properties.Length);
         Assert.Equal(14, capture.Statements.Count);
         Assert.Equal(14, capture.AllStatements.Count);
-        Assert.All(capture.ParameterCounts,
+        Assert.All(
+            capture.ParameterCounts,
             count => Assert.InRange(count, 1, MySqlUpsertCommandBuilder.MaximumParameters));
 
         for (var rowIndex = 0; rowIndex < rows.Length; rowIndex++)
@@ -316,9 +317,11 @@ public sealed partial class MySqlUpsertIntegrationTests
                 }
 
                 var getter = property.GetGetter();
-                Assert.True(property
+                Assert.True(
+                    property
                         .GetValueComparer()
-                        .Equals(getter.GetClrValueUsingContainingEntity(expected),
+                        .Equals(
+                            getter.GetClrValueUsingContainingEntity(expected),
                             getter.GetClrValueUsingContainingEntity(actual)),
                     property.Name);
             }

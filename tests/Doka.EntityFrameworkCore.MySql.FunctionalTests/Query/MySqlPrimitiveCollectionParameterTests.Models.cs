@@ -3,10 +3,12 @@ namespace Doka.EntityFrameworkCore.MySql.FunctionalTests;
 /// <summary>Contains the models responsibility for MySqlPrimitiveCollectionParameterTests.</summary>
 public sealed partial class MySqlPrimitiveCollectionParameterTests
 {
-    private sealed class PrimitiveCollectionContext(
-        DbContextOptions<PrimitiveCollectionContext> options
-    ) : DbContext(options)
+    private sealed class PrimitiveCollectionContext : DbContext
     {
+        public PrimitiveCollectionContext(
+            DbContextOptions<PrimitiveCollectionContext> options
+        ) : base(options) { }
+
         public DbSet<PrimitiveCollectionEntity> Items => Set<PrimitiveCollectionEntity>();
 
         protected override void OnModelCreating(

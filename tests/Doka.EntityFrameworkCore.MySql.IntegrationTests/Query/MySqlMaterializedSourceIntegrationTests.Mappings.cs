@@ -8,7 +8,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the mapping roundtrip contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertMappingRoundtripAsync<TNode>(
+    private static async Task VerifyMappingRoundtripAsync<TNode>(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -243,15 +243,22 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         $"DROP TABLE IF EXISTS `{MappingExtraTable}`; DROP TABLE IF EXISTS `{MappingTable}`;",
         cancellationToken);
 
-    private sealed class MappingFixture<TNode>(
-        MappingContext<TNode> context,
-        BindingCommandProbe probe
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class MappingFixture<TNode> : IAsyncDisposable
         where TNode : class
     {
-        public MappingContext<TNode> Context { get; } = context;
+        public MappingFixture(
+            MappingContext<TNode> context,
+            BindingCommandProbe probe
+        )
+        {
+            Context = context;
+            Probe = probe;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public MappingContext<TNode> Context { get; }
+
+        public BindingCommandProbe Probe { get; }
 
         public async ValueTask DisposeAsync()
         {

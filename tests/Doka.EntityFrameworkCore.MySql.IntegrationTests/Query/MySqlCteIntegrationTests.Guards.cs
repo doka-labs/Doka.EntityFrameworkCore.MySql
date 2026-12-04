@@ -33,7 +33,8 @@ public sealed partial class MySqlCteIntegrationTests
         Assert.Equal(4, values.Length);
         Assert.All(values, value => Assert.NotNull(value));
         Assert.Empty(context.ChangeTracker.Entries());
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -65,13 +66,15 @@ public sealed partial class MySqlCteIntegrationTests
 
         // Assert
         Assert.Empty(before);
-        Assert.Contains("below the active server recursion limit",
+        Assert.Contains(
+            "below the active server recursion limit",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);
 
         Assert.Empty(after);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -82,7 +85,7 @@ public sealed partial class MySqlCteIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var values = new List<int>();
+        List<int> values = [];
 
         await foreach (var value in source
             .WithCancellation(cancellationToken)

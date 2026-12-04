@@ -16,7 +16,8 @@ public sealed partial class MySqlCteTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Equal("source",
+        Assert.Equal(
+            "source",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -34,7 +35,8 @@ public sealed partial class MySqlCteTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Equal("compose",
+        Assert.Equal(
+            "compose",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -52,7 +54,8 @@ public sealed partial class MySqlCteTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Contains("provider",
+        Assert.Contains(
+            "provider",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);

@@ -6,7 +6,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="mappingName">The named entity mapping used as the bound query root.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertNamedNavigationLineageAsync(
+    private static async Task VerifyNamedNavigationLineageAsync(
         IntegrationDatabaseTarget target,
         string mappingName,
         CancellationToken cancellationToken
@@ -38,7 +38,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the join result preserves named lineage contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertJoinResultPreservesNamedLineageAsync(
+    private static async Task VerifyJoinResultPreservesNamedLineageAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -67,7 +67,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the owned navigation after binding contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertOwnedNavigationAfterBindingAsync(
+    private static async Task VerifyOwnedNavigationAfterBindingAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

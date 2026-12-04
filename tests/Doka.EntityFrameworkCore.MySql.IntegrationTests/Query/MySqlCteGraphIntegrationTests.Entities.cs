@@ -59,7 +59,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
         public string Name { get; set; } = string.Empty;
 
         /// <summary>Gets related vertices when a collection rejoin is explicitly requested.</summary>
-        public ICollection<GraphVertex> Vertices { get; set; } = new List<GraphVertex>();
+        public ICollection<GraphVertex> Vertices { get; set; } = [];
     }
 
     /// <summary>Represents an application value whose store representation requires its real converter.</summary>

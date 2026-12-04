@@ -132,5 +132,17 @@
     <Compile Update="Update/MySqlGeneratedValueReadbackTests.*.cs">
       <DependentUpon>MySqlGeneratedValueReadbackTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Capabilities/MySqlComprehensiveCoverageTests.*.cs">
+      <DependentUpon>MySqlComprehensiveCoverageTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Infrastructure/MySqlTlsAuthenticationContractTests.*.cs">
+      <DependentUpon>MySqlTlsAuthenticationContractTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Metadata/MySqlIncompleteDiscriminatorIntegrationTests.*.cs">
+      <DependentUpon>MySqlIncompleteDiscriminatorIntegrationTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Query/TemporalTableIntegrationTests.*.cs">
+      <DependentUpon>TemporalTableIntegrationTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

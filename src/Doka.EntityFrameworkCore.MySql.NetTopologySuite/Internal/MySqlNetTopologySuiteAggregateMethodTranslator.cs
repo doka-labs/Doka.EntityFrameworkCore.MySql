@@ -6,7 +6,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// <remarks>
 /// MySQL 8.0.24 and MariaDB 12.0 introduced <c>ST_Collect</c>. Unary union
 /// and envelope semantics are composed from the documented scalar spatial
-/// functions. Sources retrieved 2026-08-18:
+/// functions. Sources:
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/spatial-aggregate-functions.html">
 /// MySQL 8.4 spatial aggregate functions</see> and
 /// <see href="https://mariadb.com/docs/server/reference/sql-statements/geometry-constructors/miscellaneous-gis-functions/st_collect">

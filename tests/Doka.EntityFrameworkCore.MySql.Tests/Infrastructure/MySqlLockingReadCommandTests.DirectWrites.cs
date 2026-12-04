@@ -43,7 +43,8 @@ public sealed partial class MySqlLockingReadCommandTests
         using var scope = new CommandScope(interceptor);
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             null,
             null,
             scope.Context,
@@ -85,7 +86,8 @@ public sealed partial class MySqlLockingReadCommandTests
         scope.Database.CloseFailure = close;
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             null,
             null,
             scope.Context,
@@ -133,7 +135,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
         command.RecursiveWriteDepthParameters = new[] { "depth" };
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             new Dictionary<string, object?> { ["depth"] = depth },
             null,
             scope.Context,

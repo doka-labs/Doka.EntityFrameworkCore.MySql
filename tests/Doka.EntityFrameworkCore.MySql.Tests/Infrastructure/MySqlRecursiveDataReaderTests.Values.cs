@@ -143,12 +143,14 @@ public sealed partial class MySqlRecursiveDataReaderTests
             : reader.GetOrdinal(name);
 
         // Assert
-        Assert.Equal(indexer
+        Assert.Equal(
+            indexer
                 ? 7
                 : 0,
             actual);
 
-        Assert.Equal(indexer
+        Assert.Equal(
+            indexer
                 ? 1
                 : 0,
             raw.PayloadReads);

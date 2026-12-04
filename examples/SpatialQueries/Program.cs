@@ -35,7 +35,7 @@ try
 
     var berlin = Point(13.4050, 52.5200);
 
-    // Rider's generic EF inspection does not know this provider extension.
+    // WHY: Rider's generic EF inspection does not know this provider extension.
     // The provider translates DistanceSphere to ST_DISTANCE_SPHERE on both
     // supported engine families; the functional and live suites cover it.
     // ReSharper disable once EntityFramework.UnsupportedServerSideFunctionCall

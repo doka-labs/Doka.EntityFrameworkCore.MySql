@@ -42,27 +42,33 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
 
         // Assert
         Assert.NotSame(window, visited);
-        Assert.Equal(11,
+        Assert.Equal(
+            11,
             Assert.IsType<SqlConstantExpression>(visited.Arguments[0])
                 .Value);
 
-        Assert.Equal(12,
+        Assert.Equal(
+            12,
             Assert.IsType<SqlConstantExpression>(visited.Partitions[0])
                 .Value);
 
-        Assert.Equal(13,
+        Assert.Equal(
+            13,
             Assert.IsType<SqlConstantExpression>(visited.Orderings[0].Expression)
                 .Value);
 
-        Assert.Equal(14,
+        Assert.Equal(
+            14,
             Assert.IsType<SqlConstantExpression>(visited.Frame!.StartOffset)
                 .Value);
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.IsType<SqlConstantExpression>(window.Arguments[0])
                 .Value);
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             Assert.IsType<SqlConstantExpression>(window.Frame!.StartOffset)
                 .Value);
     }
@@ -90,7 +96,8 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
     {
         // Arrange
         SqlExpression[] arguments = [Constant(1)];
-        var window = new MySqlWindowExpression(MySqlWindowFunction.Sum,
+        var window = new MySqlWindowExpression(
+            MySqlWindowFunction.Sum,
             arguments,
             [],
             [],
@@ -103,7 +110,8 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         arguments[0] = Constant(99);
 
         // Assert
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.IsType<SqlConstantExpression>(window.Arguments[0])
                 .Value);
     }
@@ -191,7 +199,8 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         [new SqlConstantExpression(1, mapping)],
         [new SqlConstantExpression(2, mapping)],
         [new OrderingExpression(new SqlConstantExpression(3, mapping), ascending: true)],
-        new MySqlWindowFrame(true,
+        new MySqlWindowFrame(
+            true,
             MySqlWindowBoundKind.Preceding,
             new SqlConstantExpression(4, mapping),
             MySqlWindowBoundKind.CurrentRow,
@@ -204,13 +213,16 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         int value
     ) => new(value, IntTypeMapping.Default);
 
-    private WindowContext CreateContext() => new(new DbContextOptionsBuilder<WindowContext>()
+    private WindowContext CreateContext() => new(
+        new DbContextOptionsBuilder<WindowContext>()
 
-        // WHY: These expression tests do not test global provider caching. Each xUnit
-        // case owns its graph so its distinct profile cannot affect unrelated tests.
-        .UseInternalServiceProvider(_services)
-        .UseMySql("Server=localhost;Database=window_quote;User ID=unused;", MySqlServerVersion.MySql(new Version(8, 4)))
-        .Options);
+            // WHY: These expression tests do not test global provider caching. Each xUnit
+            // case owns its graph so its distinct profile cannot affect unrelated tests.
+            .UseInternalServiceProvider(_services)
+            .UseMySql(
+                "Server=localhost;Database=window_quote;User ID=unused;",
+                MySqlServerVersion.MySql(new Version(8, 4)))
+            .Options);
 
     private sealed class WindowContext : DbContext
     {

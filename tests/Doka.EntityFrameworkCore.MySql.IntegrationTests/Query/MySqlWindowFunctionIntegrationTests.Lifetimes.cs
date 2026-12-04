@@ -25,34 +25,37 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         };
 
         // Act
-        var results = await Task.WhenAll(thresholds.Select(async threshold =>
-        {
-            await using var context = store.CreateContext();
+        var results = await Task.WhenAll(
+            thresholds.Select(async threshold =>
+            {
+                await using var context = store.CreateContext();
 
-            return await context
-                .Rows
-                .Where(row => row.Id > threshold)
-                .OrderBy(row => row.Id)
-                .Select(row => new
-                {
-                    row.Id,
-                    Position = EF
-                        .Functions
-                        .Window()
-                        .OrderBy(row.Id)
-                        .RowNumber(),
-                })
-                .ToArrayAsync(safety.Token);
-        }));
+                return await context
+                    .Rows
+                    .Where(row => row.Id > threshold)
+                    .OrderBy(row => row.Id)
+                    .Select(row => new
+                    {
+                        row.Id,
+                        Position = EF
+                            .Functions
+                            .Window()
+                            .OrderBy(row.Id)
+                            .RowNumber(),
+                    })
+                    .ToArrayAsync(safety.Token);
+            }));
 
         // Assert
         for (var index = 0; index < thresholds.Length; index++)
         {
-            Assert.Equal(Enumerable.Range(thresholds[index] + 1, 6 - thresholds[index]),
+            Assert.Equal(
+                Enumerable.Range(thresholds[index] + 1, 6 - thresholds[index]),
                 results[index]
                     .Select(row => row.Id));
 
-            Assert.Equal(Enumerable
+            Assert.Equal(
+                Enumerable
                     .Range(1, 6 - thresholds[index])
                     .Select(value => (long)value),
                 results[index]
@@ -182,7 +185,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Equal(1L, firstValue);
         Assert.Same(first, context);
         Assert.Equal([1, 2, 3, 4, 5, 6], rows);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -230,7 +234,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Same(first, context);
         Assert.Equal(cancellation.Token, observer.CancelledToken);
         Assert.Equal([1, 2, 3, 4, 5, 6], rows);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -281,19 +286,23 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
         // Assert
         Assert.NotSame(first.Model, second.Model);
-        Assert.Equal([2, 3, 4, 5, 6],
+        Assert.Equal(
+            [2, 3, 4, 5, 6],
             results[0]
                 .Select(row => row.Id));
 
-        Assert.Equal([1L, 2L, 3L, 4L, 5L],
+        Assert.Equal(
+            [1L, 2L, 3L, 4L, 5L],
             results[0]
                 .Select(row => row.Position));
 
-        Assert.Equal([4, 5, 6],
+        Assert.Equal(
+            [4, 5, 6],
             results[1]
                 .Select(row => row.Id));
 
-        Assert.Equal([1L, 2L, 3L],
+        Assert.Equal(
+            [1L, 2L, 3L],
             results[1]
                 .Select(row => row.Position));
     }
@@ -322,11 +331,13 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             // WHY: A previously executed cached command must fail natively, then recover
             // after the fixture restores its table; no production retry or SQL replacement is used.
             _ = await query.ToArrayAsync(safety.Token);
-            await first.Database.ExecuteSqlRawAsync("RENAME TABLE `Window rows` TO `Window unavailable`;",
+            await first.Database.ExecuteSqlRawAsync(
+                "RENAME TABLE `Window rows` TO `Window unavailable`;",
                 safety.Token);
 
             failed = await Record.ExceptionAsync(async () => await query.ToArrayAsync(safety.Token));
-            await first.Database.ExecuteSqlRawAsync("RENAME TABLE `Window unavailable` TO `Window rows`;",
+            await first.Database.ExecuteSqlRawAsync(
+                "RENAME TABLE `Window unavailable` TO `Window rows`;",
                 safety.Token);
         }
 
@@ -344,13 +355,15 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(1146,
+        Assert.Equal(
+            1146,
             Assert.IsType<MySqlException>(failed)
                 .Number);
 
         Assert.Same(first, context);
         Assert.Equal([1L, 2L, 3L, 4L, 5L, 6L], rows);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

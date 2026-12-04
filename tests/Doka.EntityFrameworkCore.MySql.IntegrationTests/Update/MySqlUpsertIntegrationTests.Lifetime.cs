@@ -43,14 +43,16 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         await using (context)
         {
-            affected = await context.ExecuteUpsertAsync(NewRow(1),
+            affected = await context.ExecuteUpsertAsync(
+                NewRow(1),
                 new[] { nameof(UpsertRow.Name) },
                 CancellationToken.None);
         }
 
         await using var followup = await dataSource.OpenConnectionAsync(CancellationToken.None);
         await using var command = new MySqlCommand("SELECT COUNT(*) FROM `UpsertRows`;", followup);
-        var persistedCount = Convert.ToInt32(await command.ExecuteScalarAsync(CancellationToken.None),
+        var persistedCount = Convert.ToInt32(
+            await command.ExecuteScalarAsync(CancellationToken.None),
             CultureInfo.InvariantCulture);
 
         // Assert
@@ -81,7 +83,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
         {
             await using var context = store.CreateContext(capture);
-            affected = await context.ExecuteUpsertAsync(NewRow(1),
+            affected = await context.ExecuteUpsertAsync(
+                NewRow(1),
                 new[] { nameof(UpsertRow.Name) },
                 CancellationToken.None);
 
@@ -96,7 +99,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // Assert
         Assert.Equal(1, affected);
-        Assert.Equal(complete
+        Assert.Equal(
+            complete
                 ? 1
                 : 0,
             count);
@@ -134,7 +138,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         var count = await context.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Contains("qualified savepoint boundary",
+        Assert.Contains(
+            "qualified savepoint boundary",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -152,7 +157,8 @@ public sealed partial class MySqlUpsertIntegrationTests
     {
         // Arrange
         await using var store = await UpsertStore.CreateAsync(target, "ordinary", CancellationToken.None);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             "CREATE TRIGGER `UpsertTransientGuard` BEFORE INSERT ON `UpsertRows` FOR EACH ROW SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO = 1205, MESSAGE_TEXT = 'controlled transient write failure';",
             CancellationToken.None);
 
@@ -160,10 +166,12 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         // WHY: Retry options are immutable provider settings. This independent graph avoids
         // reconfiguring the fixture graph already initialized without retries.
-        await using var context = new UpsertContext(IntegrationTestDbContextOptions
+        await using var context = new UpsertContext(
+            IntegrationTestDbContextOptions
                 .Create<UpsertContext>()
                 .EnableServiceProviderCaching(false)
-                .UseMySql(store.ConnectionString,
+                .UseMySql(
+                    store.ConnectionString,
                     store.Version,
                     provider => provider.EnableRetryOnFailure(1, TimeSpan.FromMilliseconds(1)))
                 .AddInterceptors(capture)
@@ -178,7 +186,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         var count = await reader.Rows.CountAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(1205,
+        Assert.Equal(
+            1205,
             Assert.IsType<MySqlException>(error)
                 .Number);
 

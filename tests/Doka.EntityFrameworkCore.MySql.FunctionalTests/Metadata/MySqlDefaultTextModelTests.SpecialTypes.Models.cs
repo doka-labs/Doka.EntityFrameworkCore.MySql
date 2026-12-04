@@ -11,7 +11,8 @@ public sealed partial class MySqlDefaultTextModelTests
         where TContext : DbContext
     {
         var builder = MySqlFunctionalTestOptions.CreateTransientBuilder<TContext>();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             mariaDb
                 ? MySqlServerVersion.MariaDb(new Version(12, 3, 0))
                 : MySqlServerVersion.MySql(new Version(8, 4, 0)),

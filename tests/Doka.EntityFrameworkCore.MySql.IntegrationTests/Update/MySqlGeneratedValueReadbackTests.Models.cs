@@ -73,10 +73,14 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         }
     }
 
-    private sealed class ReadbackContext<TKey, TMode>(DbContextOptions<ReadbackContext<TKey, TMode>> options)
-        : DbContext(options)
+    private sealed class ReadbackContext<TKey, TMode>
+        : DbContext
         where TKey : notnull
     {
+        public ReadbackContext(
+            DbContextOptions<ReadbackContext<TKey, TMode>> options
+        ) : base(options) { }
+
         internal DbSet<GeneratedRow<TKey>> Rows => Set<GeneratedRow<TKey>>();
 
         protected override void OnModelCreating(

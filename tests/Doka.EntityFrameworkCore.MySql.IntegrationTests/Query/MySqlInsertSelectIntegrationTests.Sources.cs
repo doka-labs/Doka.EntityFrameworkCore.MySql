@@ -73,7 +73,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var query = shape switch
         {
             // WHY: Joining two repeated ParentId occurrences must preserve five SQL rows, not three distinct entities.
-            "join-bag" => source.Join(source,
+            "join-bag" => source.Join(
+                source,
                 left => left.ParentId,
                 right => right.ParentId,
                 (left, right) => left.Value),
@@ -99,13 +100,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         };
 
         // Act
-        var count = await query.ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+        var count = await query.ExecuteInsertFromQueryAsync(
+            context.Set<InsertTarget>(),
             setters => setters
                 .SetProperty(row => row.Value, value => value)
                 .SetProperty(row => row.Code, value => "shape"),
             safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -145,26 +148,31 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 row.Value,
                 ParentVisible = row.Parent.Visible,
             })
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
-                    .SetProperty(row => row.Code,
+                    .SetProperty(
+                        row => row.Code,
                         row => row.ParentVisible
                             ? "visible"
                             : "hidden"),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`order` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(ignoreFilters
+        Assert.Equal(
+            ignoreFilters
                 ? 5
                 : 2,
             count);
 
-        Assert.Equal(ignoreFilters
+        Assert.Equal(
+            ignoreFilters
                 ? s_allNavigationRows
                 : s_filteredNavigationRows,
             actual);
@@ -186,7 +194,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Id == 1)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label)
@@ -214,7 +223,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        await ExecuteNativeAsync(store.Observer,
+        await ExecuteNativeAsync(
+            store.Observer,
             $"INSERT INTO `{TargetTable}` (`Value`,`order`,`TenantId`) VALUES (11,'first',1),(22,'second',1);",
             safety.Token);
 
@@ -225,13 +235,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertTarget>()
             .Where(row => row.Value < 30)
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value + 100)
                     .SetProperty(row => row.Code, row => row.Code),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
@@ -264,7 +276,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             "recursive" => source
                 .Where(row => row.Id == 1)
                 .Select(row => row.Id)
-                .WithRecursiveCte(frontier => frontier.SelectMany(id => source
+                .WithRecursiveCte(
+                    frontier => frontier.SelectMany(id => source
                         .Where(row => row.Id == id + 1)
                         .Select(row => row.Id)),
                     rows => rows,
@@ -278,30 +291,35 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         };
 
         // Act
-        var count = await query.ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+        var count = await query.ExecuteInsertFromQueryAsync(
+            context.Set<InsertTarget>(),
             setters => setters
                 .SetProperty(row => row.Value, value => value)
                 .SetProperty(row => row.Code, value => "composed"),
             safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Value`,`Optional`,`Computed` FROM `{TargetTable}` ORDER BY `Value`;",
             safety.Token);
 
         // Assert
-        Assert.Equal(shape == "cte"
+        Assert.Equal(
+            shape == "cte"
                 ? 2
                 : 3,
             count);
 
-        Assert.Equal(shape == "cte"
+        Assert.Equal(
+            shape == "cte"
                 ? s_cteRows
                 : s_composedRows,
             actual);
 
         var sql = Assert.Single(commands.Statements);
         Assert.StartsWith("INSERT INTO", sql.TrimStart(), StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(shape == "window"
+        Assert.Contains(
+            shape == "window"
                 ? "ROW_NUMBER() OVER"
                 : "WITH",
             sql,

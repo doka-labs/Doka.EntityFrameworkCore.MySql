@@ -90,14 +90,16 @@ public sealed partial class MySqlCteIntegrationTests
         }
         else
         {
-            Assert.Contains("CTE",
+            Assert.Contains(
+                "CTE",
                 Assert.IsType<InvalidOperationException>(failure)
                     .Message,
                 StringComparison.Ordinal);
 
             Assert.Equal(-1, affected);
             Assert.Empty(changed);
-            Assert.Equal(ConnectionState.Closed,
+            Assert.Equal(
+                ConnectionState.Closed,
                 context.Database.GetDbConnection()
                     .State);
         }

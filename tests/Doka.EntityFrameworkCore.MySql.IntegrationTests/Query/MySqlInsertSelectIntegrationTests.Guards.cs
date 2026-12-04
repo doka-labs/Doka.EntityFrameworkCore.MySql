@@ -128,7 +128,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => sourceContext
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(targetContext.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                targetContext.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
@@ -159,7 +160,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<ClientGuidTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<ClientGuidTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value),
                 safety.Token));

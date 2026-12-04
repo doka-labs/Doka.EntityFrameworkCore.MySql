@@ -27,7 +27,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task MySql84_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -41,7 +41,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task MySql97_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -54,7 +54,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task MariaDb1011_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -68,7 +68,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task MariaDb114_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -82,7 +82,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task MariaDb118_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -95,7 +95,7 @@ public sealed class MySqlDriverCompatibilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task MariaDb123_preserves_connection_and_pool_contracts()
     {
-        await AssertConnectionAndPoolContractsAsync(
+        await VerifyConnectionAndPoolContractsAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
@@ -142,7 +142,7 @@ public sealed class MySqlDriverCompatibilityTests
         string targetName,
         bool? autoEnlist,
         bool useXaTransactions
-    ) => AssertAutoDetectDoesNotJoinAmbientTransactionAsync(
+    ) => VerifyAutoDetectDoesNotJoinAmbientTransactionAsync(
         Enum.Parse<IntegrationDatabaseTarget>(targetName),
         autoEnlist,
         useXaTransactions,
@@ -166,7 +166,7 @@ public sealed class MySqlDriverCompatibilityTests
         return cases;
     }
 
-    private static async Task AssertAutoDetectDoesNotJoinAmbientTransactionAsync(
+    private static async Task VerifyAutoDetectDoesNotJoinAmbientTransactionAsync(
         IntegrationDatabaseTarget target,
         bool? autoEnlist,
         bool useXaTransactions,
@@ -257,7 +257,7 @@ public sealed class MySqlDriverCompatibilityTests
         scope.Complete();
     }
 
-    private static async Task AssertConnectionAndPoolContractsAsync(
+    private static async Task VerifyConnectionAndPoolContractsAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion configuredServerVersion,
         CancellationToken cancellationToken
@@ -282,7 +282,7 @@ public sealed class MySqlDriverCompatibilityTests
         // WHY: Repeated synchronous probes qualify pool return on this API path.
         // ReSharper disable once MethodHasAsyncOverload
         var detectedFromConnectionString = MySqlServerVersion.AutoDetect(connectionString);
-        var repeatedDetections = new List<MySqlServerVersion>();
+        List<MySqlServerVersion> repeatedDetections = [];
 
         for (var iteration = 0; iteration < 3; iteration++)
         {
@@ -350,7 +350,7 @@ public sealed class MySqlDriverCompatibilityTests
             Database = $"doka_autodetect_missing_{Guid.NewGuid():N}",
         }.ConnectionString;
 
-        var failures = new List<Exception?>();
+        List<Exception?> failures = [];
 
         for (var iteration = 0; iteration < 3; iteration++)
         {

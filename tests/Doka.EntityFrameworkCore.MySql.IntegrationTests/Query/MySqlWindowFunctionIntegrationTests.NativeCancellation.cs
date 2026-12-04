@@ -71,7 +71,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             {
                 // WHY: Drain the actual connector operation before releasing the context,
                 // retaining its original failure if cancellation or cleanup also fails.
-                await DatabaseLockProbeCleanup.CompleteLockProbeAsync(cancellation,
+                await DatabaseLockProbeCleanup.CompleteLockProbeAsync(
+                    cancellation,
                     static () => Task.CompletedTask,
                     pending,
                     primary,
@@ -92,7 +93,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         // Assert
         Assert.Contains(marker, observedSql, StringComparison.Ordinal);
         Assert.Contains("SLEEP(600)", observedSql, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsAssignableFrom<OperationCanceledException>(observed)
                 .CancellationToken);
 
@@ -101,7 +103,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         Assert.Same(first, context);
         Assert.Equal([1, 2, 3, 4, 5, 6], rows);
         Assert.Equal(2, commands.Readers);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
@@ -131,7 +134,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         while (!pending.IsCompleted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var sql = Convert.ToString(await command.ExecuteScalarAsync(cancellationToken),
+            var sql = Convert.ToString(
+                await command.ExecuteScalarAsync(cancellationToken),
                 CultureInfo.InvariantCulture);
 
             if (sql is not null

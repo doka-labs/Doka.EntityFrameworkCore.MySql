@@ -18,9 +18,10 @@ public sealed class MySqlDefaultTextScaffoldingTests
         using var scope = services.CreateScope();
         var state = services.GetRequiredService<MySqlScaffoldingContext>();
         state.Begin();
-        state.SetDetectedServerVersionText(mariaDb
-            ? "12.3.3-MariaDB"
-            : "8.4.9");
+        state.SetDetectedServerVersionText(
+            mariaDb
+                ? "12.3.3-MariaDB"
+                : "8.4.9");
 
         try
         {
@@ -43,11 +44,13 @@ public sealed class MySqlDefaultTextScaffoldingTests
             Assert.Equal("utf8mb4_unicode_ci", model.GetCollation());
             Assert.Equal("utf8mb4_unicode_ci", replayModel.GetCollation());
             Assert.Equal("utf8mb4", replayModel.GetMySqlCharSet());
-            Assert.Equal("utf8mb4_bin",
+            Assert.Equal(
+                "utf8mb4_bin",
                 table.FindAnnotation(RelationalAnnotationNames.Collation)
                     ?.Value);
 
-            Assert.Equal("latin1_swedish_ci",
+            Assert.Equal(
+                "latin1_swedish_ci",
                 table
                     .FindProperty("ExternalText")
                     ?.GetCollation());
@@ -90,31 +93,37 @@ public sealed class MySqlDefaultTextScaffoldingTests
                 .Single();
 
             // Assert
-            Assert.Equal("json",
+            Assert.Equal(
+                "json",
                 entity
                     .FindProperty("Document")
                     ?.GetColumnType());
 
-            Assert.Equal("utf8mb4_bin",
+            Assert.Equal(
+                "utf8mb4_bin",
                 entity
                     .FindProperty("Document")
                     ?.GetCollation());
 
-            Assert.Equal("longtext",
+            Assert.Equal(
+                "longtext",
                 entity
                     .FindProperty("Json")
                     ?.GetColumnType());
 
-            Assert.Equal("utf8mb4_unicode_ci",
+            Assert.Equal(
+                "utf8mb4_unicode_ci",
                 entity
                     .FindProperty("Json")
                     ?.GetCollation());
 
-            Assert.Equal(typeof(string),
+            Assert.Equal(
+                typeof(string),
                 entity.FindProperty("Document")
                     ?.ClrType);
 
-            Assert.Equal(typeof(string),
+            Assert.Equal(
+                typeof(string),
                 entity.FindProperty("Json")
                     ?.ClrType);
         }
@@ -169,23 +178,25 @@ public sealed class MySqlDefaultTextScaffoldingTests
         };
 
         table.Columns.Add(external);
-        table.Columns.Add(new DatabaseColumn
-        {
-            Table = table,
-            Name = "Document",
-            StoreType = "json",
-            IsNullable = false,
-            Collation = "utf8mb4_bin",
-        });
+        table.Columns.Add(
+            new DatabaseColumn
+            {
+                Table = table,
+                Name = "Document",
+                StoreType = "json",
+                IsNullable = false,
+                Collation = "utf8mb4_bin",
+            });
 
-        table.Columns.Add(new DatabaseColumn
-        {
-            Table = table,
-            Name = "Json",
-            StoreType = "longtext",
-            IsNullable = false,
-            Collation = "utf8mb4_unicode_ci",
-        });
+        table.Columns.Add(
+            new DatabaseColumn
+            {
+                Table = table,
+                Name = "Json",
+                StoreType = "longtext",
+                IsNullable = false,
+                Collation = "utf8mb4_unicode_ci",
+            });
 
         return database;
     }
@@ -236,11 +247,12 @@ public sealed class MySqlDefaultTextScaffoldingTests
             ?? [];
 
         var references = trusted
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(path => MetadataReference.CreateFromFile(path));
 

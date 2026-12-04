@@ -173,7 +173,8 @@ public sealed class MySqlLockingReadExpressionTests
 
         // Assert
         Assert.Equal(MySqlLockingReadMode.Update, compilation.LockingReadMode);
-        Assert.Same(originalPredicate,
+        Assert.Same(
+            originalPredicate,
             Assert
                 .IsType<MethodCallExpression>(actual, exactMatch: false)
                 .Arguments[1]);
@@ -260,17 +261,20 @@ public sealed class MySqlLockingReadExpressionTests
         var actual = MySqlLockingReadQueryValidator.Validate(shaped, compilation);
 
         // Assert
-        var root = Assert.IsType<SelectExpression>(Assert.IsType<ShapedQueryExpression>(actual)
-            .QueryExpression);
+        var root = Assert.IsType<SelectExpression>(
+            Assert.IsType<ShapedQueryExpression>(actual)
+                .QueryExpression);
 
         Assert.NotSame(select, root);
         Assert.NotSame(select.Tables[0], root.Tables[0]);
-        Assert.Null(select
-            .Tables[0]
-            .FindAnnotation(MySqlLockingReadMetadata.AnnotationName));
+        Assert.Null(
+            select
+                .Tables[0]
+                .FindAnnotation(MySqlLockingReadMetadata.AnnotationName));
 
         Assert.Equal(MySqlLockingReadMode.Share, MySqlLockingReadMetadata.GetMode(root));
-        Assert.Equal("retained",
+        Assert.Equal(
+            "retained",
             root
                 .Tables[0]
                 .FindAnnotation("test:Existing")
@@ -302,8 +306,10 @@ public sealed class MySqlLockingReadExpressionTests
 #pragma warning disable EF1001
         var processor = context
             .GetService<IRelationalParameterBasedSqlProcessorFactory>()
-            .Create(new RelationalParameterBasedSqlProcessorParameters(false,
-                ParameterTranslationMode.MultipleParameters));
+            .Create(
+                new RelationalParameterBasedSqlProcessorParameters(
+                    false,
+                    ParameterTranslationMode.MultipleParameters));
 #pragma warning restore EF1001
 
         var parameters = new ParametersCacheDecorator(new Dictionary<string, object?> { ["needle"] = null });
@@ -324,7 +330,8 @@ public sealed class MySqlLockingReadExpressionTests
         // Arrange
         using var context = CreateContext();
         var direct = CreateSelect(context);
-        var tableless = direct.Update([],
+        var tableless = direct.Update(
+            [],
             direct.Predicate,
             direct.GroupBy,
             direct.Having,
@@ -359,7 +366,8 @@ public sealed class MySqlLockingReadExpressionTests
         var compilation = CreateCompilation(context);
         compilation.LockingReadMode = MySqlLockingReadMode.Update;
         var factory = context.GetService<ISqlExpressionFactory>();
-        var aggregate = factory.Function(name,
+        var aggregate = factory.Function(
+            name,
             [factory.Constant(1)],
             nullable: false,
             argumentsPropagateNullability: [false],
@@ -383,7 +391,8 @@ public sealed class MySqlLockingReadExpressionTests
         var compilation = CreateCompilation(context);
         compilation.LockingReadMode = MySqlLockingReadMode.Update;
         var factory = context.GetService<ISqlExpressionFactory>();
-        var aggregate = factory.Function("COUNT",
+        var aggregate = factory.Function(
+            "COUNT",
             [factory.Constant(1)],
             nullable: false,
             argumentsPropagateNullability: [false],
@@ -398,14 +407,16 @@ public sealed class MySqlLockingReadExpressionTests
         var actual = MySqlLockingReadQueryValidator.Validate(shaped, compilation);
 
         // Assert
-        var root = Assert.IsType<SelectExpression>(Assert.IsType<ShapedQueryExpression>(actual)
-            .QueryExpression);
+        var root = Assert.IsType<SelectExpression>(
+            Assert.IsType<ShapedQueryExpression>(actual)
+                .QueryExpression);
 
         Assert.Equal(MySqlLockingReadMode.Update, MySqlLockingReadMetadata.GetMode(root));
         Assert.Equal(MySqlLockingReadMode.None, MySqlLockingReadMetadata.GetMode(nested));
-        Assert.Null(nested
-            .Tables[0]
-            .FindAnnotation(MySqlLockingReadMetadata.AnnotationName));
+        Assert.Null(
+            nested
+                .Tables[0]
+                .FindAnnotation(MySqlLockingReadMetadata.AnnotationName));
     }
 
     /// <summary>Allowed unsupported engines still cannot receive a locking syntax they do not implement.</summary>
@@ -480,14 +491,16 @@ public sealed class MySqlLockingReadExpressionTests
 
     private static LockingContext CreateContext(
         MySqlServerVersion? server = null
-    ) => new(new DbContextOptionsBuilder<LockingContext>()
+    ) => new(
+        new DbContextOptionsBuilder<LockingContext>()
 
-        // WHY: SQL-tree fixtures own transient providers; unrelated global cache history is not an assertion.
-        .EnableServiceProviderCaching(false)
-        .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
-        .UseMySql("Server=localhost;Database=locking_expression;User ID=unused;Password=unused;",
-            server ?? MySqlServerVersion.MySql(new Version(8, 4, 0)))
-        .Options);
+            // WHY: SQL-tree fixtures own transient providers; unrelated global cache history is not an assertion.
+            .EnableServiceProviderCaching(false)
+            .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
+            .UseMySql(
+                "Server=localhost;Database=locking_expression;User ID=unused;Password=unused;",
+                server ?? MySqlServerVersion.MySql(new Version(8, 4, 0)))
+            .Options);
 
     /// <summary>Builds a completed root through EF's actual relational constructor without executing SQL.</summary>
     private static SelectExpression CreateSelect(
@@ -515,7 +528,8 @@ public sealed class MySqlLockingReadExpressionTests
             source = (TableExpression)source.AddAnnotation("test:Existing", "retained");
         }
 
-        return new SelectExpression(alias: null,
+        return new SelectExpression(
+            alias: null,
             [source],
             predicate,
             groupBy: [],

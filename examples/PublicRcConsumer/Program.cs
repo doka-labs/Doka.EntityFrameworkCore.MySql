@@ -25,8 +25,12 @@ if (!sql.Contains("SELECT", StringComparison.Ordinal)
 Console.WriteLine("DOKA_PUBLIC_RC_CONSUMER_PASS");
 
 /// <summary>Exercises model creation and translation through restored packages.</summary>
-internal sealed class ConsumerContext(DbContextOptions<ConsumerContext> options) : DbContext(options)
+internal sealed class ConsumerContext : DbContext
 {
+    public ConsumerContext(
+        DbContextOptions<ConsumerContext> options
+    ) : base(options) { }
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.Entity<ConsumerRow>().Property(row => row.Name).HasMaxLength(64);

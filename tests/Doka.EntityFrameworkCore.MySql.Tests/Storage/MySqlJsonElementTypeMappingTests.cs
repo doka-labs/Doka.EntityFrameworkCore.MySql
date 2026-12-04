@@ -16,8 +16,6 @@ public sealed class MySqlJsonElementTypeMappingTests
     [Fact]
     public void Converter_returns_an_independently_owned_element()
     {
-        // Arrange: The class-level converter is the test subject.
-
         // Act
         var actual = s_converter.ConvertFromProviderExpression.Body;
 
@@ -42,8 +40,6 @@ public sealed class MySqlJsonElementTypeMappingTests
         JsonValueKind expectedValueKind
     )
     {
-        // Arrange: The theory supplies json, expectedValueKind.
-
         // Act
         var actual = s_converter.ConvertFromProvider(json);
 

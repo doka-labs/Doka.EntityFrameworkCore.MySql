@@ -8,7 +8,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the optional separate owned materialization contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertOptionalSeparateOwnedMaterializationAsync(
+    private static async Task VerifyOptionalSeparateOwnedMaterializationAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -121,14 +121,21 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         $"DROP TABLE IF EXISTS `{OptionalOwnedProfileTable}`; DROP TABLE IF EXISTS `{OptionalOwnedOwnerTable}`;",
         cancellationToken);
 
-    private sealed class OptionalOwnedFixture(
-        OptionalOwnedContext context,
-        BindingCommandProbe probe
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class OptionalOwnedFixture : IAsyncDisposable
     {
-        public OptionalOwnedContext Context { get; } = context;
+        public OptionalOwnedFixture(
+            OptionalOwnedContext context,
+            BindingCommandProbe probe
+        )
+        {
+            Context = context;
+            Probe = probe;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public OptionalOwnedContext Context { get; }
+
+        public BindingCommandProbe Probe { get; }
 
         public async ValueTask DisposeAsync()
         {
@@ -143,10 +150,12 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         }
     }
 
-    private sealed class OptionalOwnedContext(
-        DbContextOptions<OptionalOwnedContext> options
-    ) : DbContext(options)
+    private sealed class OptionalOwnedContext : DbContext
     {
+        public OptionalOwnedContext(
+            DbContextOptions<OptionalOwnedContext> options
+        ) : base(options) { }
+
         public DbSet<OptionalOwnedOwner> Owners => Set<OptionalOwnedOwner>();
 
         protected override void OnModelCreating(

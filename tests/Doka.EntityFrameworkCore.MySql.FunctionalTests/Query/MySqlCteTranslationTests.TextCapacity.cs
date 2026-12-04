@@ -18,7 +18,8 @@ public sealed partial class MySqlCteTranslationTests
         var sql = context
             .Rows
             .Select(row => EF.Functions.Collate(row.Name, "utf8mb4_unicode_ci"))
-            .WithRecursiveCte(frontier => frontier.Select(value => value + "x"),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + "x"),
                 rows => rows.Where(value => value == expected),
                 3)
             .ToQueryString();
@@ -77,7 +78,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("anchor capacity",
+        Assert.Contains(
+            "anchor capacity",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -103,7 +105,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("anchor capacity",
+        Assert.Contains(
+            "anchor capacity",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -128,7 +131,8 @@ public sealed partial class MySqlCteTranslationTests
         var exception = Record.Exception(query.ToQueryString);
 
         // Assert
-        Assert.Contains("anchor capacity",
+        Assert.Contains(
+            "anchor capacity",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -206,7 +210,8 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Select(row => row.UnboundedName)
             .WithRecursiveCte(
-                frontier => frontier.Join(context.Rows,
+                frontier => frontier.Join(
+                    context.Rows,
                     value => value,
                     row => row.UnboundedName,
                     (_, row) => row.UnboundedName),

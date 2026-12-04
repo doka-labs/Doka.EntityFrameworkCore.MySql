@@ -160,7 +160,7 @@ public sealed class MySqlQueryTranslationBaselineTests
     /// </summary>
     /// <remarks>
     /// MySQL <c>DATETIME</c> stores date and time fields without a CLR kind or time-zone
-    /// attribute. Source retrieved 2026-07-29:
+    /// attribute. Source:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/datetime.html">
     /// MySQL date and time types</see>.
     /// </remarks>

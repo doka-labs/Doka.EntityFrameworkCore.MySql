@@ -51,7 +51,8 @@ public sealed partial class MySqlLockingReadTests
         Assert.IsAssignableFrom<IQueryable<LockRow>>(result);
         Assert.Same(source.Provider, result.Provider);
         var parameter = Assert.Single(arguments);
-        Assert.Equal(GenericParameterAttributes.ReferenceTypeConstraint,
+        Assert.Equal(
+            GenericParameterAttributes.ReferenceTypeConstraint,
             parameter.GenericParameterAttributes & GenericParameterAttributes.ReferenceTypeConstraint);
 
         Assert.Single(method.GetParameters());
@@ -72,7 +73,8 @@ public sealed partial class MySqlLockingReadTests
         var connections = new ConnectionAttempts();
         using var context = CreateContext(mariaDb, connections);
         var minimumId = 7;
-        var query = Mark(context
+        var query = Mark(
+                context
                     .Set<LockRow>()
                     .Where(row => row.Id > minimumId),
                 mode)
@@ -95,7 +97,8 @@ public sealed partial class MySqlLockingReadTests
         Assert.Contains("WHERE", executable, StringComparison.Ordinal);
         Assert.Contains("ORDER BY", executable, StringComparison.Ordinal);
         Assert.Contains("LIMIT", executable, StringComparison.Ordinal);
-        Assert.True(executable.LastIndexOf("LIMIT", StringComparison.Ordinal)
+        Assert.True(
+            executable.LastIndexOf("LIMIT", StringComparison.Ordinal)
             < executable.LastIndexOf(Clause(mariaDb, mode), StringComparison.Ordinal));
 
         Assert.Equal(0, connections.Count);
@@ -202,7 +205,8 @@ public sealed partial class MySqlLockingReadTests
         var sql = shape switch
         {
             "inner" => rows
-                .Join(parents,
+                .Join(
+                    parents,
                     row => row.ParentId,
                     parent => parent.Id,
                     (row, parent) => new LockProjection
@@ -227,7 +231,8 @@ public sealed partial class MySqlLockingReadTests
                 .ForUpdate()
                 .ToQueryString(),
             "straight" => rows
-                .StraightJoin(parents,
+                .StraightJoin(
+                    parents,
                     row => row.ParentId,
                     parent => parent.Id,
                     (row, parent) => new LockProjection
@@ -243,7 +248,8 @@ public sealed partial class MySqlLockingReadTests
         // Assert
         Assert.Contains("`LockRows`", sql, StringComparison.Ordinal);
         Assert.Contains("`LockParents`", sql, StringComparison.Ordinal);
-        Assert.EndsWith("FOR UPDATE",
+        Assert.EndsWith(
+            "FOR UPDATE",
             sql
                 .TrimEnd()
                 .TrimEnd(';'),
@@ -254,7 +260,8 @@ public sealed partial class MySqlLockingReadTests
         if (shape == "straight")
         {
             Assert.Contains("STRAIGHT_JOIN", sql, StringComparison.Ordinal);
-            Assert.True(sql.IndexOf("`LockRows`", StringComparison.Ordinal)
+            Assert.True(
+                sql.IndexOf("`LockRows`", StringComparison.Ordinal)
                 < sql.IndexOf("`LockParents`", StringComparison.Ordinal));
         }
 
@@ -293,7 +300,8 @@ public sealed partial class MySqlLockingReadTests
         // Assert
         Assert.Equal(2, CountOccurrences(sql, "SELECT"));
         Assert.Equal(1, CountOccurrences(sql, "FOR UPDATE"));
-        Assert.EndsWith("FOR UPDATE",
+        Assert.EndsWith(
+            "FOR UPDATE",
             sql
                 .TrimEnd()
                 .TrimEnd(';'),
@@ -381,13 +389,15 @@ public sealed partial class MySqlLockingReadTests
         using var context = CreateContext(mariaDb, connections, temporal: true);
         var query = context
             .Set<LockRow>()
-            .TemporalAsOf(new DateTime(2026,
-                1,
-                1,
-                0,
-                0,
-                0,
-                DateTimeKind.Utc));
+            .TemporalAsOf(
+                new DateTime(
+                    2026,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    DateTimeKind.Utc));
 
         // Act
         var sql = query.ToQueryString();
@@ -419,7 +429,8 @@ public sealed partial class MySqlLockingReadTests
         var results = new string[cases.Length];
 
         // Act
-        Parallel.For(0,
+        Parallel.For(
+            0,
             cases.Length,
             index =>
             {
@@ -430,7 +441,8 @@ public sealed partial class MySqlLockingReadTests
             });
 
         // Assert
-        Assert.All(Enumerable.Range(0, cases.Length),
+        Assert.All(
+            Enumerable.Range(0, cases.Length),
             index => Assert.EndsWith(
                 Clause(cases[index].MariaDb, cases[index].Mode),
                 results[index]

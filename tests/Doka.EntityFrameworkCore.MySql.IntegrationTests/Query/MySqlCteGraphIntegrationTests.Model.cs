@@ -51,9 +51,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             modelBuilder.Entity<GraphVertex>(entity =>
             {
                 entity
-                    .ToTable(AlternateVertices
-                        ? "GraphVerticesAlternate"
-                        : "GraphVertices")
+                    .ToTable(
+                        AlternateVertices
+                            ? "GraphVerticesAlternate"
+                            : "GraphVertices")
                     .UseStorageEngine("InnoDB");
 
                 entity
@@ -138,9 +139,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
                 entity
                     .Property(row => row.NativeId)
-                    .HasColumnType(Database.IsMariaDb()
-                        ? "uuid"
-                        : "char(36)");
+                    .HasColumnType(
+                        Database.IsMariaDb()
+                            ? "uuid"
+                            : "char(36)");
 
                 entity
                     .Property(row => row.OptionalId)

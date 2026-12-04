@@ -37,26 +37,27 @@ internal sealed partial class MySqlQuerySqlGenerator
         bool includeDefault
     )
     {
-        Sql.Append(window.Function switch
-        {
-            MySqlWindowFunction.Count or MySqlWindowFunction.LongCount => "COUNT",
-            MySqlWindowFunction.Sum => "SUM",
-            MySqlWindowFunction.Average => "AVG",
-            MySqlWindowFunction.Min => "MIN",
-            MySqlWindowFunction.Max => "MAX",
-            MySqlWindowFunction.RowNumber => "ROW_NUMBER",
-            MySqlWindowFunction.Rank => "RANK",
-            MySqlWindowFunction.DenseRank => "DENSE_RANK",
-            MySqlWindowFunction.Ntile => "NTILE",
-            MySqlWindowFunction.PercentRank => "PERCENT_RANK",
-            MySqlWindowFunction.CumeDist => "CUME_DIST",
-            MySqlWindowFunction.Lag => "LAG",
-            MySqlWindowFunction.Lead => "LEAD",
-            MySqlWindowFunction.FirstValue => "FIRST_VALUE",
-            MySqlWindowFunction.LastValue => "LAST_VALUE",
-            MySqlWindowFunction.NthValue => "NTH_VALUE",
-            _ => throw new InvalidOperationException("The window calculation is not supported."),
-        });
+        Sql.Append(
+            window.Function switch
+            {
+                MySqlWindowFunction.Count or MySqlWindowFunction.LongCount => "COUNT",
+                MySqlWindowFunction.Sum => "SUM",
+                MySqlWindowFunction.Average => "AVG",
+                MySqlWindowFunction.Min => "MIN",
+                MySqlWindowFunction.Max => "MAX",
+                MySqlWindowFunction.RowNumber => "ROW_NUMBER",
+                MySqlWindowFunction.Rank => "RANK",
+                MySqlWindowFunction.DenseRank => "DENSE_RANK",
+                MySqlWindowFunction.Ntile => "NTILE",
+                MySqlWindowFunction.PercentRank => "PERCENT_RANK",
+                MySqlWindowFunction.CumeDist => "CUME_DIST",
+                MySqlWindowFunction.Lag => "LAG",
+                MySqlWindowFunction.Lead => "LEAD",
+                MySqlWindowFunction.FirstValue => "FIRST_VALUE",
+                MySqlWindowFunction.LastValue => "LAST_VALUE",
+                MySqlWindowFunction.NthValue => "NTH_VALUE",
+                _ => throw new InvalidOperationException("The window calculation is not supported."),
+            });
 
         Sql.Append("(");
 
@@ -123,9 +124,10 @@ internal sealed partial class MySqlQuerySqlGenerator
 
         if (window.Frame is { } frame)
         {
-            Sql.Append(frame.Rows
-                ? " ROWS BETWEEN "
-                : " RANGE BETWEEN ");
+            Sql.Append(
+                frame.Rows
+                    ? " ROWS BETWEEN "
+                    : " RANGE BETWEEN ");
 
             GenerateWindowBound(frame.StartKind, frame.StartOffset, frame.Rows);
             Sql.Append(" AND ");
@@ -175,9 +177,10 @@ internal sealed partial class MySqlQuerySqlGenerator
             case MySqlWindowBoundKind.Preceding:
             case MySqlWindowBoundKind.Following:
                 GenerateWindowPosition(offset!, rows);
-                Sql.Append(kind == MySqlWindowBoundKind.Preceding
-                    ? " PRECEDING"
-                    : " FOLLOWING");
+                Sql.Append(
+                    kind == MySqlWindowBoundKind.Preceding
+                        ? " PRECEDING"
+                        : " FOLLOWING");
 
                 break;
 
@@ -202,7 +205,8 @@ internal sealed partial class MySqlQuerySqlGenerator
         {
             // WHY: Frame factories accept decimal offsets, but ROWS needs an integer SQL literal.
             // Validation has already excluded fractional and out-of-range inputs.
-            expression = new SqlConstantExpression(Convert.ToInt64(constant.Value, CultureInfo.InvariantCulture),
+            expression = new SqlConstantExpression(
+                Convert.ToInt64(constant.Value, CultureInfo.InvariantCulture),
                 LongTypeMapping.Default);
         }
 
@@ -230,7 +234,8 @@ internal sealed partial class MySqlQuerySqlGenerator
         // WHY: The decimal-to-long mapping is initialized only for this opt-in frame path.
         public static readonly RelationalTypeMapping Decimal =
             (RelationalTypeMapping)LongTypeMapping.Default.WithComposedConverter(
-                new ValueConverter<decimal, long>(value => MySqlWindowParameterConstraints.ConvertRowsOffset(value),
+                new ValueConverter<decimal, long>(
+                    value => MySqlWindowParameterConstraints.ConvertRowsOffset(value),
                     value => value));
     }
 }

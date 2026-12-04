@@ -96,8 +96,12 @@ public sealed class MySqlMaterializedSourceMutationRejectionTests
     }
 
     /// <summary>Provides a minimal mapped entity without any database setup or external fixture.</summary>
-    private sealed class MutationContext(DbContextOptions<MutationContext> options) : DbContext(options)
+    private sealed class MutationContext : DbContext
     {
+        public MutationContext(
+            DbContextOptions<MutationContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

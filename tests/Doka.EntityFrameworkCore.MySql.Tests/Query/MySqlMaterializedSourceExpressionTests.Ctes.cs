@@ -92,7 +92,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Equal("kind",
+        Assert.Equal(
+            "kind",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }

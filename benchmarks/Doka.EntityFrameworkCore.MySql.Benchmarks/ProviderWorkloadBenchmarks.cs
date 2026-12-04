@@ -74,6 +74,7 @@ public class ProviderWorkloadBenchmarks : IDisposable
     [IterationSetup]
     public void IterationSetup() => InvokeLifecycle(_workload?.PrepareAsync);
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     [Benchmark]
     public async ValueTask<long> Execute()
     {

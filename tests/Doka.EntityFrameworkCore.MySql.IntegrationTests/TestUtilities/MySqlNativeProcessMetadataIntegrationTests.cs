@@ -237,14 +237,16 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
         {
             // WHY: The observer serializes this needle into its own SQL text. The shared
             // diagnostic must exclude that session instead of reporting itself as a match.
-            command.Parameters.AddWithValue("@tableName",
+            command.Parameters.AddWithValue(
+                "@tableName",
                 matchesWorker
                     ? probe.Marker
                     : "absent_" + probe.Marker);
         }
         else
         {
-            command.Parameters.AddWithValue("@worker",
+            command.Parameters.AddWithValue(
+                "@worker",
                 matchesWorker
                     ? probe.WorkerId
                     : probe.GuardId);
@@ -263,18 +265,20 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
         ProbeKind kind,
         PayloadKind payloadKind,
         NativeProbe probe
-    ) => _output.WriteLine(JsonSerializer.Serialize(new
-    {
-        targetName,
-        kind,
-        payloadKind,
-        probe.WorkerId,
-        probe.GuardId,
-        probe.Marker,
-        probe.WorkerBefore,
-        probe.GuardBefore,
-        probe.ActiveWorker,
-    }));
+    ) => _output.WriteLine(
+        JsonSerializer.Serialize(
+            new
+            {
+                targetName,
+                kind,
+                payloadKind,
+                probe.WorkerId,
+                probe.GuardId,
+                probe.Marker,
+                probe.WorkerBefore,
+                probe.GuardBefore,
+                probe.ActiveWorker,
+            }));
 
     /// <summary>Proves the blocked native command actually transported the selected payload unchanged.</summary>
     private static void AssertExecutedPayload(
@@ -306,6 +310,8 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
     );
 
     /// <summary>Owns three fresh physical sessions and one unique native lock for a single theory row.</summary>
+
+    // WHY: Disposal releases the probe sessions through CompleteAsync; there is no synchronous path.
     private sealed class NativeProbe : IAsyncDisposable
     {
         private readonly MySqlConnection _guard;
@@ -483,7 +489,8 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
                 return null;
             }
 
-            return new ProcessObservation(reader.GetInt64(0),
+            return new ProcessObservation(
+                reader.GetInt64(0),
                 reader.IsDBNull(1)
                     ? null
                     : reader.GetString(1),
@@ -625,7 +632,8 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
             CancellationToken cancellationToken
         )
         {
-            await using var command = new MySqlCommand(acquire
+            await using var command = new MySqlCommand(
+                acquire
                     ? "SELECT GET_LOCK(@name, 0);"
                     : "SELECT RELEASE_LOCK(@name);",
                 connection);

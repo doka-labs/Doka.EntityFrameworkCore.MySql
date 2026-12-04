@@ -29,7 +29,8 @@ public sealed partial class AdrRepositoryValidatorTests
 
         // Assert
         Assert.True(report.IsValid, FormatErrors(report));
-        Assert.Equal(updatedDate,
+        Assert.Equal(
+            updatedDate,
             Assert
                 .Single(report.Documents)
                 .Date
@@ -91,7 +92,8 @@ public sealed partial class AdrRepositoryValidatorTests
         var report = repository.Validate(validateGeneratedArtifacts: false);
 
         // Assert
-        Assert.Contains(report.Errors,
+        Assert.Contains(
+            report.Errors,
             static error => error.Message.Contains("informed must contain exactly", StringComparison.Ordinal));
     }
 }

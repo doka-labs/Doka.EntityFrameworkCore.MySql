@@ -11,7 +11,7 @@ internal static partial class EngineeringSurfaceContract
         string workflow
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         var triggers = TriggerBlock(workflow);
         if (!triggers.Contains("  workflow_dispatch:\n", StringComparison.Ordinal)
             || !triggers.Contains("- cron: \"35 4 * * *\"", StringComparison.Ordinal)

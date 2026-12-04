@@ -91,16 +91,13 @@ public sealed partial class MySqlScaffoldingScaleTests
         int maximumSetBasedMetadataCommands
     )
     {
-        // Arrange
         var expectedDefinitionCommands = RequiresPerTableDefinitionFallback(target)
             ? selectedTableCount
             : 0;
 
-        // Act
         var definitionCommands = metrics.CommandTexts
             .Count(IsTableDefinitionCommand);
 
-        // Assert
         Assert.Equal(expectedDefinitionCommands, definitionCommands);
         Assert.InRange(
             metrics.CommandCount,

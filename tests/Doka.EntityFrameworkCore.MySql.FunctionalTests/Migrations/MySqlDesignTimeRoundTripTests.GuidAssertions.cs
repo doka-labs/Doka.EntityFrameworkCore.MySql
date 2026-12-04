@@ -89,21 +89,30 @@ public sealed partial class MySqlDesignTimeRoundTripTests
         // WHY: ToLookup owns materialized groups; each pass inspects the same migration snapshot.
         var principals = inserts["GuidSeedDesignRecords"];
 
+        // WHY: The lookup group is materialized; each pass reads the same snapshot.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.Equal(2, principals.Sum(operation => operation.Values.GetLength(0)));
+
+        // WHY: The lookup group is materialized; each pass reads the same snapshot.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.All(GetColumnValues(principals, nameof(GuidSeedDesignRecord.Id)), value => Assert.IsType<string>(value));
         Assert.All(
+
+            // WHY: The lookup group is materialized; each pass reads the same snapshot.
             // ReSharper disable once PossibleMultipleEnumeration
             GetColumnValues(principals, nameof(GuidSeedDesignRecord.ExplicitChar36)),
             value => Assert.IsType<string>(value));
 
         Assert.All(
+
+            // WHY: The lookup group is materialized; each pass reads the same snapshot.
             // ReSharper disable once PossibleMultipleEnumeration
             GetColumnValues(principals, nameof(GuidSeedDesignRecord.Binary16)),
             value => Assert.IsType<Guid>(value));
 
         AssertNullableProviderGuidValues(
+
+            // WHY: The lookup group is materialized; each pass reads the same snapshot.
             // ReSharper disable once PossibleMultipleEnumeration
             GetColumnValues(principals, nameof(GuidSeedDesignRecord.OptionalChar36)));
 
@@ -141,14 +150,20 @@ public sealed partial class MySqlDesignTimeRoundTripTests
 
         // WHY: This dependent group is also a repeatable, materialized lookup rather than a deferred source.
         var dependents = inserts["GuidSeedDependentRecords"];
+
+        // WHY: The lookup group is materialized; each pass reads the same snapshot.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.Equal(2, dependents.Sum(operation => operation.Values.GetLength(0)));
         Assert.All(
+
+            // WHY: The lookup group is materialized; each pass reads the same snapshot.
             // ReSharper disable once PossibleMultipleEnumeration
             GetColumnValues(dependents, nameof(GuidSeedDependentRecord.PrincipalId)),
             value => Assert.IsType<string>(value));
 
         AssertNullableProviderGuidValues(
+
+            // WHY: The lookup group is materialized; each pass reads the same snapshot.
             // ReSharper disable once PossibleMultipleEnumeration
             GetColumnValues(dependents, nameof(GuidSeedDependentRecord.OptionalPrincipalId)));
 

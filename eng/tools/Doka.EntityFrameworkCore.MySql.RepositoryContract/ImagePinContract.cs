@@ -56,7 +56,7 @@ internal static partial class ImagePinContract
         string repositoryRoot
     )
     {
-        var errors = new List<ContractError>();
+        List<ContractError> errors = [];
         var expected = ReadComposePins(repositoryRoot, errors);
         if (errors.Count > 0)
         {
@@ -220,6 +220,7 @@ internal static partial class ImagePinContract
         return AnyReferencePattern()
             .Matches(File.ReadAllText(path))
             .Select(static match => match.Value)
+
             // WHY: Keep the eager array snapshot explicit at this validation boundary.
             // ReSharper disable once UseCollectionExpression
             .ToArray();

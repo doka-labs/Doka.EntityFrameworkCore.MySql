@@ -32,13 +32,15 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Select(row => row.Id);
 
         var query = volatileOrder
-            ? source.WithRecursiveCte(frontier => frontier.Select(id => id + 1),
+            ? source.WithRecursiveCte(
+                frontier => frontier.Select(id => id + 1),
                 rows => rows
                     .Concat(rows)
                     .Distinct()
                     .OrderBy(_ => Guid.NewGuid()),
                 3)
-            : source.WithRecursiveCte(frontier => frontier.Select(id => id + 1),
+            : source.WithRecursiveCte(
+                frontier => frontier.Select(id => id + 1),
                 rows => rows
                     .Concat(rows)
                     .Distinct()
@@ -96,7 +98,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var sql = Assert.Single(commands.Reads)
             .Sql;
 
-        Assert.Contains(distinct
+        Assert.Contains(
+            distinct
                 ? "UNION\n"
                 : "UNION ALL",
             sql,
@@ -180,9 +183,11 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal([(1, 1), (1, 2), (2, 1), (2, 2)], actual.Select(row => (row.Left, row.Right)));
-        Assert.Equal(2,
-            CountOrdinaryDefinitions(Assert.Single(commands.Reads)
-                .Sql));
+        Assert.Equal(
+            2,
+            CountOrdinaryDefinitions(
+                Assert.Single(commands.Reads)
+                    .Sql));
     }
 
     /// <summary>CTE-P03 consumes both arms of a real typed dependency diamond without duplicating its common definition.</summary>
@@ -250,7 +255,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var actual = await query.ToArrayAsync(safety.Token);
 
         // Assert
-        Assert.Equal(distinct
+        Assert.Equal(
+            distinct
                 ? 1
                 : 4,
             actual.Length);
@@ -379,9 +385,11 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal([13, 14], actual);
-        Assert.Equal(12,
-            CountOrdinaryDefinitions(Assert.Single(commands.Reads)
-                .Sql));
+        Assert.Equal(
+            12,
+            CountOrdinaryDefinitions(
+                Assert.Single(commands.Reads)
+                    .Sql));
 
         // WHY: Process-wide bytes include concurrent test work. Record diagnostics, never
         // turn hardware/load variation or runtime allocation-counter noise into a pass gate.

@@ -21,13 +21,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var policy = timeoutOn
-            ? await MySqlRollbackOnTimeoutFixture.StartAsync(Enum.Parse<IntegrationDatabaseTarget>(target),
+            ? await MySqlRollbackOnTimeoutFixture.StartAsync(
+                Enum.Parse<IntegrationDatabaseTarget>(target),
                 safety.Token)
             : null;
 
         await using var store = await InsertStore.CreateAsync(target, safety.Token, policy?.ConnectionString);
         await MySqlEmulatedAmbientProbe.PrepareAsync(store.Observer, safety.Token);
-        var flag = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+        var flag = await MySqlEmulatedAmbientProbe.CountAsync(
+            store.Observer,
             "SELECT @@innodb_rollback_on_timeout;",
             safety.Token);
 
@@ -62,7 +64,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted });
 
             using (var scope = automatic
-                ? new TransactionScope(TransactionScopeOption.RequiresNew,
+                ? new TransactionScope(
+                    TransactionScopeOption.RequiresNew,
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
                     TransactionScopeAsyncFlowOption.Enabled)
                 : null)
@@ -88,14 +91,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 associated = (automatic || ReferenceEquals(managed, context.Database.GetEnlistedTransaction()))
                     && context.Database.CurrentTransaction is null;
 
-                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(store.Observer,
+                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(
+                    store.Observer,
                     worker,
                     store.ConnectionString,
                     store.Version.IsMariaDb,
                     mode,
                     safety.Token);
 
-                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(worker,
+                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(
+                    worker,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -105,15 +110,18 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 error = await Record.ExceptionAsync(async ()
                     => affected = await InsertStateRowAsync(context, safety.Token));
 
-                visibleToCaller = await MySqlEmulatedAmbientProbe.CountAsync(worker,
+                visibleToCaller = await MySqlEmulatedAmbientProbe.CountAsync(
+                    worker,
                     $"SELECT COUNT(*) FROM `{TargetTable}` WHERE `Value`=10 AND `order`='alpha';",
                     safety.Token);
 
-                visibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+                visibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                    store.Observer,
                     $"SELECT COUNT(*) FROM `{TargetTable}`;",
                     safety.Token);
 
-                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                    store.Observer,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -122,11 +130,13 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
             caller?.Rollback();
             var borrowedOpen = worker.State;
-            var visibleAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var visibleAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 $"SELECT COUNT(*) FROM `{TargetTable}`;",
                 safety.Token);
 
-            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                 safety.Token);
 
@@ -136,17 +146,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             await worker.OpenAsync(safety.Token);
             await using var followup = store.CreateContext(connection: worker);
             var reused = await InsertStateRowAsync(followup, safety.Token);
-            var persisted = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var persisted = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 $"SELECT COUNT(*) FROM `{TargetTable}` WHERE `Value`=10 AND `order`='alpha';",
                 safety.Token);
 
             // Assert
-            Assert.Equal(timeoutOn
+            Assert.Equal(
+                timeoutOn
                     ? 1
                     : 0,
                 flag);
 
-            Assert.Equal(mode == "valid"
+            Assert.Equal(
+                mode == "valid"
                     ? null
                     : mode == "deadlock"
                         ? 1213
@@ -155,7 +168,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
             Assert.True(associated);
             Assert.Equal(TransactionStatus.Active, status);
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 priorCount);
@@ -170,12 +184,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 Assert.Equal(1, affected);
             }
 
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 featureCommands);
 
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 visibleToCaller);

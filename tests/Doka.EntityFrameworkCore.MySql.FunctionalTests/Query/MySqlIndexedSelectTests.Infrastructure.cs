@@ -11,7 +11,8 @@ public sealed partial class MySqlIndexedSelectTests
     {
         var builder = MySqlFunctionalTestOptions
             .CreateTransientBuilder<IndexedContext>()
-            .UseMySql("Server=127.0.0.1;Port=1;Database=indexed_offline;User ID=unused;Pooling=false;",
+            .UseMySql(
+                "Server=127.0.0.1;Port=1;Database=indexed_offline;User ID=unused;Pooling=false;",
                 version
                 ?? (mariaDb
                     ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
@@ -169,7 +170,8 @@ public sealed partial class MySqlIndexedSelectTests
         {
             if (ordinal != 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(ordinal),
+                throw new ArgumentOutOfRangeException(
+                    nameof(ordinal),
                     ordinal,
                     "The native integer fixture has exactly one result column.");
             }
@@ -201,7 +203,8 @@ public sealed partial class MySqlIndexedSelectTests
             string name
         ) => name == "Index"
             ? 0
-            : throw new ArgumentOutOfRangeException(nameof(name),
+            : throw new ArgumentOutOfRangeException(
+                nameof(name),
                 name,
                 "The native integer fixture exposes only Index.");
 

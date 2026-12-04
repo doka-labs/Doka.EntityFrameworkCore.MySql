@@ -68,7 +68,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Nodes
             .TemporalAll()
             .Where(row => row.TargetId == 1)
-            .Select(row => new GraphHistoryPeriod(EF.Property<DateTime>(row, "ValidFrom"),
+            .Select(row => new GraphHistoryPeriod(
+                EF.Property<DateTime>(row, "ValidFrom"),
                 EF.Property<DateTime>(row, "ValidTo")))
             .SingleAsync(cancellationToken);
 
@@ -76,7 +77,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Targets
             .TemporalAll()
             .Where(row => row.Name == "old")
-            .Select(row => new GraphHistoryPeriod(EF.Property<DateTime>(row, "ValidFrom"),
+            .Select(row => new GraphHistoryPeriod(
+                EF.Property<DateTime>(row, "ValidFrom"),
                 EF.Property<DateTime>(row, "ValidTo")))
             .SingleAsync(cancellationToken);
 
@@ -84,7 +86,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Targets
             .TemporalAll()
             .Where(row => row.Name == "old-next")
-            .Select(row => new GraphHistoryPeriod(EF.Property<DateTime>(row, "ValidFrom"),
+            .Select(row => new GraphHistoryPeriod(
+                EF.Property<DateTime>(row, "ValidFrom"),
                 EF.Property<DateTime>(row, "ValidTo")))
             .SingleAsync(cancellationToken);
 
@@ -105,12 +108,13 @@ public sealed partial class MySqlCteGraphIntegrationTests
         /// <summary>Reuses only this store's fixed provider graph; temporal metadata has a distinct context model key.</summary>
         internal GraphTemporalContext CreateTemporalContext(
             GraphCommands commands
-        ) => new(IntegrationTestDbContextOptions
-            .Create<GraphTemporalContext>()
-            .UseMySql(ConnectionString, Version)
-            .UseInternalServiceProvider(_services)
-            .AddInterceptors(commands)
-            .Options);
+        ) => new(
+            IntegrationTestDbContextOptions
+                .Create<GraphTemporalContext>()
+                .UseMySql(ConnectionString, Version)
+                .UseInternalServiceProvider(_services)
+                .AddInterceptors(commands)
+                .Options);
     }
 
     /// <summary>Contains the real provider-native or emulated system-versioned table contract.</summary>
@@ -135,7 +139,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
             modelBuilder.HasCharSet("utf8mb4");
             modelBuilder.Entity<GraphHistoryNode>(entity =>
             {
-                entity.ToTable("GraphHistoryNodes",
+                entity.ToTable(
+                    "GraphHistoryNodes",
                     table => table.IsTemporal(temporal =>
                     {
                         temporal.UseHistoryTable("GraphHistoryNodesHistory");
@@ -156,7 +161,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
             modelBuilder.Entity<GraphHistoryTarget>(entity =>
             {
-                entity.ToTable("GraphHistoryTargets",
+                entity.ToTable(
+                    "GraphHistoryTargets",
                     table => table.IsTemporal(temporal =>
                     {
                         temporal.UseHistoryTable("GraphHistoryTargetsHistory");

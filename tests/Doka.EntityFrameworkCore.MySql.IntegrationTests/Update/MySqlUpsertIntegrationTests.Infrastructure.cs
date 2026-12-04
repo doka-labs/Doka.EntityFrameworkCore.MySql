@@ -21,7 +21,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         Unchanged = "preserved",
         Number = id,
         Amount = id + 0.1250m,
-        Timestamp = new DateTime(2026,
+        Timestamp = new DateTime(
+            2026,
             11,
             17,
             12,
@@ -57,6 +58,7 @@ public sealed partial class MySqlUpsertIntegrationTests
         ? throw new ControlledBindFailure()
         : value;
 
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class UpsertStore : IAsyncDisposable
     {
         private readonly string _database;
@@ -119,7 +121,8 @@ public sealed partial class MySqlUpsertIntegrationTests
                     .ToString("N", CultureInfo.InvariantCulture);
 
             var connection =
-                new MySqlConnectionStringBuilder(baseConnectionString
+                new MySqlConnectionStringBuilder(
+                    baseConnectionString
                     ?? IntegrationTestEnvironment.GetBaseConnectionString(selected))
                 {
                     Database = string.Empty,
@@ -141,7 +144,8 @@ public sealed partial class MySqlUpsertIntegrationTests
                     .OpenAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                await ExecuteNativeAsync(observer,
+                await ExecuteNativeAsync(
+                        observer,
                         $"CREATE DATABASE `{database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
                         cancellationToken)
                     .ConfigureAwait(false);
@@ -219,7 +223,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         internal UpsertContext CreateDataSourceContext(
             MySqlDataSource dataSource,
             Writes capture
-        ) => new(IntegrationTestDbContextOptions
+        ) => new(
+            IntegrationTestDbContextOptions
                 .Create<UpsertContext>()
 
                 // WHY: Data-source identity is a singleton contract. Its independently owned graph
@@ -233,7 +238,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         internal UpsertContext CreatePreparedModelContext(
             IModel model,
             Writes capture
-        ) => new(IntegrationTestDbContextOptions
+        ) => new(
+            IntegrationTestDbContextOptions
                 .Create<UpsertContext>()
                 .UseInternalServiceProvider(_services)
                 .UseMySql(ConnectionString, Version)
@@ -387,9 +393,10 @@ public sealed partial class MySqlUpsertIntegrationTests
             }
 
             var row = builder.Entity<UpsertRow>();
-            row.ToTable(_mode == "quoted"
-                ? "Upsert`Rows"
-                : "UpsertRows");
+            row.ToTable(
+                _mode == "quoted"
+                    ? "Upsert`Rows"
+                    : "UpsertRows");
 
             if (_mode == "composite-safe")
             {
@@ -518,9 +525,10 @@ public sealed partial class MySqlUpsertIntegrationTests
                 case "throw-converter":
                     row
                         .Property(value => value.Name)
-                        .HasConversion(new ValueConverter<string, string>(
-                            value => RejectControlledValue(value),
-                            value => value));
+                        .HasConversion(
+                            new ValueConverter<string, string>(
+                                value => RejectControlledValue(value),
+                                value => value));
 
                     break;
                 case "two-unique":
@@ -574,11 +582,12 @@ public sealed partial class MySqlUpsertIntegrationTests
                 case "null-converter":
                     row
                         .Property(value => value.Name)
-                        .HasConversion(new ValueConverter<string, string?>(
-                            value => value == "force-null"
-                                ? null
-                                : value,
-                            value => value ?? string.Empty));
+                        .HasConversion(
+                            new ValueConverter<string, string?>(
+                                value => value == "force-null"
+                                    ? null
+                                    : value,
+                                value => value ?? string.Empty));
 
                     break;
             }

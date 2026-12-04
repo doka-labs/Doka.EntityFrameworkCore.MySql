@@ -86,7 +86,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         Assert.Contains($"WHERE (tImEsTaMpDiFf({unit}, ", actual, StringComparison.Ordinal);
         Assert.Contains("FROM_UNIXTIME(`j`.`value`))) <=> (`e`.`Index`)", actual, StringComparison.Ordinal);
         Assert.DoesNotContain(" IN (", actual, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -117,7 +118,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         Assert.Same(projection, inner.Projection[0].Expression);
         Assert.DoesNotContain("SELECT COUNT(*)", actual, StringComparison.Ordinal);
         Assert.DoesNotContain("WHERE ", actual, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -135,7 +137,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             .FindMapping(typeof(DateTime))!;
 
         var value = new ColumnExpression("value", "j", typeof(long), LongTypeMapping.Default, nullable: true);
-        var document = new ColumnExpression("Document",
+        var document = new ColumnExpression(
+            "Document",
             "e",
             typeof(string),
             MySqlStringTypeMapping.Default,
@@ -152,7 +155,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         }
         else if (scenario == "window-argument")
         {
-            end = new MySqlWindowExpression(MySqlWindowFunction.FirstValue,
+            end = new MySqlWindowExpression(
+                MySqlWindowFunction.FirstValue,
                 [end],
                 [],
                 [new OrderingExpression(value, ascending: true)],
@@ -193,21 +197,24 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         // when its schema is null, isolating IsBuiltIn from function spelling and arity.
         var projection = scenario switch
         {
-            "schema-function" => sql.Function("app",
+            "schema-function" => sql.Function(
+                "app",
                 "TIMESTAMPDIFF",
                 arguments,
                 true,
                 propagation,
                 typeof(long),
                 LongTypeMapping.Default),
-            "non-built-in" => sql.Function(null!,
+            "non-built-in" => sql.Function(
+                null!,
                 "TIMESTAMPDIFF",
                 arguments,
                 true,
                 propagation,
                 typeof(long),
                 LongTypeMapping.Default),
-            _ => sql.Function(scenario == "wrong-function"
+            _ => sql.Function(
+                scenario == "wrong-function"
                     ? "OTHER_FUNCTION"
                     : "tImEsTaMpDiFf",
                 arguments,
@@ -217,7 +224,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                 LongTypeMapping.Default),
         };
 
-        var jsonTable = new MySqlJsonTableExpression("j",
+        var jsonTable = new MySqlJsonTableExpression(
+            "j",
             document,
             null,
             [

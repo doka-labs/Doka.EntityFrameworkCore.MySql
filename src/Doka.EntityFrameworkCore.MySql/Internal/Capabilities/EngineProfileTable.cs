@@ -137,6 +137,8 @@ internal static class EngineProfileTable
         return new EngineProfile(family, version, builder.ToFrozenSet());
     }
 
+    // WHY: One chronological table of the versions that introduced each capability; it is read and
+    // extended top to bottom, so splitting it by version range would only scatter the table.
     private static void AccumulateMySql(
         Version version,
         HashSet<EngineCapability> capabilities
@@ -249,6 +251,8 @@ internal static class EngineProfileTable
         capabilities.Add(EngineCapability.SelfReferencingMutationRequiresIsolation);
     }
 
+    // WHY: One chronological table of the versions that introduced each capability; it is read and
+    // extended top to bottom, so splitting it by version range would only scatter the table.
     private static void AccumulateMariaDb(
         Version version,
         HashSet<EngineCapability> capabilities

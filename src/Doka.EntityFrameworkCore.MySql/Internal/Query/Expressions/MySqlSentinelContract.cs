@@ -1,63 +1,6 @@
 namespace Doka.EntityFrameworkCore.MySql;
 
 /// <summary>
-/// Identifies provider-internal SQL shapes that cannot be represented by a regular
-/// <see cref="SqlFunctionExpression" />.
-/// </summary>
-internal enum MySqlSentinelKind
-{
-    JsonSet,
-    RegularExpression,
-    Match,
-    MatchBoolean,
-    GroupConcat,
-    OrderAscending,
-    OrderDescending,
-    GuidToString,
-    StringJsonDecode,
-    TimeSpanJsonDecode,
-    IsNotTrue,
-    DateTimeOffsetNow,
-    DateTimeOffsetUtcNow,
-    DateTimeOffsetDateTime,
-    DateTimeOffsetUtcDateTime,
-    DateTimeOffsetLocalDateTime,
-    DateTimeOffsetConstruct,
-    DateTimeOffsetToOffset,
-    DateTimeOffsetSubtractTimeSpan,
-    DateTimeDifferenceTicks,
-    TimeDifferenceTicks,
-    TimeOfDayTicks,
-    LeftShift,
-    RightShift,
-    OnesComplement,
-    DateAdd,
-    TimeAdd,
-}
-
-/// <summary>
-/// Closed set of interval units accepted by provider-internal date/time sentinels.
-/// </summary>
-internal enum MySqlIntervalUnit
-{
-    Year,
-    Month,
-    Day,
-    Hour,
-    Minute,
-    Second,
-}
-
-/// <summary>
-/// Parsed sentinel identity, including the interval unit required by date/time
-/// addition sentinels.
-/// </summary>
-internal readonly record struct MySqlSentinel(
-    MySqlSentinelKind Kind,
-    MySqlIntervalUnit? IntervalUnit = null
-);
-
-/// <summary>
 /// Owns every provider-internal sentinel name and validates the name, interval
 /// unit, and arity before the SQL generator dispatches to a custom emitter.
 /// </summary>

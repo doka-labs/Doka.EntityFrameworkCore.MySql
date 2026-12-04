@@ -28,9 +28,10 @@ public sealed partial class MySqlRecursiveDataReaderTests
                 : reader.GetColumnSchema())
             .Select(column => column.ColumnName)
             .ToArray()
-            : SchemaNames(asynchronous
-                ? await reader.GetSchemaTableAsync(cancellationToken)
-                : reader.GetSchemaTable());
+            : SchemaNames(
+                asynchronous
+                    ? await reader.GetSchemaTableAsync(cancellationToken)
+                    : reader.GetSchemaTable());
 
         // Assert
         Assert.Equal(["payload"], names);

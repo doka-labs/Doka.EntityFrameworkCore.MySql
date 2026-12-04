@@ -50,7 +50,7 @@ public static class MySqlClientScriptExecutor
     {
         ArgumentNullException.ThrowIfNull(script);
 
-        var statements = new List<string>();
+        List<string> statements = [];
         var statement = new StringBuilder();
         var delimiter = ";";
         var state = ParserState.Normal;

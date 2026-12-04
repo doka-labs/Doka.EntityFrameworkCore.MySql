@@ -31,7 +31,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Same(failure, exception);
-        Assert.Equal(creating
+        Assert.Equal(
+            creating
                 ? 1
                 : 2,
             scope.Database.LocalControlSql.Count);

@@ -23,7 +23,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var policy = timeoutOn
-            ? await MySqlRollbackOnTimeoutFixture.StartAsync(Enum.Parse<IntegrationDatabaseTarget>(target),
+            ? await MySqlRollbackOnTimeoutFixture.StartAsync(
+                Enum.Parse<IntegrationDatabaseTarget>(target),
                 safety.Token)
             : null;
 
@@ -31,7 +32,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             await UpsertStore.CreateAsync(target, "ordinary", safety.Token, policy?.ConnectionString);
 
         await MySqlEmulatedAmbientProbe.PrepareAsync(store.Observer, safety.Token);
-        var flag = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+        var flag = await MySqlEmulatedAmbientProbe.CountAsync(
+            store.Observer,
             "SELECT @@innodb_rollback_on_timeout;",
             safety.Token);
 
@@ -66,7 +68,8 @@ public sealed partial class MySqlUpsertIntegrationTests
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted });
 
             using (var scope = automatic
-                ? new TransactionScope(TransactionScopeOption.RequiresNew,
+                ? new TransactionScope(
+                    TransactionScopeOption.RequiresNew,
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
                     TransactionScopeAsyncFlowOption.Enabled)
                 : null)
@@ -92,14 +95,16 @@ public sealed partial class MySqlUpsertIntegrationTests
                 associated = (automatic || ReferenceEquals(managed, context.Database.GetEnlistedTransaction()))
                     && context.Database.CurrentTransaction is null;
 
-                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(store.Observer,
+                nativeFailure = await MySqlEmulatedAmbientProbe.PrepareCallerStateAsync(
+                    store.Observer,
                     worker,
                     store.ConnectionString,
                     store.Version.IsMariaDb,
                     mode,
                     safety.Token);
 
-                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(worker,
+                priorCount = await MySqlEmulatedAmbientProbe.CountAsync(
+                    worker,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -107,19 +112,23 @@ public sealed partial class MySqlUpsertIntegrationTests
 
                 // Act
                 error = await Record.ExceptionAsync(async ()
-                    => affected = await context.ExecuteUpsertAsync(NewRow(6000, "ambient"),
+                    => affected = await context.ExecuteUpsertAsync(
+                        NewRow(6000, "ambient"),
                         s_emulatedAmbientUpdates,
                         safety.Token));
 
-                visibleToCaller = await MySqlEmulatedAmbientProbe.CountAsync(worker,
+                visibleToCaller = await MySqlEmulatedAmbientProbe.CountAsync(
+                    worker,
                     "SELECT COUNT(*) FROM UpsertRows WHERE Id=6000 AND Name='ambient';",
                     safety.Token);
 
-                visibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+                visibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                    store.Observer,
                     "SELECT COUNT(*) FROM UpsertRows WHERE Id=6000;",
                     safety.Token);
 
-                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+                priorVisibleBeforeAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                    store.Observer,
                     "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                     safety.Token);
 
@@ -128,11 +137,13 @@ public sealed partial class MySqlUpsertIntegrationTests
 
             caller?.Rollback();
             var borrowedOpen = worker.State;
-            var visibleAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var visibleAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 "SELECT COUNT(*) FROM UpsertRows WHERE Id=6000;",
                 safety.Token);
 
-            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var priorAfterAbort = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 "SELECT COUNT(*) FROM EmulatedAmbientProbe WHERE Id=100;",
                 safety.Token);
 
@@ -143,17 +154,20 @@ public sealed partial class MySqlUpsertIntegrationTests
             var reused =
                 await followup.ExecuteUpsertAsync(NewRow(6001, "followup"), s_emulatedAmbientUpdates, safety.Token);
 
-            var persisted = await MySqlEmulatedAmbientProbe.CountAsync(store.Observer,
+            var persisted = await MySqlEmulatedAmbientProbe.CountAsync(
+                store.Observer,
                 "SELECT COUNT(*) FROM UpsertRows WHERE Id=6001 AND Name='followup';",
                 safety.Token);
 
             // Assert
-            Assert.Equal(timeoutOn
+            Assert.Equal(
+                timeoutOn
                     ? 1
                     : 0,
                 flag);
 
-            Assert.Equal(mode == "valid"
+            Assert.Equal(
+                mode == "valid"
                     ? null
                     : mode == "deadlock"
                         ? 1213
@@ -162,7 +176,8 @@ public sealed partial class MySqlUpsertIntegrationTests
 
             Assert.True(associated);
             Assert.Equal(TransactionStatus.Active, status);
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 priorCount);
@@ -177,12 +192,14 @@ public sealed partial class MySqlUpsertIntegrationTests
                 Assert.Equal(1, affected);
             }
 
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 featureCommands);
 
-            Assert.Equal(fatal
+            Assert.Equal(
+                fatal
                     ? 0
                     : 1,
                 visibleToCaller);

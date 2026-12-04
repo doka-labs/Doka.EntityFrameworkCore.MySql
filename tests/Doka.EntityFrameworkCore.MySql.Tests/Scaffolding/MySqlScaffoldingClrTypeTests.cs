@@ -76,8 +76,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type expectedType
     )
     {
-        // Arrange: The theory supplies the scalar and expected nullable type.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable: true);
 
@@ -93,8 +91,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type clrType
     )
     {
-        // Arrange: The theory supplies the required value type.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable: false);
 
@@ -112,8 +108,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         bool isNullable
     )
     {
-        // Arrange: The theory supplies an existing wrapper and column nullability.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable);
 
@@ -136,8 +130,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         bool isNullable
     )
     {
-        // Arrange: The theory supplies the reference type and column nullability.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable);
 
@@ -153,8 +145,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type clrType
     )
     {
-        // Arrange: The theory supplies the unsupported value type.
-
         // Act
         var exception = Record.Exception(() => MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, true));
 

@@ -78,7 +78,8 @@ public sealed partial class MySqlLockingReadCommandTests
         Assert.NotNull(exception);
         Assert.Same(failure, exception);
         Assert.Equal(expectedMarked, MySqlLockingReadMetadata.IsNoWaitConflict(nativeFailure));
-        Assert.Equal(expectedMarked
+        Assert.Equal(
+            expectedMarked
                 ? false
                 : originalRetryDecision,
             detector.ShouldRetryOn(exception));
@@ -129,7 +130,8 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // WHY: MySqlConnector does not expose a public error-number constructor;
         // match the established detector tests without manufacturing a server failure.
-        var constructor = typeof(MySqlException).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance,
+        var constructor = typeof(MySqlException).GetConstructor(
+            BindingFlags.NonPublic | BindingFlags.Instance,
             binder: null,
             types: [typeof(MySqlErrorCode), typeof(string), typeof(Exception)],
             modifiers: null);

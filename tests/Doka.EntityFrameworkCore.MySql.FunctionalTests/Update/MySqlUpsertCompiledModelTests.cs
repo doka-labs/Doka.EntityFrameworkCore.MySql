@@ -18,7 +18,8 @@ public sealed class MySqlUpsertCompiledModelTests
             ClientGuid = new Guid("00112233-4455-6677-8899-aabbccddeeff"),
         };
 
-        var shape = MySqlUpsertCommandBuilder.Create(target.Model.FindEntityType(typeof(ModelRow))!,
+        var shape = MySqlUpsertCommandBuilder.Create(
+            target.Model.FindEntityType(typeof(ModelRow))!,
             new[] { nameof(ModelRow.Value) },
             target
                 .GetService<IDbContextOptions>()
@@ -30,25 +31,29 @@ public sealed class MySqlUpsertCompiledModelTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var batch = shape.BindNextBatch(target,
+        var batch = shape.BindNextBatch(
+            target,
             parameterFactory,
             new[] { input },
             ref next,
             ref pending,
             CancellationToken.None);
 
-        var command = shape.BuildCommand(batch,
+        var command = shape.BuildCommand(
+            batch,
             target.GetService<IRelationalCommandBuilderFactory>(),
             target.GetService<ISqlGenerationHelper>());
 
         // Assert
         Assert.Same(model, target.Model);
         Assert.Equal(0, target.ModelBuilds);
-        Assert.Contains(batch.Rows.Single()
+        Assert.Contains(
+            batch.Rows.Single()
                 .Parameters,
             parameter => Equals(parameter?.Value, "00112233-4455-6677-8899-aabbccddeeff"));
 
-        Assert.Contains(batch.Rows.Single()
+        Assert.Contains(
+            batch.Rows.Single()
                 .Parameters,
             parameter => Equals(parameter?.Value, input.Value));
 
@@ -78,7 +83,8 @@ public sealed class MySqlUpsertCompiledModelTests
             target.GetService<ISqlGenerationHelper>()));
 
         // Assert
-        Assert.Contains("optimistic-concurrency",
+        Assert.Contains(
+            "optimistic-concurrency",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -98,7 +104,8 @@ public sealed class MySqlUpsertCompiledModelTests
     {
         var builder = MySqlFunctionalTestOptions
             .CreateTransientBuilder<ModelContext>()
-            .UseMySql(connectionString ?? "Server=localhost;Database=unused;User ID=root;Password=unused;",
+            .UseMySql(
+                connectionString ?? "Server=localhost;Database=unused;User ID=root;Password=unused;",
                 serverVersion ?? MySqlServerVersion.MySql(new Version(8, 4, 13)));
 
         if (model is not null)
@@ -130,7 +137,8 @@ public sealed class MySqlUpsertCompiledModelTests
         var files = services
             .GetRequiredService<ICompiledModelCodeGeneratorSelector>()
             .Select(options)
-            .GenerateModel(context.GetService<IDesignTimeModel>()
+            .GenerateModel(
+                context.GetService<IDesignTimeModel>()
                     .Model,
                 options);
 
@@ -145,11 +153,12 @@ public sealed class MySqlUpsertCompiledModelTests
             ?? [];
 
         var assemblyPaths = platformAssemblies
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in assemblyPaths)

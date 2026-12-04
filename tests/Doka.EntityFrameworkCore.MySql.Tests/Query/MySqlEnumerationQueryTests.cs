@@ -118,7 +118,7 @@ public sealed class MySqlEnumerationQueryTests
         var sql = context.GetService<ISqlExpressionFactory>();
         var scalar = new JsonScalarExpression(
             sql.Constant("{}", MySqlStringTypeMapping.Default),
-            [new PathSegment("valid"), new PathSegment("\uD800")],
+            [new PathSegment("valid"), new PathSegment(((char)0xD800).ToString())],
             typeof(string),
             MySqlStringTypeMapping.Default,
             nullable: true);
@@ -562,5 +562,10 @@ public sealed class MySqlEnumerationQueryTests
             .Options);
 
     /// <summary>Supplies the real provider service graph without executing a database command.</summary>
-    private sealed class QueryContext(DbContextOptions<QueryContext> options) : DbContext(options);
+    private sealed class QueryContext : DbContext
+    {
+        public QueryContext(
+            DbContextOptions<QueryContext> options
+        ) : base(options) { }
+    }
 }

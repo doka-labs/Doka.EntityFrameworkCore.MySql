@@ -214,6 +214,7 @@ internal static class PerformanceQueryWorkloads
                 }));
     }
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     private static async ValueTask<long> ExecuteQueryAsync(
         PerformanceContextSource source,
         int rowCount,

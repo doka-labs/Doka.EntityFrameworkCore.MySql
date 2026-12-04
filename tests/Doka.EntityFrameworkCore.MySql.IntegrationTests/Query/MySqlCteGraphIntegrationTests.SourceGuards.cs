@@ -26,7 +26,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.IsType<InvalidOperationException>(failure);
         Assert.Empty(commands.Reads);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -56,7 +57,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.IsType<InvalidOperationException>(failure);
         Assert.Empty(commands.Reads);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -86,18 +88,21 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var failure = await Record.ExceptionAsync(() => query.ToArrayAsync(safety.Token));
 
         // Assert
-        Assert.Contains("context",
+        Assert.Contains(
+            "context",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
 
         Assert.Empty(commands.Reads);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             other.Database.GetDbConnection()
                 .State);
     }
@@ -130,7 +135,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         // Assert
         Assert.Equal(10, targetRow.Id);
-        Assert.Equal([1, 4, 5, 6],
+        Assert.Equal(
+            [1, 4, 5, 6],
             targetRow
                 .Vertices
                 .OrderBy(row => row.Id)
@@ -170,7 +176,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.IsType<InvalidOperationException>(failure);
         Assert.Empty(commands.Reads);
         Assert.Empty(commands.Writes);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

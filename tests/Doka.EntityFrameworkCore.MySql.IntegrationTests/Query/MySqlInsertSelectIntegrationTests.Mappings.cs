@@ -37,13 +37,14 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         await using var setup = store.CreateContext();
-        setup.Add(new GuidSource
-        {
-            Id = 1,
-            Binary = s_firstGuid,
-            Text = s_secondGuid,
-            Native = s_firstGuid,
-        });
+        setup.Add(
+            new GuidSource
+            {
+                Id = 1,
+                Binary = s_firstGuid,
+                Text = s_secondGuid,
+                Native = s_firstGuid,
+            });
 
         await setup.SaveChangesAsync(safety.Token);
         var commands = new InsertCommands();
@@ -52,22 +53,26 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<GuidSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<GuidTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<GuidTarget>(),
                 setters =>
                 {
                     setters
-                        .SetProperty(row => row.Binary,
+                        .SetProperty(
+                            row => row.Binary,
                             row => shape == "text-to-binary"
                                 ? row.Text
                                 : row.Binary)
-                        .SetProperty(row => row.Text,
+                        .SetProperty(
+                            row => row.Text,
                             row => shape == "binary-to-text"
                                 ? row.Binary
                                 : row.Text);
 
                     if (store.Version.IsMariaDb)
                     {
-                        setters.SetProperty(row => row.Native,
+                        setters.SetProperty(
+                            row => row.Native,
                             row => shape == "native"
                                 ? row.Text
                                 : row.Native);
@@ -81,7 +86,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             .AsNoTracking()
             .SingleAsync(safety.Token);
 
-        var nativeHex = await ReadNativeAsync(store.Observer,
+        var nativeHex = await ReadNativeAsync(
+            store.Observer,
             "SELECT HEX(`Binary`),LOWER(`Text`) FROM InsertGuidTarget;",
             safety.Token);
 
@@ -97,7 +103,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         Assert.Equal(1, count);
         Assert.Equal(expectedBinary, actual.Binary);
         Assert.Equal(expectedText, actual.Text);
-        Assert.Equal([
+        Assert.Equal(
+            [
                 expectedBinary
                     .ToString("N", CultureInfo.InvariantCulture)
                     .ToUpperInvariant()
@@ -108,7 +115,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         if (store.Version.IsMariaDb)
         {
-            Assert.Equal(shape == "native"
+            Assert.Equal(
+                shape == "native"
                     ? s_secondGuid
                     : s_firstGuid,
                 actual.Native);
@@ -136,18 +144,21 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = nativeUuid
             ? await context
                 .Set<InsertSource>()
-                .ExecuteInsertFromQueryAsync(context.Set<NativeGuidDefaultTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<NativeGuidDefaultTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.Value),
                     safety.Token)
             : await context
                 .Set<InsertSource>()
-                .ExecuteInsertFromQueryAsync(context.Set<GuidDefaultTarget>(),
+                .ExecuteInsertFromQueryAsync(
+                    context.Set<GuidDefaultTarget>(),
                     setters => setters
                         .SetProperty(row => row.Value, row => row.Value),
                     safety.Token);
 
-        var native = await ReadNativeAsync(store.Observer,
+        var native = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Id`,`Value` FROM `{(nativeUuid ? "InsertNativeGuidDefault" : "InsertGuidDefault")}` ORDER BY `Value`;",
             safety.Token);
 
@@ -155,17 +166,20 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         Assert.Equal(3, count);
         Assert.Equal(3, native.Length);
         var ids = native
-            .Select(row => Guid.Parse(row
-                .Split('|')[0]))
+            .Select(row => Guid.Parse(
+                row
+                    .Split('|')[0]))
             .ToArray();
 
         Assert.All(ids, id => Assert.NotEqual(Guid.Empty, id));
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             ids
                 .Distinct()
                 .Count());
 
-        Assert.Equal(["10", "20", "30"],
+        Assert.Equal(
+            ["10", "20", "30"],
             native.Select(row => row
                 .Split('|')[1]));
 
@@ -192,16 +206,19 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
         // Act
         var count = field
-            ? await source.ExecuteInsertFromQueryAsync(context.Set<FieldTarget>(),
+            ? await source.ExecuteInsertFromQueryAsync(
+                context.Set<FieldTarget>(),
                 setters => setters
                     .SetProperty(row => EF.Property<string>(row, "_payload"), row => row.Label),
                 safety.Token)
-            : await source.ExecuteInsertFromQueryAsync(context.Set<ShadowTarget>(),
+            : await source.ExecuteInsertFromQueryAsync(
+                context.Set<ShadowTarget>(),
                 setters => setters
                     .SetProperty(row => EF.Property<string>(row, "Payload"), row => row.Label),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Payload` FROM `{(field ? "InsertField" : "InsertShadow")}` ORDER BY `Payload`;",
             safety.Token);
 
@@ -226,14 +243,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<InsertTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<InsertTarget>(),
                 setters => setters
                     .SetProperty(row => row.Id, row => row.Id + 100)
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
-        var actual = await ReadNativeAsync(store.Observer,
+        var actual = await ReadNativeAsync(
+            store.Observer,
             $"SELECT `Id`,`Value` FROM `{TargetTable}` ORDER BY `Id`;",
             safety.Token);
 
@@ -259,13 +278,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         var count = await context
             .Set<InsertSource>()
             .Where(row => row.Id <= 2)
-            .ExecuteInsertFromQueryAsync(context.Set<SpecialTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<SpecialTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
-        var native = await ReadNativeAsync(store.Observer,
+        var native = await ReadNativeAsync(
+            store.Observer,
             "SELECT `Kind`,`Value`,`Code` FROM InsertTph ORDER BY `Value`;",
             safety.Token);
 
@@ -290,7 +311,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context
             .Set<InsertSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<SpecialTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<SpecialTarget>(),
                 setters => setters
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Code, row => row.Label)
@@ -315,7 +337,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
-        var moment = new DateTime(2026,
+        var moment = new DateTime(
+            2026,
             11,
             17,
             12,
@@ -324,7 +347,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             DateTimeKind.Unspecified).AddTicks(1234560);
 
         await using var setup = store.CreateContext();
-        setup.AddRange(new FacetSource
+        setup.AddRange(
+            new FacetSource
             {
                 Id = 1,
                 Status = InsertStatus.Approved,
@@ -352,7 +376,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var count = await context
             .Set<FacetSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<FacetTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<FacetTarget>(),
                 setters => setters
                     .SetProperty(row => row.Status, row => row.Status)
                     .SetProperty(row => row.Code, row => row.Code)
@@ -368,14 +393,16 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             .OrderByDescending(row => row.Amount)
             .ToArrayAsync(safety.Token);
 
-        var raw = await ReadNativeAsync(store.Observer,
+        var raw = await ReadNativeAsync(
+            store.Observer,
             "SELECT `Status`,`Code` FROM InsertFacetTarget ORDER BY `Amount` DESC;",
             safety.Token);
 
         // Assert
         Assert.Equal(2, count);
         Assert.Equal(["Approved|107", "Rejected|98"], raw);
-        Assert.Collection(actual,
+        Assert.Collection(
+            actual,
             row =>
             {
                 Assert.Equal(InsertStatus.Approved, row.Status);
@@ -414,7 +441,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => context
             .Set<FacetSource>()
-            .ExecuteInsertFromQueryAsync(context.Set<IncompatibleTarget>(),
+            .ExecuteInsertFromQueryAsync(
+                context.Set<IncompatibleTarget>(),
                 setters => setters
                     .SetProperty(row => row.Code, row => row.Code),
                 safety.Token));
@@ -432,13 +460,15 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         ModelBuilder modelBuilder
     )
     {
-        ConfigureFacet(modelBuilder
-            .Entity<FacetSource>()
-            .ToTable("InsertFacetSource"));
+        ConfigureFacet(
+            modelBuilder
+                .Entity<FacetSource>()
+                .ToTable("InsertFacetSource"));
 
-        ConfigureFacet(modelBuilder
-            .Entity<FacetTarget>()
-            .ToTable("InsertFacetTarget"));
+        ConfigureFacet(
+            modelBuilder
+                .Entity<FacetTarget>()
+                .ToTable("InsertFacetTarget"));
 
         modelBuilder
             .Entity<FacetSource>()

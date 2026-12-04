@@ -90,10 +90,12 @@ public sealed class MySqlJsonCollectionFacetTests
         return new JsonCollectionFacetContext(builder.Options);
     }
 
-    private sealed class JsonCollectionFacetContext(
-        DbContextOptions<JsonCollectionFacetContext> options
-    ) : DbContext(options)
+    private sealed class JsonCollectionFacetContext : DbContext
     {
+        public JsonCollectionFacetContext(
+            DbContextOptions<JsonCollectionFacetContext> options
+        ) : base(options) { }
+
         public DbSet<JsonCollectionFacetOwner> Owners => Set<JsonCollectionFacetOwner>();
 
         protected override void OnModelCreating(

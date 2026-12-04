@@ -137,9 +137,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
                 entity
                     .Property(row => row.NativeGuid)
-                    .HasColumnType(Database.IsMariaDb()
-                        ? "uuid"
-                        : "char(36)");
+                    .HasColumnType(
+                        Database.IsMariaDb()
+                            ? "uuid"
+                            : "char(36)");
 
                 entity
                     .Property(row => row.Timestamp)
@@ -158,6 +159,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
     }
 
     /// <summary>Uses the existing schema utilities and an invocation-owned provider graph.</summary>
+
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed class WindowStore : IAsyncDisposable
     {
         private readonly string _connectionString;
@@ -230,7 +233,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 .AddEntityFrameworkDokaMySql()
                 .BuildServiceProvider();
 
-            var store = new WindowStore(builder.ConnectionString,
+            var store = new WindowStore(
+                builder.ConnectionString,
                 IntegrationTestEnvironment.GetServerVersion(selected),
                 services);
 
@@ -294,9 +298,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             bool pooling
         )
         {
-            var connection = new MySqlConnectionStringBuilder(pooling
-                ? _pooledConnectionString ?? _connectionString
-                : _connectionString)
+            var connection = new MySqlConnectionStringBuilder(
+                pooling
+                    ? _pooledConnectionString ?? _connectionString
+                    : _connectionString)
             {
                 Pooling = pooling,
                 MaximumPoolSize = 1,
@@ -399,7 +404,8 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             await using var command = connection.CreateCommand();
             command.CommandText = "EXPLAIN FORMAT=JSON " + querySql;
 
-            return Convert.ToString(await command
+            return Convert.ToString(
+                await command
                     .ExecuteScalarAsync(cancellationToken)
                     .ConfigureAwait(false),
                 CultureInfo.InvariantCulture)!;

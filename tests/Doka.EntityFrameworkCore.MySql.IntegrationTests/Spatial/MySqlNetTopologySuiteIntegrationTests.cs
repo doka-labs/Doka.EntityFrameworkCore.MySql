@@ -13,15 +13,17 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
     /// Verifies that the MySQL 8.4 runtime can persist, query, and materialize the spatial baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
-    public Task MySql84_spatial_queries_and_materialization_succeed()
-        => RunMySqlSpatialQueriesAsync(IntegrationDatabaseTarget.MySql84, CancellationToken.None);
+    public Task MySql84_spatial_queries_and_materialization_succeed() => RunMySqlSpatialQueriesAsync(
+        IntegrationDatabaseTarget.MySql84,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies that the MySQL 9.7 runtime can persist, query, and materialize the spatial baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
-    public Task MySql97_spatial_queries_and_materialization_succeed()
-        => RunMySqlSpatialQueriesAsync(IntegrationDatabaseTarget.MySql97, CancellationToken.None);
+    public Task MySql97_spatial_queries_and_materialization_succeed() => RunMySqlSpatialQueriesAsync(
+        IntegrationDatabaseTarget.MySql97,
+        CancellationToken.None);
 
     /// <summary>Verifies MySQL spatial query translation and geometry materialization.</summary>
     /// <param name="target">The database target used for this operation.</param>
@@ -31,6 +33,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
 
         await ResetSpatialObjectsAsync(connectionString, cancellationToken)
@@ -70,6 +73,8 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
                 .ConfigureAwait(false);
 
             var berlin = CreatePoint(13.4050, 52.5200);
+
+            // Act
             var matchingIds = await context
                 .PointEntities
                 .Where(entity => EF.Functions.DistanceSphere(entity.Location, berlin) < 500)
@@ -82,6 +87,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
                 .SingleAsync(entity => entity.Id == 1, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Assert
             Assert.Equal([1], matchingIds);
             Assert.Equal(4326, loadedBerlin.Location.SRID);
             Assert.Equal(13.4050, loadedBerlin.Location.X, 3);
@@ -98,29 +104,33 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
     /// Verifies that the MariaDB 11.8 runtime executes the approved spatial helper baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
-    public Task MariaDb118_spatial_helpers_succeed()
-        => RunMariaDbSpatialHelpersAsync(IntegrationDatabaseTarget.MariaDb118, CancellationToken.None);
+    public Task MariaDb118_spatial_helpers_succeed() => RunMariaDbSpatialHelpersAsync(
+        IntegrationDatabaseTarget.MariaDb118,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies that the MariaDB 10.11 runtime executes the approved spatial helper baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
-    public Task MariaDb1011_spatial_helpers_succeed()
-        => RunMariaDbSpatialHelpersAsync(IntegrationDatabaseTarget.MariaDb1011, CancellationToken.None);
+    public Task MariaDb1011_spatial_helpers_succeed() => RunMariaDbSpatialHelpersAsync(
+        IntegrationDatabaseTarget.MariaDb1011,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies that the MariaDB 11.4 runtime executes the approved spatial helper baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
-    public Task MariaDb114_spatial_helpers_succeed()
-        => RunMariaDbSpatialHelpersAsync(IntegrationDatabaseTarget.MariaDb114, CancellationToken.None);
+    public Task MariaDb114_spatial_helpers_succeed() => RunMariaDbSpatialHelpersAsync(
+        IntegrationDatabaseTarget.MariaDb114,
+        CancellationToken.None);
 
     /// <summary>
     /// Verifies that the MariaDB 12.3 runtime executes the approved spatial helper baseline.
     /// </summary>
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
-    public Task MariaDb123_spatial_helpers_succeed()
-        => RunMariaDbSpatialHelpersAsync(IntegrationDatabaseTarget.MariaDb123, CancellationToken.None);
+    public Task MariaDb123_spatial_helpers_succeed() => RunMariaDbSpatialHelpersAsync(
+        IntegrationDatabaseTarget.MariaDb123,
+        CancellationToken.None);
 
     /// <summary>Verifies the supported MariaDB spatial query helpers.</summary>
     /// <param name="target">The database target used for this operation.</param>
@@ -130,6 +140,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
         CancellationToken cancellationToken
     )
     {
+        // Arrange
         var connectionString = IntegrationTestEnvironment.GetConnectionString(target);
 
         await ResetSpatialObjectsAsync(connectionString, cancellationToken)
@@ -170,6 +181,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
 
             var searchPolygon = CreatePolygon(13.4045, 52.5195, 13.4055, 52.5205);
 
+            // Act
             var matchingIds = await context
                 .PolygonEntities
                 .Where(entity => EF.Functions.MbrIntersects(entity.Region, searchPolygon))
@@ -182,6 +194,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
                 .SingleAsync(entity => entity.Id == 1, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
+            // Assert
             Assert.Equal([1], matchingIds);
             Assert.Equal(4326, loadedRegion.Region.SRID);
             Assert.False(loadedRegion.Region.IsEmpty);

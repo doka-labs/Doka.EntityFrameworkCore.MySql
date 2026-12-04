@@ -41,7 +41,8 @@ public sealed partial class MySqlLockingReadTests
     {
         var options = MySqlFunctionalTestOptions
             .CreateTransientBuilder<LockingContext>()
-            .UseMySql("Server=127.0.0.1;Port=1;Database=locking_offline;User ID=unused;Pooling=false;",
+            .UseMySql(
+                "Server=127.0.0.1;Port=1;Database=locking_offline;User ID=unused;Pooling=false;",
                 version
                 ?? (mariaDb
                     ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
@@ -102,7 +103,8 @@ public sealed partial class MySqlLockingReadTests
     /// <summary>Excludes diagnostic comments when determining whether a query actually contains a lock clause.</summary>
     private static string ExecutableSql(
         string sql
-    ) => string.Join('\n',
+    ) => string.Join(
+        '\n',
         sql
             .Split('\n')
             .Where(line => !line

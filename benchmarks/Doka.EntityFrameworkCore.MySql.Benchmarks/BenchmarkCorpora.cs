@@ -19,17 +19,3 @@ internal static class BenchmarkCorpora
             ?? throw new InvalidOperationException($"The benchmark corpus '{fileName}' could not be deserialized.");
     }
 }
-
-public sealed record TranslationCorpusDto(
-    string CorpusVersion,
-    IReadOnlyList<TranslationScenarioDto> Queries
-);
-
-public sealed record TranslationScenarioDto(string Id);
-
-public sealed record MigrationCorpusDto(
-    string CorpusVersion,
-    IReadOnlyList<MigrationScenarioDto> Diffs
-);
-
-public sealed record MigrationScenarioDto(string Id);

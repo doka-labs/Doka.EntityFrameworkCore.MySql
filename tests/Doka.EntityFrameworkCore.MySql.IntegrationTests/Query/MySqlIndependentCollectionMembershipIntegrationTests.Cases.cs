@@ -37,7 +37,8 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
                 {
                     foreach (var scenario in scenarios)
                     {
-                        yield return new TheoryDataRow<string, MySqlGuidFormat, string>(target.ToString(),
+                        yield return new TheoryDataRow<string, MySqlGuidFormat, string>(
+                            target.ToString(),
                             format,
                             scenario);
                     }
@@ -70,8 +71,9 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
 
     private static IEnumerable<IntegrationDatabaseTarget> SelectedTargets() => IntegrationTestEnvironment
         .GetSelectedTargets()
-        .Where(IntegrationTestEnvironment.GetSupportedTargets()
-            .Contains);
+        .Where(
+            IntegrationTestEnvironment.GetSupportedTargets()
+                .Contains);
 
     private static bool SupportsNativeUuid(
         IntegrationDatabaseTarget target

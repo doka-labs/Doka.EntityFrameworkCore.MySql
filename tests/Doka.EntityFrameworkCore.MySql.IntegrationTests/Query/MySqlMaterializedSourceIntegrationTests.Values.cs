@@ -5,7 +5,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the volatile values shared contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertVolatileValuesSharedAsync(
+    private static async Task VerifyVolatileValuesSharedAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -65,7 +65,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the disjoint arms share random page contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertDisjointArmsShareRandomPageAsync(
+    private static async Task VerifyDisjointArmsShareRandomPageAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -133,7 +133,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the duplicate occurrences contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertDuplicateOccurrencesAsync(
+    private static async Task VerifyDuplicateOccurrencesAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -161,7 +161,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the reference filters independent contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertReferenceFiltersIndependentAsync(
+    private static async Task VerifyReferenceFiltersIndependentAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -197,7 +197,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the empty envelope contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertEmptyEnvelopeAsync(
+    private static async Task VerifyEmptyEnvelopeAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -224,7 +224,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the independent bindings contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertIndependentBindingsAsync(
+    private static async Task VerifyIndependentBindingsAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -272,7 +272,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the native values contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertNativeValuesAsync(
+    private static async Task VerifyNativeValuesAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -314,7 +314,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
     /// <summary>Verifies the dependent binding contract against the live database.</summary>
     /// <param name="target">The database engine selected for this scenario.</param>
     /// <param name="cancellationToken">The cancellation token to observe during database work.</param>
-    private static async Task AssertDependentBindingAsync(
+    private static async Task VerifyDependentBindingAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )

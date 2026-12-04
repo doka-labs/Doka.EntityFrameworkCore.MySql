@@ -85,14 +85,21 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         $"DROP TABLE IF EXISTS `{NamedFirstTable}`, `{NamedSecondTable}`; DROP TABLE IF EXISTS `{NamedTargetTable}`;",
         cancellationToken);
 
-    private sealed class NamedLineageFixture(
-        NamedLineageContext context,
-        BindingCommandProbe probe
-    ) : IAsyncDisposable
+    // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
+    private sealed class NamedLineageFixture : IAsyncDisposable
     {
-        public NamedLineageContext Context { get; } = context;
+        public NamedLineageFixture(
+            NamedLineageContext context,
+            BindingCommandProbe probe
+        )
+        {
+            Context = context;
+            Probe = probe;
+        }
 
-        public BindingCommandProbe Probe { get; } = probe;
+        public NamedLineageContext Context { get; }
+
+        public BindingCommandProbe Probe { get; }
 
         public async ValueTask DisposeAsync()
         {
@@ -107,10 +114,12 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         }
     }
 
-    private sealed class NamedLineageContext(
-        DbContextOptions<NamedLineageContext> options
-    ) : DbContext(options)
+    private sealed class NamedLineageContext : DbContext
     {
+        public NamedLineageContext(
+            DbContextOptions<NamedLineageContext> options
+        ) : base(options) { }
+
         public DbSet<NamedLineageTarget> Targets => Set<NamedLineageTarget>();
 
         protected override void OnModelCreating(

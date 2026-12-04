@@ -23,7 +23,8 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await ApplyModelAsync(setup, null, CancellationToken.None);
         setup
             .Set<TextRow>()
-            .AddRange(new TextRow
+            .AddRange(
+                new TextRow
                 {
                     Id = 1,
                     Name = "Zebra",
@@ -104,22 +105,25 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         await using var explicitColumn = CreateContext(database, schema);
         await using var inherited = CreateContext(database, schema with { ExplicitColumnCollation = false });
         await ApplyModelAsync(explicitColumn, null, CancellationToken.None);
-        explicitColumn.Add(new TextRow
-        {
-            Id = 1,
-            Name = "Caf\u00e9",
-            ExternalId = s_externalId,
-        });
+        explicitColumn.Add(
+            new TextRow
+            {
+                Id = 1,
+                Name = "Caf\u00e9",
+                ExternalId = s_externalId,
+            });
 
         await explicitColumn.SaveChangesAsync(CancellationToken.None);
-        await ExecuteAsync(database.Connection,
+        await ExecuteAsync(
+            database.Connection,
             "CREATE TABLE `DefaultTextChildren` (`Id` int NOT NULL PRIMARY KEY, `ParentId` int NOT NULL, "
             + "KEY `IX_DefaultTextChildren_ParentId` (`ParentId`), "
             + "CONSTRAINT `FK_DefaultTextChildren_Records` FOREIGN KEY (`ParentId`) REFERENCES `DefaultTextRecords` (`Id`) "
             + "ON DELETE RESTRICT ON UPDATE CASCADE) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
             CancellationToken.None);
 
-        await ExecuteAsync(database.Connection,
+        await ExecuteAsync(
+            database.Connection,
             "INSERT INTO `DefaultTextChildren` (`Id`, `ParentId`) VALUES (1, 1);",
             CancellationToken.None);
 
@@ -146,11 +150,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .AsNoTracking()
             .SingleAsync(CancellationToken.None);
 
-        var references = await ReadScalarAsync(database.Connection,
+        var references = await ReadScalarAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM `DefaultTextChildren` AS c JOIN `DefaultTextRecords` AS p ON c.`ParentId` = p.`Id`;",
             CancellationToken.None);
 
-        var violation = await Record.ExceptionAsync(() => ExecuteAsync(database.Connection,
+        var violation = await Record.ExceptionAsync(() => ExecuteAsync(
+            database.Connection,
             "INSERT INTO `DefaultTextChildren` (`Id`, `ParentId`) VALUES (2, 999);",
             CancellationToken.None));
 
@@ -163,11 +169,13 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         Assert.Equal("Caf\u00e9", row.Name);
         Assert.Equal(s_externalId, row.ExternalId);
         Assert.Equal("1", references);
-        Assert.Equal(1452,
+        Assert.Equal(
+            1452,
             Assert.IsType<MySqlException>(violation)
                 .Number);
 
-        Assert.Equal(inverse
+        Assert.Equal(
+            inverse
                 ? UnicodeCollation
                 : BinaryCollation,
             columnCollation);
@@ -187,7 +195,7 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var candidates = new List<string>();
+        List<string> candidates = [];
 
         while (await reader
             .ReadAsync(cancellationToken)
@@ -212,7 +220,7 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         CancellationToken cancellationToken
     )
     {
-        var definitions = new List<string>();
+        List<string> definitions = [];
 
         foreach (var table in new[] { MainTable, "DefaultTextChildren" })
         {

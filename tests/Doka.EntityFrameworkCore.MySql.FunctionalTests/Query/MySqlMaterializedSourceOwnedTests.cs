@@ -202,10 +202,12 @@ public sealed class MySqlMaterializedSourceOwnedTests
         .Options;
 
     /// <summary>Maps one owned reference using the concrete context's storage and nullability contract.</summary>
-    private abstract class ReferenceContext(
-        DbContextOptions options
-    ) : DbContext(options)
+    private abstract class ReferenceContext : DbContext
     {
+        protected ReferenceContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         /// <summary>Gets whether the owned reference has its own physical table.</summary>
         protected abstract bool SeparateTable { get; }
 
@@ -256,40 +258,48 @@ public sealed class MySqlMaterializedSourceOwnedTests
     }
 
     /// <summary>Identifies the required reference model stored in the owner's table.</summary>
-    private sealed class InlineRequiredContext(
-        DbContextOptions<InlineRequiredContext> options
-    ) : ReferenceContext(options)
+    private sealed class InlineRequiredContext : ReferenceContext
     {
+        public InlineRequiredContext(
+            DbContextOptions<InlineRequiredContext> options
+        ) : base(options) { }
+
         protected override bool SeparateTable => false;
 
         protected override bool OptionalReference => false;
     }
 
     /// <summary>Identifies the optional reference model stored in the owner's table.</summary>
-    private sealed class InlineOptionalContext(
-        DbContextOptions<InlineOptionalContext> options
-    ) : ReferenceContext(options)
+    private sealed class InlineOptionalContext : ReferenceContext
     {
+        public InlineOptionalContext(
+            DbContextOptions<InlineOptionalContext> options
+        ) : base(options) { }
+
         protected override bool SeparateTable => false;
 
         protected override bool OptionalReference => true;
     }
 
     /// <summary>Identifies the required reference model stored in its own table.</summary>
-    private sealed class SeparateRequiredContext(
-        DbContextOptions<SeparateRequiredContext> options
-    ) : ReferenceContext(options)
+    private sealed class SeparateRequiredContext : ReferenceContext
     {
+        public SeparateRequiredContext(
+            DbContextOptions<SeparateRequiredContext> options
+        ) : base(options) { }
+
         protected override bool SeparateTable => true;
 
         protected override bool OptionalReference => false;
     }
 
     /// <summary>Identifies the optional reference model stored in its own table.</summary>
-    private sealed class SeparateOptionalContext(
-        DbContextOptions<SeparateOptionalContext> options
-    ) : ReferenceContext(options)
+    private sealed class SeparateOptionalContext : ReferenceContext
     {
+        public SeparateOptionalContext(
+            DbContextOptions<SeparateOptionalContext> options
+        ) : base(options) { }
+
         protected override bool SeparateTable => true;
 
         protected override bool OptionalReference => true;

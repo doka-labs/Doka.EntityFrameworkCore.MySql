@@ -167,8 +167,12 @@ public sealed class MySqlMigrationBackfillContractTests
             options => options.DefaultGuidFormat(MySqlGuidFormat.Char36))
         .Options;
 
-    private abstract class BackfillContext(DbContextOptions options) : DbContext(options)
+    private abstract class BackfillContext : DbContext
     {
+        protected BackfillContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         protected abstract bool IsRequired { get; }
 
         protected override void OnModelCreating(
@@ -211,22 +215,30 @@ public sealed class MySqlMigrationBackfillContractTests
         }
     }
 
-    private sealed class OptionalBackfillContext(
-        DbContextOptions<OptionalBackfillContext> options
-    ) : BackfillContext(options)
+    private sealed class OptionalBackfillContext : BackfillContext
     {
+        public OptionalBackfillContext(
+            DbContextOptions<OptionalBackfillContext> options
+        ) : base(options) { }
+
         protected override bool IsRequired => false;
     }
 
-    private sealed class RequiredBackfillContext(
-        DbContextOptions<RequiredBackfillContext> options
-    ) : BackfillContext(options)
+    private sealed class RequiredBackfillContext : BackfillContext
     {
+        public RequiredBackfillContext(
+            DbContextOptions<RequiredBackfillContext> options
+        ) : base(options) { }
+
         protected override bool IsRequired => true;
     }
 
-    private abstract class AdditionContext(DbContextOptions options) : DbContext(options)
+    private abstract class AdditionContext : DbContext
     {
+        protected AdditionContext(
+            DbContextOptions options
+        ) : base(options) { }
+
         protected abstract bool IncludeAdditions { get; }
 
         protected override void OnModelCreating(
@@ -264,17 +276,21 @@ public sealed class MySqlMigrationBackfillContractTests
         }
     }
 
-    private sealed class AdditionSourceContext(
-        DbContextOptions<AdditionSourceContext> options
-    ) : AdditionContext(options)
+    private sealed class AdditionSourceContext : AdditionContext
     {
+        public AdditionSourceContext(
+            DbContextOptions<AdditionSourceContext> options
+        ) : base(options) { }
+
         protected override bool IncludeAdditions => false;
     }
 
-    private sealed class AdditionTargetContext(
-        DbContextOptions<AdditionTargetContext> options
-    ) : AdditionContext(options)
+    private sealed class AdditionTargetContext : AdditionContext
     {
+        public AdditionTargetContext(
+            DbContextOptions<AdditionTargetContext> options
+        ) : base(options) { }
+
         protected override bool IncludeAdditions => true;
     }
 }

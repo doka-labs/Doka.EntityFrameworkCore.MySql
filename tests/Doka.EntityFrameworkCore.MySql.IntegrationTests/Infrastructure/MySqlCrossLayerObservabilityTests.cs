@@ -14,7 +14,7 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql84)]
     public async Task MySql84_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MySql84,
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 CancellationToken.None)
@@ -25,7 +25,7 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MySql97)]
     public async Task MySql97_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MySql97,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MySql97),
                 CancellationToken.None)
@@ -36,7 +36,7 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb1011)]
     public async Task MariaDb1011_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MariaDb1011,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb1011),
                 CancellationToken.None)
@@ -47,7 +47,7 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb114)]
     public async Task MariaDb114_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MariaDb114,
                 MySqlServerVersion.MariaDb(new Version(11, 4, 0)),
                 CancellationToken.None)
@@ -58,7 +58,7 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb118)]
     public async Task MariaDb118_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MariaDb118,
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
                 CancellationToken.None)
@@ -69,14 +69,14 @@ public sealed class MySqlCrossLayerObservabilityTests
     [RequiresDatabaseTargetFact(IntegrationDatabaseTarget.MariaDb123)]
     public async Task MariaDb123_correlates_the_complete_observability_stack()
     {
-        await AssertCrossLayerContractAsync(
+        await VerifyCrossLayerContractAsync(
                 IntegrationDatabaseTarget.MariaDb123,
                 IntegrationTestEnvironment.GetServerVersion(IntegrationDatabaseTarget.MariaDb123),
                 CancellationToken.None)
             .ConfigureAwait(false);
     }
 
-    private static async Task AssertCrossLayerContractAsync(
+    private static async Task VerifyCrossLayerContractAsync(
         IntegrationDatabaseTarget target,
         MySqlServerVersion serverVersion,
         CancellationToken cancellationToken

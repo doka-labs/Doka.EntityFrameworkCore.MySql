@@ -95,12 +95,21 @@ public sealed partial class MySqlTypeMappingBaselineTests
         }
     }
 
-    private sealed class TemporalPrecisionContext(
-        DbContextOptions<TemporalPrecisionContext> options,
-        int? precision,
-        string? storeType
-    ) : DbContext(options)
+    private sealed class TemporalPrecisionContext : DbContext
     {
+        private readonly int? _precision;
+        private readonly string? _storeType;
+
+        public TemporalPrecisionContext(
+            DbContextOptions<TemporalPrecisionContext> options,
+            int? precision,
+            string? storeType
+        ) : base(options)
+        {
+            _precision = precision;
+            _storeType = storeType;
+        }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )
@@ -109,22 +118,24 @@ public sealed partial class MySqlTypeMappingBaselineTests
                 .Entity<TemporalPrecisionEntity>()
                 .Property(entity => entity.Value);
 
-            if (precision is not null)
+            if (_precision is not null)
             {
-                property.HasPrecision(precision.Value);
+                property.HasPrecision(_precision.Value);
             }
 
-            if (storeType is not null)
+            if (_storeType is not null)
             {
-                property.HasColumnType(storeType);
+                property.HasColumnType(_storeType);
             }
         }
     }
 
-    private sealed class JsonTemporalElementPrecisionContext(
-        DbContextOptions<JsonTemporalElementPrecisionContext> options
-    ) : DbContext(options)
+    private sealed class JsonTemporalElementPrecisionContext : DbContext
     {
+        public JsonTemporalElementPrecisionContext(
+            DbContextOptions<JsonTemporalElementPrecisionContext> options
+        ) : base(options) { }
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
         )

@@ -7,7 +7,7 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel setup and execution.</param>
     /// <param name="target">The database target used by the test.</param>
-    private static async Task AssertStagedGuidStorageTransitionAsync(
+    private static async Task VerifyStagedGuidStorageTransitionAsync(
         IntegrationDatabaseTarget target,
         CancellationToken cancellationToken
     )
@@ -328,7 +328,7 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
             .ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var columnTypes = new List<string>();
+        List<string> columnTypes = [];
 
         while (await reader
             .ReadAsync(cancellationToken)

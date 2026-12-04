@@ -52,7 +52,7 @@ internal static partial class EngineeringSurfaceContract
         string repositoryRoot
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         AddPythonBoundaryErrors(repositoryRoot, errors);
         ValidateRetiredSurface(repositoryRoot, errors);
         ValidateWorkflowBoundary(repositoryRoot, errors);
@@ -71,7 +71,7 @@ internal static partial class EngineeringSurfaceContract
         string repositoryRoot
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         AddPythonBoundaryErrors(repositoryRoot, errors);
         return errors;
     }
@@ -84,7 +84,7 @@ internal static partial class EngineeringSurfaceContract
     )
     {
         var workflows = Path.Combine(repositoryRoot, ".github", "workflows");
-        var errors = new List<string>();
+        List<string> errors = [];
         foreach (var path in Directory.EnumerateFiles(workflows))
         {
             if (Path.GetExtension(path) is not (".yml" or ".yaml"))
@@ -110,7 +110,7 @@ internal static partial class EngineeringSurfaceContract
         string name
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         var lines = workflow
             .Replace("\r\n", "\n", StringComparison.Ordinal)
             .Split('\n');
@@ -749,7 +749,7 @@ internal static partial class EngineeringSurfaceContract
     {
         const string specification = "Microsoft.EntityFrameworkCore.Relational.Specification.Tests";
         const string runner = "xunit.runner.visualstudio";
-        var consumers = new List<string>();
+        List<string> consumers = [];
         foreach (var project in Directory
             .EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories)
             .Where(path => !path

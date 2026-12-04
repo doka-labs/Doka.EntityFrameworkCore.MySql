@@ -3,11 +3,18 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 /// <summary>Defines indexed storage and nullable converted values for independent membership.</summary>
 public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
 {
-    private sealed class MembershipContext(
-        DbContextOptions<MembershipContext> options,
-        bool nativeUuid
-    ) : DbContext(options)
+    private sealed class MembershipContext : DbContext
     {
+        private readonly bool _nativeUuid;
+
+        public MembershipContext(
+            DbContextOptions<MembershipContext> options,
+            bool nativeUuid
+        ) : base(options)
+        {
+            _nativeUuid = nativeUuid;
+        }
+
         public DbSet<MembershipEntity> Items => Set<MembershipEntity>();
 
         protected override void OnModelCreating(
@@ -40,7 +47,7 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
 
                 // WHY: MySQL has no native UUID type. Only MariaDB cases exercise
                 // these properties as UUID; the shared corpus stays valid on both families.
-                var nativeFormat = nativeUuid
+                var nativeFormat = _nativeUuid
                     ? MySqlGuidFormat.Uuid
                     : MySqlGuidFormat.Char36;
 
