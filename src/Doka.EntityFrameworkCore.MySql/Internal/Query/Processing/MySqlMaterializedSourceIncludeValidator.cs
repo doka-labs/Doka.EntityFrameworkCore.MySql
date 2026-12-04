@@ -5,6 +5,12 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// </summary>
 internal sealed class MySqlMaterializedSourceIncludeValidator : MySqlShapedQueryTraversingExpressionVisitor
 {
+    // WHY: A shaper reads its projection bindings from the select of the command that
+    // materializes it, which a split collection replaces for its inner shaper. The select a
+    // binding itself names can be an earlier one with other projections, so it is not used.
+    // https://github.com/dotnet/efcore/blob/v11.0.0/src/EFCore.Relational/Query/RelationalShapedQueryCompilingExpressionVisitor.ShaperProcessingExpressionVisitor.cs
+    private SelectExpression? _select;
+
     public static void Validate(
         Expression expression
     ) => new MySqlMaterializedSourceIncludeValidator().Visit(expression);
@@ -13,8 +19,26 @@ internal sealed class MySqlMaterializedSourceIncludeValidator : MySqlShapedQuery
         Expression node
     )
     {
+        var select = node switch
+        {
+            ShapedQueryExpression { QueryExpression: SelectExpression query } => query,
+            RelationalSplitCollectionShaperExpression split => split.SelectExpression,
+            _ => null,
+        };
+
+        if (select is not null)
+        {
+            var outer = _select;
+            _select = select;
+            var visited = base.VisitExtension(node);
+            _select = outer;
+
+            return visited;
+        }
+
         if (node is IncludeExpression { Navigation.IsCollection: true } include
-            && IsBoundEntity(include.EntityExpression))
+            && _select is not null
+            && IsBoundEntity(_select, include.EntityExpression))
         {
             // WHY: Navigation expansion delays Includes beyond identity-shaped operators. Inspect
             // the final owner projection so ignored Includes and IgnoreAutoIncludes stay ordinary EF.
@@ -27,6 +51,7 @@ internal sealed class MySqlMaterializedSourceIncludeValidator : MySqlShapedQuery
     }
 
     private static bool IsBoundEntity(
+        SelectExpression select,
         Expression entity
     )
     {
@@ -52,10 +77,7 @@ internal sealed class MySqlMaterializedSourceIncludeValidator : MySqlShapedQuery
         if (entity is not StructuralTypeShaperExpression
             {
                 StructuralType: IEntityType entityType,
-                ValueBufferExpression: ProjectionBindingExpression
-                {
-                    QueryExpression: SelectExpression select,
-                } binding,
+                ValueBufferExpression: ProjectionBindingExpression binding,
             }
             || select.GetProjection(binding) is not ConstantExpression
             {
