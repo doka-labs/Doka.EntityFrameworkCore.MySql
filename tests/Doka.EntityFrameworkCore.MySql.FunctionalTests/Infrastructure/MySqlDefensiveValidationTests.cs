@@ -53,6 +53,8 @@ public sealed partial class MySqlDefensiveValidationTests
         };
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => generator.Generate([operation], context.Model));
 
         // Assert
@@ -98,9 +100,9 @@ public sealed partial class MySqlDefensiveValidationTests
 
     private sealed class DefensiveEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class DefensiveContext : DbContext

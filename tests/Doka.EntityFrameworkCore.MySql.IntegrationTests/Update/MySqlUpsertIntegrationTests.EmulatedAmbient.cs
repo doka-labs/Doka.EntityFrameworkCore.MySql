@@ -67,7 +67,7 @@ public sealed partial class MySqlUpsertIntegrationTests
                 : new CommittableTransaction(
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted });
 
-            using (var scope = automatic
+            using (automatic
                 ? new TransactionScope(
                     TransactionScopeOption.RequiresNew,
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },

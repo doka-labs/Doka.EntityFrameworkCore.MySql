@@ -433,6 +433,7 @@ public sealed partial class MySqlIndexByteBudgetTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class BudgetModelCacheKeyFactory : IModelCacheKeyFactory
     {
         public object Create(

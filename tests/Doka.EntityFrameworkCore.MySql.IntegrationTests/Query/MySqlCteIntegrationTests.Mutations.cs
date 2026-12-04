@@ -31,6 +31,10 @@ public sealed partial class MySqlCteIntegrationTests
             .Rows
             .Where(row => row.Id <= 2)
             .Select(row => row.Id)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context.Targets.Where(row => ids.Contains(row.Id)));
 
         var affected = -1;

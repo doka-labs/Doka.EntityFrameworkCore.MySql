@@ -24,7 +24,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies my sql84 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MySql84 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql84])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]
@@ -35,7 +35,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies my sql97 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MySql97 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql97])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]
@@ -46,7 +46,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies maria db1011 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MariaDb1011 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb1011])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]
@@ -57,7 +57,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies maria db114 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MariaDb114 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb114])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]
@@ -68,7 +68,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies maria db118 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MariaDb118 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb118])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]
@@ -79,7 +79,7 @@ public sealed partial class MySqlIndexKeyIntegrationTests
     /// <summary>
     /// Verifies maria db123 validates index key contracts.
     /// </summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MariaDb123 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MariaDb123])]
     [InlineData(IndexKeyScenario.Overlong)]
     [InlineData(IndexKeyScenario.Boundary)]
     [InlineData(IndexKeyScenario.PrefixEvolution)]

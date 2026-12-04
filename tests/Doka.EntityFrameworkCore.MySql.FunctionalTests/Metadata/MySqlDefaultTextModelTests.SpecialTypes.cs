@@ -61,7 +61,7 @@ public sealed partial class MySqlDefaultTextModelTests
     public void Enabled_text_defaults_do_not_bypass_mysql_native_uuid_rejection()
     {
         // Arrange
-        static void act()
+        static void Act()
         {
             using var context = new GuidDefaultsContext(
                 SpecialTypeOptions<GuidDefaultsContext>(mariaDb: false, MySqlGuidFormat.Uuid));
@@ -70,7 +70,7 @@ public sealed partial class MySqlDefaultTextModelTests
         }
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);

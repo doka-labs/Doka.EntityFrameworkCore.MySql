@@ -169,18 +169,18 @@ public sealed partial class MySqlGeneratedValueSqlTests
 
     private sealed class SqlGuidKey
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class SqlStringKey
     {
-        public string Id { get; set; } = string.Empty;
+        public string Id { get; init; } = string.Empty;
     }
 
     private sealed class SqlCompositeKey
     {
-        public int Tenant { get; set; }
+        public int Tenant { get; init; }
 
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 }

@@ -19,7 +19,7 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
         BindingFlags.NonPublic | BindingFlags.Static)!;
 
     /// <summary>Identifies closed structural-key initializers without dynamic array construction.</summary>
-    internal static readonly MethodInfo KeyListAddMethod = typeof(List<object>).GetMethod(nameof(List<object>.Add))!;
+    internal static readonly MethodInfo KeyListAddMethod = typeof(List<object>).GetMethod(nameof(List<>.Add))!;
 
     private bool _containsWindows;
 
@@ -128,8 +128,7 @@ internal sealed partial class MySqlIndexedSelectLowering : ExpressionVisitor
         MethodCallExpression call,
         Type declaringType
     ) => call.Method.DeclaringType == declaringType
-        && call.Method is { IsGenericMethod: true, Name: nameof(Queryable.Select) }
-        && call.Arguments.Count == 2
+        && call is { Method: { IsGenericMethod: true, Name: nameof(Queryable.Select) }, Arguments.Count: 2 }
         && UnwrapLambda(call.Arguments[1])
             .Parameters.Count
         == 2;

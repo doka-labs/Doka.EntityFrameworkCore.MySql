@@ -30,6 +30,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var query = context
             .Facets
             .Select(row => row.Id)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context.Vertices.Where(row => ids.Contains(row.Id)));
 
         // Act
@@ -79,6 +83,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var query = context
             .Facets
             .Select(row => row.Id)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context.Vertices.Where(row => ids.Contains(row.Id)));
 
         // Act
@@ -124,6 +132,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var query = context
             .Facets
             .Select(row => row.Id)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context.Vertices.Where(row => ids.Contains(row.Id)));
 
         // Act

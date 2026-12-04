@@ -11,7 +11,7 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, ambient);
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var exception = await Record.ExceptionAsync(()
@@ -44,6 +44,9 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             if (sql.StartsWith("SAVEPOINT", StringComparison.Ordinal))
             {
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
             }
         };
@@ -76,6 +79,10 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, ambient);
         using var cancellation = new CancellationTokenSource();
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         scope.Database.BeforeLocalControl = _ => cancellation.Cancel();
 
         // Act

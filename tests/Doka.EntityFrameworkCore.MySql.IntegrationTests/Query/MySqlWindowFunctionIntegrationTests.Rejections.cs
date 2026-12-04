@@ -53,7 +53,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 .Functions
                 .Window()
                 .OrderBy(row.Id)
-                .Lag<string>(ClientWindowValue(row.Name))),
+                .Lag(ClientWindowValue(row.Name))),
             "member-filter-after-page" => context
                 .Rows
                 .GroupBy(row => row.Group)
@@ -71,7 +71,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         };
 
         // Act
-        var exception = Record.Exception(() => query.ToQueryString());
+        var exception = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -111,6 +111,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .Window()
             .OrderBy(row.Id)
             .Sum(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 other
                     .Rows
                     .Where(inner => inner.Id == row.Id)
@@ -118,7 +122,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                     .First()));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);

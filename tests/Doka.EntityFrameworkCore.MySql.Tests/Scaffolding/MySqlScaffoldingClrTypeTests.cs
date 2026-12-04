@@ -155,8 +155,10 @@ public sealed class MySqlScaffoldingClrTypeTests
     }
 
     /// <summary>Represents an enum not produced by store-type resolution.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum UnsupportedEnum { Value }
 
     /// <summary>Represents an application value type outside the closed scalar mapping.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private readonly record struct UnsupportedValue(int Value);
 }

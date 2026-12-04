@@ -48,6 +48,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Vertices
             .Select(row => row.Id)
             .WithCte(rows =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Edges.Select(edge => rows.Where(id => id == edge.ParentId)));
 
         // Act
@@ -80,6 +84,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Vertices
             .Select(row => row.Id)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.Join(other.Vertices, id => id, row => row.Id, (id, _) => id),
                 rows => rows,
                 1);
@@ -124,6 +132,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id == 1)
             .Select(row => row.TargetId)
             .WithCte(ids =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Targets
                     .Where(row => ids.Contains(row.Id))
@@ -163,6 +175,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id == 1)
             .Select(row => row.TargetId)
             .WithCte(ids =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Targets
                     .Where(row => ids.Contains(row.Id))

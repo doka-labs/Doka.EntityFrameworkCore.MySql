@@ -357,12 +357,12 @@ public sealed class InvisibleColumnIntegrationTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the internal data.
         /// </summary>
-        public string InternalData { get; set; } = string.Empty;
+        public string InternalData { get; init; } = string.Empty;
     }
 
     private enum ColumnDisposition

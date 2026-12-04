@@ -33,7 +33,7 @@ internal static partial class MySqlCteColumnPruner
             var alias = source.Alias
                 ?? throw new InvalidOperationException("A CTE definition requires its own projection alias scope.");
 
-            _columns.Add(alias, new HashSet<string>(definition.Columns, StringComparer.Ordinal));
+            _columns.Add(alias, [with(StringComparer.Ordinal), .. definition.Columns]);
 
 #pragma warning disable EF1001 // Exact EF11 protected projection-pruning seam; qualified on the supported EF patch matrix.
             return PruneSelect(

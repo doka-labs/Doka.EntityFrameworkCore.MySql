@@ -297,55 +297,55 @@ public sealed partial class MySqlIndexByteBudgetTests
 
     private sealed class BudgetBinaryStoreDetail
     {
-        public byte[] Code { get; set; } = [];
+        public byte[] Code { get; init; } = [];
     }
 
     private sealed class BudgetBinaryOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public byte[] Code { get; set; } = [];
+        public byte[] Code { get; init; } = [];
 
-        public BudgetBinaryDetail Detail { get; set; } = new();
+        public BudgetBinaryDetail Detail { get; init; } = new();
 
-        public BudgetBinaryStoreDetail StoreDetail { get; set; } = new();
+        public BudgetBinaryStoreDetail StoreDetail { get; init; } = new();
     }
 
     private sealed class BudgetBinaryDetail
     {
-        public byte[] Code { get; set; } = [];
+        public byte[] Code { get; init; } = [];
     }
 
     private sealed class BudgetDefaultOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public BudgetDefaultDetail Detail { get; set; } = new();
+        public BudgetDefaultDetail Detail { get; init; } = new();
     }
 
     private sealed class BudgetDefaultDetail
     {
-        public string A { get; set; } = string.Empty;
+        public string A { get; init; } = string.Empty;
 
-        public string B { get; set; } = string.Empty;
+        public string B { get; init; } = string.Empty;
     }
 
     private abstract class BudgetTpcBase
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
-        public string Scope { get; set; } = string.Empty;
+        public string Scope { get; init; } = string.Empty;
 
-        public string Tree { get; set; } = string.Empty;
+        public string Tree { get; init; } = string.Empty;
 
-        public long Left { get; set; }
+        public long Left { get; init; }
 
-        public long Right { get; set; }
+        public long Right { get; init; }
 
-        public bool Flag { get; set; }
+        public bool Flag { get; init; }
     }
 
-    private sealed class BudgetTpcRow : BudgetTpcBase { }
+    private sealed class BudgetTpcRow : BudgetTpcBase;
 }

@@ -4,5 +4,5 @@ public sealed class SpatialBenchmarkEntity
 {
     public int Id { get; set; }
 
-    public Point Location { get; set; } = default!;
+    public Point Location { get; set; } = null!;
 }

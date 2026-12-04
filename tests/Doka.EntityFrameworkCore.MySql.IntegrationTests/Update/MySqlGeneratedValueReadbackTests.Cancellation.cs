@@ -52,7 +52,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         }
         finally
         {
-            cancellation.Cancel();
+            await cancellation.CancelAsync();
         }
 
         var exception = await Record.ExceptionAsync(() => save);

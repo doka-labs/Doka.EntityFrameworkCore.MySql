@@ -154,7 +154,7 @@ public sealed partial class MySqlDefaultTextModelTests
             : source.GetService<IDesignTimeModel>()
                 .Model;
 
-        void act()
+        void Act()
         {
             using var target = CreateContext("utf8mb4", "utf8mb4_unicode_ci", supplied: model);
 
@@ -162,7 +162,7 @@ public sealed partial class MySqlDefaultTextModelTests
         }
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

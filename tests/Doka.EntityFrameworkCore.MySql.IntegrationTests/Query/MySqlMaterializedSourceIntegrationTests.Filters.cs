@@ -207,10 +207,10 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class FilterTriple
     {
-        public int AId { get; set; }
+        public int AId { get; init; }
 
-        public int BId { get; set; }
+        public int BId { get; init; }
 
-        public int CId { get; set; }
+        public int CId { get; init; }
     }
 }

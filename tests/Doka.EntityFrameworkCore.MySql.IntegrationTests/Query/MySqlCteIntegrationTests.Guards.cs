@@ -31,7 +31,7 @@ public sealed partial class MySqlCteIntegrationTests
 
         // Assert
         Assert.Equal(4, values.Length);
-        Assert.All(values, value => Assert.NotNull(value));
+        Assert.All(values, Assert.NotNull);
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Equal(
             ConnectionState.Closed,

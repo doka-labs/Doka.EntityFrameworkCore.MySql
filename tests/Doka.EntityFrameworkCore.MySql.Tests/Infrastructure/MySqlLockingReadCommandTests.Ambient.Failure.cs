@@ -22,6 +22,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert
@@ -53,6 +56,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert
@@ -94,6 +100,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert

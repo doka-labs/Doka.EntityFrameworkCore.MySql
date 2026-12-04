@@ -121,6 +121,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 .Options);
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class NamedGraphContext : DbContext
     {
         /// <summary>Initializes the context with its supplied options and model settings.</summary>
@@ -184,13 +185,14 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
     private sealed class NamedGraphRow
     {
-        public int Id { get; set; }
-        public int TenantId { get; set; }
-        public int TargetId { get; set; }
-        public NamedGraphTarget Target { get; set; } = null!;
-        public NamedGraphDetail Detail { get; set; } = null!;
+        public int Id { get; init; }
+        public int TenantId { get; init; }
+        public int TargetId { get; init; }
+        public NamedGraphTarget Target { get; init; } = null!;
+        public NamedGraphDetail Detail { get; init; } = null!;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class NamedGraphDetail
     {
         public string Note { get; set; } = string.Empty;
@@ -199,8 +201,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
     private sealed class NamedGraphTarget
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public bool IsVisible { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public bool IsVisible { get; init; }
     }
 }

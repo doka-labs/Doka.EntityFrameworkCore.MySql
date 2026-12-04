@@ -152,59 +152,60 @@ public sealed partial class MySqlPrimitiveCollectionParameterTests
 
     private sealed class PrimitiveCollectionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid BinaryId { get; set; }
+        public Guid BinaryId { get; init; }
 
-        public Guid? OptionalBinaryId { get; set; }
+        public Guid? OptionalBinaryId { get; init; }
 
-        public Guid? OptionalCharId { get; set; }
+        public Guid? OptionalCharId { get; init; }
 
-        public Guid CharId { get; set; }
+        public Guid CharId { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string? OptionalName { get; set; }
+        public string? OptionalName { get; init; }
 
-        public string ConvertedName { get; set; } = string.Empty;
+        public string ConvertedName { get; init; } = string.Empty;
 
-        public TextValue ConvertedText { get; set; }
+        public TextValue ConvertedText { get; init; }
 
-        public CollectionStatus Status { get; set; }
+        public CollectionStatus Status { get; init; }
 
-        public CollectionStatus? OptionalStatus { get; set; }
+        public CollectionStatus? OptionalStatus { get; init; }
 
-        public PriceValue ConvertedPrice { get; set; }
+        public PriceValue ConvertedPrice { get; init; }
 
-        public StrongGuid ConvertedGuid { get; set; }
+        public StrongGuid ConvertedGuid { get; init; }
 
-        public ElapsedValue ConvertedDuration { get; set; }
+        public ElapsedValue ConvertedDuration { get; init; }
 
-        public DateTimeOffset ConvertedTimestamp { get; set; }
+        public DateTimeOffset ConvertedTimestamp { get; init; }
 
-        public BinaryValue ConvertedPayload { get; set; }
+        public BinaryValue ConvertedPayload { get; init; }
 
-        public decimal Price { get; set; }
+        public decimal Price { get; init; }
 
-        public DateTime OccurredAt { get; set; }
+        public DateTime OccurredAt { get; init; }
 
-        public DateTime BirthDate { get; set; }
+        public DateTime BirthDate { get; init; }
 
-        public DateTime RecordedAt { get; set; }
+        public DateTime RecordedAt { get; init; }
 
-        public DateOnly CalendarDate { get; set; }
+        public DateOnly CalendarDate { get; init; }
 
-        public TimeOnly StartsAt { get; set; }
+        public TimeOnly StartsAt { get; init; }
 
-        public TimeSpan Duration { get; set; }
+        public TimeSpan Duration { get; init; }
 
-        public byte[] Payload { get; set; } = [];
+        public byte[] Payload { get; init; } = [];
 
-        public Guid[] GuidValues { get; set; } = [];
+        public Guid[] GuidValues { get; init; } = [];
 
-        public string[] StringValues { get; set; } = [];
+        public string[] StringValues { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum CollectionStatus
     {
         Inactive,

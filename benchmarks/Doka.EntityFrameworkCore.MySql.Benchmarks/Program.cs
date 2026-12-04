@@ -49,9 +49,11 @@ public static class Program
                     .ConfigureAwait(false);
             }
 
-            var summaries = BenchmarkSwitcher
-                .FromAssembly(typeof(Program).Assembly)
-                .Run(args, BenchmarkConfiguration.Create())
+            // WHY: The standalone command-line entry point has no caller cancellation token.
+            var summaries = (await BenchmarkSwitcher
+                    .FromAssembly(typeof(Program).Assembly)
+                    .RunAsync(args, BenchmarkConfiguration.Create(), CancellationToken.None)
+                    .ConfigureAwait(false))
                 .ToArray();
 
             if (summaries.Length == 0)

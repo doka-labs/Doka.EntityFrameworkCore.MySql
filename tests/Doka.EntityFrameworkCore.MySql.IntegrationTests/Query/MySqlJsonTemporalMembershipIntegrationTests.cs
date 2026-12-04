@@ -141,10 +141,10 @@ public sealed class MySqlJsonTemporalMembershipIntegrationTests
     private sealed class TemporalRow
     {
         /// <summary>Gets or sets the identifier used by the independent result oracle.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets persisted temporal members.</summary>
-        public DateTimeOffset[] Values { get; set; } = [];
+        public DateTimeOffset[] Values { get; init; } = [];
     }
 
     /// <summary>Owns only the unique test database and its isolated EF service provider.</summary>

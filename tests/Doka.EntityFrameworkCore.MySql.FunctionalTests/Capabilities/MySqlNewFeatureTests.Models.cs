@@ -7,8 +7,8 @@ public sealed partial class MySqlNewFeatureTests
 
     private sealed class HiLoEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class HiLoContext : DbContext
@@ -33,7 +33,7 @@ public sealed partial class MySqlNewFeatureTests
 
     private sealed class HiLoDefaultEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class HiLoDefaultContext : DbContext
@@ -58,9 +58,9 @@ public sealed partial class MySqlNewFeatureTests
 
     private sealed class DateTimeEntity
     {
-        public int Id { get; set; }
-        public DateOnly BirthDate { get; set; }
-        public TimeOnly StartTime { get; set; }
+        public int Id { get; init; }
+        public DateOnly BirthDate { get; init; }
+        public TimeOnly StartTime { get; init; }
     }
 
     private sealed class DateTimeContext : DbContext
@@ -76,8 +76,8 @@ public sealed partial class MySqlNewFeatureTests
 
     private sealed class InvisibleEntity
     {
-        public int Id { get; set; }
-        public string InternalData { get; set; } = "";
+        public int Id { get; init; }
+        public string InternalData { get; init; } = "";
     }
 
     private sealed class InvisibleContext : DbContext
@@ -152,10 +152,11 @@ public sealed partial class MySqlNewFeatureTests
 
     private sealed class JsonFunctionEntity
     {
-        public int Id { get; set; }
-        public string Data { get; set; } = "{}";
+        public int Id { get; init; }
+        public string Data { get; init; } = "{}";
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record UnsupportedJsonValue(string Value);
 
     private sealed class JsonFunctionContext : DbContext

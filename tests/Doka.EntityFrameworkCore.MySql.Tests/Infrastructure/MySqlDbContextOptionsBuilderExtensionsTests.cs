@@ -72,10 +72,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         // Arrange
         const ParameterTranslationMode invalidMode = (ParameterTranslationMode)99;
 
-        static void act() => BuildExtension(options => options.UseParameterizedCollectionMode(invalidMode));
+        static void Act() => BuildExtension(options => options.UseParameterizedCollectionMode(invalidMode));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -145,12 +145,12 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     public void RequireUserVariables_stores_the_requirement()
     {
         // Arrange
-        static void configure(
+        static void Configure(
             MySqlDbContextOptionsBuilder options
         ) => options.RequireUserVariables();
 
         // Act
-        var extension = BuildExtension(configure);
+        var extension = BuildExtension(Configure);
 
         // Assert
         Assert.True(extension.UserVariablesRequired);
@@ -247,12 +247,16 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         using var connection = new MySqlConnection(
             "Server=localhost;Database=doka;GuidFormat=Binary16;");
 
-        void act() => builder.UseMySql(
+        void Act() => builder.UseMySql(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             connection,
             MySqlServerVersion.MySql(new Version(8, 4, 0)));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -299,13 +303,13 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         var builder = new DbContextOptionsBuilder();
         var serverVersion = MySqlServerVersion.MySql(new Version(8, 4, 0));
 
-        void act() => builder.UseMySql(
+        void Act() => builder.UseMySql(
             "Server=localhost;Database=doka;User ID=root;Password=password;",
             serverVersion,
             options => options.EnableRetryOnFailure(maxRetryCount: 0));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -339,10 +343,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     )
     {
         // Arrange
-        void act() => BuildExtension(options => options.CommandTimeout(commandTimeout));
+        void Act() => BuildExtension(options => options.CommandTimeout(commandTimeout));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -376,10 +380,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     )
     {
         // Arrange
-        void act() => BuildExtension(options => options.MaxBatchSize(maxBatchSize));
+        void Act() => BuildExtension(options => options.MaxBatchSize(maxBatchSize));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -413,10 +417,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     )
     {
         // Arrange
-        void act() => BuildExtension(options => options.MinBatchSize(minBatchSize));
+        void Act() => BuildExtension(options => options.MinBatchSize(minBatchSize));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -472,10 +476,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
     )
     {
         // Arrange
-        void act() => BuildExtension(options => options.MigrationsHistoryTable(tableName));
+        void Act() => BuildExtension(options => options.MigrationsHistoryTable(tableName));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -507,10 +511,10 @@ public sealed class MySqlDbContextOptionsBuilderExtensionsTests
         // Arrange
         const QuerySplittingBehavior invalidValue = (QuerySplittingBehavior)99;
 
-        static void act() => BuildExtension(options => options.UseQuerySplittingBehavior(invalidValue));
+        static void Act() => BuildExtension(options => options.UseQuerySplittingBehavior(invalidValue));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentOutOfRangeException>(recordedException);

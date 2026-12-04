@@ -33,6 +33,8 @@ public sealed partial class MySqlModelValidatorAndDdlTests
         using var context = new OrdinaryTextIndexContext(CreateOptions<OrdinaryTextIndexContext>());
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -287,6 +289,8 @@ public sealed partial class MySqlModelValidatorAndDdlTests
                 CreateOptions<IndexWidthContext<AlternateKeyOverlongScenario>>());
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => _ = context.Model);
 
         // Assert

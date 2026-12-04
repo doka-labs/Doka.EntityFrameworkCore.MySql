@@ -20,6 +20,7 @@ public sealed partial class MySqlCteTranslationTests
     }
 
     /// <summary>Contains independently filtered roots and scalar mappings required by CTE composition.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CteContext : DbContext
     {
         /// <summary>Initializes the context with its supplied options and model settings.</summary>
@@ -119,62 +120,62 @@ public sealed partial class MySqlCteTranslationTests
         private string _fieldValue = string.Empty;
 
         /// <summary>Gets or sets the physical source key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the native parent edge used by recursive tree sources.</summary>
-        public int? ParentId { get; set; }
+        public int? ParentId { get; init; }
 
         /// <summary>Gets or sets the tenant used by the source filter.</summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
 
         /// <summary>Gets or sets the nonnullable text payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets explicitly collated nullable text.</summary>
-        public string? OptionalName { get; set; }
+        public string? OptionalName { get; init; }
 
         /// <summary>Gets or sets text whose physical LONGTEXT capacity is not a packet-size proof.</summary>
-        public string UnboundedName { get; set; } = string.Empty;
+        public string UnboundedName { get; init; } = string.Empty;
 
         /// <summary>Gets or sets a physical text override which must not be silently converted before its requested COLLATE.</summary>
-        public string Latin1Name { get; set; } = string.Empty;
+        public string Latin1Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the native binary GUID payload.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
         /// <summary>Gets or sets a fixed-scale decimal payload.</summary>
-        public decimal Amount { get; set; }
+        public decimal Amount { get; init; }
 
         /// <summary>Gets or sets the fractional temporal payload.</summary>
-        public DateTime OccurredAt { get; set; }
+        public DateTime OccurredAt { get; init; }
 
         /// <summary>Gets or sets the physical foreign key.</summary>
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
         /// <summary>Gets or sets the target whose own filter must survive the lexical root visit.</summary>
-        public CteTarget Target { get; set; } = null!;
+        public CteTarget Target { get; init; } = null!;
     }
 
     /// <summary>Provides a reference filter independent of the CTE source's tenant filter.</summary>
     private sealed class CteTarget
     {
         /// <summary>Gets or sets the target key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the target filter state.</summary>
-        public bool IsVisible { get; set; }
+        public bool IsVisible { get; init; }
 
         /// <summary>Gets or sets the projected navigation payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     /// <summary>Supplies a fifty-column physical schema, including forty-eight mapped shadow payloads.</summary>
     private sealed class CteWideRow
     {
         /// <summary>Gets or sets the physical identity retained by recursive parent matching.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the physical parent edge independent of the returned payload.</summary>
-        public int? ParentId { get; set; }
+        public int? ParentId { get; init; }
     }
 }

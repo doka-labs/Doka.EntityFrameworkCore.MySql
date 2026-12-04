@@ -62,7 +62,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
                 : new CommittableTransaction(
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted });
 
-            using (var scope = automatic
+            using (automatic
                 ? new TransactionScope(
                     TransactionScopeOption.RequiresNew,
                     new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },

@@ -136,6 +136,10 @@ public sealed class MySqlLockingReadExpressionTests
         using var context = CreateContext();
         var query = context
             .Set<LockingRow>()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(row => context
                 .Set<LockingRow>()
                 .ForUpdate()
@@ -160,6 +164,10 @@ public sealed class MySqlLockingReadExpressionTests
         var query = context
             .Set<LockingRow>()
             .ForUpdate()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(row => context
                     .Set<LockingRow>()
                     .Count(other => other.Id == row.Id)
@@ -567,7 +575,7 @@ public sealed class MySqlLockingReadExpressionTests
 
     private sealed class LockingRow
     {
-        public int Id { get; set; }
-        public string? Name { get; set; }
+        public int Id { get; init; }
+        public string? Name { get; init; }
     }
 }

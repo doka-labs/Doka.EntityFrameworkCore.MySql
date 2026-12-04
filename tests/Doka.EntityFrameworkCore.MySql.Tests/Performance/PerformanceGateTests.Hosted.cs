@@ -96,10 +96,10 @@ public sealed partial class PerformanceGateTests
     )
     {
         // Arrange
-        Action act = () => PerformanceEvaluationPolicy.Resolve(requested);
+        void Act() => PerformanceEvaluationPolicy.Resolve(requested);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -353,12 +353,12 @@ public sealed partial class PerformanceGateTests
     public void Hosted_policy_rejects_unclassified_metrics()
     {
         // Arrange
-        static void act() => PerformanceEvaluationPolicy.IsDiagnostic(
+        static void Act() => PerformanceEvaluationPolicy.IsDiagnostic(
             PerformanceEvaluationMode.AllocationsOnly,
             "newMetric");
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidDataException>(exception);
@@ -371,8 +371,16 @@ public sealed partial class PerformanceGateTests
         // Arrange
         using var fixture = PerformanceGateFixture.Create();
 
-        void act() => BenchmarkPerformanceGate.Evaluate(
+        void Act() => BenchmarkPerformanceGate.Evaluate(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             fixture.ContractPath,
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             fixture.ReportsPath,
             "mysql84",
             "smoke",
@@ -380,7 +388,7 @@ public sealed partial class PerformanceGateTests
             (PerformanceEvaluationMode)42);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);

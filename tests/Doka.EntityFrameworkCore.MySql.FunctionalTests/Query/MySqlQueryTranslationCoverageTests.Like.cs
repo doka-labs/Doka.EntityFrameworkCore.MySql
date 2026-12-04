@@ -132,7 +132,7 @@ public sealed partial class MySqlQueryTranslationCoverageTests
         // Act
         var sql = context
             .Set<CoverageEntity>()
-            .Where(entity => EF.Functions.Like<string>(entity.Name, "A%"))
+            .Where(entity => EF.Functions.Like(entity.Name, "A%"))
             .ToQueryString();
 
         // Assert
@@ -243,7 +243,7 @@ public sealed partial class MySqlQueryTranslationCoverageTests
         var actual = optional
             ? context
                 .Set<CoverageEntity>()
-                .Where(entity => EF.Functions.Like<string?>(entity.OptionalText, "A%", "!"))
+                .Where(entity => EF.Functions.Like(entity.OptionalText, "A%", "!"))
                 .ToQueryString()
             : context
                 .Set<CoverageEntity>()

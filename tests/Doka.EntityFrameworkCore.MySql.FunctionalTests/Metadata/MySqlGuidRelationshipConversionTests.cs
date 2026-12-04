@@ -273,42 +273,42 @@ public sealed class MySqlGuidRelationshipConversionTests
 
     private sealed class GuidRelationshipARoot
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class GuidRelationshipBLeft
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public GuidRelationshipARoot Root { get; set; } = null!;
+        public GuidRelationshipARoot Root { get; init; } = null!;
     }
 
     private sealed class GuidRelationshipCRight
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public GuidRelationshipARoot Root { get; set; } = null!;
+        public GuidRelationshipARoot Root { get; init; } = null!;
     }
 
     private sealed class GuidRelationshipZLeaf
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid ReferenceId { get; set; }
+        public Guid ReferenceId { get; init; }
 
-        public GuidRelationshipBLeft Left { get; set; } = null!;
+        public GuidRelationshipBLeft Left { get; init; } = null!;
 
-        public GuidRelationshipCRight Right { get; set; } = null!;
+        public GuidRelationshipCRight Right { get; init; } = null!;
     }
 
     private sealed class GuidRelationshipZNullableLeaf
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid? ReferenceId { get; set; }
+        public Guid? ReferenceId { get; init; }
 
-        public GuidRelationshipBLeft? Left { get; set; }
+        public GuidRelationshipBLeft? Left { get; init; }
 
-        public GuidRelationshipCRight? Right { get; set; }
+        public GuidRelationshipCRight? Right { get; init; }
     }
 }

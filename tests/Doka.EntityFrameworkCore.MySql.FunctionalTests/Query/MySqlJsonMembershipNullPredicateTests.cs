@@ -122,12 +122,12 @@ public sealed class MySqlJsonMembershipNullPredicateTests
     private sealed class NullMembershipRow
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the nullable candidate source.</summary>
-        public int? Optional { get; set; }
+        public int? Optional { get; init; }
 
         /// <summary>Gets or sets the independently projected collection values.</summary>
-        public int[] Values { get; set; } = [];
+        public int[] Values { get; init; } = [];
     }
 }

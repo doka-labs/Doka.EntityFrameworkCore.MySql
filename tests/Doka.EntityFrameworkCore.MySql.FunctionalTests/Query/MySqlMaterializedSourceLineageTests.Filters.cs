@@ -186,13 +186,13 @@ public sealed partial class MySqlMaterializedSourceLineageTests
         public DbSet<NavigationFilteredSource> NavigationSources => Set<NavigationFilteredSource>();
 
         /// <summary>Supplies a distinct method-valued context filter for the first entity.</summary>
-        public int FirstTenant() => FirstTenantId;
+        private int FirstTenant() => FirstTenantId;
 
         /// <summary>Supplies a distinct method-valued context filter for the second entity.</summary>
-        public int SecondTenant() => SecondTenantId;
+        private int SecondTenant() => SecondTenantId;
 
         /// <summary>Supplies a distinct method-valued context filter for the outer entity.</summary>
-        public int OuterTenant() => OuterTenantId;
+        private int OuterTenant() => OuterTenantId;
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -241,65 +241,65 @@ public sealed partial class MySqlMaterializedSourceLineageTests
     private sealed class FirstFiltered
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the filtered tenant value.</summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
     }
 
     /// <summary>Provides the second independently parameterized filtered row type.</summary>
     private sealed class SecondFiltered
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the filtered tenant value.</summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
     }
 
     /// <summary>Provides an ordinary filtered root outside both materialized sources.</summary>
     private sealed class OuterFiltered
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the filtered tenant value.</summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
     }
 
     /// <summary>Provides rows whose selection changes if a volatile filter is evaluated again.</summary>
     private sealed class VolatileFiltered
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     /// <summary>Provides the bound root for a filtered reference-navigation regression.</summary>
     private sealed class NavigationFilteredSource
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the source tenant value.</summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
 
         /// <summary>Gets or sets the target key.</summary>
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
         /// <summary>Gets or sets the required to be filtered target.</summary>
-        public NavigationFilteredTarget Target { get; set; } = null!;
+        public NavigationFilteredTarget Target { get; init; } = null!;
     }
 
     /// <summary>Provides a navigation target whose filter must survive source binding.</summary>
     private sealed class NavigationFilteredTarget
     {
         /// <summary>Gets or sets the row key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the projected name.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets whether the target may appear in a query.</summary>
-        public bool IsVisible { get; set; }
+        public bool IsVisible { get; init; }
     }
 }

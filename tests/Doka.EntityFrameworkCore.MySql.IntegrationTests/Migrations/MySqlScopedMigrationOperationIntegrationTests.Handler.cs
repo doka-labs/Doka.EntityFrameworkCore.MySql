@@ -40,7 +40,7 @@ public sealed partial class MySqlScopedMigrationOperationIntegrationTests
         public ScopedScenario Scenario { get; }
 
         /// <summary>Separates this command's server-side objects from other cases.</summary>
-        public string Suffix { get; }
+        private string Suffix { get; }
 
         /// <summary>Names the session-local temporary table.</summary>
         public string TableName => $"DokaScope_{Suffix}";
@@ -183,10 +183,8 @@ public sealed partial class MySqlScopedMigrationOperationIntegrationTests
 
     private sealed class ScopedHandlerOptionsExtension : IDbContextOptionsExtension
     {
-        private DbContextOptionsExtensionInfo? _info;
-
         /// <inheritdoc />
-        public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
+        public DbContextOptionsExtensionInfo Info => field ??= new ExtensionInfo(this);
 
         /// <inheritdoc />
         public void ApplyServices(

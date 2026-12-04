@@ -81,7 +81,7 @@ public class MigrationsMySqlTest : MigrationsInfrastructureTestBase<MigrationsMy
     /// </summary>
     public override async Task Can_apply_two_migrations_in_transaction_async()
     {
-        using var db = Fixture.CreateContext();
+        await using var db = Fixture.CreateContext();
         await db.Database.EnsureDeletedAsync();
         await db
             .GetService<IRelationalDatabaseCreator>()

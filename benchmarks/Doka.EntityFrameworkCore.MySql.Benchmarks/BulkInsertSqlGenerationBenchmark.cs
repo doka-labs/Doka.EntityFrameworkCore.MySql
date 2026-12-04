@@ -25,6 +25,8 @@ public class BulkInsertSqlGenerationBenchmark : IDisposable
 
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _context?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -64,9 +66,9 @@ public class BulkInsertSqlGenerationBenchmark : IDisposable
     public int GenerateWriteOnly1000RowsWithPerRowFiltering()
     {
         var checksum = 0;
-        for (var index = 0; index < _oneThousandCommands.Length; index++)
+        foreach (var command in _oneThousandCommands)
         {
-            checksum += _oneThousandCommands[index]
+            checksum += command
                 .ColumnModifications
                 .Where(operation => operation.IsWrite)
                 .ToList()

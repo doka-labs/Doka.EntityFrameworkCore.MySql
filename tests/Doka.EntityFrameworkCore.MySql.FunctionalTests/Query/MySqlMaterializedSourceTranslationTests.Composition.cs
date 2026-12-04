@@ -63,6 +63,9 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
         });
 
         // Act
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var query = source.WithMaterializedSource(outer => context
             .Nodes
             .Where(node => node.Left > 3)
@@ -219,6 +222,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
         // Act
         var query = source.WithMaterializedSource(shared => shared
             .Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Nodes,
                 row => row.Id,
                 node => node.Id,
@@ -266,6 +273,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Select(row => row.Id)
             .WithMaterializedSource(shared => shared
                 .Join(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Set<OwnedRecord>(),
                     id => id,
                     row => row.Id,
@@ -307,6 +318,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Nodes
             .Select(node => node.Id)
             .WithMaterializedSource(shared => shared.Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Nodes,
                 id => id,
                 node => node.Id,
@@ -426,6 +441,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Nodes
             .Select(node => node.Id)
             .WithMaterializedSource(shared => shared.Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Nodes,
                 id => id,
                 node => node.Id,

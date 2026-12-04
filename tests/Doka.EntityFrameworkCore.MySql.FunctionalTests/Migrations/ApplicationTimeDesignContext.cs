@@ -22,7 +22,7 @@ public sealed class ApplicationTimeDesignContext : DbContext
             entity.HasKey(record => record.Id);
             entity.ToTable(
                 "ApplicationTimeRecords",
-                table => table.HasApplicationTimePeriod<ApplicationTimeDesignRecord>(applicationTime =>
+                table => table.HasApplicationTimePeriod(applicationTime =>
                 {
                     applicationTime.HasPeriodName("BusinessValidity");
                     applicationTime

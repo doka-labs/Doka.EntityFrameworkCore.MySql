@@ -422,12 +422,12 @@ public sealed partial class MySqlIndexKeyIntegrationTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Verifies new.
         /// </summary>
-        public OwnedBudgetDetail Detail { get; set; } = new();
+        public OwnedBudgetDetail Detail { get; init; } = new();
     }
 
     private sealed class OwnedBudgetDetail
@@ -435,12 +435,12 @@ public sealed partial class MySqlIndexKeyIntegrationTests
         /// <summary>
         /// Gets or sets the a.
         /// </summary>
-        public string A { get; set; } = string.Empty;
+        public string A { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the b.
         /// </summary>
-        public string B { get; set; } = string.Empty;
+        public string B { get; init; } = string.Empty;
     }
 
     private sealed class OwnedBudgetContext : DbContext

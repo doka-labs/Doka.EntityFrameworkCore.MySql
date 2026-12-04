@@ -71,18 +71,13 @@ internal static class MySqlSpatialInputGuard
                 return;
             }
 
-            if (geometryType is < 1 or > 7)
-            {
-                throw new ParseException("Unsupported WKB geometry type.");
-            }
-
             var completeGeometry = geometryType switch
             {
                 1 => TrySkipCoordinates(wkb, ref offset, coordinateCount: 1, coordinateDimension),
                 2 => TrySkipCoordinateSequence(wkb, ref offset, coordinateDimension, littleEndian),
                 3 => TrySkipPolygon(wkb, ref offset, coordinateDimension, littleEndian),
                 4 or 5 or 6 or 7 => true,
-                _ => false,
+                _ => throw new ParseException("Unsupported WKB geometry type."),
             };
 
             if (geometryType is 4 or 5 or 6 or 7)

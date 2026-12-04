@@ -268,16 +268,16 @@ public sealed partial class MySqlIncompleteDiscriminatorIntegrationTests
 
     private abstract class ConvertedDiscriminatorEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public ConvertedDiscriminator Discriminator { get; set; }
+        public ConvertedDiscriminator Discriminator { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class KnownConvertedDiscriminatorEntity : ConvertedDiscriminatorEntity
     {
-        public string? KnownValue { get; set; }
+        public string? KnownValue { get; init; }
     }
 
     private enum ConvertedDiscriminator

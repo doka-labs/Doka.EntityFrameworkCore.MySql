@@ -86,6 +86,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await context.DisposeAsync();
         var remainsOwned = ReferenceEquals(transaction.Connection, connection)
             && connection.State == ConnectionState.Open;
@@ -114,7 +117,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         using var safety = CreateSafetyCancellation();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         var commands = new InsertCommands();
-        var count = 0;
+        int count;
         string[] before;
         DbConnection? usedConnection;
 
@@ -169,7 +172,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Arrange
         using var safety = CreateSafetyCancellation();
         using var canceled = new CancellationTokenSource();
-        canceled.Cancel();
+        await canceled.CancelAsync();
         await using var store = await InsertStore.CreateAsync(target, safety.Token);
         var commands = new InsertCommands();
         await using var services = store.CreatePooledServices(commands);
@@ -186,6 +189,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .SetProperty(row => row.Code, row => row.Label),
                 canceled.Token));
 
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await context.DisposeAsync();
         await using var reused = await factory.CreateDbContextAsync(safety.Token);
         var healthy = await reused
@@ -222,6 +228,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // Act
         var firstCount = await first
             .Set<InsertSource>()
+
+            // WHY: The test changes the captured value afterwards and runs the query again to observe the new value.
+            // ReSharper disable once AccessToModifiedClosure
             .Where(row => row.Value > threshold)
             .ExecuteInsertFromQueryAsync(
                 first.Set<InsertTarget>(),
@@ -230,6 +239,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                     .SetProperty(row => row.Code, row => row.Label),
                 safety.Token);
 
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await first.DisposeAsync();
         await using var second = await factory.CreateDbContextAsync(safety.Token);
         second.TenantId = 2;
@@ -333,6 +345,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<int> result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {
@@ -346,6 +361,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             DbCommand command,
             CommandExecutedEventData eventData,
             int result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {

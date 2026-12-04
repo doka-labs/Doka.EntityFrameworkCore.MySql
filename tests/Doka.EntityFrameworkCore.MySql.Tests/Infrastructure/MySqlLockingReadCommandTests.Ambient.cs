@@ -23,6 +23,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(scope.Parameters);
 
         // Assert
@@ -61,6 +64,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var affected = asynchronous
             ? await command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(scope.Parameters);
 
         // Assert
@@ -96,6 +102,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(scope.Parameters);
 
         // Assert
@@ -140,6 +149,8 @@ public sealed partial class MySqlLockingReadCommandTests
             }
             else
             {
+                // WHY: The synchronous call is the behavior under test.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 command.ExecuteNonQuery(scope.Parameters);
             }
         }
@@ -147,6 +158,9 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             await using var reader = asynchronous
                 ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 : command.ExecuteReader(scope.Parameters);
         }
 
@@ -193,12 +207,18 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             exception = asynchronous
                 ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken))
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 : Record.Exception(() => command.ExecuteNonQuery(scope.Parameters));
         }
         else
         {
             exception = asynchronous
                 ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 : Record.Exception(() => command.ExecuteReader(scope.Parameters));
         }
 

@@ -335,114 +335,115 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class InsertSource
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
 
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
 
-        public bool IsDeleted { get; set; }
+        public bool IsDeleted { get; init; }
 
-        public int ParentId { get; set; }
+        public int ParentId { get; init; }
 
-        public InsertParent Parent { get; set; } = null!;
+        public InsertParent Parent { get; init; } = null!;
     }
 
     private sealed class InsertParent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public bool Visible { get; set; }
+        public bool Visible { get; init; }
 
-        public List<InsertSource> Children { get; set; } = [];
+        public List<InsertSource> Children { get; init; } = [];
     }
 
     private sealed class InsertTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
 
-        public string? Optional { get; set; }
+        public string? Optional { get; init; }
 
-        public int Computed { get; set; }
+        public int Computed { get; init; }
 
-        public string Unmapped { get; set; } = string.Empty;
+        public string Unmapped { get; init; } = string.Empty;
     }
 
     private sealed class ShadowTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class FieldTarget
     {
         private string _payload = string.Empty;
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private class TphTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
     }
 
     private sealed class SpecialTarget : TphTarget;
 
     private sealed class GuidSource
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Binary { get; set; }
+        public Guid Binary { get; init; }
 
-        public Guid Text { get; set; }
+        public Guid Text { get; init; }
 
-        public Guid Native { get; set; }
+        public Guid Native { get; init; }
     }
 
     private sealed class GuidTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Binary { get; set; }
+        public Guid Binary { get; init; }
 
-        public Guid Text { get; set; }
+        public Guid Text { get; init; }
 
-        public Guid Native { get; set; }
+        public Guid Native { get; init; }
     }
 
     private sealed class GuidDefaultTarget
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 
     private sealed class NonTransactionalTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 
     private sealed class SharedTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
-        public SharedDetails Details { get; set; } = new();
+        public SharedDetails Details { get; init; } = new();
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SharedDetails
     {
         public string Code { get; set; } = string.Empty;
@@ -452,23 +453,23 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class NarrowTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public decimal Amount { get; set; }
+        public decimal Amount { get; init; }
     }
 
     private sealed class NativeGuidDefaultTarget
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 
     private sealed class ClientGuidTarget
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 
     /// <summary>Owns one schema and provider graph; actor connections never borrow another test's session.</summary>
@@ -494,7 +495,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             _services = services;
         }
 
-        public IntegrationDatabaseTarget Target { get; }
+        private IntegrationDatabaseTarget Target { get; }
         public string ConnectionString { get; }
         public MySqlConnection Observer { get; }
         public MySqlServerVersion Version => IntegrationTestEnvironment.GetServerVersion(Target);
@@ -714,6 +715,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<int> result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {
@@ -749,6 +753,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<DbDataReader> result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {

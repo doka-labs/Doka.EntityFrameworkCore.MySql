@@ -160,6 +160,10 @@ public sealed partial class MySqlLockingReadIntegrationTests
             .Select(row => new ScalarLockResult
             {
                 Id = row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 ParentName = context
                     .Set<LockParent>()
                     .Where(parent => parent.Id == row.ParentId)

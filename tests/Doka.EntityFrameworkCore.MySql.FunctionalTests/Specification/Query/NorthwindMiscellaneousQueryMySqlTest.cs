@@ -148,8 +148,7 @@ public class NorthwindMiscellaneousQueryMySqlTest : NorthwindMiscellaneousQueryR
                 expected.ProductIds,
                 actual.ProductIds,
                 elementSorter: productId => productId,
-                elementAsserter: (expectedProductId,
-                    actualProductId) => Assert.Equal(expectedProductId, actualProductId));
+                elementAsserter: Assert.Equal);
         });
 
     /// <summary>
@@ -194,8 +193,7 @@ public class NorthwindMiscellaneousQueryMySqlTest : NorthwindMiscellaneousQueryR
                 expected.ProductIds,
                 actual.ProductIds,
                 elementSorter: productId => productId,
-                elementAsserter: (expectedProductId,
-                    actualProductId) => Assert.Equal(expectedProductId, actualProductId));
+                elementAsserter: Assert.Equal);
         });
 
     /// <summary>
@@ -233,8 +231,7 @@ public class NorthwindMiscellaneousQueryMySqlTest : NorthwindMiscellaneousQueryR
                 expected.ProductIds,
                 actual.ProductIds,
                 elementSorter: productId => productId,
-                elementAsserter: (expectedProductId,
-                    actualProductId) => Assert.Equal(expectedProductId, actualProductId));
+                elementAsserter: Assert.Equal);
         });
 
     /// <summary>
@@ -301,11 +298,4 @@ public class NorthwindMiscellaneousQueryMySqlTest : NorthwindMiscellaneousQueryR
     public override async Task Max_on_empty_sequence_throws(
         bool async
     ) => await Assert.ThrowsAsync<InvalidOperationException>(() => base.Max_on_empty_sequence_throws(async));
-
-    public override Task
-        Select_DTO_constructor_distinct_with_collection_projection_translated_to_server_with_binding_after_client_eval(
-            bool async
-        ) => base
-        .Select_DTO_constructor_distinct_with_collection_projection_translated_to_server_with_binding_after_client_eval(
-            async);
 }

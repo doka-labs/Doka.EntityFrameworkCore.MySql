@@ -144,7 +144,7 @@ internal static partial class TemporalTableLoader
     private static bool IsValidPeriodColumn(
         IReadOnlyList<PhysicalColumnMetadata> columns,
         string columnName
-    ) => columns.FirstOrDefault(column => string.Equals(column.Name, columnName, StringComparison.Ordinal)) is
+    ) => columns.FirstOrDefault(candidate => string.Equals(candidate.Name, columnName, StringComparison.Ordinal)) is
             { } column
         && string.Equals(column.ColumnType, "datetime(6)", StringComparison.OrdinalIgnoreCase)
         && !column.IsNullable

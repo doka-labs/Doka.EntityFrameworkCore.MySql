@@ -48,10 +48,10 @@ public sealed class MySqlSingletonOptionsTests
         var singletonOptions = new MySqlSingletonOptions();
         singletonOptions.Initialize(originalOptions);
 
-        void act() => singletonOptions.Validate(changedOptions);
+        void Act() => singletonOptions.Validate(changedOptions);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -70,10 +70,10 @@ public sealed class MySqlSingletonOptionsTests
         var singletonOptions = new MySqlSingletonOptions();
         singletonOptions.Initialize(originalOptions);
 
-        void act() => singletonOptions.Validate(changedOptions);
+        void Act() => singletonOptions.Validate(changedOptions);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

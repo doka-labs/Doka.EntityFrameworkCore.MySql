@@ -18,6 +18,10 @@ public sealed class MySqlCteCompiledModelTests
             .Select(row => row.First);
 
         var positive = source.WithRecursiveCte(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             frontier => frontier.SelectMany(_ => target
                 .Set<TextRow>()
                 .Select(row => row.Second)),
@@ -25,6 +29,10 @@ public sealed class MySqlCteCompiledModelTests
             1);
 
         var negative = source.WithRecursiveCte(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             frontier => frontier.SelectMany(_ => target
                 .Set<TextRow>()
                 .Select(row => row.Latin)),
@@ -33,7 +41,7 @@ public sealed class MySqlCteCompiledModelTests
 
         // Act
         var sql = positive.ToQueryString();
-        var failure = Record.Exception(() => negative.ToQueryString());
+        var failure = Record.Exception(negative.ToQueryString);
 
         // Assert
         Assert.Contains("WITH RECURSIVE", sql, StringComparison.Ordinal);

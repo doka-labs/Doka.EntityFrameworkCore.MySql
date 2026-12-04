@@ -326,6 +326,9 @@ public sealed partial class MySqlScaffoldingScaleTests
         Assert.True(policy.Budgets.MaximumManagedHeapGrowthBytesPerRun > 0);
         Assert.Contains(
             policy.CleanupAndCancellationTests,
+
+            // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+            // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
             testId => testId.EndsWith(
                 "Failed_or_cancelled_reverse_engineering_releases_operation_state",
                 StringComparison.Ordinal));

@@ -42,7 +42,7 @@ public sealed partial class MySqlStraightJoinTests
         public OpeningBlocker Blocker { get; }
 
         /// <summary>Gets the instance-bound filter input rather than a model-global tenant constant.</summary>
-        public Guid TenantId { get; } = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        private Guid TenantId { get; } = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
         /// <summary>Gets the mapped owner query root.</summary>
         public DbSet<JoinNode> Nodes => Set<JoinNode>();
@@ -89,28 +89,28 @@ public sealed partial class MySqlStraightJoinTests
     private sealed class JoinNode
     {
         /// <summary>Gets or sets the owner identity.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the application tenant.</summary>
-        public Guid TenantId { get; set; }
+        public Guid TenantId { get; init; }
 
         /// <summary>Gets or sets the duplicate-capable optional key.</summary>
-        public int? OptionalKey { get; set; }
+        public int? OptionalKey { get; init; }
 
         /// <summary>Gets or sets an optional parent reference key.</summary>
-        public int? ParentId { get; set; }
+        public int? ParentId { get; init; }
 
         /// <summary>Gets or sets an ordinary optional self-reference navigation.</summary>
-        public JoinNode? Parent { get; set; }
+        public JoinNode? Parent { get; init; }
 
         /// <summary>Gets or sets the converted operator-free key.</summary>
-        public JoinCode Code { get; set; }
+        public JoinCode Code { get; init; }
 
         /// <summary>Gets or sets the application visibility predicate.</summary>
-        public bool Visible { get; set; }
+        public bool Visible { get; init; }
 
         /// <summary>Gets or sets the owned reference payload.</summary>
-        public JoinDetails Details { get; set; } = new();
+        public JoinDetails Details { get; init; } = new();
 
         /// <summary>Gets the automatically included owned collection.</summary>
         public List<JoinTag> Tags { get; } = [];
@@ -127,7 +127,7 @@ public sealed partial class MySqlStraightJoinTests
     {
         // WHY: This setter keeps the scalar convention-mapped even in translation-only probes.
         /// <summary>Gets or sets the reference payload.</summary>
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
     }
 
     /// <summary>Represents one occurrence in an owned collection.</summary>
@@ -135,10 +135,11 @@ public sealed partial class MySqlStraightJoinTests
     {
         // WHY: This setter keeps the scalar convention-mapped even in translation-only probes.
         /// <summary>Gets or sets the collection payload.</summary>
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
     }
 
     /// <summary>Represents an ordinary collection with its own stable identifier.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JoinItem
     {
         /// <summary>Gets or sets the occurrence identifier.</summary>
@@ -149,7 +150,7 @@ public sealed partial class MySqlStraightJoinTests
 
         // WHY: This setter keeps the scalar convention-mapped even in translation-only probes.
         /// <summary>Gets or sets the ordinary collection payload.</summary>
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
     }
 
     /// <summary>Identifies the intentional no-I/O stopping point after SQL translation.</summary>

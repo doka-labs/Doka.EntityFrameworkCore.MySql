@@ -78,6 +78,8 @@ public sealed class MySqlDistributedCacheFixture : IAsyncLifetime
 
         // WHY: Sharing schema setup avoids a CREATE/DROP cycle for every named contract test.
         // Ordinary and expiration cases use separate tables so expired rows cannot affect other contracts.
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var store = await CacheIntegrationStore
             .CreateAsync(target, cancellationToken, DatabaseOwner)
             .ConfigureAwait(false);

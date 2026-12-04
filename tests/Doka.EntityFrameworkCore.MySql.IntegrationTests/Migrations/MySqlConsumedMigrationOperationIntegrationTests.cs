@@ -207,12 +207,10 @@ public sealed class MySqlConsumedMigrationOperationIntegrationTests
 
     private sealed class ConsumedOnlyMigrationOperationOptionsExtension : IDbContextOptionsExtension
     {
-        private DbContextOptionsExtensionInfo? _info;
-
         /// <summary>
         /// Verifies extension info.
         /// </summary>
-        public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
+        public DbContextOptionsExtensionInfo Info => field ??= new ExtensionInfo(this);
 
         /// <summary>
         /// Verifies apply services.

@@ -22,7 +22,7 @@ public sealed class OwnedEntityQueryMySqlTest : OwnedEntityQueryRelationalTestBa
     {
         var contextFactory = await InitializeNonSharedTest<Context18582>(seed: context => context.SeedAsync());
 
-        using var context = contextFactory.CreateDbContext();
+        await using var context = contextFactory.CreateDbContext();
 
         // The upstream assertion is positional, while SQL without ORDER BY has
         // no row-order contract. Preserve the asserted seed order explicitly.
@@ -58,7 +58,7 @@ public sealed class OwnedEntityQueryMySqlTest : OwnedEntityQueryRelationalTestBa
     {
         var contextFactory = await InitializeNonSharedTest<Context13157>(seed: context => context.SeedAsync());
 
-        using var context = contextFactory.CreateDbContext();
+        await using var context = contextFactory.CreateDbContext();
 
         // The upstream test asserts collection positions but does not order
         // its relational query. Order by the child key so the assertion keeps

@@ -241,56 +241,58 @@ public sealed class MySqlValueGenerationConventionTests
 
     private sealed class ExplicitKeyEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class DefaultKeyEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class ConvertedKeyEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class LongToIntKeyEntity
     {
-        public long Id { get; set; }
+        public long Id { get; init; }
     }
 
     private sealed class EnumKeyEntity
     {
-        public ConventionKey Id { get; set; }
+        public ConventionKey Id { get; init; }
     }
 
     private sealed class DefaultedCompositeKeyEntity
     {
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
-        public int SourceId { get; set; }
+        public int SourceId { get; init; }
 
-        public int PrimaryGroup { get; set; }
+        public int PrimaryGroup { get; init; }
     }
 
     private sealed class OwnedCollectionOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public ICollection<OwnedCollectionElement> Elements { get; } = [];
 
         public ICollection<CompositeOwnedCollectionElement> CompositeElements { get; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedCollectionElement
     {
         public string Name { get; set; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CompositeOwnedCollectionElement
     {
         public string Name { get; set; } = string.Empty;
@@ -298,26 +300,28 @@ public sealed class MySqlValueGenerationConventionTests
 
     private sealed class GuidStringPrincipal
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ICollection<GuidStringDependent> Dependents { get; } = [];
     }
 
     private sealed class GuidStringDependent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid? PrincipalId { get; set; }
+        public Guid? PrincipalId { get; init; }
 
-        public GuidStringPrincipal? Principal { get; set; }
+        public GuidStringPrincipal? Principal { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum ConventionKey
     {
         First,
         Second,
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ConventionContext : DbContext
     {
         public DbSet<DefaultKeyEntity> DefaultKeyEntities => Set<DefaultKeyEntity>();

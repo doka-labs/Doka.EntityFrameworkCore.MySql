@@ -7,27 +7,26 @@ public sealed partial class MySqlCteGraphIntegrationTests
     // WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
     private sealed partial class GraphStore : IAsyncDisposable
     {
-        private readonly string _connectionString;
         private readonly ServiceProvider _services;
 
         private string? _pooledConnectionString;
 
         /// <summary>Takes ownership of the supplied database resources and configuration.</summary>
-        public GraphStore(
+        private GraphStore(
             string connectionString,
             MySqlServerVersion version,
             ServiceProvider services,
             MySqlConnection observer
         )
         {
-            _connectionString = connectionString;
+            ConnectionString = connectionString;
             _services = services;
             Version = version;
             Observer = observer;
         }
 
         /// <summary>Gets the owned connection identity; its database also isolates the client pool.</summary>
-        internal string ConnectionString => _pooledConnectionString ?? _connectionString;
+        internal string ConnectionString => _pooledConnectionString ?? field;
 
         /// <summary>Gets the actual configured pinned engine.</summary>
         internal MySqlServerVersion Version { get; }

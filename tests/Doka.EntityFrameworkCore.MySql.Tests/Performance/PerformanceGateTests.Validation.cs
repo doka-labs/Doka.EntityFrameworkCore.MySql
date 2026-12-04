@@ -161,10 +161,13 @@ public sealed partial class PerformanceGateTests
                 PerformanceGateFixture.ControlObservation("Baseline", 0),
             ]);
 
-        void act() => fixture.Evaluate();
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => fixture.Evaluate();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
         var exitCode = await Program.Main(
             ["--evaluate", fixture.ContractPath, fixture.ReportsPath, "mysql84", "smoke"]);
 

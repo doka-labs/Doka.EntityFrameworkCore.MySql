@@ -233,7 +233,12 @@ public sealed partial class MySqlDesignTimeRoundTripTests
         object?[] values
     )
     {
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         Assert.Single(values, value => value is null);
+
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         Assert.Single(values, value => value is string);
     }
 

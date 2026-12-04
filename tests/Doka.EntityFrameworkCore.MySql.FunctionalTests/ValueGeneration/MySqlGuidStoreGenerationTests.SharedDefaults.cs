@@ -179,22 +179,22 @@ public sealed partial class MySqlGuidStoreGenerationTests
     private sealed class SharedGuidDefaultPrincipal
     {
         /// <summary>Gets or sets the shared key.</summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>Gets or sets the required dependent mapped to the same row.</summary>
-        public SharedGuidDefaultDependent Dependent { get; set; } = new();
+        public SharedGuidDefaultDependent Dependent { get; init; } = new();
     }
 
     /// <summary>Uses the root's physical default without configuring a property-level SQL default.</summary>
     private sealed class SharedGuidDefaultDependent
     {
         /// <summary>Gets or sets the propagated shared key.</summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>Gets or sets the dependent payload.</summary>
-        public int Detail { get; set; }
+        public int Detail { get; init; }
 
         /// <summary>Gets or sets the principal established by relationship fixup.</summary>
-        public SharedGuidDefaultPrincipal? Principal { get; set; }
+        public SharedGuidDefaultPrincipal? Principal { get; init; }
     }
 }

@@ -11,10 +11,14 @@ public sealed class IntegrationDatabaseIsolationTests
     public async Task Different_owners_can_use_the_same_table_name_without_sharing_rows()
     {
         // Arrange
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var firstConnectionString = IntegrationTestEnvironment.GetConnectionString(
             IntegrationDatabaseTarget.MySql84,
             "/tests/first/IsolationTests.cs");
 
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var secondConnectionString = IntegrationTestEnvironment.GetConnectionString(
             IntegrationDatabaseTarget.MySql84,
             "/tests/second/IsolationTests.cs");
@@ -64,10 +68,14 @@ public sealed class IntegrationDatabaseIsolationTests
         const string ownerFilePath = "/tests/one/IsolationTests.cs";
 
         // Act
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var firstConnectionString = IntegrationTestEnvironment.GetConnectionString(
             IntegrationDatabaseTarget.MySql84,
             ownerFilePath);
 
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var secondConnectionString = IntegrationTestEnvironment.GetConnectionString(
             IntegrationDatabaseTarget.MySql84,
             ownerFilePath);

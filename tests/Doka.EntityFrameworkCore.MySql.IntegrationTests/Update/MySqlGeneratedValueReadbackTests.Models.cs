@@ -189,21 +189,27 @@ public sealed partial class MySqlGeneratedValueReadbackTests
     private sealed class GeneratedRow<TKey>
         where TKey : notnull
     {
-        public TKey Id { get; set; } = default!;
+        public TKey Id { get; init; } = default!;
         public int Input { get; set; }
-        public long Stamp { get; set; }
-        public bool IsEven { get; set; }
-        public string? NullableValue { get; set; }
-        public string? DefaultCode { get; set; }
-        public ulong Version { get; set; }
+        public long Stamp { get; init; }
+        public bool IsEven { get; init; }
+        public string? NullableValue { get; init; }
+        public string? DefaultCode { get; init; }
+        public ulong Version { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ReadbackCapture : DbCommandInterceptor
     {
         internal bool Enabled { get; set; }
         internal List<string> Commands { get; } = [];
         internal Func<DbCommand, CancellationToken, Task>? BeforeExecution { get; set; }
-        internal Func<DbCommand, DbDataReader, CancellationToken, ValueTask<DbDataReader>>? AfterExecution { get; set; }
+
+        internal Func<DbCommand, DbDataReader, CancellationToken, ValueTask<DbDataReader>>? AfterExecution
+        {
+            get;
+            init;
+        }
 
         public override InterceptionResult<DbDataReader> ReaderExecuting(
             DbCommand command,
@@ -254,15 +260,16 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     private readonly record struct StoredKey(int Value);
 
-    private sealed class StandardMode { }
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
+    private sealed class StandardMode;
 
-    private sealed class CharacterGuidMode { }
+    private sealed class CharacterGuidMode;
 
-    private sealed class ShadowCompositeMode { }
+    private sealed class ShadowCompositeMode;
 
-    private sealed class DeclaredTriggerMode { }
+    private sealed class DeclaredTriggerMode;
 
-    private sealed class IdentityMode { }
+    private sealed class IdentityMode;
 
-    private sealed class IdentityZeroMode { }
+    private sealed class IdentityZeroMode;
 }

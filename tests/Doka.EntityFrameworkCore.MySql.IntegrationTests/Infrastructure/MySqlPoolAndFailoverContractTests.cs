@@ -261,6 +261,9 @@ public sealed class MySqlPoolAndFailoverContractTests
 
             var missingTable = await Record
                 .ExceptionAsync(() => ExecuteScalarAsync(
+
+                    // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     reusedConnection,
                     "SELECT COUNT(*) FROM `DokaPoolResetMarker`;",
                     cancellationToken))
@@ -313,6 +316,9 @@ public sealed class MySqlPoolAndFailoverContractTests
 
             var droppedConnectionCount = proxy.DropActiveConnections();
             var fault = await Record
+
+                // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 .ExceptionAsync(() => ExecuteScalarAsync(faultedConnection, "SELECT 1", cancellationToken))
                 .ConfigureAwait(false);
 
@@ -334,6 +340,9 @@ public sealed class MySqlPoolAndFailoverContractTests
             Assert.True(droppedConnectionCount > 0);
             Assert.True(
                 fault is MySqlException or SocketException,
+
+                // WHY: The message describes the failing case, where the value can be null.
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
                 $"Expected a provider or socket failure, but observed {fault?.GetType().FullName ?? "no failure"}.");
 
             Assert.NotEqual(faultedServerThread, replacementConnection.ServerThread);

@@ -183,10 +183,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<IdenticalPeriodsConfiguration>(s_mySql84);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -202,10 +205,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<InvalidPeriodTypeConfiguration>(s_mySql84);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -221,10 +227,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<UnsupportedEngineConfiguration>(s_mariaDb1033);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -240,10 +249,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<MyIsamConfiguration>(s_mySql84);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -260,10 +272,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<CascadeConfiguration>(s_mySql84);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -284,10 +299,13 @@ public sealed class MySqlTemporalMetadataTests
         // Arrange
         using var context = CreateContext<NativeGeneratedColumnConfiguration>(s_mariaDb114);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -490,14 +508,14 @@ public sealed class MySqlTemporalMetadataTests
 
     private sealed class TemporalRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = null!;
+        public string Name { get; init; } = null!;
 
-        public int NameLength { get; set; }
+        public int NameLength { get; init; }
 
-        public int? ParentId { get; set; }
+        public int? ParentId { get; init; }
 
-        public TemporalRecord? Parent { get; set; }
+        public TemporalRecord? Parent { get; init; }
     }
 }

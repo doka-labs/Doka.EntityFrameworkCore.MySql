@@ -119,6 +119,9 @@ internal sealed class MySqlRecursiveCteShape
         SelectExpression anchor,
         SelectExpression step,
         MySqlRecursiveCteReferenceExpression frontier,
+
+        // WHY: This method only validates; the parameter is the value under validation.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         int visibleColumnCount
     )
     {

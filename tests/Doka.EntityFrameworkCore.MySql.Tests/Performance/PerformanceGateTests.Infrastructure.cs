@@ -84,7 +84,7 @@ public sealed partial class PerformanceGateTests
             Directory.CreateDirectory(ReportsPath);
         }
 
-        public string Path { get; }
+        private string Path { get; }
 
         public string ContractPath => System.IO.Path.Combine(Path, "performance-contract.json");
 

@@ -105,7 +105,10 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var scope = new CommandScope();
         var command = scope.Command(Policy(["depth"]));
         var values = new Dictionary<string, object?> { ["depth"] = 1 };
-        using (command.ExecuteReader(scope.Parameters(values, null))) { }
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
+        await using (command.ExecuteReader(scope.Parameters(values, null))) { }
 
         values["depth"] = -1;
         var opened = scope.Database.OpenCalls;
@@ -147,6 +150,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(parameters);
 
         // Assert
@@ -188,6 +194,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(parameters);
 
         // Assert
@@ -195,6 +204,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         Assert.True(scope.Database.LastReader.IsClosed);
         Assert.Equal(1, reader.DbDataReader.FieldCount);
         Assert.IsNotType<MySqlRecursiveDataReader>(reader.DbDataReader);
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
         Assert.Equal(!empty, reader.Read());
         Assert.Equal(
             empty

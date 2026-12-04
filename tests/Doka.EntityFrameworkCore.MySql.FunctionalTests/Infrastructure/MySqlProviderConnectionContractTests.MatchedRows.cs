@@ -238,12 +238,12 @@ public sealed partial class MySqlProviderConnectionContractTests
 
     private sealed class MatchedRowItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public string Value { get; set; } = string.Empty;
 
         public string NormalizedValue { get; set; } = string.Empty;
 
-        public string Token { get; set; } = string.Empty;
+        public string Token { get; init; } = string.Empty;
     }
 }

@@ -110,7 +110,7 @@ public sealed partial class MySqlWindowFunctionTests
             .Sum(row.Sequence));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(

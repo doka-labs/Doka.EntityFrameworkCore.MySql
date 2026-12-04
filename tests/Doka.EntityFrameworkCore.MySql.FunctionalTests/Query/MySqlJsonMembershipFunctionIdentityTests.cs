@@ -16,6 +16,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         using var context = CreateContext(mariaDb);
         var query = context.Rows.Where(row => row
             .Values
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => CustomUnquote(value))
             .Contains("mapped:12"));
 
@@ -82,6 +86,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         using var context = CreateContext(mariaDb);
         var query = context.Rows.Where(row => row
             .Values
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => BuiltinUnquoteNumber(value))
             .Contains("12"));
 
@@ -112,6 +120,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         using var context = CreateContext(mariaDb);
         var query = context.Rows.Where(row => row
             .Values
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => CustomFormat(value))
             .Contains("mapped:12"));
 
@@ -307,6 +319,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
         using var context = CreateContext(mariaDb);
         var query = context.Rows.Where(row => row
             .Values
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => Math.Abs(value))
             .Contains(12));
 
@@ -404,32 +420,53 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
 
     /// <summary>Represents a mapped custom stored function whose name collides with a builtin decoder.</summary>
     private static string CustomUnquote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents a mapped custom function whose name collides with a nested builtin decoder.</summary>
     private static string CustomQuote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents the actual builtin JSON_UNQUOTE around a custom string projection.</summary>
     private static string BuiltinUnquote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         string value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents the actual builtin JSON_UNQUOTE converting JSON numbers to text.</summary>
     private static string BuiltinUnquoteNumber(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents an ordinary mapped custom stored function without a builtin name collision.</summary>
     private static string CustomFormat(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents a mapped scalar function whose additional argument must remain part of the projection.</summary>
     private static string CustomPrefix(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value,
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         string prefix
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
@@ -463,36 +500,36 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
             });
 
             modelBuilder
-                .HasDbFunction(() => CustomUnquote(default))
+                .HasDbFunction(() => CustomUnquote(0))
                 .HasName("JSON_UNQUOTE")
                 .HasSchema("custom_functions")
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => CustomQuote(default))
+                .HasDbFunction(() => CustomQuote(0))
                 .HasName("JSON_QUOTE")
                 .HasSchema("custom_functions")
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => CustomFormat(default))
+                .HasDbFunction(() => CustomFormat(0))
                 .HasName("FORMAT_MEMBER")
                 .HasSchema("custom_functions")
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => CustomPrefix(default, default!))
+                .HasDbFunction(() => CustomPrefix(0, null!))
                 .HasName("FORMAT_MEMBER_PREFIX")
                 .HasSchema("custom_functions")
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => BuiltinUnquote(default!))
+                .HasDbFunction(() => BuiltinUnquote(null!))
                 .HasName("JSON_UNQUOTE")
                 .IsBuiltIn();
 
             modelBuilder
-                .HasDbFunction(() => BuiltinUnquoteNumber(default))
+                .HasDbFunction(() => BuiltinUnquoteNumber(0))
                 .HasName("JSON_UNQUOTE")
                 .IsBuiltIn();
         }
@@ -502,15 +539,15 @@ public sealed class MySqlJsonMembershipFunctionIdentityTests
     private sealed class FunctionIdentityRow
     {
         /// <summary>Gets or sets the entity identifier.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets an outer-table argument which is not a JSON row-source column.</summary>
-        public string Prefix { get; set; } = string.Empty;
+        public string Prefix { get; init; } = string.Empty;
 
         /// <summary>Gets or sets JSON numeric members that a custom projection may transform.</summary>
-        public int[] Values { get; set; } = [];
+        public int[] Values { get; init; } = [];
 
         /// <summary>Gets or sets unchanged JSON strings for the builtin control.</summary>
-        public string[] Texts { get; set; } = [];
+        public string[] Texts { get; init; } = [];
     }
 }

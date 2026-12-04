@@ -14,10 +14,10 @@ public sealed class MySqlScopedMigrationCommandTests
         // Arrange
         var primary = new InvalidOperationException("primary");
 
-        void act() => MySqlScopedMigrationCommand.ThrowFailures(primary, cleanupException: null);
+        void Act() => MySqlScopedMigrationCommand.ThrowFailures(primary, cleanupException: null);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var actual = Assert.IsType<InvalidOperationException>(recordedException);
@@ -33,10 +33,10 @@ public sealed class MySqlScopedMigrationCommandTests
         // Arrange
         var cleanup = new InvalidOperationException("cleanup");
 
-        void act() => MySqlScopedMigrationCommand.ThrowFailures(primaryException: null, cleanupException: cleanup);
+        void Act() => MySqlScopedMigrationCommand.ThrowFailures(primaryException: null, cleanupException: cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var actual = Assert.IsType<MySqlMigrationSessionCleanupException>(recordedException);
@@ -54,10 +54,10 @@ public sealed class MySqlScopedMigrationCommandTests
         var primary = new InvalidOperationException("primary");
         var cleanup = new InvalidOperationException("cleanup");
 
-        void act() => MySqlScopedMigrationCommand.ThrowFailures(primary, cleanup);
+        void Act() => MySqlScopedMigrationCommand.ThrowFailures(primary, cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var actual = Assert.IsType<MySqlMigrationSessionCleanupException>(recordedException);

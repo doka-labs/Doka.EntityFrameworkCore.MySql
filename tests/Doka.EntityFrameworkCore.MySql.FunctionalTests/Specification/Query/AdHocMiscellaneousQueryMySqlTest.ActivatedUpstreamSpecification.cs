@@ -23,6 +23,10 @@ public sealed partial class AdHocMiscellaneousQueryMySqlTest
         await using var context = contextFactory.CreateDbContext();
 
         var query = from status in context.Statuses
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             from countInfo in context
                 .Requests
                 .Where(request => request.PickupStatusId == status.PickupStatusId)

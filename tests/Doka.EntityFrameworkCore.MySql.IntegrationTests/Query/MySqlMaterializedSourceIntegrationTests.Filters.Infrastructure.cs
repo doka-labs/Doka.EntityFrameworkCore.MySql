@@ -100,7 +100,7 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
         public int MinimumBValue { get; set; } = 4;
 
-        public int MinimumCValue { get; } = 6;
+        private int MinimumCValue { get; } = 6;
 
         public DbSet<FilterSourceA> SourceA => Set<FilterSourceA>();
 
@@ -154,16 +154,16 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class FilterSourceA
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class FilterSourceB
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class FilterSourceC
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

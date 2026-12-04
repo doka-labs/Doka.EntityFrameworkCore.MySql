@@ -141,6 +141,8 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
                 .ConfigureAwait(false);
 
             // Assert
+            // WHY: The message describes the failing case, where the value can be null.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             Assert.True(value is string or Guid, $"Unexpected connector UUID value: {value?.GetType().FullName}");
             Assert.Equal(
                 s_probeGuid,

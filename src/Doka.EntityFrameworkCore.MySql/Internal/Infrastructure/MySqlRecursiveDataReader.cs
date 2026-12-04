@@ -167,6 +167,9 @@ internal sealed partial class MySqlRecursiveDataReader : DbDataReader, IDbColumn
     }
 
     private void ValidateGuardRow(
+
+        // WHY: This method only validates; the parameter is the value under validation.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         bool hasRow
     )
     {

@@ -275,14 +275,14 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class MappingRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Tenant { get; set; } = string.Empty;
+        public string Tenant { get; init; } = string.Empty;
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
 
-        public string OtherDetail { get; set; } = string.Empty;
+        public string OtherDetail { get; init; } = string.Empty;
     }
 }

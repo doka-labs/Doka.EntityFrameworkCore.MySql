@@ -508,6 +508,7 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record SridWarningEntry(
         EventId EventId,
         string Category,
@@ -614,15 +615,15 @@ public sealed class MySqlNetTopologySuiteIntegrationTests
 
     private sealed class SpatialPointEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Point Location { get; set; } = null!;
+        public Point Location { get; init; } = null!;
     }
 
     private sealed class SpatialPolygonEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Polygon Region { get; set; } = null!;
+        public Polygon Region { get; init; } = null!;
     }
 }

@@ -183,6 +183,9 @@ internal static class MySqlEmulatedAmbientProbe
             await DatabaseLockProbeCleanup
                 .CompleteLockProbeAsync(
                     probe,
+
+                    // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     () => heldTransaction.RollbackAsync(CancellationToken.None),
                     pending,
                     primary,

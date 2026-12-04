@@ -353,6 +353,9 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
         var exception = Record.Exception(() =>
         {
             using var context =
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 new GuidSpecialContext(CreateSpecialOptions<GuidSpecialContext>(database, MySqlGuidFormat.Uuid));
 
             _ = context.Model;
@@ -507,35 +510,35 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class JsonSpecialRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public JsonSpecialOwned Owned { get; set; } = new();
+        public JsonSpecialOwned Owned { get; init; } = new();
 
-        public List<string> Tags { get; set; } = [];
+        public List<string> Tags { get; init; } = [];
     }
 
     private sealed class JsonSpecialOwned
     {
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 
     private sealed class GuidSpecialRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
     }
 
     private sealed class ScalarSpecialRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string AsciiText { get; set; } = string.Empty;
+        public string AsciiText { get; init; } = string.Empty;
 
-        public Guid ConvertedGuid { get; set; }
+        public Guid ConvertedGuid { get; init; }
 
-        public byte[] Blob { get; set; } = [];
+        public byte[] Blob { get; init; } = [];
     }
 }

@@ -230,26 +230,26 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class BoundItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
-        public int? OptionalScore { get; set; }
+        public int? OptionalScore { get; init; }
 
-        public BoundCode Code { get; set; } = new(string.Empty);
+        public BoundCode Code { get; init; } = new(string.Empty);
 
-        public List<BoundChild> Children { get; set; } = [];
+        public List<BoundChild> Children { get; init; } = [];
     }
 
     private sealed class BoundChild
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int ItemId { get; set; }
+        public int ItemId { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     // WHY: This operator-free reference type requires the SQL comparison to retain its converter.
@@ -267,32 +267,32 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class BoundSample
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Stamp { get; set; }
+        public Guid Stamp { get; init; }
 
-        public double Sample { get; set; }
+        public double Sample { get; init; }
     }
 
     private sealed class BoundPair
     {
-        public int LeftId { get; set; }
+        public int LeftId { get; init; }
 
-        public int RightId { get; set; }
+        public int RightId { get; init; }
 
-        public Guid LeftStamp { get; set; }
+        public Guid LeftStamp { get; init; }
 
-        public Guid RightStamp { get; set; }
+        public Guid RightStamp { get; init; }
 
-        public double LeftSample { get; set; }
+        public double LeftSample { get; init; }
 
-        public double RightSample { get; set; }
+        public double RightSample { get; init; }
     }
 
     private sealed class CollectionResult
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string[] Children { get; set; } = [];
+        public string[] Children { get; init; } = [];
     }
 }

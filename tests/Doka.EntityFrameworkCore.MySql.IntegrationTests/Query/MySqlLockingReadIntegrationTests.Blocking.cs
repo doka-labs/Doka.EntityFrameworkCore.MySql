@@ -130,7 +130,14 @@ public sealed partial class MySqlLockingReadIntegrationTests
         // WHY: Both owned transactions must be released even after forward cancellation.
         async Task ReleaseAsync()
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             await RollbackOwnedAsync(firstTransaction);
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             await RollbackOwnedAsync(secondTransaction);
         }
     }
@@ -173,11 +180,22 @@ public sealed partial class MySqlLockingReadIntegrationTests
         {
             // WHY: Retrying EF strategies legitimately reject externally initiated local transactions;
             // create this transaction inside their operation so the native NOWAIT path is exercised.
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable AccessToDisposedClosure
             await using var attempt = await contender.Database.BeginTransactionAsync(safety.Token);
+
+            // ReSharper restore AccessToDisposedClosure
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             _ = await contender
                 .Set<LockRow>()
                 .Where(row => row.Id == 1)
                 .ForUpdateNoWait()
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .SingleAsync(safety.Token);
         }));
 

@@ -19,6 +19,7 @@ global using System.Threading;
 global using System.Threading.Tasks;
 global using Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.TestUtilities;
 global using Doka.EntityFrameworkCore.MySql.TestUtilities;
+global using JetBrains.Annotations;
 global using Microsoft.CodeAnalysis;
 global using Microsoft.CodeAnalysis.CSharp;
 global using Microsoft.EntityFrameworkCore;

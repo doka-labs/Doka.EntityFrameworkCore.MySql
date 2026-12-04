@@ -121,7 +121,7 @@ internal sealed class MySqlMathMethodTranslator : IMethodCallTranslator
         SqlExpression argument
     )
     {
-        var mappedArgument = _sqlExpressionFactory.ApplyDefaultTypeMapping(argument)!;
+        var mappedArgument = _sqlExpressionFactory.ApplyDefaultTypeMapping(argument);
         var signFunction = _sqlExpressionFactory.Function(
             "SIGN",
             [mappedArgument],

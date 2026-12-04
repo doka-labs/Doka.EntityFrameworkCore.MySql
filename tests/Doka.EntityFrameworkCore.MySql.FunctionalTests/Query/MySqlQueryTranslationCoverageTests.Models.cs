@@ -5,32 +5,33 @@ public sealed partial class MySqlQueryTranslationCoverageTests
 {
     private sealed class CoverageEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? OptionalText { get; set; }
-        public string Category { get; set; } = string.Empty;
-        public double Score { get; set; }
-        public double AltScore { get; set; }
-        public int AltId { get; set; }
-        public int SignedValue { get; set; }
-        public long SignedLongValue { get; set; }
-        public uint UnsignedValue { get; set; }
-        public ulong UnsignedLongValue { get; set; }
-        public int ShiftCount { get; set; }
-        public Guid Token { get; set; }
-        public Guid TextToken { get; set; }
-        public Guid? OptionalToken { get; set; }
-        public int? OptionalNumber { get; set; }
-        public DateTime? OptionalCreatedAt { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateOnly BirthDate { get; set; }
-        public TimeOnly StartTime { get; set; }
-        public TimeSpan Duration { get; set; }
-        public bool IsActive { get; set; }
-        public byte[] BinaryData { get; set; } = [];
-        public UnsupportedLikeValue CustomValue { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string? OptionalText { get; init; }
+        public string Category { get; init; } = string.Empty;
+        public double Score { get; init; }
+        public double AltScore { get; init; }
+        public int AltId { get; init; }
+        public int SignedValue { get; init; }
+        public long SignedLongValue { get; init; }
+        public uint UnsignedValue { get; init; }
+        public ulong UnsignedLongValue { get; init; }
+        public int ShiftCount { get; init; }
+        public Guid Token { get; init; }
+        public Guid TextToken { get; init; }
+        public Guid? OptionalToken { get; init; }
+        public int? OptionalNumber { get; init; }
+        public DateTime? OptionalCreatedAt { get; init; }
+        public DateTime CreatedAt { get; init; }
+        public DateOnly BirthDate { get; init; }
+        public TimeOnly StartTime { get; init; }
+        public TimeSpan Duration { get; init; }
+        public bool IsActive { get; init; }
+        public byte[] BinaryData { get; init; } = [];
+        public UnsupportedLikeValue CustomValue { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum UnsupportedLikeValue
     {
         First,

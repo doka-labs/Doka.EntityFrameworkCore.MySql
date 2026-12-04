@@ -50,10 +50,10 @@ public sealed class JsonAllocationProbeTests
     )
     {
         // Arrange
-        Func<Task> act = async () => await JsonAllocationProbeProcess.RunAsync(scenario, CancellationToken.None);
+        async Task Act() => await JsonAllocationProbeProcess.RunAsync(scenario, CancellationToken.None);
 
         // Act
-        var exception = await Record.ExceptionAsync(act);
+        var exception = await Record.ExceptionAsync(Act);
 
         // Assert
         Assert.IsType<InvalidDataException>(exception);

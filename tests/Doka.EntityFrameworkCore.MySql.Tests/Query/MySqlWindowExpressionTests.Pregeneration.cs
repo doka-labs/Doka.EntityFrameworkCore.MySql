@@ -42,6 +42,9 @@ public sealed partial class MySqlWindowExpressionTests
         // WHY: The real compiler must extract parameters before generation; calling the
         // translation visitor alone could fail for an unrelated unextracted closure instead.
 #pragma warning disable EF1001 // This exact EF11 compiler boundary is the subject of the regression, not a replacement query pipeline.
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => context
             .GetService<IQueryCompiler>()
             .PrecompileQuery<IEnumerable<long>>(query.Expression, async: false));
@@ -78,7 +81,7 @@ public sealed partial class MySqlWindowExpressionTests
 
     private sealed class WindowPregenerationRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class WindowPregenerationContext

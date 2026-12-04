@@ -69,10 +69,10 @@ public sealed class BenchmarkDatabaseTargetTests
     )
     {
         // Arrange
-        void act() => BenchmarkDatabaseTarget.Resolve("mysql84", configuredPort, PerformanceContract.Load());
+        void Act() => BenchmarkDatabaseTarget.Resolve("mysql84", configuredPort, PerformanceContract.Load());
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

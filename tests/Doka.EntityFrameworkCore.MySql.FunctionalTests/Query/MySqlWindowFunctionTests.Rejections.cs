@@ -57,7 +57,7 @@ public sealed partial class MySqlWindowFunctionTests
         var query = context.Rows.Select(RejectedSelector(scenario));
 
         // Act
-        var exception = Record.Exception(() => query.ToQueryString());
+        var exception = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.NotNull(exception);
@@ -84,7 +84,7 @@ public sealed partial class MySqlWindowFunctionTests
             .Sum(row.Sequence));
 
         // Act
-        var exception = Record.Exception(() => query.CreateDbCommand());
+        var exception = Record.Exception(query.CreateDbCommand);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
@@ -139,7 +139,7 @@ public sealed partial class MySqlWindowFunctionTests
             .RowNumber());
 
         // Act
-        var exception = Record.Exception(() => query.ToQueryString());
+        var exception = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

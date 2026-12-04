@@ -84,13 +84,13 @@ public sealed partial class MySqlComprehensiveCoverageTests
 
     private abstract class ParityAnimal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class ParityDog : ParityAnimal
     {
-        public string Breed { get; set; } = "";
+        public string Breed { get; init; } = "";
     }
 
     private sealed class TphParityContext : DbContext

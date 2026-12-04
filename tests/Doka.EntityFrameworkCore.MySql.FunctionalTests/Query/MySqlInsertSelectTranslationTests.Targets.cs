@@ -32,26 +32,57 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
         Func<Task<int>> operation = shape switch
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "tpt" => () => context.Sources.ExecuteInsertFromQueryAsync(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.DerivedTargets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
                 cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "graph" => () => context.Sources.ExecuteInsertFromQueryAsync(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Targets,
                 setters => setters
                     .SetProperty(row => row.Reference!.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value),
                 cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "guid-converter" => () => context.Sources.ExecuteInsertFromQueryAsync(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
                     .SetProperty(row => row.Value, row => row.Value)
                     .SetProperty(row => row.Token, row => row.Token),
                 cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             _ => () => context.Sources.ExecuteInsertFromQueryAsync(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Targets,
                 setters => setters
                     .SetProperty(row => row.Name, row => row.Name)
@@ -232,27 +263,28 @@ public sealed partial class MySqlInsertSelectTranslationTests
 
     private sealed class GuardSource
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int Value { get; set; }
-        public Guid Token { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public int Value { get; init; }
+        public Guid Token { get; init; }
     }
 
     private class GuardTarget
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int Value { get; set; }
-        public Guid Token { get; set; }
-        public int? ReferenceId { get; set; }
-        public GuardReference? Reference { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public int Value { get; init; }
+        public Guid Token { get; init; }
+        public int? ReferenceId { get; init; }
+        public GuardReference? Reference { get; init; }
     }
 
     private sealed class DerivedGuardTarget : GuardTarget
     {
-        public int Detail { get; set; }
+        public int Detail { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class GuardReference
     {
         public int Id { get; set; }

@@ -24,6 +24,7 @@ global using BenchmarkDotNet.Configs;
 global using BenchmarkDotNet.Exporters.Json;
 global using BenchmarkDotNet.Reports;
 global using BenchmarkDotNet.Running;
+global using JetBrains.Annotations;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Diagnostics;
 global using Microsoft.EntityFrameworkCore.Infrastructure;

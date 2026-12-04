@@ -587,6 +587,6 @@ public sealed class MySqlMigrationBaselineTests
 
     private sealed class BaselineEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

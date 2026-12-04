@@ -10,10 +10,10 @@ public sealed partial class MySqlCteTests
     public void Null_source_is_rejected()
     {
         // Arrange
-        static void act() => MySqlQueryableExtensions.WithCte<int, int>(null!, rows => rows);
+        static void Act() => MySqlQueryableExtensions.WithCte<int, int>(null!, rows => rows);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Equal(
@@ -29,10 +29,10 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithCte<int, int>(null!);
+        void Act() => source.WithCte<int, int>(null!);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Equal(
@@ -48,10 +48,10 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithCte(rows => rows);
+        void Act() => source.WithCte(rows => rows);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Contains(
@@ -120,6 +120,6 @@ public sealed partial class MySqlCteTests
     private sealed class CteGuardRow
     {
         /// <summary>Gets or sets the mapped key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

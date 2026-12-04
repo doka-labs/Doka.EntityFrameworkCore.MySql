@@ -130,7 +130,7 @@ public sealed class MySqlRemainingGapTests
 
     private sealed class HiLoGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class HiLoGuidContext : DbContext
@@ -155,7 +155,7 @@ public sealed class MySqlRemainingGapTests
 
     private sealed class SimpleEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class SimpleContext : DbContext
@@ -171,8 +171,8 @@ public sealed class MySqlRemainingGapTests
 
     private sealed class Varchar36GuidEntity
     {
-        public int Id { get; set; }
-        public Guid ExternalId { get; set; }
+        public int Id { get; init; }
+        public Guid ExternalId { get; init; }
     }
 
     private sealed class Varchar36GuidContext : DbContext

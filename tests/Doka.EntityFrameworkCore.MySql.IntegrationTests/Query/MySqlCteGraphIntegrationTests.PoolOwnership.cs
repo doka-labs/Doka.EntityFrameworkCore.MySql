@@ -71,6 +71,9 @@ public sealed partial class MySqlCteGraphIntegrationTests
                 CultureInfo.InvariantCulture);
 
             // Act
+            // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+            // earlier step fails.
+            // ReSharper disable once DisposeOnUsingVariable
             await store.DisposeAsync();
             int ownedAfter;
 

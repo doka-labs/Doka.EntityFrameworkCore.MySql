@@ -286,20 +286,21 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class BaseVehicle
     {
-        public int Id { get; set; }
-        public string Make { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Make { get; init; } = string.Empty;
     }
 
     private class MotorVehicle : BaseVehicle
     {
-        public int Horsepower { get; set; }
+        public int Horsepower { get; init; }
     }
 
     private sealed class ElectricCar : MotorVehicle
     {
-        public int RangeKm { get; set; }
+        public int RangeKm { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TptDeepContext : DbContext
     {
         public TptDeepContext(
@@ -333,15 +334,16 @@ public sealed partial class MySqlModelingBaselineTests
     // Custom column owned
     private abstract class TaggedAnimal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class TaggedDog : TaggedAnimal
     {
-        public string Breed { get; set; } = string.Empty;
+        public string Breed { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TphExplicitLengthContext : DbContext
     {
         public TphExplicitLengthContext(
@@ -372,15 +374,16 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class IntAnimal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class IntDog : IntAnimal
     {
-        public string Breed { get; set; } = string.Empty;
+        public string Breed { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TphIntDiscriminatorContext : DbContext
     {
         public TphIntDiscriminatorContext(
@@ -407,18 +410,18 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class Animal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class Dog : Animal
     {
-        public string Breed { get; set; } = string.Empty;
+        public string Breed { get; init; } = string.Empty;
     }
 
     private sealed class Cat : Animal
     {
-        public bool IsIndoor { get; set; }
+        public bool IsIndoor { get; init; }
     }
 
     private sealed class TphContext : DbContext
@@ -452,20 +455,21 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class DeepAnimal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private class Mammal : DeepAnimal
     {
-        public bool IsWarmBlooded { get; set; }
+        public bool IsWarmBlooded { get; init; }
     }
 
     private sealed class DeepDog : Mammal
     {
-        public string Breed { get; set; } = string.Empty;
+        public string Breed { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TphDeepContext : DbContext
     {
         public TphDeepContext(
@@ -491,20 +495,21 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class Vehicle
     {
-        public int Id { get; set; }
-        public string Make { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Make { get; init; } = string.Empty;
     }
 
     private sealed class Car : Vehicle
     {
-        public int SeatCount { get; set; }
+        public int SeatCount { get; init; }
     }
 
     private sealed class Truck : Vehicle
     {
-        public double PayloadTons { get; set; }
+        public double PayloadTons { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TptContext : DbContext
     {
         public TptContext(
@@ -539,21 +544,22 @@ public sealed partial class MySqlModelingBaselineTests
 
     private abstract class Shape
     {
-        public Guid Id { get; set; }
-        public string Color { get; set; } = string.Empty;
+        public Guid Id { get; init; }
+        public string Color { get; init; } = string.Empty;
     }
 
     private sealed class Circle : Shape
     {
-        public double Radius { get; set; }
+        public double Radius { get; init; }
     }
 
     private sealed class Rectangle : Shape
     {
-        public double Width { get; set; }
-        public double Height { get; set; }
+        public double Width { get; init; }
+        public double Height { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TpcContext : DbContext
     {
         public TpcContext(

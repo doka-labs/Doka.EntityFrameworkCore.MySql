@@ -274,16 +274,16 @@ public sealed class MySqlJsonPredicateMembershipIntegrationTests
     private sealed class PredicateRow
     {
         /// <summary>Gets or sets the identifier used by the independent result oracle.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets non-null members projected to a Boolean comparison.</summary>
-        public int[] Values { get; set; } = [];
+        public int[] Values { get; init; } = [];
 
         /// <summary>Gets or sets members projected through IS NULL or IS NOT NULL.</summary>
-        public int?[] NullableValues { get; set; } = [];
+        public int?[] NullableValues { get; init; } = [];
 
         /// <summary>Gets or sets the outer value tested by right-hand membership predicates.</summary>
-        public int? Optional { get; set; }
+        public int? Optional { get; init; }
     }
 
     /// <summary>Owns only one unique database and its isolated EF service-provider identity.</summary>

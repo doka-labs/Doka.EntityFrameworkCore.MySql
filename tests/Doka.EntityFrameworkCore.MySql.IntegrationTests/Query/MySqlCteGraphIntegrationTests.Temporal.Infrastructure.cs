@@ -196,10 +196,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
     private sealed class GraphHistoryNode
     {
         /// <summary>Gets or sets the physical temporal key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the independently versioned target key.</summary>
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
         /// <summary>Gets or sets the reference whose historical lineage is tested.</summary>
         public GraphHistoryTarget Target { get; set; } = null!;
@@ -208,13 +208,13 @@ public sealed partial class MySqlCteGraphIntegrationTests
     private sealed class GraphHistoryTarget
     {
         /// <summary>Gets or sets the temporal target identity.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the temporal scalar payload.</summary>
         public string Name { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the optional next target identity.</summary>
-        public int? NextId { get; set; }
+        public int? NextId { get; init; }
 
         /// <summary>Gets or sets a second navigation with its own historical state.</summary>
         public GraphHistoryTarget? Next { get; set; }

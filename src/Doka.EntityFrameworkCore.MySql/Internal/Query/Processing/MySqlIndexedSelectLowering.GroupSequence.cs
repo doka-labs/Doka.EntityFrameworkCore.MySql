@@ -17,9 +17,7 @@ internal sealed partial class MySqlIndexedSelectLowering
             if (definition == QueryableMethods.GroupByWithKeySelector)
             {
                 wrappers?.Reverse();
-                sequence = wrappers is null
-                    ? []
-                    : wrappers;
+                sequence = wrappers ?? [];
 
                 return call;
             }

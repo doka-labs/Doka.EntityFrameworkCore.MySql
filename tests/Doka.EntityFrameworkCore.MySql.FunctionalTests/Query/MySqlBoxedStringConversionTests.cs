@@ -225,16 +225,16 @@ public sealed class MySqlBoxedStringConversionTests
 
     private sealed class ConversionRow
     {
-        public int Id { get; set; }
-        public Role StringRole { get; set; }
-        public Role NumericRole { get; set; }
-        public Role? NullableRole { get; set; }
-        public int Number { get; set; }
-        public bool Enabled { get; set; }
-        public string? Text { get; set; }
-        public int? NullableNumber { get; set; }
-        public bool? NullableEnabled { get; set; }
-        public CustomValue Custom { get; set; } = new("value");
+        public int Id { get; init; }
+        public Role StringRole { get; init; }
+        public Role NumericRole { get; init; }
+        public Role? NullableRole { get; init; }
+        public int Number { get; init; }
+        public bool Enabled { get; init; }
+        public string? Text { get; init; }
+        public int? NullableNumber { get; init; }
+        public bool? NullableEnabled { get; init; }
+        public CustomValue Custom { get; init; } = new("value");
     }
 
     // WHY: SQL enum-name conversion needs both metadata names and their original zero/one values.

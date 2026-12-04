@@ -160,6 +160,9 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
             _ = consumer switch
             {
                 "prune" => (object)PruneCteRoot(root),
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 "sql" => context
                     .GetService<IQuerySqlGeneratorFactory>()
                     .Create()

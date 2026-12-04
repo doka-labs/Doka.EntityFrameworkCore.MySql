@@ -121,7 +121,7 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         // WHY: The typed constant preserves SQL NULL as a boolean operand; EF10's
         // factory overload requires a non-null value and cannot represent this control.
         var other = candidate == "comparison"
-            ? (SqlExpression)sql.GreaterThan(otherColumn, sql.Constant(0, IntTypeMapping.Default))
+            ? sql.GreaterThan(otherColumn, sql.Constant(0, IntTypeMapping.Default))
             : new SqlConstantExpression(
                 candidate == "false"
                     ? false

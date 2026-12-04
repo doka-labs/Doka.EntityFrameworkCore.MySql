@@ -374,30 +374,32 @@ public sealed class MySqlTemporalQueryCompositionTests
 
     private sealed class TemporalParent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public ICollection<TemporalChild> Children { get; } = [];
 
-        public TemporalProfile Profile { get; set; } = new();
+        public TemporalProfile Profile { get; init; } = new();
 
         public ICollection<TemporalNote> Notes { get; } = [];
     }
 
     private sealed class TemporalChild
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int ParentId { get; set; }
+        public int ParentId { get; init; }
 
-        public TemporalParent Parent { get; set; } = null!;
+        public TemporalParent Parent { get; init; } = null!;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TemporalProfile
     {
         // WHY: Query translation must see the scalar in EF's convention-built owned model.
         public string DisplayName { get; set; } = null!;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class TemporalNote
     {
         public string Text { get; set; } = null!;

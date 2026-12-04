@@ -504,7 +504,7 @@ internal static class MySqlRecursiveTextCapacity
         private MySqlRecursiveCteReferenceExpression? _frontier;
 
         /// <summary>Initializes the immutable dependencies for this operation.</summary>
-        public FrontierFinder(
+        private FrontierFinder(
             int bindingId
         )
         {

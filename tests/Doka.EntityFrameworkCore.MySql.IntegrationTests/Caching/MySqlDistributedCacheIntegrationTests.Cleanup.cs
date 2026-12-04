@@ -322,7 +322,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
     /// <param name="primaryFailure">The failure that remains authoritative over cleanup failures.</param>
     private static Task CompleteLockProbeAsync(
         CancellationTokenSource? cancellation,
-        Func<Task> releaseLock,
+        [InstantHandle(RequireAwait = true)] Func<Task> releaseLock,
         Task pending,
         Exception? primaryFailure
     ) => DatabaseLockProbeCleanup.CompleteLockProbeAsync(
@@ -367,7 +367,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
                 await cache
                     .SetAsync(
                         "cleanup-sequence",
-                        new ReadOnlySequence<byte>(new byte[] { 3 }),
+                        new ReadOnlySequence<byte>([3]),
                         new DistributedCacheEntryOptions(),
                         cancellationToken)
                     .ConfigureAwait(false);

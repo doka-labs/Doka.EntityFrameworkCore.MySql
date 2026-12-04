@@ -37,12 +37,15 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         bool async
     )
     {
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         Assert.Equal(
             0,
             async
                 ? await context.Database.ExecuteSqlRawAsync(TenMostExpensiveProductsSproc)
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverload
                 : context.Database.ExecuteSqlRaw(TenMostExpensiveProductsSproc));
     }
 
@@ -50,13 +53,16 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         bool async
     )
     {
-        using var context = CreateContext();
+        await using var context = CreateContext();
         var parameter = CreateDbParameter("@CustomerID", "ALFKI");
 
         Assert.Equal(
             0,
             async
                 ? await context.Database.ExecuteSqlRawAsync(CustomerOrderHistorySproc, parameter)
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverload
                 : context.Database.ExecuteSqlRaw(CustomerOrderHistorySproc, parameter));
     }
 
@@ -64,12 +70,15 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         bool async
     )
     {
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         Assert.Equal(
             0,
             async
                 ? await context.Database.ExecuteSqlRawAsync(CustomerOrderHistoryWithGeneratedParameterSproc, "ALFKI")
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverload
                 : context.Database.ExecuteSqlRaw(CustomerOrderHistoryWithGeneratedParameterSproc, "ALFKI"));
     }
 
@@ -80,13 +89,16 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var city = "London";
         var contactTitle = "Sales Representative";
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         var actual = async
             ? await context.Database.ExecuteSqlRawAsync(
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = {0} AND `ContactTitle` = {1}",
                 city,
                 contactTitle)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw(
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = {0} AND `ContactTitle` = {1}",
                 city,
@@ -101,10 +113,13 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
     {
         var city = CreateDbParameter("@city", "London");
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         var actual = async
             ? await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM `Customers` WHERE `City` = @city", city)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM `Customers` WHERE `City` = @city", city);
 
         Assert.Equal(-1, actual);
@@ -116,10 +131,13 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
     {
         var city = CreateDbParameter("@city", "London");
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         var actual = async
             ? await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM `Customers` WHERE `City` = {0}", city)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM `Customers` WHERE `City` = {0}", city);
 
         Assert.Equal(-1, actual);
@@ -131,10 +149,13 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
     {
         var city = CreateDbParameter(name: null!, value: "London");
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         var actual = async
             ? await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM `Customers` WHERE `City` = {0}", city)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM `Customers` WHERE `City` = {0}", city);
 
         Assert.Equal(-1, actual);
@@ -149,13 +170,16 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var cityParameter = CreateDbParameter("@city", city);
         var contactTitleParameter = CreateDbParameter("@contactTitle", contactTitle);
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
 
         var actual = async
             ? await context.Database.ExecuteSqlRawAsync(
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = {0} AND `ContactTitle` = @contactTitle",
                 city,
                 contactTitleParameter)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw(
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = {0} AND `ContactTitle` = @contactTitle",
                 city,
@@ -168,6 +192,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = @city AND `ContactTitle` = {1}",
                 cityParameter,
                 contactTitle)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSqlRaw(
                 "SELECT COUNT(*) FROM `Customers` " + "WHERE `City` = @city AND `ContactTitle` = {1}",
                 cityParameter,
@@ -183,7 +210,7 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var city = "London";
         var contactTitle = "Sales Representative";
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         FormattableString command = $"""
             SELECT COUNT(*) FROM `Customers`
             WHERE `City` = {city} AND `ContactTitle` = {contactTitle}
@@ -191,6 +218,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var actual = async
             ? await context.Database.ExecuteSqlAsync(command)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSql(command);
 
         Assert.Equal(-1, actual);
@@ -203,7 +233,7 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var city = CreateDbParameter("city", "London");
         var contactTitle = CreateDbParameter("contactTitle", "Sales Representative");
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         FormattableString command = $"""
             SELECT COUNT(*) FROM `Customers`
             WHERE `City` = {city} AND `ContactTitle` = {contactTitle}
@@ -211,6 +241,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var actual = async
             ? await context.Database.ExecuteSqlAsync(command)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSql(command);
 
         Assert.Equal(-1, actual);
@@ -223,7 +256,7 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var city = "London";
         var contactTitle = "Sales Representative";
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         FormattableString command = $"""
             SELECT COUNT(*) FROM `Customers`
             WHERE `City` = {city} AND `ContactTitle` = {contactTitle}
@@ -231,6 +264,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var actual = async
             ? await context.Database.ExecuteSqlAsync(command)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSql(command);
 
         Assert.Equal(-1, actual);
@@ -243,7 +279,7 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
         var city = CreateDbParameter("city", "London");
         var contactTitle = CreateDbParameter("contactTitle", "Sales Representative");
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         FormattableString command = $"""
             SELECT COUNT(*) FROM `Customers`
             WHERE `City` = {city} AND `ContactTitle` = {contactTitle}
@@ -251,6 +287,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var actual = async
             ? await context.Database.ExecuteSqlAsync(command)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSql(command);
 
         Assert.Equal(-1, actual);
@@ -267,7 +306,7 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var contactTitle = "Sales Representative";
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         FormattableString command = $"""
             SELECT COUNT(*) FROM `Customers`
             WHERE `City` = {city} AND `ContactTitle` = {contactTitle}
@@ -275,6 +314,9 @@ public sealed class SqlExecutorMySqlTest : SqlExecutorTestBase<NorthwindQueryMyS
 
         var actual = async
             ? await context.Database.ExecuteSqlAsync(command)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverload
             : context.Database.ExecuteSql(command);
 
         Assert.Equal(-1, actual);

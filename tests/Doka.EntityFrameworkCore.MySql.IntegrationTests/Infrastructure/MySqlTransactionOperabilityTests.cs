@@ -146,6 +146,9 @@ public sealed class MySqlTransactionOperabilityTests
                 .ExecuteAsync(
                     async executionCancellationToken =>
                     {
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         await using var transaction = await context
                             .Database
                             .BeginTransactionAsync(executionCancellationToken)
@@ -153,12 +156,18 @@ public sealed class MySqlTransactionOperabilityTests
 
                         supportsSavepoints = transaction.SupportsSavepoints;
 
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         context.Entities.Add(
                             new TransactionEntity
                             {
                                 Name = "before-savepoint",
                             });
 
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         await context
                             .SaveChangesAsync(executionCancellationToken)
                             .ConfigureAwait(false);
@@ -169,12 +178,18 @@ public sealed class MySqlTransactionOperabilityTests
                                 executionCancellationToken)
                             .ConfigureAwait(false);
 
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         context.Entities.Add(
                             new TransactionEntity
                             {
                                 Name = "after-savepoint",
                             });
 
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         await context
                             .SaveChangesAsync(executionCancellationToken)
                             .ConfigureAwait(false);
@@ -239,6 +254,8 @@ public sealed class MySqlTransactionOperabilityTests
             .ExceptionAsync(() => strategy.ExecuteAsync(
                 async executionCancellationToken =>
                 {
+                    // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     await context
                         .Database
                         .ExecuteSqlRawAsync("SELECT 1", executionCancellationToken)
@@ -278,16 +295,23 @@ public sealed class MySqlTransactionOperabilityTests
                 .ExecuteInTransactionAsync(
                     async cancellationToken =>
                     {
+                        // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                        // ReSharper disable once AccessToDisposedClosure
                         context.Entities.Add(
                             new TransactionEntity
                             {
                                 Name = "verify-succeeded",
                             });
 
+                        // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                        // ReSharper disable once AccessToDisposedClosure
                         await context
                             .SaveChangesAsync(cancellationToken)
                             .ConfigureAwait(false);
                     },
+
+                    // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     async cancellationToken => await context
                         .Entities
                         .AnyAsync(entity => entity.Name == "verify-succeeded", cancellationToken)
@@ -349,12 +373,18 @@ public sealed class MySqlTransactionOperabilityTests
                             using var scope = new TransactionScope(
                                 TransactionScopeAsyncFlowOption.Enabled);
 
+                            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                            // captured resource ends.
+                            // ReSharper disable once AccessToDisposedClosure
                             context.Entities.Add(
                                 new TransactionEntity
                                 {
                                     Name = "ambient-transaction",
                                 });
 
+                            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                            // captured resource ends.
+                            // ReSharper disable once AccessToDisposedClosure
                             await context
                                 .SaveChangesAsync(executionCancellationToken)
                                 .ConfigureAwait(false);
@@ -454,8 +484,8 @@ public sealed class MySqlTransactionOperabilityTests
 
     private sealed class TransactionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 }

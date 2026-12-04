@@ -31,10 +31,10 @@ public sealed class MySqlTypeExtensionsTests
     public void UnwrapNullableType_rejects_null()
     {
         // Arrange
-        static void act() => MySqlTypeExtensions.UnwrapNullableType(null!);
+        static void Act() => MySqlTypeExtensions.UnwrapNullableType(null!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentNullException>(recordedException);

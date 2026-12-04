@@ -163,7 +163,13 @@ public sealed partial class MySqlLockingReadCommandTests
             BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
         Assert.NotNull(callback);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable AccessToDisposedClosure
         var setupFailure = Record.Exception(() => callback.Invoke(scope.Connection, [replacement]));
+
+        // ReSharper restore AccessToDisposedClosure
 
         // Act
         var exception = Record.Exception(scope.Connection.ValidateLockingReadTransaction);
@@ -236,6 +242,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -258,6 +267,9 @@ public sealed partial class MySqlLockingReadCommandTests
         )
     {
         using var scope = new CommandScope();
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
         scope.Connection.Open();
         scope.Database.EnlistmentFailure = new InvalidOperationException("ambient-enlistment-canary");
         using var ambient =
@@ -266,10 +278,15 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(mode);
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // WHY: EF's failed-open behavior is the control, not an inferred private count.
         // A locking command must not introduce another acquisition or consume the caller's reference.
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
         scope.Connection.Close();
 
         return (exception, scope.Database.State, scope.Database.CloseCount, scope.Database.ReaderCount);

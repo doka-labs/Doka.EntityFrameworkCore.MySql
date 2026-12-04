@@ -145,6 +145,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await command.ExecuteNonQueryAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(parameters);
 
         // Assert

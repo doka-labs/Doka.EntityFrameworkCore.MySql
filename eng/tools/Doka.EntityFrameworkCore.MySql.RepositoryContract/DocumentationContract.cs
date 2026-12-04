@@ -154,41 +154,49 @@ internal static partial class DocumentationContract
             ],
         };
 
-    private static readonly HashSet<string> s_queryTypes = new(
-        ["MySqlDbFunctionsExtensions", "MySqlNetTopologySuiteDbFunctionsExtensions"],
-        StringComparer.Ordinal);
+    private static readonly HashSet<string> s_queryTypes =
+    [
+        with(StringComparer.Ordinal),
+        "MySqlDbFunctionsExtensions", "MySqlNetTopologySuiteDbFunctionsExtensions",
+    ];
 
-    private static readonly HashSet<string> s_configurationTypes = new(
-        [
-            "MySqlDbContextOptionsBuilderExtensions",
-            "MySqlEntityTypeBuilderExtensions",
-            "MySqlIndexBuilderExtensions",
-            "MySqlModelBuilderExtensions",
-            "MySqlNetTopologySuiteDbContextOptionsBuilderExtensions",
-            "MySqlNetTopologySuiteIndexBuilderExtensions",
-            "MySqlNetTopologySuitePropertyBuilderExtensions",
-            "MySqlNetTopologySuiteServiceCollectionExtensions",
-            "MySqlPropertyBuilderExtensions",
-            "MySqlServiceCollectionExtensions",
-            "MySqlDbContextOptionsBuilder",
-            "MySqlReverseEngineeringOptionsBuilder",
-        ],
-        StringComparer.Ordinal);
+    private static readonly HashSet<string> s_configurationTypes =
+    [
+        with(StringComparer.Ordinal),
 
-    private static readonly HashSet<string> s_navigationSupportFiles = new(
-        ["docs/decisions/MADR-PROFILE.md", "docs/decisions/adr-template.md"],
-        StringComparer.Ordinal);
+        "MySqlDbContextOptionsBuilderExtensions",
+        "MySqlEntityTypeBuilderExtensions",
+        "MySqlIndexBuilderExtensions",
+        "MySqlModelBuilderExtensions",
+        "MySqlNetTopologySuiteDbContextOptionsBuilderExtensions",
+        "MySqlNetTopologySuiteIndexBuilderExtensions",
+        "MySqlNetTopologySuitePropertyBuilderExtensions",
+        "MySqlNetTopologySuiteServiceCollectionExtensions",
+        "MySqlPropertyBuilderExtensions",
+        "MySqlServiceCollectionExtensions",
+        "MySqlDbContextOptionsBuilder",
+        "MySqlReverseEngineeringOptionsBuilder",
+    ];
+
+    private static readonly HashSet<string> s_navigationSupportFiles =
+    [
+        with(StringComparer.Ordinal),
+        "docs/decisions/MADR-PROFILE.md", "docs/decisions/adr-template.md",
+    ];
 
     public static DocumentationValidationResult Validate(
         string repositoryRoot
     )
     {
         var localLinks = ValidateLocalLinks(repositoryRoot);
-        List<ContractError> errors = [.. localLinks.Errors];
-        errors.AddRange(ValidatePackageReadme(repositoryRoot));
-        errors.AddRange(ValidateCanonicalSections(repositoryRoot));
-        errors.AddRange(ValidatePublicApiDocumentation(repositoryRoot));
-        errors.AddRange(ValidateNavigation(repositoryRoot));
+        List<ContractError> errors =
+        [
+            .. localLinks.Errors,
+            .. ValidatePackageReadme(repositoryRoot),
+            .. ValidateCanonicalSections(repositoryRoot),
+            .. ValidatePublicApiDocumentation(repositoryRoot),
+            .. ValidateNavigation(repositoryRoot),
+        ];
 
         return localLinks with { Errors = errors };
     }

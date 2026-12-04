@@ -234,14 +234,15 @@ public sealed class MySqlMigrationRenameColumnTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the renamed.
         /// </summary>
-        public string Renamed { get; set; } = string.Empty;
+        public string Renamed { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class RenameContext : DbContext
     {
         /// <summary>

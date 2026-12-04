@@ -37,12 +37,19 @@ public sealed partial class MySqlTlsAuthenticationContractTests
             return ValidateTestServerCertificate(
                 certificate,
                 errors,
+
+                // WHY: The connection invokes this callback only while it is used inside this method.
+                // ReSharper disable once AccessToDisposedClosure
                 certificateAuthority);
         };
 
         connection.ProvideClientCertificatesCallback = certificates =>
         {
             Interlocked.Increment(ref clientCertificateCallbackCount);
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             certificates.Add(clientCertificate);
             return ValueTask.CompletedTask;
         };
@@ -113,11 +120,19 @@ public sealed partial class MySqlTlsAuthenticationContractTests
                     errors) =>
                 {
                     Interlocked.Increment(ref certificateCallbackCount);
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     return ValidateTestServerCertificate(certificate, errors, certificateAuthority);
                 })
                 .UseClientCertificatesCallback(certificates =>
                 {
                     Interlocked.Increment(ref clientCertificateCallbackCount);
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     certificates.Add(clientCertificate);
                     return ValueTask.CompletedTask;
                 })
@@ -126,6 +141,9 @@ public sealed partial class MySqlTlsAuthenticationContractTests
                         _) =>
                     {
                         Interlocked.Increment(ref passwordProviderCount);
+
+                        // WHY: The test rotates the captured password; the provider callback must read the current value.
+                        // ReSharper disable once AccessToModifiedClosure
                         var password = Volatile.Read(ref currentPassword);
 
                         if (password == RotatedLifecyclePassword)

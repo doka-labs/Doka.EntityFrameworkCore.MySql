@@ -146,7 +146,7 @@ public sealed class FromSqlQueryMySqlTest : FromSqlQueryTestBase<NorthwindQueryM
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var context = CreateContext();
+        await using var context = CreateContext();
         var query = context
             .Set<Product>()
             .FromSqlRaw(NormalizeDelimitersInRawString(sql));

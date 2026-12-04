@@ -386,9 +386,9 @@ public sealed class MySqlStringPersistenceIntegrationTests
 
     private sealed class StringValue
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     private sealed class StringContext : DbContext

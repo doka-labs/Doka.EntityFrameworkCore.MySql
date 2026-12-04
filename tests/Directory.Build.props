@@ -7,4 +7,9 @@
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <ItemGroup Label="IDE annotations">
+    <!-- WHY: The attributes are conditionally compiled; the package is a build-only reference. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

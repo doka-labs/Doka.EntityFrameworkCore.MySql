@@ -67,10 +67,10 @@ public sealed class SpecTestTargetTests
     )
     {
         // Arrange
-        Action resolve = () => FunctionalDatabaseFixture.CreateRequest(target, null, null, isCi);
+        void Resolve() => FunctionalDatabaseFixture.CreateRequest(target, null, null, isCi);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(resolve);
+        var exception = Assert.Throws<InvalidOperationException>(Resolve);
 
         // Assert
         Assert.Contains(SpecTestTarget.EnvironmentVariableName, exception.Message, StringComparison.Ordinal);
@@ -87,10 +87,10 @@ public sealed class SpecTestTargetTests
     )
     {
         // Arrange
-        Action resolve = () => FunctionalDatabaseFixture.CreateRequest(target, null, null, isCi: false);
+        void Resolve() => FunctionalDatabaseFixture.CreateRequest(target, null, null, isCi: false);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(resolve);
+        var exception = Assert.Throws<InvalidOperationException>(Resolve);
 
         // Assert
         Assert.Contains("Unsupported functional-test target", exception.Message, StringComparison.Ordinal);
@@ -150,14 +150,14 @@ public sealed class SpecTestTargetTests
     )
     {
         // Arrange
-        Action resolve = () => FunctionalDatabaseFixture.CreateRequest(
+        void Resolve() => FunctionalDatabaseFixture.CreateRequest(
             null,
             "Server=external",
             serverVersion,
             isCi: false);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(resolve);
+        var exception = Assert.Throws<InvalidOperationException>(Resolve);
 
         // Assert
         Assert.Contains("does not match target 'mariadb123'", exception.Message, StringComparison.Ordinal);
@@ -173,14 +173,14 @@ public sealed class SpecTestTargetTests
     )
     {
         // Arrange
-        Action resolve = () => FunctionalDatabaseFixture.CreateRequest(
+        void Resolve() => FunctionalDatabaseFixture.CreateRequest(
             "mysql84",
             "Server=external",
             serverVersion,
             isCi: true);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(resolve);
+        var exception = Assert.Throws<InvalidOperationException>(Resolve);
 
         // Assert
         Assert.Contains("does not match target 'mysql84'", exception.Message, StringComparison.Ordinal);
@@ -198,14 +198,14 @@ public sealed class SpecTestTargetTests
     )
     {
         // Arrange
-        Action resolve = () => FunctionalDatabaseFixture.CreateRequest(
+        void Resolve() => FunctionalDatabaseFixture.CreateRequest(
             null,
             connectionString,
             serverVersion,
             isCi: false);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(resolve);
+        var exception = Assert.Throws<InvalidOperationException>(Resolve);
 
         // Assert
         Assert.Contains("must be configured together", exception.Message, StringComparison.Ordinal);

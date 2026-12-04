@@ -46,6 +46,10 @@ public sealed partial class MySqlInsertSelectIntegrationTests
                 .WithMaterializedSource(rows => rows.Select(inner => inner.Id))
                 .Contains(row.Id)),
             "locking" => source.ForUpdate(),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "self-subquery" => source.Where(row => context
                 .Set<InsertTarget>()
                 .Any(inner => inner.Value == row.Value)),

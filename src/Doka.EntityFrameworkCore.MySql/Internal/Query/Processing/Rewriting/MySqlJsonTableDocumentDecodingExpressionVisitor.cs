@@ -111,7 +111,13 @@ internal sealed class MySqlJsonTableDocumentDecodingExpressionVisitor : Expressi
     }
 
     private readonly record struct JsonTableColumn(
+
+        // WHY: The record is a dictionary key; its members take part in equality and are never read individually.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         string TableAlias,
+
+        // WHY: See TableAlias.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         string ColumnName
     );
 

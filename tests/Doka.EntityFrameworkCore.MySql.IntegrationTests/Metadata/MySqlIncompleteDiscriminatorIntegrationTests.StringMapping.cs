@@ -257,13 +257,13 @@ public sealed partial class MySqlIncompleteDiscriminatorIntegrationTests
 
     private abstract class DiscriminatorEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class KnownDiscriminatorEntity : DiscriminatorEntity
     {
-        public string? KnownValue { get; set; }
+        public string? KnownValue { get; init; }
     }
 }

@@ -285,7 +285,7 @@ public sealed class MariaDbFeatureIntegrationTests
             first.Score = 99.9;
             await context.SaveChangesAsync(CancellationToken.None);
             context.ChangeTracker.Clear();
-            var updated = await context.Items.FindAsync(new object[] { first.Id }, CancellationToken.None);
+            var updated = await context.Items.FindAsync([first.Id], CancellationToken.None);
 
             var updatedScore = updated!.Score;
 
@@ -463,8 +463,8 @@ public sealed class MariaDbFeatureIntegrationTests
 
     private sealed class SimpleItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class SimpleContext : DbContext
@@ -490,7 +490,7 @@ public sealed class MariaDbFeatureIntegrationTests
 
     private sealed class JsonItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string Data { get; set; } = "{}";
     }
 
@@ -519,8 +519,8 @@ public sealed class MariaDbFeatureIntegrationTests
 
     private sealed class CrudItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
         public double Score { get; set; }
     }
 
@@ -549,9 +549,9 @@ public sealed class MariaDbFeatureIntegrationTests
 
     private sealed class TemporalItem
     {
-        public int Id { get; set; }
-        public DateTime Created { get; set; }
-        public DateOnly BirthDate { get; set; }
+        public int Id { get; init; }
+        public DateTime Created { get; init; }
+        public DateOnly BirthDate { get; init; }
     }
 
     private sealed class TemporalContext : DbContext

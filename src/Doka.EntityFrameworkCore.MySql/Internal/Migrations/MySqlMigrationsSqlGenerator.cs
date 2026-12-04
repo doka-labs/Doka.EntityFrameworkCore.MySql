@@ -7,7 +7,6 @@ internal sealed partial class MySqlMigrationsSqlGenerator : MigrationsSqlGenerat
     private DdlCommentSqlModeCommands? _ddlCommentSqlModeCommands;
     private MySqlMigrationFeatureSet? _migrationFeatures;
     private int _operationOrdinal = -1;
-    private MySqlServerVersion? _serverVersion;
 
     public MySqlMigrationsSqlGenerator(
         MigrationsSqlGeneratorDependencies dependencies,
@@ -42,7 +41,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator : MigrationsSqlGenerat
 
     private ProviderProfile Profile => ServerVersion.Profile;
 
-    private MySqlServerVersion ServerVersion => _serverVersion ??= Dependencies
+    private MySqlServerVersion ServerVersion => field ??= Dependencies
             .CurrentContext
             .Context
             .GetService<IDbContextOptions>()

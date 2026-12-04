@@ -5,13 +5,13 @@ namespace Doka.EntityFrameworkCore.MySql.IntegrationTests;
 [Trait("VerificationLane", "FullIntegration")]
 public sealed partial class MySqlUpsertIntegrationTests
 {
-    private static readonly string[] s_concurrentNames = { "first", "second" };
-    private static readonly string[] s_generatedGuidNames = { "one", "two", "three" };
-    private static readonly string[] s_repeatedServerDefaults = { "server-default", "server-default" };
-    private static readonly int[] s_originalIds = { 1, 2 };
-    private static readonly string[] s_tenantNames = { "updated-seven", "tenant-eight" };
-    private static readonly int[] s_priorWorkIds = { 5000 };
-    private static readonly int[] s_originalAndPriorWorkIds = { 1, 2, 5000 };
+    private static readonly string[] s_concurrentNames = ["first", "second"];
+    private static readonly string[] s_generatedGuidNames = ["one", "two", "three"];
+    private static readonly string[] s_repeatedServerDefaults = ["server-default", "server-default"];
+    private static readonly int[] s_originalIds = [1, 2];
+    private static readonly string[] s_tenantNames = ["updated-seven", "tenant-eight"];
+    private static readonly int[] s_priorWorkIds = [5000];
+    private static readonly int[] s_originalAndPriorWorkIds = [1, 2, 5000];
 
     /// <summary>Reports the selected pinned supported target profiles.</summary>
     public static IEnumerable<TheoryDataRow<string>> SelectedTargets => IntegrationTestEnvironment

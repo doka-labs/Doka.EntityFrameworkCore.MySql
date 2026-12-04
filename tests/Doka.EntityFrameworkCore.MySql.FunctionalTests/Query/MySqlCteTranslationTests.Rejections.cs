@@ -14,6 +14,10 @@ public sealed partial class MySqlCteTranslationTests
         using var context = CreateContext(mariaDb);
         using var other = CreateContext(mariaDb);
         var query = context.Rows.WithCte(rows =>
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             rows.Join(other.Rows, left => left.Id, right => right.Id, (left, _) => left.Id));
 
         // Act
@@ -72,6 +76,10 @@ public sealed partial class MySqlCteTranslationTests
             .Select(row => new
             {
                 row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 Values = context
                     .Rows
                     .Where(other => other.TargetId == row.TargetId)

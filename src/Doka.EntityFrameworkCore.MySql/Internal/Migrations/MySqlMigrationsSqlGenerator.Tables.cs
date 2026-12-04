@@ -68,7 +68,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(builder);
 
-        TryGetTemporalMigrationContract(operation, out var temporalContract);
+        var temporalContract = FindTemporalMigrationContract(operation);
         TryGetApplicationTimeMigrationContract(
             operation,
             operation.Name,

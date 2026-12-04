@@ -135,7 +135,7 @@ public sealed partial class MySql84CrudBaselineTests
 
     private sealed class MySql84CrudEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public string Name { get; set; } = string.Empty;
     }
@@ -185,16 +185,16 @@ public sealed partial class MySql84CrudBaselineTests
 
     private sealed class BinaryGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class CharGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class CommandCaptureInterceptor : DbCommandInterceptor

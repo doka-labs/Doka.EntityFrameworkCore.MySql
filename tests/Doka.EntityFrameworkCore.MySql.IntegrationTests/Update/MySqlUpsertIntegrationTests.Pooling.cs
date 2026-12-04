@@ -41,20 +41,21 @@ public sealed partial class MySqlUpsertIntegrationTests
         }
 
         var factory = new PooledDbContextFactory<PooledUpsertContext>(builder.Options, poolSize: 1);
-        Guid firstInstance;
-        int firstLease;
-        long firstAffected;
-        long secondAffected;
-        Guid secondInstance;
-        int secondLease;
-        bool secondTrackerWasEmpty;
-        UniqueRow persisted;
-        MySqlConnection? firstNativeConnection = null;
-        MySqlConnection secondNativeConnection;
         string? effectivePoolConnectionString = null;
 
         try
         {
+            Guid firstInstance;
+            int firstLease;
+            long firstAffected;
+            long secondAffected;
+            Guid secondInstance;
+            int secondLease;
+            bool secondTrackerWasEmpty;
+            UniqueRow persisted;
+            MySqlConnection? firstNativeConnection;
+            MySqlConnection secondNativeConnection;
+
             // Act
             await using (var first = await factory.CreateDbContextAsync(CancellationToken.None))
             {

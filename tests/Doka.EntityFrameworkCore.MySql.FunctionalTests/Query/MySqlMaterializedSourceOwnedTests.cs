@@ -309,16 +309,17 @@ public sealed class MySqlMaterializedSourceOwnedTests
     private sealed class ReferenceOwner
     {
         /// <summary>Gets or sets the owner identity.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the owner's own payload.</summary>
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the optional owned reference.</summary>
-        public ReferenceProfile? Profile { get; set; }
+        public ReferenceProfile? Profile { get; init; }
     }
 
     /// <summary>Provides string and native binary GUID payload for the owned shaper.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ReferenceProfile
     {
         /// <summary>Gets or sets the owned string payload.</summary>

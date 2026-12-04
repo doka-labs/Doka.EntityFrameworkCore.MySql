@@ -103,6 +103,9 @@ public sealed class MySqlNetworkFaultContractTests
         // Act
         var droppedConnectionCount = proxy.DropActiveConnections();
         var exception = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => context
                 .Database
                 .SqlQueryRaw<int>("SELECT 1 AS Value")
@@ -155,6 +158,8 @@ public sealed class MySqlNetworkFaultContractTests
         var exception = await Record
             .ExceptionAsync(async () =>
             {
+                // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 await using var reader = await command
                     .ExecuteReaderAsync(CommandBehavior.SequentialAccess, cancellationToken)
                     .ConfigureAwait(false);
@@ -205,6 +210,9 @@ public sealed class MySqlNetworkFaultContractTests
 
         // Act
         var exception = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => transaction.CommitAsync(cancellationToken))
             .ConfigureAwait(false);
 
@@ -261,6 +269,9 @@ public sealed class MySqlNetworkFaultContractTests
         // WHY: Commit ambiguity and duplicate replay must refer to the same
         // operation ID, otherwise the at-most-once effect is not observed.
         var commitException = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => transaction.CommitAsync(cancellationToken))
             .ConfigureAwait(false);
 
@@ -349,6 +360,9 @@ public sealed class MySqlNetworkFaultContractTests
             .ConfigureAwait(false);
 
         var queryException = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => context
                 .Database
                 .SqlQueryRaw<int>("SELECT 1 AS Value")
@@ -524,10 +538,10 @@ public sealed class MySqlNetworkFaultContractTests
                 }
             };
 
-            _meterListener.SetMeasurementEventCallback<long>((instrument,
+            _meterListener.SetMeasurementEventCallback<long>((_,
                 measurement,
                 tags,
-                state) =>
+                _) =>
             {
                 Interlocked.Add(ref _commitUnknownMeasurements, measurement);
                 _commitUnknownTagSets.Enqueue(

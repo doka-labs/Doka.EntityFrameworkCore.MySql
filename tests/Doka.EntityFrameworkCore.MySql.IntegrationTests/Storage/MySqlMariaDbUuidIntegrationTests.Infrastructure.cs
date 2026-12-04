@@ -11,6 +11,8 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
     {
         // WHY: Discovery, seeding, queries, and cleanup live in different partial
         // files; an explicit owner prevents CallerFilePath from separating their schemas.
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         return IntegrationTestEnvironment.GetConnectionString(
             target,
             $"{nameof(MySqlMariaDbUuidIntegrationTests)}.{purpose}");

@@ -216,65 +216,65 @@ public sealed partial class MySqlGuidStoreGenerationTests
     private sealed class FragmentGuidRow
     {
         /// <summary>Gets or sets the key present in both physical tables.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the primary-table payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the required secondary GUID.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
         /// <summary>Gets or sets the optional secondary GUID.</summary>
-        public Guid? OptionalToken { get; set; }
+        public Guid? OptionalToken { get; init; }
 
         /// <summary>Gets or sets the input for a secondary computed GUID.</summary>
-        public Guid Source { get; set; }
+        public Guid Source { get; init; }
     }
 
     /// <summary>Owns the default-bearing physical shared column.</summary>
     private sealed class SharedFragmentGuidPrincipal
     {
         /// <summary>Gets or sets the shared integer key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the secondary shared GUID value.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
         /// <summary>Gets or sets the computed secondary shared GUID.</summary>
-        public Guid ComputedToken { get; set; }
+        public Guid ComputedToken { get; init; }
 
         /// <summary>Gets or sets the literal-default secondary shared value.</summary>
-        public int Literal { get; set; }
+        public int Literal { get; init; }
 
         /// <summary>Gets or sets payload required to keep the principal independently mapped.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the required shared-row dependent.</summary>
-        public SharedFragmentGuidDependent Dependent { get; set; } = new();
+        public SharedFragmentGuidDependent Dependent { get; init; } = new();
     }
 
     /// <summary>Splits its key between its own payload and a shared secondary fragment.</summary>
     private sealed class SharedFragmentGuidDependent
     {
         /// <summary>Gets or sets the propagated shared key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the secondary shared GUID value.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
         /// <summary>Gets or sets the computed secondary shared GUID.</summary>
-        public Guid ComputedToken { get; set; }
+        public Guid ComputedToken { get; init; }
 
         /// <summary>Gets or sets the literal-default secondary shared value.</summary>
-        public int Literal { get; set; }
+        public int Literal { get; init; }
 
         /// <summary>Gets or sets the primary-table payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the secondary-table payload.</summary>
-        public int Detail { get; set; }
+        public int Detail { get; init; }
 
         /// <summary>Gets or sets the principal established through relationship fixup.</summary>
-        public SharedFragmentGuidPrincipal? Principal { get; set; }
+        public SharedFragmentGuidPrincipal? Principal { get; init; }
     }
 }

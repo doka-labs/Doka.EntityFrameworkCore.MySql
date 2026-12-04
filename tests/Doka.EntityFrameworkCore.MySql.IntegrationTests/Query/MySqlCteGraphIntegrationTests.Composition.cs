@@ -129,6 +129,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id <= firstMaximum)
             .Select(row => row.Id)
             .WithCte(first =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Vertices
                     .Where(row => row.Id <= secondMaximum)
@@ -166,6 +170,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id <= 2)
             .Select(row => row.Id)
             .WithCte(first =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Edges
                     .Where(row => row.Id <= 2)
@@ -222,7 +230,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Sql;
 
         Assert.Equal(3, CountOrdinaryDefinitions(sql));
-        Assert.Equal(1, Regex.Count(sql, @"FROM `GraphVertices`"));
+        Assert.Equal(1, Regex.Count(sql, "FROM `GraphVertices`"));
     }
 
     /// <summary>CTE-P06 explicitly separates duplicate join occurrences from an optional outer DISTINCT.</summary>

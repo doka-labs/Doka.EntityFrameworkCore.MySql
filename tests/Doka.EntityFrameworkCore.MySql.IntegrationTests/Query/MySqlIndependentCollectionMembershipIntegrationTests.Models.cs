@@ -86,23 +86,23 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
 
     private sealed class MembershipEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid BinaryId { get; set; }
+        public Guid BinaryId { get; init; }
 
-        public Guid? OptionalBinaryId { get; set; }
+        public Guid? OptionalBinaryId { get; init; }
 
-        public Guid CharId { get; set; }
+        public Guid CharId { get; init; }
 
-        public Guid? OptionalCharId { get; set; }
+        public Guid? OptionalCharId { get; init; }
 
-        public Guid NativeId { get; set; }
+        public Guid NativeId { get; init; }
 
-        public Guid? OptionalNativeId { get; set; }
+        public Guid? OptionalNativeId { get; init; }
 
-        public string? Name { get; set; }
+        public string? Name { get; init; }
 
-        public MembershipStatus? Status { get; set; }
+        public MembershipStatus? Status { get; init; }
     }
 
     private enum MembershipStatus

@@ -36,7 +36,7 @@ public sealed partial class MySqlDefaultTextModelTests
             .Select(annotation => (annotation.Name, annotation.Value))
             .ToArray();
 
-        void act()
+        void Act()
         {
             using var target = CreateContext("utf8mb4", "utf8mb4_bin", supplied: model);
 
@@ -44,7 +44,7 @@ public sealed partial class MySqlDefaultTextModelTests
         }
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

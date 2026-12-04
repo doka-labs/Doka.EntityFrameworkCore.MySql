@@ -106,6 +106,7 @@ public sealed partial class MySqlNetTopologySuiteScaffoldingAndMigrationsTests
         Assert.Equal(DbLoggerCategory.Model.Validation.Name, entry.Category);
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SpatialMigrationsContext : DbContext
     {
         public SpatialMigrationsContext(
@@ -156,17 +157,17 @@ public sealed partial class MySqlNetTopologySuiteScaffoldingAndMigrationsTests
 
     private sealed class SpatialEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Point Location { get; set; } = null!;
+        public Point Location { get; init; } = null!;
     }
 
     private sealed class InvalidSpatialIndexEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Point Location { get; set; } = null!;
+        public Point Location { get; init; } = null!;
 
-        public Point AlternateLocation { get; set; } = null!;
+        public Point AlternateLocation { get; init; } = null!;
     }
 }

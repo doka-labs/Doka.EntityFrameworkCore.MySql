@@ -222,18 +222,18 @@ public sealed class MySqlQueryTranslationBaselineTests
 
     private sealed class QueryEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string? OptionalName { get; set; }
+        public string? OptionalName { get; init; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; init; }
 
-        public DateOnly BirthDate { get; set; }
+        public DateOnly BirthDate { get; init; }
 
-        public TimeOnly StartTime { get; set; }
+        public TimeOnly StartTime { get; init; }
 
-        public double Score { get; set; }
+        public double Score { get; init; }
     }
 }

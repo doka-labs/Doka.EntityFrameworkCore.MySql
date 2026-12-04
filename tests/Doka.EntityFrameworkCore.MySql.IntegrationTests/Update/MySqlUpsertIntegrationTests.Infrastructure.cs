@@ -81,8 +81,8 @@ public sealed partial class MySqlUpsertIntegrationTests
             _services = services;
         }
 
-        internal IntegrationDatabaseTarget Target { get; }
-        internal string Mode { get; }
+        private IntegrationDatabaseTarget Target { get; }
+        private string Mode { get; }
         internal string ConnectionString { get; }
         internal MySqlConnection Observer { get; }
         internal MySqlServerVersion Version => IntegrationTestEnvironment.GetServerVersion(Target);
@@ -249,6 +249,7 @@ public sealed partial class MySqlUpsertIntegrationTests
             "supplied-only");
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Writes : DbCommandInterceptor
     {
         internal List<string> AllStatements { get; } = [];
@@ -256,8 +257,8 @@ public sealed partial class MySqlUpsertIntegrationTests
         internal List<int> ParameterCounts { get; } = [];
         internal List<int> ServerThreads { get; } = [];
         internal Action<int>? BeforeWrite { get; set; }
-        internal Func<int, CancellationToken, ValueTask>? BeforeWriteAsync { get; set; }
-        internal Func<int, Task>? AfterWrite { get; set; }
+        internal Func<int, CancellationToken, ValueTask>? BeforeWriteAsync { get; init; }
+        internal Func<int, Task>? AfterWrite { get; init; }
 
         public override DbCommand CommandInitialized(
             CommandEndEventData eventData,
@@ -594,30 +595,31 @@ public sealed partial class MySqlUpsertIntegrationTests
         }
     }
 
-    private sealed class ControlledBindFailure : Exception { }
+    private sealed class ControlledBindFailure : Exception;
 
     private sealed class UniqueRow
     {
-        public int Id { get; set; }
-        public string First { get; set; } = string.Empty;
-        public string Second { get; set; } = string.Empty;
-        public string Value { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string First { get; init; } = string.Empty;
+        public string Second { get; init; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     private sealed class GuidDefaultRow
     {
-        public Guid Id { get; set; }
-        public string NaturalKey { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
+        public Guid Id { get; init; }
+        public string NaturalKey { get; init; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum RowStatus { New, Ready }
 
     private sealed class UpsertRow
     {
         private string _onlyField = "field-value";
 
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string? UniqueKey { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Unchanged { get; set; } = "preserved";
@@ -627,44 +629,44 @@ public sealed partial class MySqlUpsertIntegrationTests
         public decimal Amount { get; set; }
         public DateTime Timestamp { get; set; } = new(2026, 11, 17);
         public byte[] Payload { get; set; } = [];
-        public Guid GuidValue { get; set; }
+        public Guid GuidValue { get; init; }
         public Guid? NullableGuid { get; set; }
-        public RowStatus Status { get; set; }
-        public bool IsDeleted { get; set; }
+        public RowStatus Status { get; init; }
+        public bool IsDeleted { get; init; }
         public int TenantId { get; set; }
         public string Json { get; set; } = "{}";
         public string PrivateValue { get; private set; } = "private-value";
         public int C01 { get; set; }
-        public int C02 { get; set; }
-        public int C03 { get; set; }
-        public int C04 { get; set; }
-        public int C05 { get; set; }
-        public int C06 { get; set; }
-        public int C07 { get; set; }
-        public int C08 { get; set; }
-        public int C09 { get; set; }
-        public int C10 { get; set; }
-        public int C11 { get; set; }
-        public int C12 { get; set; }
-        public int C13 { get; set; }
-        public int C14 { get; set; }
-        public int C15 { get; set; }
+        public int C02 { get; init; }
+        public int C03 { get; init; }
+        public int C04 { get; init; }
+        public int C05 { get; init; }
+        public int C06 { get; init; }
+        public int C07 { get; init; }
+        public int C08 { get; init; }
+        public int C09 { get; init; }
+        public int C10 { get; init; }
+        public int C11 { get; init; }
+        public int C12 { get; init; }
+        public int C13 { get; init; }
+        public int C14 { get; init; }
+        public int C15 { get; init; }
         public int C16 { get; set; }
-        public int C17 { get; set; }
-        public int C18 { get; set; }
-        public int C19 { get; set; }
-        public int C20 { get; set; }
-        public int C21 { get; set; }
-        public int C22 { get; set; }
-        public int C23 { get; set; }
-        public int C24 { get; set; }
-        public int C25 { get; set; }
-        public int C26 { get; set; }
-        public int C27 { get; set; }
-        public int C28 { get; set; }
-        public int C29 { get; set; }
-        public int C30 { get; set; }
-        public int C31 { get; set; }
+        public int C17 { get; init; }
+        public int C18 { get; init; }
+        public int C19 { get; init; }
+        public int C20 { get; init; }
+        public int C21 { get; init; }
+        public int C22 { get; init; }
+        public int C23 { get; init; }
+        public int C24 { get; init; }
+        public int C25 { get; init; }
+        public int C26 { get; init; }
+        public int C27 { get; init; }
+        public int C28 { get; init; }
+        public int C29 { get; init; }
+        public int C30 { get; init; }
+        public int C31 { get; init; }
         public int C32 { get; set; }
 
         internal string FieldValue => _onlyField;

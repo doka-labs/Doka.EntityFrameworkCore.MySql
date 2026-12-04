@@ -123,6 +123,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Set<AliasRow>()
             .Select(row => row.First)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.SelectMany(_ => context
                     .Set<AliasRow>()
                     .Select(row => row.Second)),
@@ -175,8 +179,8 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
     private sealed class AliasRow
     {
-        public int Id { get; set; }
-        public string? First { get; set; }
-        public string? Second { get; set; }
+        public int Id { get; init; }
+        public string? First { get; init; }
+        public string? Second { get; init; }
     }
 }

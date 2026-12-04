@@ -132,7 +132,7 @@ public sealed partial class MySqlInsertSelectTranslationTests
                 cancellationToken));
 
         using var canceled = new CancellationTokenSource();
-        canceled.Cancel();
+        await canceled.CancelAsync();
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
@@ -223,6 +223,9 @@ public sealed partial class MySqlInsertSelectTranslationTests
         // Arrange
         var observation = new InsertObservation();
         using var context = CreateContext(mariaDb: true, observation);
+
+        // WHY: The Where-then-Count shape is the expression under test; Count(predicate) is a different tree.
+        // ReSharper disable once ReplaceWithSingleCallToCount
         var compiled = EF.CompileQuery((InsertContext current) => current
             .Sources
             .Where(row => row.Id < 0)
@@ -231,6 +234,8 @@ public sealed partial class MySqlInsertSelectTranslationTests
         // Act
         // WHY: This control deliberately exercises EF's synchronous compiled-query entry point.
         // ReSharper disable once MethodHasAsyncOverload
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var actual = Record.Exception(() => compiled(context));
 
         // Assert
@@ -243,6 +248,7 @@ public sealed partial class MySqlInsertSelectTranslationTests
     }
 
     /// <summary>Fails deterministically if the write pipeline silently adds strategy-managed retries.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ForbiddenExecutionStrategyFactory : IExecutionStrategyFactory
     {
         /// <summary>Allows EF's normal scoped service activation in this test-only replacement.</summary>

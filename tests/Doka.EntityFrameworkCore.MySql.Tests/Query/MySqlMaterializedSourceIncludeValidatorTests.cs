@@ -183,34 +183,35 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
 
     private sealed class Root
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Tenant { get; set; }
+        public int Tenant { get; init; }
 
-        public int Region { get; set; }
+        public int Region { get; init; }
 
-        public List<RootChild> Children { get; set; } = [];
+        public List<RootChild> Children { get; init; } = [];
 
-        public List<RootTag> Tags { get; set; } = [];
+        public List<RootTag> Tags { get; init; } = [];
     }
 
     private sealed class RootChild
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Tenant { get; set; }
+        public int Tenant { get; init; }
 
-        public int Region { get; set; }
+        public int Region { get; init; }
 
-        public int RootId { get; set; }
+        public int RootId { get; init; }
 
-        public Root Root { get; set; } = null!;
+        public Root Root { get; init; } = null!;
 
-        public int ChildId { get; set; }
+        public int ChildId { get; init; }
 
-        public Child Child { get; set; } = null!;
+        public Child Child { get; init; } = null!;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Child
     {
         public int Id { get; set; }
@@ -220,6 +221,7 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
         public Scale? Scale { get; set; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Scale
     {
         public int Id { get; set; }
@@ -231,6 +233,7 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
         public List<ScaleStep> Steps { get; set; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ScaleStep
     {
         public int Id { get; set; }
@@ -242,6 +245,7 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
         public List<Translation> Translations { get; set; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Translation
     {
         public int Id { get; set; }
@@ -251,14 +255,14 @@ public sealed class MySqlMaterializedSourceIncludeValidatorTests
 
     private sealed class RootTag
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Tenant { get; set; }
+        public int Tenant { get; init; }
 
-        public int Region { get; set; }
+        public int Region { get; init; }
 
-        public int RootId { get; set; }
+        public int RootId { get; init; }
 
-        public Root Root { get; set; } = null!;
+        public Root Root { get; init; } = null!;
     }
 }

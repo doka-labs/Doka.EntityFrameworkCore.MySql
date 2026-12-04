@@ -117,11 +117,11 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
 
     private sealed class NativeUuidOptInEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid NativeId { get; set; }
+        public Guid NativeId { get; init; }
 
-        public Guid BinaryId { get; set; }
+        public Guid BinaryId { get; init; }
     }
 
     internal sealed class VersionedUuidContext : DbContext
@@ -184,8 +184,8 @@ public sealed partial class MySqlMariaDbUuidIntegrationTests
 
     private sealed class Char36BytesEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid ConvertedId { get; set; }
+        public Guid ConvertedId { get; init; }
     }
 }

@@ -29,7 +29,6 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         long affected;
         int insideCount;
-        bool ownerRemainsAssociated;
 
         // Act
         await using (var context = store.CreateContext(capture, connection))
@@ -43,7 +42,7 @@ public sealed partial class MySqlUpsertIntegrationTests
             insideCount = await context.Rows.CountAsync(CancellationToken.None);
         }
 
-        ownerRemainsAssociated = ReferenceEquals(transaction.Connection, connection);
+        var ownerRemainsAssociated = ReferenceEquals(transaction.Connection, connection);
         await transaction.RollbackAsync(CancellationToken.None);
         await using var reader = store.CreateContext();
         var outsideCount = await reader.Rows.CountAsync(CancellationToken.None);
@@ -260,6 +259,10 @@ public sealed partial class MySqlUpsertIntegrationTests
         var capture = new Writes
         {
             AfterWrite = attempt => attempt == 1
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 ? cancellation.CancelAsync()
                 : Task.CompletedTask,
         };

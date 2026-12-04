@@ -3,30 +3,26 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 /// <summary>Verifies direct UPSERT guards and bounded mapped commands without opening a database connection.</summary>
 public sealed partial class MySqlUpsertTests : IDisposable
 {
-    private static readonly string[] s_missingUpdateProperty = { "Missing" };
-    private static readonly string[] s_injectedUpdateProperty = { "Name` = 1; DROP TABLE UpsertRows; --" };
+    private static readonly string[] s_missingUpdateProperty = ["Missing"];
+    private static readonly string[] s_injectedUpdateProperty = ["Name` = 1; DROP TABLE UpsertRows; --"];
 
     private readonly ServiceProvider _services = new ServiceCollection()
         .AddEntityFrameworkDokaMySql()
         .BuildServiceProvider();
 
     /// <summary>Reports independently invalid explicit update selections.</summary>
-    public static TheoryData<string[]> InvalidUpdateSelections => new()
-    {
+    public static TheoryData<string[]> InvalidUpdateSelections =>
+    [
         Array.Empty<string>(),
         s_missingUpdateProperty,
         new[] { nameof(Row.Name), nameof(Row.Name) },
         new[] { nameof(Row.Id) },
         new[] { nameof(Row.Computed) },
         s_injectedUpdateProperty,
-    };
+    ];
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        _services.Dispose();
-        GC.SuppressFinalize(this);
-    }
+    public void Dispose() => _services.Dispose();
 
     /// <summary>A valid empty range is a no-op without acquiring a physical connection.</summary>
     [Fact]
@@ -557,19 +553,18 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
     private sealed class Row
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public Guid ClientId { get; set; }
-        public string? ServerText { get; set; }
-        public int Computed { get; set; }
-        public Detail Details { get; set; } = new();
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public Guid ClientId { get; init; }
+        public string? ServerText { get; init; }
+        public int Computed { get; init; }
+        public Detail Details { get; init; } = new();
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CountingRow
     {
-        private string _name = string.Empty;
-
-        public int Id { get; set; }
+        public int Id { get; init; }
         internal int ReadCount { get; private set; }
 
         public string Name
@@ -578,32 +573,35 @@ public sealed partial class MySqlUpsertTests : IDisposable
             {
                 ReadCount++;
 
-                return _name;
+                return field;
             }
-            set => _name = value;
-        }
+            set;
+        } = string.Empty;
     }
 
     private sealed class OtherRow
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private class HierarchyRow
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class DerivedHierarchyRow : HierarchyRow
     {
-        public string Detail { get; set; } = string.Empty;
+        // WHY: The property and the nested entity type both carry the name the mapped model uses.
+        // ReSharper disable once MemberHidesStaticFromOuterClass
+        public string Detail { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Detail
     {
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
     }
 
     private sealed class ConversionCounter

@@ -21,6 +21,7 @@ internal static class TakeThenOrderByRankQuery
 
         // The second OrderBy intentionally replaces the preceding ordering. ThenBy
         // would retain FullName as the primary key and change this conformance contract.
+        // ReSharper disable once MultipleOrderBy
         .OrderBy(gear => gear.Rank)
         .Select(gear => gear.FullName);
 }

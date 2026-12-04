@@ -105,12 +105,12 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the alternate id.
         /// </summary>
-        public string AlternateId { get; set; } = string.Empty;
+        public string AlternateId { get; init; } = string.Empty;
     }
 
     private sealed class InheritedIndexDerived : InheritedIndexBase
@@ -118,7 +118,7 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the derived code.
         /// </summary>
-        public string DerivedCode { get; set; } = string.Empty;
+        public string DerivedCode { get; init; } = string.Empty;
     }
 
     private abstract class InheritedTpcIndexBase
@@ -126,12 +126,12 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the alternate id.
         /// </summary>
-        public string AlternateId { get; set; } = string.Empty;
+        public string AlternateId { get; init; } = string.Empty;
     }
 
     private sealed class FirstInheritedTpcIndex : InheritedTpcIndexBase;

@@ -285,7 +285,7 @@ internal sealed partial class MySqlIndexedSelectLowering
             throw new InvalidOperationException("Only the preserved LINQ grouping key can be rebound.");
         }
 
-        return Expression.Property(group, type.GetProperty(nameof(IGrouping<int, int>.Key))!);
+        return Expression.Property(group, type.GetProperty(nameof(IGrouping<,>.Key))!);
     }
 
     private static GroupedIndex DescribeGroupedIndex(
@@ -571,7 +571,7 @@ internal sealed partial class MySqlIndexedSelectLowering
 
         protected override Expression VisitMember(
             MemberExpression node
-        ) => ReferenceEquals(node.Expression, _previousGroup) && node.Member.Name == nameof(IGrouping<int, int>.Key)
+        ) => ReferenceEquals(node.Expression, _previousGroup) && node.Member.Name == nameof(IGrouping<,>.Key)
             ? _originalKeyMember is null
                 ? GroupKey(_currentGroup)
                 : Expression.Field(GroupKey(_currentGroup), _originalKeyMember)

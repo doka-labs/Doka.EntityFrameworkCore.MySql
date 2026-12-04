@@ -259,10 +259,10 @@ public sealed partial class MySqlComprehensiveCoverageTests
 
     private sealed class ParityItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string Name { get; set; } = "";
-        public double Value { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public double Value { get; init; }
+        public DateTime CreatedAt { get; init; }
     }
 
     private sealed class ParityContext : DbContext

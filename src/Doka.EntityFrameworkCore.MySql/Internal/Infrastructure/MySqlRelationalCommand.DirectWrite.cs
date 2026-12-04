@@ -32,7 +32,7 @@ internal sealed partial class MySqlRelationalCommand
         var shouldLogExecute = logger?.ShouldLogCommandExecute(startTime) == true;
         var commandId = shouldLogExecute || logger?.ShouldLogCommandCreate(startTime) == true
             ? Guid.NewGuid()
-            : default;
+            : Guid.Empty;
 
         DbCommand? command = null;
         Exception? failure = null;
@@ -183,7 +183,7 @@ internal sealed partial class MySqlRelationalCommand
         var shouldLogExecute = logger?.ShouldLogCommandExecute(startTime) == true;
         var commandId = shouldLogExecute || logger?.ShouldLogCommandCreate(startTime) == true
             ? Guid.NewGuid()
-            : default;
+            : Guid.Empty;
 
         DbCommand? command = null;
         Exception? failure = null;

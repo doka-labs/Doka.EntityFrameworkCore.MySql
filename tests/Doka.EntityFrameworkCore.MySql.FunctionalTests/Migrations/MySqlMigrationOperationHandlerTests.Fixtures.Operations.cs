@@ -2,6 +2,7 @@ namespace Doka.EntityFrameworkCore.MySql.FunctionalTests;
 
 public sealed partial class MySqlMigrationOperationHandlerTests
 {
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private class FirstCustomOperation : MigrationOperation
     {
         /// <summary>

@@ -19,6 +19,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id == 1)
             .Select(row => row.Name)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.SelectMany(_ => context
                     .Facets
                     .Where(row => row.Id == 1)
@@ -58,6 +62,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(row => row.Id == 1)
             .Select(row => row.Value)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.SelectMany(_ => context
                     .Facets
                     .Where(row => row.Id == 1)
@@ -74,6 +82,9 @@ public sealed partial class MySqlCteGraphIntegrationTests
         Assert.True(
             failure is InvalidOperationException,
             "Incompatible recursive physical text needs a provider rejection; observed="
+
+            // WHY: The message describes the failing case, where the value can be null.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             + (failure?.GetType()
                     .Name
                 ?? "success")

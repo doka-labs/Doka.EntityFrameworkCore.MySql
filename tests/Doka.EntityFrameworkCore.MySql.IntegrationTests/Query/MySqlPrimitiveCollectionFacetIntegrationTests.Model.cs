@@ -105,26 +105,26 @@ public sealed partial class MySqlPrimitiveCollectionFacetIntegrationTests
 
     private sealed class PrimitiveCollectionFacetEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public decimal Price { get; set; }
+        public decimal Price { get; init; }
 
-        public DateTime OccurredAt { get; set; }
+        public DateTime OccurredAt { get; init; }
 
-        public DateTime? OptionalOccurredAt { get; set; }
+        public DateTime? OptionalOccurredAt { get; init; }
 
-        public DateTime RecordedAt { get; set; }
+        public DateTime RecordedAt { get; init; }
 
-        public DateTime BirthDate { get; set; }
+        public DateTime BirthDate { get; init; }
 
-        public DateOnly CalendarDate { get; set; }
+        public DateOnly CalendarDate { get; init; }
 
-        public DateOnly? OptionalCalendarDate { get; set; }
+        public DateOnly? OptionalCalendarDate { get; init; }
 
-        public TimeOnly StartsAt { get; set; }
+        public TimeOnly StartsAt { get; init; }
 
-        public TimeSpan Duration { get; set; }
+        public TimeSpan Duration { get; init; }
 
-        public TimeSpan? OptionalDuration { get; set; }
+        public TimeSpan? OptionalDuration { get; init; }
     }
 }

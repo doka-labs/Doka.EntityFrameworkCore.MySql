@@ -420,13 +420,13 @@ public sealed class EntitySplittingIntegrationTests
     private sealed class EntitySplitInventory
     {
         /// <summary>Gets or sets the main table's generated key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the main table's payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the secondary table's description.</summary>
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the required secondary GUID.</summary>
         public Guid TreeId { get; set; }

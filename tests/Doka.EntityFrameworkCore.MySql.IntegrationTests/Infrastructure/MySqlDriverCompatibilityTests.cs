@@ -238,6 +238,9 @@ public sealed class MySqlDriverCompatibilityTests
         var currentServerThread = callerConnection.ServerThread;
         await using var stillRejectedConnection = new MySqlConnection(callerConnectionString);
         var stillRejected = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => stillRejectedConnection.OpenAsync(cancellationToken))
             .ConfigureAwait(true);
 

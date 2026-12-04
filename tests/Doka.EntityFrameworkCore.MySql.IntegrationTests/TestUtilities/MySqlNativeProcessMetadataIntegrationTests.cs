@@ -198,7 +198,7 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
         PayloadKind kind
     ) => kind switch
     {
-        PayloadKind.AsciiBytes => Encoding.ASCII.GetBytes("native_ascii_payload"),
+        PayloadKind.AsciiBytes => "native_ascii_payload"u8.ToArray(),
         PayloadKind.InvalidUtf8Bytes => new byte[]
         {
             0x80,
@@ -298,6 +298,7 @@ public sealed class MySqlNativeProcessMetadataIntegrationTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record ProcessObservation(
         long Id,
         string? State,

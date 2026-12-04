@@ -176,7 +176,7 @@ public sealed partial class MySqlLockingReadTests
         }
 
         /// <inheritdoc />
-        public object? Execute(
+        public object Execute(
             Expression expression
         ) => throw new InvalidOperationException("The foreign query must not execute.");
 
@@ -273,26 +273,27 @@ public sealed partial class MySqlLockingReadTests
 
     private sealed class LockRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public int ParentId { get; set; }
+        public int ParentId { get; init; }
 
-        public LockParent Parent { get; set; } = null!;
+        public LockParent Parent { get; init; } = null!;
     }
 
     private sealed class LockParent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public List<LockRow> Children { get; set; } = [];
+        public List<LockRow> Children { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class LockProjection
     {
         public int Id { get; set; }
@@ -304,11 +305,11 @@ public sealed partial class MySqlLockingReadTests
 
     private sealed class LockView
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class KeylessLockRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

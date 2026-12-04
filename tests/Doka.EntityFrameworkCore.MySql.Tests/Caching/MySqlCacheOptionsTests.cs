@@ -74,11 +74,14 @@ public sealed class MySqlCacheOptionsTests
         using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ConnectionString = connectionString!);
 
-        object? act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        object? Act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
             .Value;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -120,13 +123,19 @@ public sealed class MySqlCacheOptionsTests
         await using var dataSource = new MySqlDataSource(
             "Server=127.0.0.1;Password=private-source-password;AutoEnlist=false");
 
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         await using var provider = MySqlCacheTestFactory.CreateProvider(options => options.DataSource = dataSource);
 
-        object? act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        object? Act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
             .Value;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -149,15 +158,19 @@ public sealed class MySqlCacheOptionsTests
         await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
         {
             options.ConnectionString = string.Empty;
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             options.DataSource = dataSource;
         });
 
-        Task act() => provider
+        Task Act() => provider
             .GetRequiredService<IAsyncStartupValidator>()
             .ValidateAsync(TestContext.Current.CancellationToken);
 
         // Act
-        var recordedException = await Record.ExceptionAsync(act);
+        var recordedException = await Record.ExceptionAsync(Act);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -250,7 +263,7 @@ public sealed class MySqlCacheOptionsTests
     public async Task Maximum_cleanup_interval_is_accepted_without_timestamp_overflow()
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider(options =>
+        await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ExpiredItemsDeletionInterval = TimeSpan.MaxValue);
 
         await provider
@@ -346,10 +359,10 @@ public sealed class MySqlCacheOptionsTests
             ? identifier!
             : "entries";
 
-        void act() => MySqlCacheSchema.GetCreateScript(schemaName, tableName);
+        void Act() => MySqlCacheSchema.GetCreateScript(schemaName, tableName);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsAssignableFrom<ArgumentException>(recordedException);

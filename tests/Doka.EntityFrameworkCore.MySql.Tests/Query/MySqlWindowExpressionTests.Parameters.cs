@@ -101,7 +101,7 @@ public sealed partial class MySqlWindowExpressionTests
     )
     {
         // Arrange
-        using var context = CreateContext();
+        await using var context = CreateContext();
         var connection = context.GetService<IRelationalConnection>();
         var command =
             new MySqlRelationalCommand(

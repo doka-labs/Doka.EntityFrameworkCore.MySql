@@ -413,7 +413,7 @@ public sealed class MySqlTemporalQueryTranslationTests
     {
         public bool IsTemporal => true;
 
-        public string? HistorySchema => "audit";
+        public string HistorySchema => "audit";
     }
 
     private sealed class MariaDbConfiguration : ITemporalQueryConfiguration
@@ -463,9 +463,9 @@ public sealed class MySqlTemporalQueryTranslationTests
 
     private sealed class TemporalQueryRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = null!;
+        public string Name { get; init; } = null!;
     }
 
     private sealed class TptTemporalContext : DbContext
@@ -494,14 +494,14 @@ public sealed class MySqlTemporalQueryTranslationTests
 
     private abstract class TptTemporalAnimal
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = null!;
+        public string Name { get; init; } = null!;
     }
 
     private sealed class TptTemporalDog : TptTemporalAnimal
     {
-        public string Breed { get; set; } = null!;
+        public string Breed { get; init; } = null!;
     }
 
     private sealed class TpcTemporalContext : DbContext
@@ -536,18 +536,18 @@ public sealed class MySqlTemporalQueryTranslationTests
 
     private abstract class TpcTemporalAnimal
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = null!;
+        public string Name { get; init; } = null!;
     }
 
     private sealed class TpcTemporalDog : TpcTemporalAnimal
     {
-        public string Breed { get; set; } = null!;
+        public string Breed { get; init; } = null!;
     }
 
     private sealed class TpcTemporalCat : TpcTemporalAnimal
     {
-        public int Lives { get; set; }
+        public int Lives { get; init; }
     }
 }

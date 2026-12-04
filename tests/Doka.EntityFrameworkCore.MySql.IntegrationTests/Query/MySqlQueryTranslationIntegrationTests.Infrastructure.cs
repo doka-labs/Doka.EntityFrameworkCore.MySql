@@ -82,17 +82,17 @@ public sealed partial class MySqlQueryTranslationIntegrationTests
 
     private sealed class QueryItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-        public double Value { get; set; }
-        public string Category { get; set; } = "";
-        public DateTime CreatedAt { get; set; }
-        public int SignedValue { get; set; }
-        public long SignedLongValue { get; set; }
-        public uint UnsignedValue { get; set; }
-        public ulong UnsignedLongValue { get; set; }
-        public int ShiftCount { get; set; }
-        public Guid Token { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
+        public double Value { get; init; }
+        public string Category { get; init; } = "";
+        public DateTime CreatedAt { get; init; }
+        public int SignedValue { get; init; }
+        public long SignedLongValue { get; init; }
+        public uint UnsignedValue { get; init; }
+        public ulong UnsignedLongValue { get; init; }
+        public int ShiftCount { get; init; }
+        public Guid Token { get; init; }
     }
 
     private sealed class QueryContext : DbContext
@@ -124,8 +124,8 @@ public sealed partial class MySqlQueryTranslationIntegrationTests
 
     private sealed class JsonItem
     {
-        public int Id { get; set; }
-        public string Data { get; set; } = "{}";
+        public int Id { get; init; }
+        public string Data { get; init; } = "{}";
     }
 
     private sealed class JsonQueryContext : DbContext

@@ -29,7 +29,13 @@ public sealed partial class MySqlUpsertTests
 
         // Act
         var error = Record.Exception(() => shape.BindNextBatch(
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             context,
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             parameterFactory,
             new[] { input },
             ref next,

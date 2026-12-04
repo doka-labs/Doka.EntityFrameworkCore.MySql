@@ -177,11 +177,12 @@ public sealed class MySqlJsonCollectionFacetTests
 
     private sealed class JsonCollectionFacetOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public List<JsonCollectionFacetValue> Values { get; set; } = [];
+        public List<JsonCollectionFacetValue> Values { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JsonCollectionFacetValue
     {
         public int Marker { get; set; }
@@ -215,6 +216,7 @@ public sealed class MySqlJsonCollectionFacetTests
         public byte[] Payload { get; set; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum CollectionStatus
     {
         Inactive,

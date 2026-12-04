@@ -194,6 +194,6 @@ public sealed class MySqlHistoryRepositoryTests
 
     private sealed class HistoryTestEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

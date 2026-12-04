@@ -290,9 +290,9 @@ internal sealed class HiLoBenchmarkDatabase : IDisposable
 
     private sealed class HiLoBenchEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class HiLoBenchContext : DbContext

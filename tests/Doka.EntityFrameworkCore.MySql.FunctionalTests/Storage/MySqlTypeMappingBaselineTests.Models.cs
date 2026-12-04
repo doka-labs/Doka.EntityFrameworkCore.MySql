@@ -176,67 +176,68 @@ public sealed partial class MySqlTypeMappingBaselineTests
 
     private sealed class TypeMappingEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string BoundedText { get; set; } = string.Empty;
+        public string BoundedText { get; init; } = string.Empty;
 
-        public string FixedText { get; set; } = string.Empty;
+        public string FixedText { get; init; } = string.Empty;
 
-        public string UnboundedText { get; set; } = string.Empty;
+        public string UnboundedText { get; init; } = string.Empty;
 
-        public byte[] BoundedBinary { get; set; } = Array.Empty<byte>();
+        public byte[] BoundedBinary { get; init; } = Array.Empty<byte>();
 
-        public byte[] UnboundedBinary { get; set; } = Array.Empty<byte>();
+        public byte[] UnboundedBinary { get; init; } = Array.Empty<byte>();
 
-        public StatusCode Status { get; set; }
+        public StatusCode Status { get; init; }
 
-        public StatusCode StringBackedStatus { get; set; }
+        public StatusCode StringBackedStatus { get; init; }
 
-        public decimal Amount { get; set; }
+        public decimal Amount { get; init; }
 
-        public decimal ExplicitAmount { get; set; }
+        public decimal ExplicitAmount { get; init; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; init; }
 
-        public TimeOnly OpenAt { get; set; }
+        public TimeOnly OpenAt { get; init; }
 
-        public DateTime ObservedAt { get; set; }
+        public DateTime ObservedAt { get; init; }
 
-        public string AnsiHintText { get; set; } = string.Empty;
+        public string AnsiHintText { get; init; } = string.Empty;
 
-        public string CollatedText { get; set; } = string.Empty;
+        public string CollatedText { get; init; } = string.Empty;
     }
 
     private sealed class ImplicitKeyedTextEntity
     {
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
     }
 
     private sealed class ImplicitIndexedBinaryEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public byte[] Token { get; set; } = Array.Empty<byte>();
+        public byte[] Token { get; init; } = Array.Empty<byte>();
     }
 
     private sealed class TemporalPrecisionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public DateTime Value { get; set; }
+        public DateTime Value { get; init; }
     }
 
     private sealed class JsonTemporalElementEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public List<DateTime> DateTimes { get; set; } = [];
+        public List<DateTime> DateTimes { get; init; } = [];
 
-        public List<TimeOnly> Times { get; set; } = [];
+        public List<TimeOnly> Times { get; init; } = [];
 
-        public List<TimeSpan> Durations { get; set; } = [];
+        public List<TimeSpan> Durations { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum StatusCode : short
     {
         Unknown = 0,
@@ -318,23 +319,23 @@ public sealed partial class MySqlTypeMappingBaselineTests
 
     private sealed class ValueConverterEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public bool IsActiveText { get; set; }
+        public bool IsActiveText { get; init; }
 
-        public bool ExplicitText { get; set; }
+        public bool ExplicitText { get; init; }
 
-        public DateTimeOffset ExplicitBlob { get; set; }
+        public DateTimeOffset ExplicitBlob { get; init; }
 
-        public bool IsVerifiedInt { get; set; }
+        public bool IsVerifiedInt { get; init; }
 
-        public Money Price { get; set; }
+        public Money Price { get; init; }
 
-        public TimeSpan DurationTicks { get; set; }
+        public TimeSpan DurationTicks { get; init; }
 
-        public Uri? Website { get; set; }
+        public Uri? Website { get; init; }
 
-        public DateTimeOffset LastModified { get; set; }
+        public DateTimeOffset LastModified { get; init; }
     }
 
     private readonly record struct Money(decimal Amount);

@@ -140,14 +140,14 @@ public sealed class MySqlTemporalPrecisionIntegrationTests
 
     private sealed class TemporalPrecisionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public DateTime DateTime { get; set; }
+        public DateTime DateTime { get; init; }
 
-        public DateTime Timestamp { get; set; }
+        public DateTime Timestamp { get; init; }
 
-        public TimeOnly TimeOnly { get; set; }
+        public TimeOnly TimeOnly { get; init; }
 
-        public TimeSpan TimeSpan { get; set; }
+        public TimeSpan TimeSpan { get; init; }
     }
 }

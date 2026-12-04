@@ -344,7 +344,7 @@ public sealed class MySqlMigrationConcurrencyTests
             // Act
             // WHY: The synchronous advisory-lock path must enforce the same deadline independently.
             // ReSharper disable once MethodHasAsyncOverload
-            var recordedException = Record.Exception(() => contenderHistory.AcquireDatabaseLock());
+            var recordedException = Record.Exception(contenderHistory.AcquireDatabaseLock);
 
             // Assert
             var timeout = Assert.IsType<TimeoutException>(recordedException);
@@ -383,7 +383,7 @@ public sealed class MySqlMigrationConcurrencyTests
             var lockName = MySqlAdvisoryLockNaming.BuildLockName(scopedConnectionString);
             Exception? cancellationException;
 
-            await using (var heldLock = await holderHistory
+            await using (await holderHistory
                 .AcquireDatabaseLockAsync()
                 .ConfigureAwait(false))
             {
@@ -406,7 +406,7 @@ public sealed class MySqlMigrationConcurrencyTests
                 {
                     // WHY: Cancel only after the server witnesses contention, and always
                     // drain the operation before releasing the holder or its contexts.
-                    cancellation.Cancel();
+                    await cancellation.CancelAsync();
                     cancellationException = await Record.ExceptionAsync(async () =>
                     {
                         await using var unexpectedLock = await pendingAcquire.ConfigureAwait(false);
@@ -473,6 +473,9 @@ public sealed class MySqlMigrationConcurrencyTests
                             .ReacquireIfNeededAsync(
                                 connectionReopened: true,
                                 transactionRestarted: null,
+
+                                // WHY: Both racing tasks finish before the owner of this token source leaves scope.
+                                // ReSharper disable once AccessToDisposedClosure
                                 cancellation.Token)
                             .ConfigureAwait(false);
                     }

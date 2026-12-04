@@ -48,10 +48,10 @@ public sealed class IntegrationDatabaseTargetContractTests
     )
     {
         // Arrange
-        void createName() => IntegrationTestEnvironment.CreateScopedDatabaseName(runId, ownerFilePath);
+        void CreateName() => IntegrationTestEnvironment.CreateScopedDatabaseName(runId, ownerFilePath);
 
         // Act
-        var exception = Record.Exception(createName);
+        var exception = Record.Exception(CreateName);
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -127,10 +127,10 @@ public sealed class IntegrationDatabaseTargetContractTests
     )
     {
         // Arrange
-        void parse() => IntegrationTestEnvironment.ParsePinnedImageVersion(image);
+        void Parse() => IntegrationTestEnvironment.ParsePinnedImageVersion(image);
 
         // Act
-        var exception = Record.Exception(parse);
+        var exception = Record.Exception(Parse);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

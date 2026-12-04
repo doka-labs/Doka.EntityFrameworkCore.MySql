@@ -340,7 +340,15 @@ public sealed class MySqlCacheCleanupIntegrationTests
         services.AddDistributedMySqlCache(options =>
         {
             options.ConnectionString = cacheConnectionString;
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             options.SchemaName = store.SchemaName;
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             options.TableName = store.TableName;
             options.ExpiredItemsDeletionInterval = TimeSpan.FromMinutes(5);
         });
@@ -377,6 +385,8 @@ public sealed class MySqlCacheCleanupIntegrationTests
 
         // WHY: The public synchronous contract must consume the first bounded cleanup batch.
         // ReSharper disable once MethodHasAsyncOverload
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
         Assert.Null(cache.Get("cleanup-miss"));
 
         Assert.Equal(
@@ -554,6 +564,9 @@ public sealed class MySqlCacheCleanupIntegrationTests
             {
                 try
                 {
+                    // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+                    // earlier step fails.
+                    // ReSharper disable once DisposeOnUsingVariable
                     await transaction
                         .DisposeAsync()
                         .ConfigureAwait(false);

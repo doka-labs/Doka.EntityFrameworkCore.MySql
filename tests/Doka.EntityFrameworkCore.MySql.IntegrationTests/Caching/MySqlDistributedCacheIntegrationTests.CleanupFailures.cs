@@ -57,6 +57,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
 
                 // WHY: The live row blocks the foreground refresh, so teardown-induced cancellation
                 // deterministically reproduces the masking path instead of depending on runner scheduling.
+                // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 await AssertLockingStatementStartedAsync(observer, store.TableName, pending, cancellationToken);
 
                 throw expectedFailure;
@@ -192,7 +194,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         // Arrange
         using var cancellation = new CancellationTokenSource();
         var expectedFailure = new InvalidOperationException("Cancellation callback failed.");
-        using var registration = cancellation.Token.Register(() => throw expectedFailure);
+        await using var registration = cancellation.Token.Register(() => throw expectedFailure);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var released = false;
 
@@ -276,6 +278,10 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             finally
             {
                 await CompleteLockProbeAsync(
+
+                    // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is
+                    // disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation,
                     () =>
                     {

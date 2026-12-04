@@ -90,7 +90,7 @@ public sealed partial class MySqlIndexedSelectTests
         });
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -123,7 +123,7 @@ public sealed partial class MySqlIndexedSelectTests
             });
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -230,7 +230,7 @@ public sealed partial class MySqlIndexedSelectTests
                 .ToList());
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -279,7 +279,7 @@ public sealed partial class MySqlIndexedSelectTests
             .Select((row, index) => index);
 
         // Act
-        var error = Record.Exception(() => query.ToArray());
+        var error = Record.Exception(query.ToArray);
 
         // Assert
         Assert.IsType<OverflowException>(error);

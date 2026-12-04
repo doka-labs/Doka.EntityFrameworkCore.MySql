@@ -44,6 +44,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(vertex => vertex.Id == 1)
             .Select(vertex => vertex.Id)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.Join(context.Edges, id => id, edge => edge.ParentId, (_, edge) => edge.ChildId),
                 rows => rows.OrderBy(id => id),
                 maximumDepth);
@@ -81,6 +85,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(vertex => vertex.Id == 1)
             .Select(vertex => vertex.Id)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.Join(context.Edges, id => id, edge => edge.ParentId, (_, edge) => edge.ChildId),
                 rows => rows
                     .Distinct()
@@ -114,6 +122,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Where(vertex => vertex.Id == -1)
             .Select(vertex => vertex.Id)
             .WithRecursiveCte(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 frontier => frontier.Join(context.Edges, id => id, edge => edge.ParentId, (_, edge) => edge.ChildId),
                 rows => rows,
                 3)

@@ -201,31 +201,31 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class CustomGuidSource
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid N { get; set; }
+        public Guid N { get; init; }
 
-        public Guid LittleEndian { get; set; }
+        public Guid LittleEndian { get; init; }
     }
 
     private sealed class NFormatGuidTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Value { get; set; }
+        public Guid Value { get; init; }
     }
 
     private sealed class LittleEndianGuidTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Value { get; set; }
+        public Guid Value { get; init; }
     }
 
     private sealed class CanonicalGuidTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Value { get; set; }
+        public Guid Value { get; init; }
     }
 }

@@ -397,6 +397,7 @@ public sealed class TestDatabaseSession : IAsyncDisposable
             builder.Database);
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record TestDatabaseEvidence(
         int SchemaVersion,
         DateTimeOffset GeneratedUtc,
@@ -404,6 +405,7 @@ public sealed class TestDatabaseSession : IAsyncDisposable
         IReadOnlyList<TestDatabaseEvidenceTarget> Targets
     );
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record TestDatabaseEvidenceTarget(
         string TargetId,
         string Engine,

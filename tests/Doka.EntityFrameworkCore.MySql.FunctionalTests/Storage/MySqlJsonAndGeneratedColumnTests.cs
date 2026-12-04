@@ -343,12 +343,12 @@ public sealed class MySqlJsonAndGeneratedColumnTests
 
     private sealed class JsonEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public string VirtualKind { get; set; } = string.Empty;
+        public string VirtualKind { get; init; } = string.Empty;
 
-        public int StoredCount { get; set; }
+        public int StoredCount { get; init; }
     }
 }

@@ -96,10 +96,10 @@ public sealed class MySqlSpatialInputGuardTests
         var line = new WKTReader().Read("LINESTRING (0 0, 1 1)");
         var providerValue = MySqlGeometry.FromWkb(4326, new WKBWriter().Write(line));
 
-        void act() => InvokeReadSpatialColumn(typeof(Point), providerValue);
+        void Act() => InvokeReadSpatialColumn(typeof(Point), providerValue);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -113,10 +113,10 @@ public sealed class MySqlSpatialInputGuardTests
     public void ReadSpatialColumn_rejects_an_unknown_driver_shape()
     {
         // Arrange
-        static void act() => InvokeReadSpatialColumn(typeof(Geometry), "POINT (1 2)");
+        static void Act() => InvokeReadSpatialColumn(typeof(Geometry), "POINT (1 2)");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -195,10 +195,10 @@ public sealed class MySqlSpatialInputGuardTests
         // Arrange
         var wkt = CreateNestedWkt(MySqlSpatialInputGuard.MaximumNestingDepth);
 
-        void act() => MySqlSpatialValueReader.ReadWkt(wkt);
+        void Act() => MySqlSpatialValueReader.ReadWkt(wkt);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -216,10 +216,10 @@ public sealed class MySqlSpatialInputGuardTests
         // Arrange
         var wkt = CreateNestedWkt(depth: 50_000);
 
-        void act() => MySqlSpatialValueReader.ReadWkt(wkt);
+        void Act() => MySqlSpatialValueReader.ReadWkt(wkt);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -261,10 +261,10 @@ public sealed class MySqlSpatialInputGuardTests
         // Arrange
         var wkb = CreateNestedWkb(MySqlSpatialInputGuard.MaximumNestingDepth, littleEndian);
 
-        void act() => MySqlSpatialValueReader.ReadWkb(wkb);
+        void Act() => MySqlSpatialValueReader.ReadWkb(wkb);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -281,10 +281,10 @@ public sealed class MySqlSpatialInputGuardTests
         // Arrange
         var wkb = CreateNestedWkb(depth: 50_000, littleEndian: true);
 
-        void act() => MySqlSpatialValueReader.ReadWkb(wkb);
+        void Act() => MySqlSpatialValueReader.ReadWkb(wkb);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -308,10 +308,10 @@ public sealed class MySqlSpatialInputGuardTests
             ? MySqlGeometry.FromWkb(0, wkb)
             : wkb;
 
-        void act() => InvokeReadSpatialColumn(typeof(Geometry), providerValue);
+        void Act() => InvokeReadSpatialColumn(typeof(Geometry), providerValue);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -338,10 +338,10 @@ public sealed class MySqlSpatialInputGuardTests
             encodedCollectionType,
             includesSrid);
 
-        void act() => MySqlSpatialInputGuard.ValidateWkb(wkb);
+        void Act() => MySqlSpatialInputGuard.ValidateWkb(wkb);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -356,10 +356,10 @@ public sealed class MySqlSpatialInputGuardTests
     public void ReadWkt_preserves_existing_parse_errors_for_malformed_input()
     {
         // Arrange
-        static void act() => MySqlSpatialValueReader.ReadWkt("POINT (");
+        static void Act() => MySqlSpatialValueReader.ReadWkt("POINT (");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ParseException>(recordedException);
@@ -373,10 +373,10 @@ public sealed class MySqlSpatialInputGuardTests
     public void ReadWkb_preserves_existing_parse_errors_for_malformed_input()
     {
         // Arrange
-        static void act() => MySqlSpatialValueReader.ReadWkb([1]);
+        static void Act() => MySqlSpatialValueReader.ReadWkb([1]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ParseException>(recordedException);

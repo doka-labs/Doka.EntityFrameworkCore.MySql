@@ -21,10 +21,16 @@ public sealed partial class MySqlGuidMigrationTests
         var operations = GetDifferences(source, target);
         var migrationCode = GenerateMigrationCode(operations);
         var compilation = CompileMigrationCode(migrationCode);
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var generationFailure = Record.Exception(() => target
             .GetService<IMigrationsSqlGenerator>()
             .Generate(
                 operations,
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 target.GetService<IDesignTimeModel>()
                     .Model));
 

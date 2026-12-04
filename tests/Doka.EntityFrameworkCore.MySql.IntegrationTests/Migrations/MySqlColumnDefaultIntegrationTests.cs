@@ -315,6 +315,7 @@ public sealed partial class MySqlColumnDefaultIntegrationTests
         IRelationalConnection RelationalConnection
     );
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record AddedDefaults(
         string Date,
         string Time

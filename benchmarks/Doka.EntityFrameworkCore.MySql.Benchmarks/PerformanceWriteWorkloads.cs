@@ -61,6 +61,8 @@ internal static class PerformanceWriteWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = new BenchmarkContext(options);
 
             AddEntities(context, rowCount);
@@ -120,6 +122,8 @@ internal static class PerformanceWriteWorkloads
                             .ConfigureAwait(false);
                     }
 
+                    // WHY: This branch measures the synchronous path.
+                    // ReSharper disable once MethodHasAsyncOverload
                     return database.Insert(contextCount, rowCount, cancellationToken);
                 },
                 async cancellationToken =>
@@ -133,6 +137,8 @@ internal static class PerformanceWriteWorkloads
                         return;
                     }
 
+                    // WHY: This branch measures the synchronous path.
+                    // ReSharper disable once MethodHasAsyncOverload
                     database.Reset(cancellationToken);
                 }));
     }

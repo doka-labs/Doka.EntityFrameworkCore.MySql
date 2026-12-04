@@ -132,6 +132,8 @@ internal static class PerformanceJsonSpatialWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = BenchmarkEnvironment.CreateContext();
             var payloads = context
                 .BasicEntities
@@ -190,6 +192,8 @@ internal static class PerformanceJsonSpatialWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = BenchmarkEnvironment.CreateContext();
             var rows = context
                 .SpatialEntities

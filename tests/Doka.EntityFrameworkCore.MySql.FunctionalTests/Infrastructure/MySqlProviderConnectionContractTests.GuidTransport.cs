@@ -394,15 +394,15 @@ public sealed partial class MySqlProviderConnectionContractTests
 
     private sealed class GuidItem
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public Guid AlternateId { get; set; }
+        public Guid AlternateId { get; init; }
 
-        public Guid BinaryValue { get; set; }
+        public Guid BinaryValue { get; init; }
 
         public Guid? OptionalBinaryValue { get; set; }
 
-        public Guid TextValue { get; set; }
+        public Guid TextValue { get; init; }
 
         public Guid? OptionalTextValue { get; set; }
 
@@ -411,12 +411,12 @@ public sealed partial class MySqlProviderConnectionContractTests
 
     private sealed class GuidChild
     {
-        public Guid OwnerId { get; set; }
+        public Guid OwnerId { get; init; }
 
-        public int Sequence { get; set; }
+        public int Sequence { get; init; }
 
-        public Guid? ExternalId { get; set; }
+        public Guid? ExternalId { get; init; }
 
-        public GuidItem Owner { get; set; } = null!;
+        public GuidItem Owner { get; init; } = null!;
     }
 }

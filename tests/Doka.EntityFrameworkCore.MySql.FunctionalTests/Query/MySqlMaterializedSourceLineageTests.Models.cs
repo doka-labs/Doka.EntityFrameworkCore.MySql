@@ -142,54 +142,54 @@ public sealed partial class MySqlMaterializedSourceLineageTests
     private sealed class SharedNode
     {
         /// <summary>Gets or sets the mapped key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the scalar source payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the differently named foreign-key column.</summary>
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
         /// <summary>Gets or sets the configured navigation.</summary>
-        public SharedTarget Target { get; set; } = null!;
+        public SharedTarget Target { get; init; } = null!;
     }
 
     /// <summary>Provides a separately stored navigation target for both named mappings.</summary>
     private sealed class SharedTarget
     {
         /// <summary>Gets or sets the target key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the target payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     /// <summary>Provides an independently versioned parent table.</summary>
     private sealed class HistoricalParent
     {
         /// <summary>Gets or sets the versioned entity key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the separately stored child key.</summary>
-        public int ChildId { get; set; }
+        public int ChildId { get; init; }
 
         /// <summary>Gets or sets the separately versioned reference.</summary>
-        public HistoricalChild Child { get; set; } = null!;
+        public HistoricalChild Child { get; init; } = null!;
     }
 
     /// <summary>Provides separately versioned targets with a second reference hop.</summary>
     private sealed class HistoricalChild
     {
         /// <summary>Gets or sets the versioned entity key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the versioned payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the optional next reference key.</summary>
-        public int? NextId { get; set; }
+        public int? NextId { get; init; }
 
         /// <summary>Gets or sets the next separately versioned reference.</summary>
-        public HistoricalChild? Next { get; set; }
+        public HistoricalChild? Next { get; init; }
     }
 }

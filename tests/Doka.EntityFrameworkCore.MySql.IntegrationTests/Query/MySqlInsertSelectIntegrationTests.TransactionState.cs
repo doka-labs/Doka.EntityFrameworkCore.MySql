@@ -349,7 +349,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
             workerTransaction);
 
         Exception? primary = null;
-        MySqlException? victim = null;
+        MySqlException? victim;
 
         try
         {

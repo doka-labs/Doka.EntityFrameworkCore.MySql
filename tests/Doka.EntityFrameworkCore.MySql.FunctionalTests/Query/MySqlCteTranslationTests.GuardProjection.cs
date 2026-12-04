@@ -85,11 +85,19 @@ public sealed partial class MySqlCteTranslationTests
             .Where(row => row.Id == 1)
             .WithRecursiveCte(
                 frontier => frontier.Join(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Rows,
                     parent => parent.Id,
                     child => child.ParentId,
                     (_, child) => child),
                 rows => rows.Join(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Rows,
                     row => row.Id,
                     other => other.Id,

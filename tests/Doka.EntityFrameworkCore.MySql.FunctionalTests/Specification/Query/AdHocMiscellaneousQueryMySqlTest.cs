@@ -77,7 +77,7 @@ public sealed partial class AdHocMiscellaneousQueryMySqlTest : AdHocMiscellaneou
     )
     {
         var contextFactory = await InitializeNonSharedTest<Context23981>();
-        using var context = contextFactory.CreateDbContext();
+        await using var context = contextFactory.CreateDbContext();
         var query = context
             .Set<TestQuery>()
             .FromSqlRaw("SELECT CAST(NULL AS SIGNED) AS `MyValue`");

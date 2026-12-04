@@ -137,15 +137,15 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class OwnedCollectionRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public List<OwnedCollectionValue> Items { get; set; } = [];
+        public List<OwnedCollectionValue> Items { get; init; } = [];
     }
 
     private sealed class OwnedCollectionValue
     {
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string Other { get; set; } = string.Empty;
+        public string Other { get; init; } = string.Empty;
     }
 }

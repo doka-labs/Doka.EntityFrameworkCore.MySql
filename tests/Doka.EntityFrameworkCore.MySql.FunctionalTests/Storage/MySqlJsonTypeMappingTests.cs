@@ -489,8 +489,8 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonElementEntity
     {
-        public int Id { get; set; }
-        public JsonElement Data { get; set; }
+        public int Id { get; init; }
+        public JsonElement Data { get; init; }
     }
 
     private sealed class JsonElementContext : DbContext
@@ -515,8 +515,8 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonDocumentEntity
     {
-        public int Id { get; set; }
-        public JsonDocument? Data { get; set; }
+        public int Id { get; init; }
+        public JsonDocument? Data { get; init; }
     }
 
     private sealed class JsonDocumentContext : DbContext
@@ -541,7 +541,7 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonNodeEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public JsonNode? Data { get; set; }
     }
 
@@ -567,7 +567,7 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonObjectEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public JsonObject? Data { get; set; }
     }
 
@@ -593,7 +593,7 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonArrayEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public JsonArray? Data { get; set; }
     }
 
@@ -619,8 +619,8 @@ public sealed class MySqlJsonTypeMappingTests
 
     private sealed class JsonStringEntity
     {
-        public int Id { get; set; }
-        public string Data { get; set; } = "{}";
+        public int Id { get; init; }
+        public string Data { get; init; } = "{}";
     }
 
     private sealed class JsonStringContext : DbContext

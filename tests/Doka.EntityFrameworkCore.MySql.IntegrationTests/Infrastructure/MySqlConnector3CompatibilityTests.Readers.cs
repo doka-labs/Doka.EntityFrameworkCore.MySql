@@ -53,6 +53,8 @@ public sealed partial class MySqlConnector3CompatibilityTests
         // Act
         var failure = Record.Exception(() =>
         {
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             actual = reader.GetValue(0);
         });
 
@@ -119,6 +121,8 @@ public sealed partial class MySqlConnector3CompatibilityTests
         // Act
         var failure = Record.Exception(() =>
         {
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             actual = reader.GetGuid(0);
         });
 

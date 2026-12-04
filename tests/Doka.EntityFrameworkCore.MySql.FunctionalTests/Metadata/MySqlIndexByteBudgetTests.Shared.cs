@@ -77,21 +77,21 @@ public sealed partial class MySqlIndexByteBudgetTests
 
     private sealed class BudgetOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
-        public string Spare { get; set; } = string.Empty;
+        public string Spare { get; init; } = string.Empty;
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public BudgetDetail Detail { get; set; } = new();
+        public BudgetDetail Detail { get; init; } = new();
     }
 
     private sealed class BudgetDetail
     {
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
-        public string Wide { get; set; } = string.Empty;
+        public string Wide { get; init; } = string.Empty;
     }
 }

@@ -84,13 +84,13 @@ public sealed partial class MySqlIndexByteBudgetTests
 
     private class BudgetDefaultBase
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
     }
 
     private sealed class BudgetDefaultDerived : BudgetDefaultBase
     {
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
     }
 }

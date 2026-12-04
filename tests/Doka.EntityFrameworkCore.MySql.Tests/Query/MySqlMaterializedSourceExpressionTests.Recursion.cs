@@ -54,10 +54,10 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var depth = new SqlConstantExpression("4", MySqlStringTypeMapping.Default);
 
-        void act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
+        void Act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Contains(
@@ -74,10 +74,10 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var depth = new SqlConstantExpression(-1, IntTypeMapping.Default);
 
-        void act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
+        void Act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Equal(

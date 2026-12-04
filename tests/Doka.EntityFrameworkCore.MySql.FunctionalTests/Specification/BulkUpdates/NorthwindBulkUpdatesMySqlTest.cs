@@ -47,6 +47,10 @@ public sealed class NorthwindBulkUpdatesMySqlTest
         var rows = await (
                 from customer in context.Customers
                 where EF.Functions.Like(customer.CustomerID, "F%")
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 from order in context.Orders.Where(order => order.OrderID > customer.CustomerID.Length)
                 select new
                 {
@@ -82,6 +86,10 @@ public sealed class NorthwindBulkUpdatesMySqlTest
         var rows = await (
                 from customer in context.Customers
                 where EF.Functions.Like(customer.CustomerID, "F%")
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 from order in context
                     .Orders
                     .Where(order =>

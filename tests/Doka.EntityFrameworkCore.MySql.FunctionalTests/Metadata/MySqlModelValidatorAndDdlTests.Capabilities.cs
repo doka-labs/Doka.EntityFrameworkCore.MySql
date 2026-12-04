@@ -142,6 +142,8 @@ public sealed partial class MySqlModelValidatorAndDdlTests
             CreateOptions<JsonIndexContext<JsonComplexPropertyScenario>>());
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var caught = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -163,6 +165,8 @@ public sealed partial class MySqlModelValidatorAndDdlTests
             CreateOptions<JsonIndexContext<JsonScalarPathScenario>>());
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var caught = Record.Exception(() => _ = context.Model);
 
         // Assert

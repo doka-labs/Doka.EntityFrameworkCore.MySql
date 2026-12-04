@@ -197,17 +197,17 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the tenant id.
         /// </summary>
-        public int TenantId { get; set; }
+        public int TenantId { get; init; }
 
         /// <summary>
         /// Gets or sets the code.
         /// </summary>
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
     }
 
     private static class IndexPrefixContract

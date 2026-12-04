@@ -129,6 +129,7 @@ public sealed partial class TemporalTableIntegrationTests
         return new TemporalSessionState(sqlMode, alterHistoryMode);
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record TemporalSessionState(
         string SqlMode,
         string? SystemVersioningAlterHistory

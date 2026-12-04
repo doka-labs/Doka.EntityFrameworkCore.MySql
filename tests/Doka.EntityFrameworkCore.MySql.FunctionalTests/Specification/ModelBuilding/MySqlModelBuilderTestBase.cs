@@ -68,96 +68,8 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
                 ignoreLineEndingDifferences: true);
         }
 
-        // EF Core 11 owns the skip metadata for this group. These overrides remain
-        // undecorated so xUnit v3 inherits exactly one Fact from the upstream method.
-        public override void Can_add_shadow_primitive_collections_when_they_have_been_ignored()
-            => base.Can_add_shadow_primitive_collections_when_they_have_been_ignored();
-
-        public override void Can_add_shadow_properties_when_they_have_been_ignored()
-            => base.Can_add_shadow_properties_when_they_have_been_ignored();
-
-        public override void Can_set_custom_value_generator_for_primitive_collections()
-            => base.Can_set_custom_value_generator_for_primitive_collections();
-
-        public override void Can_set_custom_value_generator_for_properties()
-            => base.Can_set_custom_value_generator_for_properties();
-
-        public override void Can_set_max_length_for_primitive_collections()
-            => base.Can_set_max_length_for_primitive_collections();
-
-        public override void Can_set_max_length_for_properties() => base.Can_set_max_length_for_properties();
-
-        public override void Can_set_max_length_for_property_type() => base.Can_set_max_length_for_property_type();
-
-        public override void Can_set_precision_and_scale_for_properties()
-            => base.Can_set_precision_and_scale_for_properties();
-
-        public override void Can_set_precision_and_scale_for_property_type()
-            => base.Can_set_precision_and_scale_for_property_type();
-
-        public override void Can_set_primitive_collection_annotation_when_no_clr_property()
-            => base.Can_set_primitive_collection_annotation_when_no_clr_property();
-
-        public override void Can_set_sentinel_for_primitive_collections()
-            => base.Can_set_sentinel_for_primitive_collections();
-
-        public override void Can_set_sentinel_for_properties() => base.Can_set_sentinel_for_properties();
-
-        public override void Can_set_sentinel_for_property_type() => base.Can_set_sentinel_for_property_type();
-
-        public override void Can_set_unbounded_max_length_for_property_type()
-            => base.Can_set_unbounded_max_length_for_property_type();
-
-        public override void Can_set_unicode_for_primitive_collections()
-            => base.Can_set_unicode_for_primitive_collections();
-
-        public override void Can_set_unicode_for_properties() => base.Can_set_unicode_for_properties();
-
-        public override void Can_set_unicode_for_property_type() => base.Can_set_unicode_for_property_type();
-
         [Fact]
         public override void Can_specify_discriminator_value() => base.Can_specify_discriminator_value();
-
-        public override void Can_specify_discriminator_without_explicit_value()
-            => base.Can_specify_discriminator_without_explicit_value();
-
-        public override void Non_nullable_properties_cannot_be_made_optional()
-            => base.Non_nullable_properties_cannot_be_made_optional();
-
-        public override void Primitive_collections_are_required_by_default_only_if_CLR_type_is_nullable()
-            => base.Primitive_collections_are_required_by_default_only_if_CLR_type_is_nullable();
-
-        public override void Primitive_collections_can_be_made_concurrency_tokens()
-            => base.Primitive_collections_can_be_made_concurrency_tokens();
-
-        public override void Primitive_collections_can_be_made_optional()
-            => base.Primitive_collections_can_be_made_optional();
-
-        public override void Primitive_collections_can_be_made_required()
-            => base.Primitive_collections_can_be_made_required();
-
-        public override void Primitive_collections_can_be_set_to_generate_values_on_Add()
-            => base.Primitive_collections_can_be_set_to_generate_values_on_Add();
-
-        public override void
-            Primitive_collections_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties()
-            => base
-                .Primitive_collections_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties();
-
-        public override void Properties_are_required_by_default_only_if_CLR_type_is_nullable()
-            => base.Properties_are_required_by_default_only_if_CLR_type_is_nullable();
-
-        public override void Properties_can_be_made_concurrency_tokens()
-            => base.Properties_can_be_made_concurrency_tokens();
-
-        public override void Properties_can_be_made_optional() => base.Properties_can_be_made_optional();
-
-        public override void Properties_can_be_made_required() => base.Properties_can_be_made_required();
-
-        public override void Properties_can_be_set_to_generate_values_on_Add()
-            => base.Properties_can_be_set_to_generate_values_on_Add();
-
-        public override void Properties_can_have_access_mode_set() => base.Properties_can_have_access_mode_set();
 
         // These probes use distinct names because xUnit rejects reactivating the
         // official methods while their same-named generic helper overloads exist.
@@ -174,27 +86,6 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
         [Fact]
         [SpecFrameworkLimitationFact("EFCORE-35613-COMPLEX-TYPE-SHADOW-PROPERTIES")]
         public void Issue_35613_provider_type_probe() => base.Properties_can_have_provider_type_set();
-
-        public override void Properties_can_have_provider_type_set_for_type()
-            => base.Properties_can_have_provider_type_set_for_type();
-
-        public override void Properties_can_have_value_converter_set()
-            => base.Properties_can_have_value_converter_set();
-
-        public override void Properties_can_have_value_converter_set_inline()
-            => base.Properties_can_have_value_converter_set_inline();
-
-        public override void Properties_can_set_row_version() => base.Properties_can_set_row_version();
-
-        public override void
-            Properties_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties() => base
-            .Properties_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties();
-
-        public override void Value_converter_configured_on_non_nullable_type_is_applied()
-            => base.Value_converter_configured_on_non_nullable_type_is_applied();
-
-        public override void Value_converter_configured_on_nullable_type_overrides_non_nullable()
-            => base.Value_converter_configured_on_nullable_type_overrides_non_nullable();
     }
 
     [Trait("Category", "Spec")]
@@ -205,44 +96,6 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
             MySqlModelBuilderFixture fixture
         ) : base(fixture) { }
 
-        // EF Core 11 owns the skip metadata for this group. These overrides remain
-        // undecorated so xUnit v3 inherits exactly one Fact from the upstream method.
-        public override void Can_add_shadow_properties_when_they_have_been_ignored()
-            => base.Can_add_shadow_properties_when_they_have_been_ignored();
-
-        public override void Can_map_a_tuple_collection() => base.Can_map_a_tuple_collection();
-
-        public override void Can_set_custom_value_generator_for_properties()
-            => base.Can_set_custom_value_generator_for_properties();
-
-        public override void Can_set_max_length_for_property_type() => base.Can_set_max_length_for_property_type();
-
-        public override void Can_set_precision_and_scale_for_property_type()
-            => base.Can_set_precision_and_scale_for_property_type();
-
-        public override void Can_set_sentinel_for_properties() => base.Can_set_sentinel_for_properties();
-
-        public override void Can_set_sentinel_for_property_type() => base.Can_set_sentinel_for_property_type();
-
-        public override void Can_set_unbounded_max_length_for_property_type()
-            => base.Can_set_unbounded_max_length_for_property_type();
-
-        public override void Can_set_unicode_for_properties() => base.Can_set_unicode_for_properties();
-
-        public override void Can_set_unicode_for_property_type() => base.Can_set_unicode_for_property_type();
-
-        public override void Non_nullable_properties_cannot_be_made_optional()
-            => base.Non_nullable_properties_cannot_be_made_optional();
-
-        public override void Properties_are_required_by_default_only_if_CLR_type_is_nullable()
-            => base.Properties_are_required_by_default_only_if_CLR_type_is_nullable();
-
-        public override void Properties_can_be_made_optional() => base.Properties_can_be_made_optional();
-
-        public override void Properties_can_be_made_required() => base.Properties_can_be_made_required();
-
-        public override void Properties_can_have_access_mode_set() => base.Properties_can_have_access_mode_set();
-
         // These probes use distinct names because xUnit rejects reactivating the
         // official methods while their same-named generic helper overloads exist.
         [Fact]
@@ -258,25 +111,6 @@ public abstract class MySqlModelBuilderTestBase : RelationalModelBuilderTest
         [Fact]
         [SpecFrameworkLimitationFact("EFCORE-35613-COMPLEX-TYPE-SHADOW-PROPERTIES")]
         public void Issue_35613_provider_type_probe() => base.Properties_can_have_provider_type_set();
-
-        public override void Properties_can_have_provider_type_set_for_type()
-            => base.Properties_can_have_provider_type_set_for_type();
-
-        public override void Properties_can_have_value_converter_set()
-            => base.Properties_can_have_value_converter_set();
-
-        public override void Properties_can_have_value_converter_set_inline()
-            => base.Properties_can_have_value_converter_set_inline();
-
-        public override void
-            Properties_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties() => base
-            .Properties_specified_by_string_are_shadow_properties_unless_already_known_to_be_CLR_properties();
-
-        public override void Value_converter_configured_on_non_nullable_type_is_applied()
-            => base.Value_converter_configured_on_non_nullable_type_is_applied();
-
-        public override void Value_converter_configured_on_nullable_type_overrides_non_nullable()
-            => base.Value_converter_configured_on_nullable_type_overrides_non_nullable();
     }
 
     [Trait("Category", "Spec")]

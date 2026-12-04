@@ -94,10 +94,10 @@ public sealed class MySqlTransactionOperabilityTests
 
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
-        Task act() => transaction.CommitAsync(cancellationToken);
+        Task Act() => transaction.CommitAsync(cancellationToken);
 
         // Act
-        var recordedException = await Record.ExceptionAsync(act);
+        var recordedException = await Record.ExceptionAsync(Act);
 
         // Assert
         Assert.Same(primedSingletonOptions, activeSingletonOptions);

@@ -225,6 +225,8 @@ internal static class PerformanceQueryWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = source.CreateContext();
 
             var rows = compiled

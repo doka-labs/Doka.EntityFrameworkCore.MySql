@@ -383,6 +383,7 @@ public sealed partial class MySqlIndexByteBudgetTests
     /// <summary>
     /// Keeps explicit, implicit, and negative models isolated in EF's model cache.
     /// </summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class RelationshipBudgetCacheKeyFactory : IModelCacheKeyFactory
     {
         /// <inheritdoc />
@@ -400,47 +401,48 @@ public sealed partial class MySqlIndexByteBudgetTests
         /// <summary>
         /// Gets or sets the complete principal identifier.
         /// </summary>
-        public string Id { get; set; } = string.Empty;
+        public string Id { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the nullable self-reference.
         /// </summary>
-        public string? ParentId { get; set; }
+        public string? ParentId { get; init; }
 
         /// <summary>
         /// Gets or sets the first composite identity segment.
         /// </summary>
-        public string Scope { get; set; } = string.Empty;
+        public string Scope { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets another complete string index segment.
         /// </summary>
-        public string TreeId { get; set; } = string.Empty;
+        public string TreeId { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the first fixed-width index part.
         /// </summary>
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <summary>
         /// Gets or sets the second fixed-width index part.
         /// </summary>
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <summary>
         /// Gets or sets the one-byte index discriminator.
         /// </summary>
-        public bool Flag { get; set; }
+        public bool Flag { get; init; }
 
         /// <summary>
         /// Gets or sets the owned mapping sharing the principal column.
         /// </summary>
-        public RelationshipBudgetDetail Detail { get; set; } = new();
+        public RelationshipBudgetDetail Detail { get; init; } = new();
     }
 
     /// <summary>
     /// Supplies the owned key's explicit physical alias and an ordinary payload.
     /// </summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class RelationshipBudgetDetail
     {
         /// <summary>
@@ -457,12 +459,12 @@ public sealed partial class MySqlIndexByteBudgetTests
         /// <summary>
         /// Gets or sets the local entity identifier.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the inherited principal identifier.
         /// </summary>
-        public string NodeId { get; set; } = string.Empty;
+        public string NodeId { get; init; } = string.Empty;
     }
 
     /// <summary>
@@ -473,11 +475,11 @@ public sealed partial class MySqlIndexByteBudgetTests
         /// <summary>
         /// Gets or sets the local entity identifier.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the inherited principal identifier.
         /// </summary>
-        public string NodeId { get; set; } = string.Empty;
+        public string NodeId { get; init; } = string.Empty;
     }
 }

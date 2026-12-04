@@ -74,6 +74,9 @@ public sealed partial class MySqlCteGraphIntegrationTests
         var maximum = 2;
         var query = context
             .Vertices
+
+            // WHY: The test changes the captured value afterwards and runs the query again to observe the new value.
+            // ReSharper disable once AccessToModifiedClosure
             .Where(row => row.Id <= maximum)
             .Select(row => row.Id)
             .WithCte(rows => rows.OrderBy(id => id));

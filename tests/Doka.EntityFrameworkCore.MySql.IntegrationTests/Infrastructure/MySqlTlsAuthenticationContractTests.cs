@@ -233,6 +233,9 @@ public sealed partial class MySqlTlsAuthenticationContractTests
         await using var connection = new MySqlConnection(connectionString);
 
         return await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => connection.OpenAsync(cancellationToken))
             .ConfigureAwait(false);
     }

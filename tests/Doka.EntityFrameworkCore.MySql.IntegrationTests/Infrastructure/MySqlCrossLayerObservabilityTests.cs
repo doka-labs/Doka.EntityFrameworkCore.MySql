@@ -120,7 +120,7 @@ public sealed class MySqlCrossLayerObservabilityTests
             .SingleAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await using (var migrationLock = await context
+        await using (await context
             .GetService<IHistoryRepository>()
             .AcquireDatabaseLockAsync(cancellationToken)
             .ConfigureAwait(false)) { }

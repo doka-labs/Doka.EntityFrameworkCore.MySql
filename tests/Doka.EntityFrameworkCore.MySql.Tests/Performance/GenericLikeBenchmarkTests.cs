@@ -177,6 +177,9 @@ public sealed partial class GenericLikeBenchmarkTests
         events.Clear();
 
         // Act
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         benchmark.Dispose();
         var exceptions = contexts
             .Select(snapshot => Record.Exception(() => snapshot.Context.Model))

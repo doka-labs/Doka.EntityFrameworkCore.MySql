@@ -77,6 +77,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         // Act
         var sql = context
             .Items
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(e => context
                 .Items
                 .Where(inner => inner.Value > threshold)
@@ -165,6 +169,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         // Act
         var sql = context
             .Items
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(e => context
                 .Items
                 .Where(inner => inner.Value > 5)
@@ -188,6 +196,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         // Act
         var sql = context
             .Items
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(e => context.Items.Any(inner => inner.Id == e.Id && inner.Value > 10))
             .ToQueryString();
 
@@ -263,6 +275,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
             .Select(e => new
             {
                 e.Name,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 MaxValue = context.Items.Max(inner => inner.Value),
             })
             .ToQueryString();
@@ -284,6 +300,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         var sql = context
             .Items
             .Where(e => e.Value
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 > context
                     .Items
                     .Where(i => i.Name == e.Name)
@@ -433,6 +453,10 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         // Act
         var sql = context
             .Items
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(e => context.Items.Any(inner => inner.Id == e.Id))
             .ToQueryString();
 

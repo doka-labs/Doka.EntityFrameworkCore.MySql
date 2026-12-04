@@ -136,44 +136,45 @@ public sealed partial class MySqlJsonCollectionFacetIntegrationTests
 
     private sealed class JsonCollectionFacetOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public List<JsonCollectionFacetValue> Values { get; set; } = [];
+        public List<JsonCollectionFacetValue> Values { get; init; } = [];
     }
 
     private sealed class JsonCollectionFacetValue
     {
-        public int Marker { get; set; }
+        public int Marker { get; init; }
 
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
 
-        public decimal Amount { get; set; }
+        public decimal Amount { get; init; }
 
-        public DateTime OccurredAt { get; set; }
+        public DateTime OccurredAt { get; init; }
 
-        public DateTime DateValue { get; set; }
+        public DateTime DateValue { get; init; }
 
-        public TimeOnly StartsAt { get; set; }
+        public TimeOnly StartsAt { get; init; }
 
-        public CollectionStatus Status { get; set; }
+        public CollectionStatus Status { get; init; }
 
-        public PriceValue ConvertedAmount { get; set; }
+        public PriceValue ConvertedAmount { get; init; }
 
-        public TimeSpan Duration { get; set; }
+        public TimeSpan Duration { get; init; }
 
-        public ElapsedValue ConvertedDuration { get; set; }
+        public ElapsedValue ConvertedDuration { get; init; }
 
-        public DateTimeOffset ConvertedTimestamp { get; set; }
+        public DateTimeOffset ConvertedTimestamp { get; init; }
 
-        public BinaryValue ConvertedPayload { get; set; }
+        public BinaryValue ConvertedPayload { get; init; }
 
-        public Guid GuidValue { get; set; }
+        public Guid GuidValue { get; init; }
 
-        public Guid CharGuidValue { get; set; }
+        public Guid CharGuidValue { get; init; }
 
-        public byte[] Payload { get; set; } = [];
+        public byte[] Payload { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum CollectionStatus
     {
         Inactive,

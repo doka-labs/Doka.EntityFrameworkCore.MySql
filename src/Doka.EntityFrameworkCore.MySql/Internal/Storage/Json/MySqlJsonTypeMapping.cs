@@ -2,6 +2,18 @@ namespace Doka.EntityFrameworkCore.MySql;
 
 internal static class MySqlJsonTypeMapping
 {
+    internal static readonly MethodInfo JsonElementParseMethod = typeof(JsonElement).GetRuntimeMethod(
+        nameof(JsonElement.Parse),
+        [typeof(string), typeof(JsonDocumentOptions)])!;
+
+    internal static readonly MethodInfo JsonDocumentParseMethod = typeof(JsonDocument).GetRuntimeMethod(
+        nameof(JsonDocument.Parse),
+        [typeof(string), typeof(JsonDocumentOptions)])!;
+
+    internal static readonly MethodInfo JsonNodeParseMethod = typeof(JsonNode).GetRuntimeMethod(
+        nameof(JsonNode.Parse),
+        [typeof(string), typeof(JsonNodeOptions?), typeof(JsonDocumentOptions)])!;
+
     /// <summary>
     /// Creates a JSON type mapping for <see cref="JsonElement" />.
     /// </summary>
@@ -39,7 +51,7 @@ internal static class MySqlJsonTypeMapping
             v => v != null
                 ? v.ToJsonString()
                 : "null",
-            v => JsonNode.Parse(v, default)),
+            v => JsonNode.Parse(v, null)),
         MySqlJsonValueComparers.JsonNodeComparer);
 
     /// <summary>
@@ -59,7 +71,7 @@ internal static class MySqlJsonTypeMapping
             v => v != null
                 ? v.ToJsonString()
                 : "null",
-            v => (JsonObject?)JsonNode.Parse(v, default)),
+            v => (JsonObject?)JsonNode.Parse(v, null)),
         MySqlJsonValueComparers.JsonNodeComparer);
 
     /// <summary>
@@ -79,6 +91,6 @@ internal static class MySqlJsonTypeMapping
             v => v != null
                 ? v.ToJsonString()
                 : "null",
-            v => (JsonArray?)JsonNode.Parse(v, default)),
+            v => (JsonArray?)JsonNode.Parse(v, null)),
         MySqlJsonValueComparers.JsonNodeComparer);
 }

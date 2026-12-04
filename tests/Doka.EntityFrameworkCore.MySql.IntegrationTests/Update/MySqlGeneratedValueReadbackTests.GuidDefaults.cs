@@ -17,13 +17,12 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     /// <summary>Replaces temporary keys with server UUIDs and propagates each key to its own dependent.</summary>
     [RequiresDatabaseTargetsTheory(
-        new[]
-        {
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        })]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(MariaDbGuidDefaultKeyCases))]
     public async Task Guid_sql_default_keys_use_returning_and_propagate_correlated_foreign_keys(
         string targetName,
@@ -135,7 +134,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
     }
 
     /// <summary>Rejects actual unknown SQL-default keys on MySQL before any INSERT reaches the server.</summary>
-    [RequiresDatabaseTargetsTheory(new[] { IntegrationDatabaseTarget.MySql84, IntegrationDatabaseTarget.MySql97 })]
+    [RequiresDatabaseTargetsTheory([IntegrationDatabaseTarget.MySql84, IntegrationDatabaseTarget.MySql97])]
     [MemberData(nameof(MySqlGuidDefaultKeyCases))]
     public async Task Guid_sql_default_unknown_keys_are_rejected_before_mysql_insert(
         string targetName,
@@ -168,6 +167,8 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         {
             // WHY: This case verifies the unknown-key guard before synchronous command execution.
             // ReSharper disable once MethodHasAsyncOverload
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             exception = Record.Exception(() => context.SaveChanges());
         }
 

@@ -50,7 +50,7 @@ public sealed partial class MySqlWindowFunctionTests
             .Lag<Guid>(row.GuidValue, 1, row.BinaryGuidValue));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -117,7 +117,7 @@ public sealed partial class MySqlWindowFunctionTests
             .Sum(row.Amount));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -149,7 +149,7 @@ public sealed partial class MySqlWindowFunctionTests
             .PartitionBy(row.AccountId));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Equal(
@@ -179,6 +179,10 @@ public sealed partial class MySqlWindowFunctionTests
             .Window()
             .PartitionBy(row.AccountId)
             .Sum(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Rows
                     .Where(inner => inner.Active)

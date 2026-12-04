@@ -131,10 +131,10 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class CandidateEncodingRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Candidate { get; set; } = string.Empty;
+        public string Candidate { get; init; } = string.Empty;
 
-        public List<string> Tags { get; set; } = [];
+        public List<string> Tags { get; init; } = [];
     }
 }

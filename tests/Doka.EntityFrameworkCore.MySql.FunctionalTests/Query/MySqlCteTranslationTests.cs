@@ -102,6 +102,10 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Select(row => row.Id)
             .WithCte(first =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Rows
                     .Select(row => row.Id)
@@ -205,6 +209,10 @@ public sealed partial class MySqlCteTranslationTests
         var sql = context
             .Rows
             .Select(_ => Guid.NewGuid())
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(_ => context.Rows.Select(row => row.Id))
             .ToQueryString();
 

@@ -74,6 +74,9 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             await using var ddl = restrictedConnection.CreateCommand();
             ddl.CommandText = $"ALTER TABLE {store.QualifiedTableName} COMMENT='not-authorized';";
             var ddlFailure = await Record
+
+                // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 .ExceptionAsync(() => ddl.ExecuteNonQueryAsync(CancellationToken.None))
                 .ConfigureAwait(false);
 
@@ -127,7 +130,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             var logger = new CacheRecordingLogger();
             await using var cache = store.CreateCache(time, logger, connectionString);
             const string privateKey = "private-cache-key";
-            var privateValue = Encoding.UTF8.GetBytes("private-cache-value");
+            var privateValue = "private-cache-value"u8.ToArray();
             await cache
                 .SetAsync(privateKey, privateValue, new DistributedCacheEntryOptions(), CancellationToken.None)
                 .ConfigureAwait(false);

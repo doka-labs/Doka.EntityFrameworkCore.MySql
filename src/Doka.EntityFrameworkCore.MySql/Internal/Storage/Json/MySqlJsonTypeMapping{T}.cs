@@ -12,18 +12,6 @@ internal sealed class MySqlJsonTypeMapping<
     T>
     : RelationalTypeMapping<T>, IMySqlProviderOwnedModelTypeMapping
 {
-    private static readonly MethodInfo s_jsonElementParseMethod = typeof(JsonElement).GetRuntimeMethod(
-        nameof(JsonElement.Parse),
-        [typeof(string), typeof(JsonDocumentOptions)])!;
-
-    private static readonly MethodInfo s_jsonDocumentParseMethod = typeof(JsonDocument).GetRuntimeMethod(
-        nameof(JsonDocument.Parse),
-        [typeof(string), typeof(JsonDocumentOptions)])!;
-
-    private static readonly MethodInfo s_jsonNodeParseMethod = typeof(JsonNode).GetRuntimeMethod(
-        nameof(JsonNode.Parse),
-        [typeof(string), typeof(JsonNodeOptions?), typeof(JsonDocumentOptions)])!;
-
     public MySqlJsonTypeMapping(
         ValueConverter converter,
         ValueComparer comparer
@@ -63,7 +51,7 @@ internal sealed class MySqlJsonTypeMapping<
         if (typeof(T) == typeof(JsonElement))
         {
             return Expression.Call(
-                s_jsonElementParseMethod,
+                MySqlJsonTypeMapping.JsonElementParseMethod,
                 jsonLiteral,
                 documentOptions);
         }
@@ -71,7 +59,7 @@ internal sealed class MySqlJsonTypeMapping<
         if (typeof(T) == typeof(JsonDocument))
         {
             return Expression.Call(
-                s_jsonDocumentParseMethod,
+                MySqlJsonTypeMapping.JsonDocumentParseMethod,
                 jsonLiteral,
                 documentOptions);
         }
@@ -79,7 +67,7 @@ internal sealed class MySqlJsonTypeMapping<
         if (typeof(T) == typeof(JsonNode))
         {
             return Expression.Call(
-                s_jsonNodeParseMethod,
+                MySqlJsonTypeMapping.JsonNodeParseMethod,
                 jsonLiteral,
                 Expression.Constant(null, typeof(JsonNodeOptions?)),
                 documentOptions);
@@ -90,7 +78,7 @@ internal sealed class MySqlJsonTypeMapping<
         {
             return Expression.Convert(
                 Expression.Call(
-                    s_jsonNodeParseMethod,
+                    MySqlJsonTypeMapping.JsonNodeParseMethod,
                     jsonLiteral,
                     Expression.Constant(null, typeof(JsonNodeOptions?)),
                     documentOptions),

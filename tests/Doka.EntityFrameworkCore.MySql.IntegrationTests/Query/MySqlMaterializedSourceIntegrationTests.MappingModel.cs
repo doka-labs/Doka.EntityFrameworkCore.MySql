@@ -182,14 +182,14 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private abstract class TptRoot
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     private sealed class TptLeaf : TptRoot
     {
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
     }
 
     private abstract class TpcRoot
@@ -207,49 +207,49 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class SplitMappedItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
     }
 
     private sealed class SharedMappedOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public SharedMappedDetail Details { get; set; } = null!;
+        public SharedMappedDetail Details { get; init; } = null!;
     }
 
     private sealed class SharedMappedDetail
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
     }
 
     private sealed class OwnedMappedItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public OwnedMappedContact Contact { get; set; } = null!;
+        public OwnedMappedContact Contact { get; init; } = null!;
     }
 
     private sealed class OwnedMappedContact
     {
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
     }
 
     private sealed class ShadowMappedItem
     {
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string Detail { get; set; } = string.Empty;
+        public string Detail { get; init; } = string.Empty;
     }
 }

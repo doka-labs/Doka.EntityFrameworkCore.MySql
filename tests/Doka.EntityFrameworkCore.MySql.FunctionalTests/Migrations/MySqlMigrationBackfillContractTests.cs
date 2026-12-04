@@ -22,9 +22,20 @@ public sealed class MySqlMigrationBackfillContractTests
             .OfType<AlterColumnOperation>()
             .ToDictionary(operation => operation.Name, StringComparer.Ordinal);
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var countFailure = Record.Exception(() => GenerateSql(target, alters["ImplicitCount"]));
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var ownerFailure = Record.Exception(() => GenerateSql(target, alters["ImplicitOwnerId"]));
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var documentFailure = Record.Exception(() => GenerateSql(target, alters["ImplicitDocument"]));
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var versionFailure = Record.Exception(() => GenerateSql(target, alters["ImplicitVersion"]));
         var explicitSql = JoinSql(GenerateSql(target, alters["ExplicitCount"]));
 
@@ -70,7 +81,12 @@ public sealed class MySqlMigrationBackfillContractTests
             .OfType<AddColumnOperation>()
             .ToDictionary(operation => operation.Name, StringComparer.Ordinal);
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var countFailure = Record.Exception(() => GenerateSql(target, additions["ImplicitCount"]));
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var documentFailure = Record.Exception(() => GenerateSql(target, additions["ImplicitDocument"]));
         var explicitSql = JoinSql(GenerateSql(target, additions["ExplicitCount"]));
         var optionalSql = JoinSql(GenerateSql(target, additions["OptionalCount"]));

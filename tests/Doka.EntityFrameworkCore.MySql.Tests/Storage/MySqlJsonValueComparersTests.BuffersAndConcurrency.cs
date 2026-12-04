@@ -110,7 +110,16 @@ public sealed partial class MySqlJsonValueComparersTests
             index =>
             {
                 results[index] = (
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable AccessToDisposedClosure
                     MySqlJsonValueComparers.JsonElementComparer.Equals(first.RootElement, second.RootElement),
+
+                    // ReSharper restore AccessToDisposedClosure
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     MySqlJsonValueComparers.JsonElementComparer.GetHashCode(second.RootElement));
             });
 

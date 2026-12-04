@@ -106,7 +106,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var key = CreateInvalidKey(scenario);
@@ -205,7 +205,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var options = new DistributedCacheEntryOptions();
@@ -286,7 +286,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var options = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromTicks(1) };
@@ -331,7 +331,7 @@ public sealed class MySqlCacheInputTests
 
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        using var provider = MySqlCacheTestFactory.CreateProvider(options =>
+        await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ConnectionString = $"Server=127.0.0.1;Port={port};User ID=cache;Pooling=false");
 
         var cache = provider.GetRequiredService<IDistributedCache>();
@@ -395,7 +395,7 @@ public sealed class MySqlCacheInputTests
             _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
         };
 
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var token = new CancellationToken(true);
 

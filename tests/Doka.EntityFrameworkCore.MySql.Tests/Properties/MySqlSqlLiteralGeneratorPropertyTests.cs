@@ -164,10 +164,10 @@ public sealed class MySqlSqlLiteralGeneratorPropertyTests
         // Arrange
         var invalid = new string([(char)0xD800]);
 
-        void act() => MySqlSqlLiteralGenerator.Generate(invalid);
+        void Act() => MySqlSqlLiteralGenerator.Generate(invalid);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<EncoderFallbackException>(recordedException);

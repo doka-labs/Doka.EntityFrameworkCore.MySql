@@ -342,21 +342,21 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the name.
         /// </summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the description.
         /// </summary>
-        public string? Description { get; set; }
+        public string? Description { get; init; }
 
         /// <summary>
         /// Gets or sets the name length.
         /// </summary>
-        public int NameLength { get; set; }
+        public int NameLength { get; init; }
     }
 }

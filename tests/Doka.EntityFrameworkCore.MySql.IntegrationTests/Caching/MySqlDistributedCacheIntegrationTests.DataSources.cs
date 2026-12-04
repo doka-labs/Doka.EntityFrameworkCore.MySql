@@ -21,7 +21,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             : "ambient-sync";
 
         // Act
-        using (var scope = new TransactionScope(
+        using (new TransactionScope(
             TransactionScopeAsyncFlowOption.Enabled))
         {
             // WHY: Neither cache path may enlist its write in the ambient transaction.
@@ -65,7 +65,13 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         var connectionOpens = 0;
         await using var dataSource = CreateExternalDataSource(
             store,
+
+            // WHY: The callback updates a counter the test reads after the calls; every access is atomic.
+            // ReSharper disable once AccessToModifiedClosure
             () => Interlocked.Increment(ref passwordRequests),
+
+            // WHY: The callback updates a counter the test reads after the calls; every access is atomic.
+            // ReSharper disable once AccessToModifiedClosure
             () => Interlocked.Increment(ref connectionOpens));
 
         await using var provider = CreateExternalCacheProvider(store, dataSource);
@@ -109,7 +115,7 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         Exception? cancellationFailure;
 
         // Act
-        await using (var lease = await dataSource
+        await using (await dataSource
             .OpenConnectionAsync(CancellationToken.None)
             .ConfigureAwait(false))
         {
@@ -167,6 +173,9 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             .ConfigureAwait(false);
 
         // Act
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await provider
             .DisposeAsync()
             .ConfigureAwait(false);

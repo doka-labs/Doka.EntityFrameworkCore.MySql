@@ -89,8 +89,14 @@ public sealed partial class MySqlMigrationDslTests
     private static void AssertDatabaseOptions(
         AlterDatabaseOperation operation,
         string? targetCharSet,
+
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         string? targetCollation,
         string? sourceCharSet,
+
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         string? sourceCollation
     )
     {

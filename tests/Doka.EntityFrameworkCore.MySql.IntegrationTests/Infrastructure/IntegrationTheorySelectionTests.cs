@@ -111,10 +111,13 @@ public sealed class IntegrationTheorySelectionTests
         var target = IntegrationTestEnvironment
             .GetSelectedTargets()[0];
 
-        // Act
+        // WHY: The explicit values are intended; the caller information of this call site would be wrong here.
+        // ReSharper disable ExplicitCallerInfoArgument
         TheoryAttribute attribute = supportedOnly
             ? new RequiresSupportedDatabaseTargetTheoryAttribute(sourceFilePath, sourceLineNumber)
             : new RequiresDatabaseTargetsTheoryAttribute([target], sourceFilePath, sourceLineNumber);
+
+        // ReSharper restore ExplicitCallerInfoArgument
 
         // Assert
         Assert.Equal(sourceFilePath, attribute.SourceFilePath);

@@ -31,7 +31,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         await context.Database.OpenConnectionAsync(safety.Token);
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         Exception? primary = null;
-        Exception? observed = null;
+        Exception? observed;
 
         // Act
         var pending = context
@@ -88,6 +88,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         Assert.Single(commands.Statements);
 
         // WHY: The held transaction must release even when forward cancellation is already signaled.
+        // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         async Task ReleaseAsync() => await heldTransaction.RollbackAsync(CancellationToken.None);
     }
 
@@ -152,8 +154,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         commands.Tokens.Clear();
         var worker = (MySqlConnection)context.Database.GetDbConnection();
         Exception? primary = null;
-        Exception? observed = null;
-        Exception? missingMarker = null;
+        Exception? observed;
+        Exception? missingMarker;
 
         // Act
         var pending = context
@@ -228,7 +230,12 @@ public sealed partial class MySqlInsertSelectIntegrationTests
         // WHY: Both transactions need independent, uncancellable cleanup after the server has discarded its victim.
         async Task ReleaseAsync()
         {
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             await heldTransaction.RollbackAsync(CancellationToken.None);
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             await transaction.RollbackAsync(CancellationToken.None);
         }
     }

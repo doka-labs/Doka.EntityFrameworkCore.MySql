@@ -112,12 +112,12 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the body.
         /// </summary>
-        public string Body { get; set; } = string.Empty;
+        public string Body { get; init; } = string.Empty;
     }
 
     private sealed class SpatialIndexEntity
@@ -125,12 +125,12 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Initializes the point fixture.
         /// </summary>
-        public Point Location { get; set; } = new(0, 0);
+        public Point Location { get; init; } = new(0, 0);
     }
 
     private static class TextIndexContract

@@ -281,19 +281,19 @@ public sealed class MySqlCollectionDefaultIntegrationTests
 
     private sealed class CollectionApproval
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public Guid RequestId { get; set; }
+        public Guid RequestId { get; init; }
 
-        public bool IsDeleted { get; set; }
+        public bool IsDeleted { get; init; }
 
-        public List<CollectionResponse> Responses { get; set; } = [];
+        public List<CollectionResponse> Responses { get; init; } = [];
     }
 
     private sealed class CollectionResponse
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid ApprovalId { get; set; }
+        public Guid ApprovalId { get; init; }
     }
 }

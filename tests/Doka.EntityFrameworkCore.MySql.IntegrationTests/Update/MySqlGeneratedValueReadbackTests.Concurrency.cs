@@ -140,9 +140,9 @@ public sealed partial class MySqlGeneratedValueReadbackTests
             : $"UPDATE `{TableName}` SET `Input` = 100 WHERE `Id` = 1;";
 
         capture.Enabled = true;
-        var observedWait = false;
-        var completedBeforeRelease = false;
-        Task<int>? competingWrite = null;
+        bool observedWait;
+        bool completedBeforeRelease;
+        Task<int>? competingWrite;
 
         // Act
         var save = context.SaveChangesAsync(cancellationToken);

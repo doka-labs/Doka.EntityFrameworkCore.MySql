@@ -173,15 +173,15 @@ public sealed partial class MySqlGuidStoreGenerationTests
 
     private sealed class StoreRow
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
-        public Guid? OptionalToken { get; set; }
+        public Guid? OptionalToken { get; init; }
 
-        public string Source { get; set; } = s_factoryGuid.ToString("D", CultureInfo.InvariantCulture);
+        public string Source { get; init; } = s_factoryGuid.ToString("D", CultureInfo.InvariantCulture);
 
-        public StoreDetails Details { get; set; } = new();
+        public StoreDetails Details { get; init; } = new();
     }
 
     private sealed class StoreDetails

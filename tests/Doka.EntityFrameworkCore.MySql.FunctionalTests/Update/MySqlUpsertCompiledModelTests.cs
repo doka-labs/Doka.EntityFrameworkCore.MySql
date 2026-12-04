@@ -75,11 +75,20 @@ public sealed class MySqlUpsertCompiledModelTests
 
         // Act
         var error = Record.Exception(() => MySqlUpsertCommandBuilder.Create(
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             target.Model.FindEntityType(typeof(ModelRow))!,
             new[] { nameof(ModelRow.Value) },
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             target
                 .GetService<IDbContextOptions>()
                 .FindExtension<MySqlOptionsExtension>()!.ServerVersion!.Profile.Engine,
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             target.GetService<ISqlGenerationHelper>()));
 
         // Assert

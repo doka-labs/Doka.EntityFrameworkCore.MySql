@@ -260,20 +260,20 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class BoundHistoricalParent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int ChildId { get; set; }
+        public int ChildId { get; init; }
 
         public BoundHistoricalChild Child { get; set; } = null!;
     }
 
     private sealed class BoundHistoricalChild
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public string Name { get; set; } = string.Empty;
 
-        public int? NextId { get; set; }
+        public int? NextId { get; init; }
 
         public BoundHistoricalChild? Next { get; set; }
     }

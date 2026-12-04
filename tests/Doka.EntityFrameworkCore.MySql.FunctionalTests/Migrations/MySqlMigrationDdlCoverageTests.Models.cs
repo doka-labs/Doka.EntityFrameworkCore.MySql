@@ -18,7 +18,7 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class DdlEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class JsonFuncContext : DbContext
@@ -43,8 +43,8 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class JsonEntity
     {
-        public int Id { get; set; }
-        public string Data { get; set; } = "{}";
+        public int Id { get; init; }
+        public string Data { get; init; } = "{}";
     }
 
     private sealed class TemporalContext : DbContext
@@ -60,8 +60,8 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class TemporalEntity
     {
-        public int Id { get; set; }
-        public TimeOnly StartTime { get; set; }
+        public int Id { get; init; }
+        public TimeOnly StartTime { get; init; }
     }
 
     private sealed class TimestampMappingContext : DbContext
@@ -84,8 +84,8 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class TimestampMappingEntity
     {
-        public int Id { get; set; }
-        public DateTime OccurredAt { get; set; }
+        public int Id { get; init; }
+        public DateTime OccurredAt { get; init; }
     }
 
     private sealed class ConstraintTestContext : DbContext
@@ -120,13 +120,13 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class ParentEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class ChildEntity
     {
-        public int Id { get; set; }
-        public int ParentId { get; set; }
+        public int Id { get; init; }
+        public int ParentId { get; init; }
     }
 
     private sealed class HiLoShortContext : DbContext
@@ -151,6 +151,6 @@ public sealed partial class MySqlMigrationDdlCoverageTests
 
     private sealed class HiLoShortEntity
     {
-        public short Id { get; set; }
+        public short Id { get; init; }
     }
 }

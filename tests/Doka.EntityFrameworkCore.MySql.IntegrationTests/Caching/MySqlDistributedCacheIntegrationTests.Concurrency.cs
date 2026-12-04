@@ -34,10 +34,16 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
                     .AsSpan()
                     .Fill((byte)marker);
 
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 await cache
                     .SetAsync("concurrent", value, new DistributedCacheEntryOptions(), CancellationToken.None)
                     .ConfigureAwait(false);
 
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 var observed = await cache
                     .GetAsync("concurrent", CancellationToken.None)
                     .ConfigureAwait(false);
@@ -145,11 +151,17 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             async () => useAsync
                 ? await store
                     .Cache
+
+                    // WHY: The test awaits this task before the captured gate is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     .TryGetAsync(key, paused, CancellationToken.None)
                     .ConfigureAwait(false)
 
                 // WHY: The false variant holds synchronous TryGet across the replacement race.
                 // ReSharper disable once MethodHasAsyncOverload
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 : store.Cache.TryGet(key, paused),
             CancellationToken.None);
 
@@ -227,11 +239,17 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             async () => useAsync
                 ? await store
                     .Cache
+
+                    // WHY: The test awaits this task before the captured gate is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     .TryGetAsync(key, paused, CancellationToken.None)
                     .ConfigureAwait(false)
 
                 // WHY: The false variant holds synchronous TryGet across the removal race.
                 // ReSharper disable once MethodHasAsyncOverload
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 : store.Cache.TryGet(key, paused),
             CancellationToken.None);
 

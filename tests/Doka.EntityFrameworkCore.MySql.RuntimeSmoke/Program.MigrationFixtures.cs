@@ -176,25 +176,24 @@ public static partial class Program
 
     private sealed class RuntimeSmokeMetadataEntry
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Reference { get; set; }
+        public Guid Reference { get; init; }
 
-        public Guid BinaryReference { get; set; }
+        public Guid BinaryReference { get; init; }
 
-        public Guid ClientReference { get; set; }
+        public Guid ClientReference { get; init; }
 
-        public Guid ManualReference { get; set; }
+        public Guid ManualReference { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
     }
 
     private sealed class RuntimeSmokeMigrationHandlerOptionsExtension : IDbContextOptionsExtension
     {
         private readonly RuntimeSmokeHandlerOrder _handlerOrder;
-        private DbContextOptionsExtensionInfo? _info;
 
         public RuntimeSmokeMigrationHandlerOptionsExtension(
             RuntimeSmokeHandlerOrder handlerOrder
@@ -203,7 +202,7 @@ public static partial class Program
             _handlerOrder = handlerOrder;
         }
 
-        public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
+        public DbContextOptionsExtensionInfo Info => field ??= new ExtensionInfo(this);
 
         public void ApplyServices(
             IServiceCollection services

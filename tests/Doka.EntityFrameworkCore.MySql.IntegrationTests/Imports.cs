@@ -24,6 +24,7 @@ global using System.Threading.Tasks;
 global using Doka.Caching.MySql;
 global using Doka.EntityFrameworkCore.MySql.TestUtilities;
 global using DotNet.Testcontainers.Containers;
+global using JetBrains.Annotations;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Diagnostics;
 global using Microsoft.EntityFrameworkCore.Infrastructure;

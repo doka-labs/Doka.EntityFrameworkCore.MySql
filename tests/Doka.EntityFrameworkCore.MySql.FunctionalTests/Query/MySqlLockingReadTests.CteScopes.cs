@@ -98,6 +98,10 @@ public sealed partial class MySqlLockingReadTests
             .Select(row => new
             {
                 row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 Count = context
                     .Set<LockParent>()
                     .Count(parent => parent.Id >= row.ParentId),

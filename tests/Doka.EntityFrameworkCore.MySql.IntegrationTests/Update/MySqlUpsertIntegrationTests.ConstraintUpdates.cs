@@ -127,9 +127,7 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         Assert.Contains(
             entityType.GetIndexes(),
-            index => index.IsUnique
-                && index.Properties.Count == 2
-                && index.Properties[0].Name == nameof(UpsertRow.TenantId));
+            index => index is { IsUnique: true, Properties: [{ Name: nameof(UpsertRow.TenantId) }, _] });
 
         Assert.Equal(2, affected);
         Assert.Equal(8, persisted.TenantId);

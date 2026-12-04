@@ -202,13 +202,13 @@ public sealed class MySqlBoxedStringConversionIntegrationTests
 
     private sealed class ConversionRow
     {
-        public int Id { get; set; }
-        public Role? StringRole { get; set; }
-        public Role? NumericRole { get; set; }
-        public int? Number { get; set; }
-        public bool? Enabled { get; set; }
-        public string? Text { get; set; }
-        public Guid? Token { get; set; }
+        public int Id { get; init; }
+        public Role? StringRole { get; init; }
+        public Role? NumericRole { get; init; }
+        public int? Number { get; init; }
+        public bool? Enabled { get; init; }
+        public string? Text { get; init; }
+        public Guid? Token { get; init; }
     }
 
     // WHY: Preserve the original zero/one values used by numeric and string enum conversions.

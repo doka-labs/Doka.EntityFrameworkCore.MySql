@@ -56,6 +56,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         Assert.True(reader.Read());
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => Access(reader, operation, ordinal));
 
         // Assert
@@ -80,7 +82,13 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         // Act
         var exception = Record.Exception(() => indexer
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? reader[name]
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : reader.GetOrdinal(name));
 
         // Assert
@@ -109,7 +117,13 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         // Act
         var exception = Record.Exception(() => indexer
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? reader[name]
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : reader.GetOrdinal(name));
 
         // Assert
@@ -173,7 +187,13 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         // Act
         var actual = Record.Exception(() => indexer
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? reader["missing"]
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : reader.GetOrdinal("missing"));
 
         // Assert
@@ -249,8 +269,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     {
         // Arrange
         var expected = Guid.Parse("12345678-1234-1234-1234-123456789abc");
-        using var raw = Rows(typeof(Guid), expected);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(Guid), expected);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         Assert.True(reader.Read());
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
@@ -348,8 +368,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         Assert.True(reader.Read());
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;

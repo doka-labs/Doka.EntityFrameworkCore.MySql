@@ -17,14 +17,6 @@ public class NorthwindWhereQueryMySqlTest : NorthwindWhereQueryRelationalTestBas
         Fixture.TestSqlLoggerFactory.Clear();
     }
 
-    public override Task Where_multiple_contains_in_subquery_with_or(
-        bool async
-    ) => base.Where_multiple_contains_in_subquery_with_or(async);
-
-    public override Task Where_multiple_contains_in_subquery_with_and(
-        bool async
-    ) => base.Where_multiple_contains_in_subquery_with_and(async);
-
     // Anonymous-type / Tuple structural-equality comparisons (new { x = c.City } == new { x = "London" },
     // Tuple.Create(c.City) == Tuple.Create("London"), etc.) are not translated by the EF Core 10
     // RelationalSqlTranslatingExpressionVisitor -- the TryRewriteStructuralTypeEquality switch covers

@@ -12,6 +12,7 @@ public sealed partial class MySqlMigrationDslTests
         ) : base(options) { }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class MigrationDslContext : DbContext
     {
         /// <summary>
@@ -73,31 +74,31 @@ public sealed partial class MySqlMigrationDslTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the external id.
         /// </summary>
-        public Guid ExternalId { get; set; }
+        public Guid ExternalId { get; init; }
 
         /// <summary>
         /// Gets or sets the name.
         /// </summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the code.
         /// </summary>
-        public string Code { get; set; } = string.Empty;
+        public string Code { get; init; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the body.
         /// </summary>
-        public string Body { get; set; } = string.Empty;
+        public string Body { get; init; } = string.Empty;
 
         /// <summary>
         /// Initializes the point fixture.
         /// </summary>
-        public Point Location { get; set; } = new(0, 0);
+        public Point Location { get; init; } = new(0, 0);
     }
 }

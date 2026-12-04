@@ -18,9 +18,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         command.CommandText = GetLockingStatementProbeSql(
             "(SELECT CONNECTION_ID() + 1 AS ID, @statement AS INFO) AS process");
 
-        var statement = Encoding
-            .ASCII
-            .GetBytes("UPDATE `DokaProbe` SET `Value` = ")
+        var statement = "UPDATE `DokaProbe` SET `Value` = "u8
+            .ToArray()
             .Concat(
                 new byte[]
                 {
@@ -62,9 +61,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
             "(SELECT CONNECTION_ID() + 1 AS ID, @statement AS INFO, "
             + "'Waiting for table metadata lock' AS STATE) AS process");
 
-        var statement = Encoding
-            .ASCII
-            .GetBytes("ALTER TABLE `DokaProbe` ADD `Value` int ")
+        var statement = "ALTER TABLE `DokaProbe` ADD `Value` int "u8
+            .ToArray()
             .Concat(
                 new byte[]
                 {

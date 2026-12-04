@@ -311,6 +311,8 @@ public sealed partial class MySqlNewFeatureTests
         using var context = CreateContext<JsonFunctionContext>();
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var caught = Record.Exception(() => context
             .Set<JsonFunctionEntity>()
             .Where(entity => EF.Functions.JsonPathExists(new UnsupportedJsonValue(entity.Data), "$.name"))

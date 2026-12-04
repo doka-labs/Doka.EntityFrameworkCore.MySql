@@ -280,7 +280,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
         var connection = (MySqlConnection)waiting.Database.GetDbConnection();
         Exception? primary = null;
-        Exception? canceled = null;
+        Exception? canceled;
 
         // Act
         var pending = waiting
@@ -315,7 +315,12 @@ public sealed partial class MySqlLockingReadIntegrationTests
         // WHY: Both participants require rollback independently of the canceled command token.
         async Task ReleaseAsync()
         {
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             await RollbackOwnedAsync(heldTransaction);
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             await RollbackOwnedAsync(waitingTransaction);
         }
     }

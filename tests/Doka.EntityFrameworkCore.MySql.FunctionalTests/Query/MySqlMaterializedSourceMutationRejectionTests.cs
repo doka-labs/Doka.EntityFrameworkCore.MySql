@@ -114,9 +114,9 @@ public sealed class MySqlMaterializedSourceMutationRejectionTests
     private sealed class MutationNode
     {
         /// <summary>Gets or sets the primary key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the scalar update target.</summary>
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 }

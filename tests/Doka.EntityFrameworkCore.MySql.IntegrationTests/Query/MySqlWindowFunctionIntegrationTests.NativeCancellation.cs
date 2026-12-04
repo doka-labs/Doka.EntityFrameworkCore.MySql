@@ -23,7 +23,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 .ToString("N", CultureInfo.InvariantCulture);
 
         WindowContext first;
-        Exception? observed = null;
+        Exception? observed;
         string observedSql;
         bool completed;
         await using (first = await factory.CreateDbContextAsync(safety.Token))

@@ -319,7 +319,7 @@ public sealed class MySqlInsertSelectExpressionTests
 
     private sealed class ExpressionTarget
     {
-        public int Id { get; set; }
-        public int Value { get; set; }
+        public int Id { get; init; }
+        public int Value { get; init; }
     }
 }

@@ -433,17 +433,17 @@ public sealed partial class MySqlWindowFunctionTests
 
     private sealed class WindowRow
     {
-        public int Id { get; set; }
-        public int? AccountId { get; set; }
-        public bool Active { get; set; }
-        public int Sequence { get; set; }
-        public long LongValue { get; set; }
-        public float FloatValue { get; set; }
-        public double DoubleValue { get; set; }
-        public decimal Amount { get; set; }
-        public int? NullableValue { get; set; }
-        public string? Name { get; set; }
-        public Guid GuidValue { get; set; }
-        public Guid BinaryGuidValue { get; set; }
+        public int Id { get; init; }
+        public int? AccountId { get; init; }
+        public bool Active { get; init; }
+        public int Sequence { get; init; }
+        public long LongValue { get; init; }
+        public float FloatValue { get; init; }
+        public double DoubleValue { get; init; }
+        public decimal Amount { get; init; }
+        public int? NullableValue { get; init; }
+        public string? Name { get; init; }
+        public Guid GuidValue { get; init; }
+        public Guid BinaryGuidValue { get; init; }
     }
 }

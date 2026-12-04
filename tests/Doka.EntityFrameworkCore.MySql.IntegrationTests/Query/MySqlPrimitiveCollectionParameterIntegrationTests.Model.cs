@@ -210,43 +210,43 @@ public sealed partial class MySqlPrimitiveCollectionParameterIntegrationTests
 
     private sealed class PrimitiveCollectionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid BinaryId { get; set; }
+        public Guid BinaryId { get; init; }
 
-        public Guid? OptionalBinaryId { get; set; }
+        public Guid? OptionalBinaryId { get; init; }
 
-        public Guid? OptionalCharId { get; set; }
+        public Guid? OptionalCharId { get; init; }
 
-        public Guid CharId { get; set; }
+        public Guid CharId { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string? OptionalName { get; set; }
+        public string? OptionalName { get; init; }
 
-        public string ConvertedName { get; set; } = string.Empty;
+        public string ConvertedName { get; init; } = string.Empty;
 
-        public string CaseInsensitiveName { get; set; } = string.Empty;
+        public string CaseInsensitiveName { get; init; } = string.Empty;
 
-        public TextValue ConvertedText { get; set; }
+        public TextValue ConvertedText { get; init; }
 
-        public CollectionStatus Status { get; set; }
+        public CollectionStatus Status { get; init; }
 
-        public CollectionStatus? OptionalStatus { get; set; }
+        public CollectionStatus? OptionalStatus { get; init; }
 
-        public PriceValue ConvertedPrice { get; set; }
+        public PriceValue ConvertedPrice { get; init; }
 
-        public StrongGuid ConvertedGuid { get; set; }
+        public StrongGuid ConvertedGuid { get; init; }
 
-        public ElapsedValue ConvertedDuration { get; set; }
+        public ElapsedValue ConvertedDuration { get; init; }
 
-        public DateTimeOffset ConvertedTimestamp { get; set; }
+        public DateTimeOffset ConvertedTimestamp { get; init; }
 
-        public BinaryValue ConvertedPayload { get; set; }
+        public BinaryValue ConvertedPayload { get; init; }
 
-        public byte[] Payload { get; set; } = [];
+        public byte[] Payload { get; init; } = [];
 
-        public Guid[] GuidValues { get; set; } = [];
+        public Guid[] GuidValues { get; init; } = [];
     }
 
     private enum CollectionStatus
@@ -267,23 +267,23 @@ public sealed partial class MySqlPrimitiveCollectionParameterIntegrationTests
 
     private sealed class CharGuidCollectionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid[] GuidValues { get; set; } = [];
+        public Guid[] GuidValues { get; init; } = [];
     }
 
     private sealed class SqlModeStringCollectionEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public string? OptionalValue { get; set; }
+        public string? OptionalValue { get; init; }
 
-        public string ConvertedValue { get; set; } = string.Empty;
+        public string ConvertedValue { get; init; } = string.Empty;
 
-        public TextValue ConvertedText { get; set; }
+        public TextValue ConvertedText { get; init; }
 
-        public string?[] Values { get; set; } = [];
+        public string?[] Values { get; init; } = [];
     }
 }

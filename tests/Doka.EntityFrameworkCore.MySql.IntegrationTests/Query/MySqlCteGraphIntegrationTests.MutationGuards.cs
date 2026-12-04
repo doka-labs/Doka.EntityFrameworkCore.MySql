@@ -66,7 +66,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
             var write = Assert.Single(commands.Writes);
             Assert.Matches(
                 update
-                    ? @"(?m)^UPDATE `GraphVertices` AS "
+                    ? "(?m)^UPDATE `GraphVertices` AS "
                     : @"(?m)^DELETE `[^`]+`\r?\nFROM `GraphVertices` AS ",
                 write.Sql);
 
@@ -143,6 +143,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Facets
             .Select(row => row.Id)
             .WithMaterializedSource(shared =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 shared.WithCte(ids => context.Vertices.Where(row => ids.Contains(row.Id))));
 
         // Act
@@ -187,6 +191,10 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Vertices
             .Select(row => row.Id)
             .WithCte(ids =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Vertices.Where(row => ids.Contains(row.Id)));
 
         // Act
@@ -214,6 +222,6 @@ public sealed partial class MySqlCteGraphIntegrationTests
     private sealed class UnmappedCteWriteTarget
     {
         /// <summary>Gets or sets the projected value without an EF property mapping.</summary>
-        public int Value { get; set; }
+        public int Value { get; init; }
     }
 }

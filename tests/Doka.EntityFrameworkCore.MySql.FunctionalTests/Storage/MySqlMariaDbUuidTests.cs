@@ -349,9 +349,9 @@ public sealed class MySqlMariaDbUuidTests
 
     private sealed class UuidRecord
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public Guid OtherId { get; set; }
+        public Guid OtherId { get; init; }
     }
 
     private sealed class DefaultUuidContext : DbContext
@@ -401,16 +401,16 @@ public sealed class MySqlMariaDbUuidTests
 
     private sealed class ConvertedBytesRecord
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ComplexUuidRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid OtherId { get; set; }
+        public Guid OtherId { get; init; }
 
-        public ComplexUuidDetails Details { get; set; } = new();
+        public ComplexUuidDetails Details { get; init; } = new();
     }
 
     private sealed class ComplexUuidDetails

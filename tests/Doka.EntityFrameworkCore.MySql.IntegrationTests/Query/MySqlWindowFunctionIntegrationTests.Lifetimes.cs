@@ -28,6 +28,9 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         var results = await Task.WhenAll(
             thresholds.Select(async threshold =>
             {
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 await using var context = store.CreateContext();
 
                 return await context
@@ -43,6 +46,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                             .OrderBy(row.Id)
                             .RowNumber(),
                     })
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     .ToArrayAsync(safety.Token);
             }));
 

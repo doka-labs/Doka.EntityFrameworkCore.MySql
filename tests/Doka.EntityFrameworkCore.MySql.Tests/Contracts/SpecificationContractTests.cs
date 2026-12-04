@@ -746,7 +746,7 @@ public partial class SpecificationContractTests
         return $"<TestRun><Results>{body}</Results></TestRun>";
     }
 
-    public abstract class FacadeRootContract { }
+    public abstract class FacadeRootContract;
 
     public abstract class FacadeContract : FacadeRootContract
     {
@@ -762,7 +762,7 @@ public partial class SpecificationContractTests
     }
 
     [SpecificationContractFacade(typeof(FacadeContract))]
-    public abstract class IncompleteFacade { }
+    public abstract class IncompleteFacade;
 
     [SpecificationContractFacade(typeof(IDisposable))]
     public abstract class UnrelatedFacade

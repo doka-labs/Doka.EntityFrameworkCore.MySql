@@ -218,7 +218,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     private sealed class EntryOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     /// <summary>

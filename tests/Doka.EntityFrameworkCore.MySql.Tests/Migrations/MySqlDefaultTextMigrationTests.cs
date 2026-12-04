@@ -128,6 +128,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
             DesignModel(target)
                 .GetRelationalModel());
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => GenerateSql(target, operations));
 
         // Assert
@@ -343,6 +345,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
             DesignModel(target)
                 .GetRelationalModel());
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => GenerateSql(target, operations));
 
         // Assert

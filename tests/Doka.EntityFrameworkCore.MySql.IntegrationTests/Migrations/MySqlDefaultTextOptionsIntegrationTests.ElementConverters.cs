@@ -146,12 +146,12 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class ElementConverterRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public List<string> NumericStrings { get; set; } = [];
+        public List<string> NumericStrings { get; init; } = [];
 
-        public List<bool> NumericFlags { get; set; } = [];
+        public List<bool> NumericFlags { get; init; } = [];
 
-        public List<bool> TextFlags { get; set; } = [];
+        public List<bool> TextFlags { get; init; } = [];
     }
 }

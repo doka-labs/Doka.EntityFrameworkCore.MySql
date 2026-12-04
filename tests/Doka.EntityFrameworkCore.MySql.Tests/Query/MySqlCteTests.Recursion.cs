@@ -37,10 +37,10 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithRecursiveCte(rows => rows, rows => rows, -1);
+        void Act() => source.WithRecursiveCte(rows => rows, rows => rows, -1);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Equal(
@@ -56,10 +56,10 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithRecursiveCte(rows => rows.Select(value => value + 1), rows => rows, 2);
+        void Act() => source.WithRecursiveCte(rows => rows.Select(value => value + 1), rows => rows, 2);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.Contains(

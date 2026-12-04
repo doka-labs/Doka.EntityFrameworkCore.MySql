@@ -241,6 +241,9 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         // WHY: Releasing the lock is protected teardown, not abortable forward work.
         async Task ReleaseLockAsync()
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             if (transaction is { } rowLock)
             {
                 await rowLock
@@ -250,6 +253,9 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
                 return;
             }
 
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             await using var release = new MySqlCommand("UNLOCK TABLES;", blocker);
             await release
                 .ExecuteNonQueryAsync(CancellationToken.None)

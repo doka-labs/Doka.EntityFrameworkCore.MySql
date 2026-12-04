@@ -57,6 +57,7 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         return new TranslationTestContext(builder.Options);
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum QueryStatus
     {
         Inactive = 0,
@@ -65,10 +66,11 @@ public sealed partial class MySqlQueryTranslationExtendedTests
 
     private sealed class EnumQueryEntity
     {
-        public int Id { get; set; }
-        public QueryStatus Status { get; set; }
+        public int Id { get; init; }
+        public QueryStatus Status { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class EnumQueryContext : DbContext
     {
         public EnumQueryContext(
@@ -89,18 +91,19 @@ public sealed partial class MySqlQueryTranslationExtendedTests
 
     private sealed class AutoIncludeBlog
     {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public List<AutoIncludePost> Posts { get; set; } = [];
+        public int Id { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public List<AutoIncludePost> Posts { get; init; } = [];
     }
 
     private sealed class AutoIncludePost
     {
-        public int Id { get; set; }
-        public string Content { get; set; } = string.Empty;
-        public int BlogId { get; set; }
+        public int Id { get; init; }
+        public string Content { get; init; } = string.Empty;
+        public int BlogId { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class AutoIncludeContext : DbContext
     {
         public AutoIncludeContext(
@@ -127,6 +130,7 @@ public sealed partial class MySqlQueryTranslationExtendedTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JsonPropertyContext : DbContext
     {
         public JsonPropertyContext(
@@ -152,8 +156,8 @@ public sealed partial class MySqlQueryTranslationExtendedTests
 
     private sealed class JsonPropertyEntity
     {
-        public int Id { get; set; }
-        public JsonElement Data { get; set; }
+        public int Id { get; init; }
+        public JsonElement Data { get; init; }
     }
 
     private sealed class TranslationTestContext : DbContext
@@ -178,12 +182,12 @@ public sealed partial class MySqlQueryTranslationExtendedTests
 
     private sealed class TranslationTestItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? NullableName { get; set; }
-        public uint? NullableUnsignedValue { get; set; }
-        public double Value { get; set; }
-        public float SingleValue { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string? NullableName { get; init; }
+        public uint? NullableUnsignedValue { get; init; }
+        public double Value { get; init; }
+        public float SingleValue { get; init; }
+        public DateTime CreatedAt { get; init; }
     }
 }

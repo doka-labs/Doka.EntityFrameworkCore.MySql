@@ -145,6 +145,9 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         MigrationCommandListBuilder builder
     )
     {
+        // WHY: Operations are caller-constructed. Like the base MigrationsSqlGenerator, this emits the
+        // CONSTRAINT name only when one is set.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (operation.Name is not null)
         {
             builder

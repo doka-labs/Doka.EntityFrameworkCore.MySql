@@ -12,6 +12,8 @@ public class HiLoBulkInsertBenchmarks : IDisposable
 
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _database?.Dispose();
         GC.SuppressFinalize(this);
     }

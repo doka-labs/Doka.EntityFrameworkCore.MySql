@@ -183,17 +183,21 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class PostWithComments
     {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public List<CommentWithNullablePost> Comments { get; set; } = [];
+        public int Id { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public List<CommentWithNullablePost> Comments { get; init; } = [];
     }
 
     private sealed class CommentWithNullablePost
     {
-        public int Id { get; set; }
-        public string Text { get; set; } = string.Empty;
-        public int? PostId { get; set; }
-        public PostWithComments? Post { get; set; }
+        public int Id { get; init; }
+        public string Text { get; init; } = string.Empty;
+
+        public int? PostId { get; init; }
+
+        // WHY: The property and the nested entity type both carry the name the mapped model uses.
+        // ReSharper disable once MemberHidesStaticFromOuterClass
+        public PostWithComments? Post { get; init; }
     }
 
     private sealed class SetNullContext : DbContext
@@ -234,18 +238,19 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class Student
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public List<Course> Courses { get; set; } = [];
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public List<Course> Courses { get; init; } = [];
     }
 
     private sealed class Course
     {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public List<Student> Students { get; set; } = [];
+        public int Id { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public List<Student> Students { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ManyToManyContext : DbContext
     {
         public ManyToManyContext(
@@ -278,19 +283,20 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class Blog
     {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public List<Post> Posts { get; set; } = [];
+        public int Id { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public List<Post> Posts { get; init; } = [];
     }
 
     private sealed class Post
     {
-        public int Id { get; set; }
-        public string Content { get; set; } = string.Empty;
-        public int BlogId { get; set; }
-        public Blog Blog { get; set; } = null!;
+        public int Id { get; init; }
+        public string Content { get; init; } = string.Empty;
+        public int BlogId { get; init; }
+        public Blog Blog { get; init; } = null!;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CascadeContext : DbContext
     {
         public CascadeContext(
@@ -324,13 +330,14 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class Employee
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int? ManagerId { get; set; }
-        public Employee? Manager { get; set; }
-        public List<Employee> Subordinates { get; set; } = [];
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public int? ManagerId { get; init; }
+        public Employee? Manager { get; init; }
+        public List<Employee> Subordinates { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SelfRefContext : DbContext
     {
         public SelfRefContext(

@@ -8,8 +8,7 @@ internal static class Program
     {
         try
         {
-            if (args.Length >= 2
-                && args[0] == "--actionlint-snapshot")
+            if (args is ["--actionlint-snapshot", _, ..])
             {
                 var snapshotRoot = ParseRepositoryRoot(args[2..]);
                 var errors = EngineeringSurfaceContract.PrepareActionlintSnapshot(snapshotRoot, args[1]);

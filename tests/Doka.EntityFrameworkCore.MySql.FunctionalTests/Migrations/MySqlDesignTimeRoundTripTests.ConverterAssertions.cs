@@ -129,12 +129,13 @@ public sealed partial class MySqlDesignTimeRoundTripTests
     {
         var entityType = model.FindEntityType(typeof(ProviderConverterDesignRecord));
 
+        Assert.NotNull(entityType);
         Assert.Equal(
             """{"kind":"default-element"}""",
             Assert
                 .IsType<JsonElement>(
                     entityType
-                        ?.FindProperty(nameof(ProviderConverterDesignRecord.Element))
+                        .FindProperty(nameof(ProviderConverterDesignRecord.Element))
                         ?.GetDefaultValue())
                 .GetRawText());
 
@@ -143,7 +144,7 @@ public sealed partial class MySqlDesignTimeRoundTripTests
             Assert
                 .IsType<JsonDocument>(
                     entityType
-                        ?.FindProperty(nameof(ProviderConverterDesignRecord.Document))
+                        .FindProperty(nameof(ProviderConverterDesignRecord.Document))
                         ?.GetDefaultValue())
                 .RootElement
                 .GetRawText());
@@ -153,7 +154,7 @@ public sealed partial class MySqlDesignTimeRoundTripTests
             Assert
                 .IsAssignableFrom<JsonNode>(
                     entityType
-                        ?.FindProperty(nameof(ProviderConverterDesignRecord.Node))
+                        .FindProperty(nameof(ProviderConverterDesignRecord.Node))
                         ?.GetDefaultValue())
                 .ToJsonString());
 
@@ -162,7 +163,7 @@ public sealed partial class MySqlDesignTimeRoundTripTests
             Assert
                 .IsType<JsonObject>(
                     entityType
-                        ?.FindProperty(nameof(ProviderConverterDesignRecord.ObjectValue))
+                        .FindProperty(nameof(ProviderConverterDesignRecord.ObjectValue))
                         ?.GetDefaultValue())
                 .ToJsonString());
 
@@ -171,7 +172,7 @@ public sealed partial class MySqlDesignTimeRoundTripTests
             Assert
                 .IsType<JsonArray>(
                     entityType
-                        ?.FindProperty(nameof(ProviderConverterDesignRecord.Array))
+                        .FindProperty(nameof(ProviderConverterDesignRecord.Array))
                         ?.GetDefaultValue())
                 .ToJsonString());
     }

@@ -80,14 +80,15 @@ public sealed partial class MySqlIndexedSelectTests
 
     private sealed class IndexedRow
     {
-        public int Id { get; set; }
-        public int? AccountId { get; set; }
-        public int Stamp { get; set; }
-        public int Amount { get; set; }
-        public IndexedBucket Bucket { get; set; }
-        public string? Name { get; set; }
+        public int Id { get; init; }
+        public int? AccountId { get; init; }
+        public int Stamp { get; init; }
+        public int Amount { get; init; }
+        public IndexedBucket Bucket { get; init; }
+        public string? Name { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum IndexedBucket
     {
         First,

@@ -114,5 +114,5 @@ public sealed partial class MySqlUpsertIntegrationTests
         }
     }
 
-    private sealed class ControlledCommitFailure : Exception { }
+    private sealed class ControlledCommitFailure : Exception;
 }

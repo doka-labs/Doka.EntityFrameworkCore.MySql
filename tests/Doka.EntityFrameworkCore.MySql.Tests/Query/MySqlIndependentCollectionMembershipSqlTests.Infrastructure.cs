@@ -8,11 +8,7 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
         .BuildServiceProvider();
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        _services.Dispose();
-        GC.SuppressFinalize(this);
-    }
+    public void Dispose() => _services.Dispose();
 
     private static SelectExpression CreateMembership(
         MembershipContext context,
@@ -303,11 +299,11 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests : IDisp
 
     private sealed class MembershipRow
     {
-        public int Id { get; set; }
-        public int Index { get; set; }
-        public Guid TextId { get; set; }
-        public string Document { get; set; } = "[]";
-        public MembershipStatus Status { get; set; }
+        public int Id { get; init; }
+        public int Index { get; init; }
+        public Guid TextId { get; init; }
+        public string Document { get; init; } = "[]";
+        public MembershipStatus Status { get; init; }
     }
 
     private enum MembershipStatus

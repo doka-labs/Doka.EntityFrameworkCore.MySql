@@ -204,10 +204,10 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var expression = new MySqlMaterializedSourceExpression("cycle", 41, source);
         tables.Add(expression);
 
-        void act() => expression.Quote();
+        void Act() => expression.Quote();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

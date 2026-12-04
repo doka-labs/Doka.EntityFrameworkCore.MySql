@@ -10,11 +10,7 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         .BuildServiceProvider();
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        _services.Dispose();
-        GC.SuppressFinalize(this);
-    }
+    public void Dispose() => _services.Dispose();
 
     /// <summary>Unchanged children reuse the original node instead of cloning its schema.</summary>
     [Fact]
@@ -170,7 +166,7 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         var functions = EF.Functions;
 
         // Act
-        var exception = Record.Exception(() => functions.Window());
+        var exception = Record.Exception(functions.Window);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -232,7 +228,7 @@ public sealed partial class MySqlWindowExpressionTests : IDisposable
         ) : base(options) { }
     }
 
-    private sealed class IdentityVisitor : ExpressionVisitor { }
+    private sealed class IdentityVisitor : ExpressionVisitor;
 
     private sealed class IncrementVisitor : ExpressionVisitor
     {

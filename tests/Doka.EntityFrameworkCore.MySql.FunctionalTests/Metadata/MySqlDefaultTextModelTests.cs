@@ -75,6 +75,8 @@ public sealed partial class MySqlDefaultTextModelTests
         using var context = CreateContext("utf8mb4", "utf8mb4_unicode_ci", "latin1", "utf8mb4_bin");
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => context.Model);
 
         // Assert
@@ -155,7 +157,7 @@ public sealed partial class MySqlDefaultTextModelTests
             : source.GetService<IDesignTimeModel>()
                 .Model;
 
-        void act()
+        void Act()
         {
             using var target = CreateContext("utf8mb4", "utf8mb4_bin", supplied: model);
 
@@ -163,7 +165,7 @@ public sealed partial class MySqlDefaultTextModelTests
         }
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

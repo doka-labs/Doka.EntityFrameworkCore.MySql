@@ -538,9 +538,9 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class TemporalRangeTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public DateTime Moment { get; set; }
+        public DateTime Moment { get; init; }
     }
 
     private interface IFacetRow
@@ -555,7 +555,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class FacetSource : IFacetRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public InsertStatus Status { get; set; }
 
@@ -572,7 +572,7 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class FacetTarget : IFacetRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public InsertStatus Status { get; set; }
 
@@ -589,8 +589,8 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class IncompatibleTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public InsertCode Code { get; set; }
+        public InsertCode Code { get; init; }
     }
 }

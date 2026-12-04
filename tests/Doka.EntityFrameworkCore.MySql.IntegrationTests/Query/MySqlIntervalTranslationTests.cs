@@ -286,9 +286,9 @@ public sealed class MySqlIntervalTranslationTests
 
     private sealed class IntervalItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; init; }
     }
 
     private sealed class IntervalContext : DbContext

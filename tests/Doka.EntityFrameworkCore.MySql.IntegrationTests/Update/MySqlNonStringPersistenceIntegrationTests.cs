@@ -419,11 +419,11 @@ public sealed class MySqlNonStringPersistenceIntegrationTests
 
     private sealed class NonStringValue
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public char CharacterValue { get; set; }
+        public char CharacterValue { get; init; }
 
-        public byte[] BinaryValue { get; set; } = [];
+        public byte[] BinaryValue { get; init; } = [];
     }
 
     private sealed class NonStringContext : DbContext

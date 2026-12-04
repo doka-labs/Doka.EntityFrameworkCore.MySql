@@ -311,110 +311,112 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     private sealed class GuidDefaultPrincipal
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public int Marker { get; set; }
+        public int Marker { get; init; }
 
         public ICollection<GuidDefaultDependent> Dependents { get; } = [];
     }
 
     private sealed class GuidDefaultDependent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid PrincipalId { get; set; }
+        public Guid PrincipalId { get; init; }
 
-        public GuidDefaultPrincipal Principal { get; set; } = null!;
+        public GuidDefaultPrincipal Principal { get; init; } = null!;
     }
 
     private sealed class GuidDefaultValueRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid RequiredValue { get; set; }
+        public Guid RequiredValue { get; init; }
 
-        public Guid? NullableValue { get; set; }
+        public Guid? NullableValue { get; init; }
 
-        public Guid ConvertedValue { get; set; }
+        public Guid ConvertedValue { get; init; }
 
-        public Guid? ConvertedNullableValue { get; set; }
+        public Guid? ConvertedNullableValue { get; init; }
     }
 
     private sealed class GuidComputedValueRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public int Input { get; set; }
 
-        public Guid RequiredValue { get; set; }
+        public Guid RequiredValue { get; init; }
 
-        public Guid? NullableValue { get; set; }
+        public Guid? NullableValue { get; init; }
     }
 
     private sealed class GuidDefaultLiteralKeyRow
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public bool Flag { get; set; }
+        public bool Flag { get; init; }
 
-        public int Marker { get; set; }
+        public int Marker { get; init; }
 
-        public long Stamp { get; set; }
+        public long Stamp { get; init; }
     }
 
     private sealed class GuidSplitGeneratedRow
     {
         /// <summary>Gets or sets the supplied key shared by both fragments.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the main fragment's independent payload.</summary>
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the secondary fragment's computation input.</summary>
         public int Input { get; set; }
 
         /// <summary>Gets or sets the required generated secondary GUID.</summary>
-        public Guid RequiredValue { get; set; }
+        public Guid RequiredValue { get; init; }
 
         /// <summary>Gets or sets the nullable generated secondary GUID.</summary>
-        public Guid? NullableValue { get; set; }
+        public Guid? NullableValue { get; init; }
     }
 
     private sealed class GuidDefaultSharedPrincipal
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
         public GuidDefaultSharedDependent Dependent { get; set; } = null!;
     }
 
     private sealed class GuidDefaultSharedDependent
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public GuidDefaultSharedPrincipal Principal { get; set; } = null!;
+        public GuidDefaultSharedPrincipal Principal { get; init; } = null!;
     }
 
-    private sealed class GuidDefaultsCharMapping { }
+    private sealed class GuidDefaultsCharMapping;
 
-    private sealed class GuidDefaultsBinaryMapping { }
+    private sealed class GuidDefaultsBinaryMapping;
 
-    private sealed class GuidDefaultsNativeMapping { }
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
+    private sealed class GuidDefaultsNativeMapping;
 
-    private sealed class GuidDefaultsKeyMode { }
+    private sealed class GuidDefaultsKeyMode;
 
-    private sealed class GuidDefaultsValueMode { }
+    private sealed class GuidDefaultsValueMode;
 
-    private sealed class GuidDefaultsComputedMode { }
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
+    private sealed class GuidDefaultsComputedMode;
 
-    private sealed class GuidDefaultsLiteralKeyMode { }
+    private sealed class GuidDefaultsLiteralKeyMode;
 
-    private sealed class GuidDefaultsSharedTableMode { }
+    private sealed class GuidDefaultsSharedTableMode;
 
-    private sealed class GuidDefaultsSplitValueMode { }
+    private sealed class GuidDefaultsSplitValueMode;
 
-    private sealed class GuidDefaultsSplitComputedMode { }
+    private sealed class GuidDefaultsSplitComputedMode;
 }

@@ -308,18 +308,19 @@ public sealed class MySqlJsonMembershipConversionTests
 
     private sealed class ConvertedCollectionRow
     {
-        public int Id { get; set; }
-        public string[] IntegerTexts { get; set; } = [];
-        public bool[] IntegerFlags { get; set; } = [];
-        public bool[] TextFlags { get; set; } = [];
+        public int Id { get; init; }
+        public string[] IntegerTexts { get; init; } = [];
+        public bool[] IntegerFlags { get; init; } = [];
+        public bool[] TextFlags { get; init; } = [];
     }
 
     private sealed class OwnedCollectionRow
     {
-        public int Id { get; set; }
-        public List<OwnedCollectionItem> Items { get; set; } = [];
+        public int Id { get; init; }
+        public List<OwnedCollectionItem> Items { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedCollectionItem
     {
         public string Value { get; set; } = string.Empty;

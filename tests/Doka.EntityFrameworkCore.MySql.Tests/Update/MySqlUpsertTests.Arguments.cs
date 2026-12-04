@@ -37,9 +37,21 @@ public sealed partial class MySqlUpsertTests
                     new[] { nameof(Row.Name) },
                     CancellationToken.None),
             "entity" => ()
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 => context.ExecuteUpsertAsync<Row>(null!, new[] { nameof(Row.Name) }, CancellationToken.None),
             "range" => ()
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 => context.ExecuteUpsertRangeAsync<Row>(null!, new[] { nameof(Row.Name) }, CancellationToken.None),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "selection" => () => context.ExecuteUpsertAsync(input, null!, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(argument)),
         };
@@ -221,6 +233,9 @@ public sealed partial class MySqlUpsertTests
             entity,
             new[] { nameof(Row.Name) },
             engine,
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             context.GetService<ISqlGenerationHelper>()));
 
         // Assert
@@ -252,7 +267,7 @@ public sealed partial class MySqlUpsertTests
         internal int OptionsRequests { get; private set; }
         internal int RelationalRequests { get; private set; }
 
-        public object? GetService(
+        public object GetService(
             Type serviceType
         )
         {

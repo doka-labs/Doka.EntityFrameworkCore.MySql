@@ -124,8 +124,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         ) => ActivitySamplingResult.AllData;
     }
 
-    private sealed class CounterSink<T> : IDisposable
-        where T : struct
+    private sealed class CounterSink : IDisposable
     {
         private readonly MeterListener _listener;
         private readonly ConcurrentQueue<IReadOnlyDictionary<string, object?>> _tagSets = new();
@@ -163,8 +162,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         public void Dispose() => _listener.Dispose();
     }
 
-    private sealed class HistogramSink<T> : IDisposable
-        where T : struct
+    private sealed class HistogramSink : IDisposable
     {
         private readonly MeterListener _listener;
         private readonly Lock _lock = new();

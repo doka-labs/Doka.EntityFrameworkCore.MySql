@@ -253,7 +253,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
                 : [1, 3, 6],
             rows.Select(row => row.Id));
 
-        Assert.Equal<string>(
+        Assert.Equal(
             ignoreFilters
                 ? ["first", "first", "first", "second", "second", "third"]
                 : ["first", "first", "third"],

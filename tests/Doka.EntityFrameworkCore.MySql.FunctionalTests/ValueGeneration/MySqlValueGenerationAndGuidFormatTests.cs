@@ -442,46 +442,46 @@ public sealed class MySqlValueGenerationAndGuidFormatTests
 
     private sealed class IntKeyEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class GuidKeyEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class GeneratedGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ExplicitGeneratedGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ExplicitChar36Entity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ExplicitBinary16Entity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ConvertedGuidEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class ConvertedGuidBytesEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 
     private sealed class InvalidGuidFormatEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
     }
 }

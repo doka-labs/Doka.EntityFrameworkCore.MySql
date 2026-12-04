@@ -7,27 +7,27 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
 
     private sealed class WindowRow
     {
-        public int Id { get; set; }
-        public int Group { get; set; }
-        public int Sort { get; set; }
-        public decimal? Amount { get; set; }
-        public string? Name { get; set; }
-        public WindowGroup ConvertedGroup { get; set; }
-        public Guid? CharGuid { get; set; }
-        public Guid? BinaryGuid { get; set; }
-        public Guid? NativeGuid { get; set; }
-        public DateTime? Timestamp { get; set; }
-        public bool SourceVisible { get; set; } = true;
-        public WindowTarget Target { get; set; } = null!;
+        public int Id { get; init; }
+        public int Group { get; init; }
+        public int Sort { get; init; }
+        public decimal? Amount { get; init; }
+        public string? Name { get; init; }
+        public WindowGroup ConvertedGroup { get; init; }
+        public Guid? CharGuid { get; init; }
+        public Guid? BinaryGuid { get; init; }
+        public Guid? NativeGuid { get; init; }
+        public DateTime? Timestamp { get; init; }
+        public bool SourceVisible { get; init; } = true;
+        public WindowTarget Target { get; init; } = null!;
     }
 
     private sealed class WindowTarget
     {
-        public int Id { get; set; }
-        public string Label { get; set; } = string.Empty;
-        public bool IsVisible { get; set; } = true;
-        public int ConvertedInt { get; set; }
-        public decimal ConvertedDecimal { get; set; }
+        public int Id { get; init; }
+        public string Label { get; init; } = string.Empty;
+        public bool IsVisible { get; init; } = true;
+        public int ConvertedInt { get; init; }
+        public decimal ConvertedDecimal { get; init; }
     }
 
     private enum WindowGroup { First, Second, Third }
@@ -45,6 +45,9 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         /// <param name="seconds">The native wait bound; it is not a test success threshold.</param>
         /// <returns>The native SLEEP result.</returns>
         public static int NativeSleep(
+
+            // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+            // ReSharper disable once UnusedParameter.Local
             int seconds
         ) => throw new InvalidOperationException("The native sleep marker has no client implementation.");
 
@@ -170,7 +173,7 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
         private string? _pooledConnectionString;
 
         /// <summary>Takes ownership of the supplied database resources and configuration.</summary>
-        public WindowStore(
+        private WindowStore(
             string connectionString,
             MySqlServerVersion version,
             ServiceProvider services

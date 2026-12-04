@@ -66,15 +66,16 @@ public sealed partial class MySqlDefaultTextModelTests
 
     private sealed class JsonDefaultsRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public JsonDefaultsOwned Owned { get; set; } = new();
+        public JsonDefaultsOwned Owned { get; init; } = new();
 
-        public string[] Tags { get; set; } = [];
+        public string[] Tags { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JsonDefaultsOwned
     {
         public string Label { get; set; } = string.Empty;
@@ -96,9 +97,9 @@ public sealed partial class MySqlDefaultTextModelTests
 
     private sealed class GuidDefaultsRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Value { get; set; }
+        public Guid Value { get; init; }
     }
 
     private sealed class ScalarDefaultsContext : DbContext
@@ -146,18 +147,18 @@ public sealed partial class MySqlDefaultTextModelTests
 
     private sealed class ScalarDefaultsRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string HintedText { get; set; } = string.Empty;
+        public string HintedText { get; init; } = string.Empty;
 
-        public string AsciiText { get; set; } = string.Empty;
+        public string AsciiText { get; init; } = string.Empty;
 
-        public Guid ConvertedGuid { get; set; }
+        public Guid ConvertedGuid { get; init; }
 
-        public byte[] Bytes { get; set; } = [];
+        public byte[] Bytes { get; init; } = [];
 
-        public byte[] Blob { get; set; } = [];
+        public byte[] Blob { get; init; } = [];
 
-        public Point Location { get; set; } = new(0, 0) { SRID = 4326 };
+        public Point Location { get; init; } = new(0, 0) { SRID = 4326 };
     }
 }

@@ -114,7 +114,13 @@ public sealed partial class MySqlCteIntegrationTests
 
         // Act
         var exception = Record.Exception(() => indexer
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? reader[name]
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : reader.GetOrdinal(name));
 
         // Assert
@@ -154,7 +160,13 @@ public sealed partial class MySqlCteIntegrationTests
 
         // Act
         var exception = Record.Exception(() => indexer
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? reader[ordinal]
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : reader.GetValue(ordinal));
 
         // Assert

@@ -15,8 +15,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = GuardRow(typeof(int), 7, 1L, 2L);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = GuardRow(typeof(int), 7, 1L, 2L);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -55,7 +55,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
                 ? IntColumns()
                 : null);
 
-        using (command.ExecuteReader(parameters)) { }
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
+        await using (command.ExecuteReader(parameters)) { }
 
         scope.Database.ReaderFactory = static () => GuardRow(typeof(int), 7, 1L, 2L);
         using var cancellationSource = new CancellationTokenSource();

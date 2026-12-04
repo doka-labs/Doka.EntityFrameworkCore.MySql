@@ -96,13 +96,12 @@ public sealed partial class MySqlIndependentCollectionMembershipIntegrationTests
     /// <summary>Reads actual GUID values back from native UUID columns after JSON membership.</summary>
     /// <param name="targetName">The selected MariaDB engine.</param>
     [RequiresDatabaseTargetsTheory(
-        new[]
-        {
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        })]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(NativeUuidCases))]
     public async Task Native_uuid_membership_round_trips_selected_guid_values(
         string targetName

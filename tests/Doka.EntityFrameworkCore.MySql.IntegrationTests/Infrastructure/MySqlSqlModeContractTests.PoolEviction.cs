@@ -20,7 +20,7 @@ public sealed partial class MySqlSqlModeContractTests
             ConnectionIdleTimeout = 37,
         }.ConnectionString;
 
-        var firstConnectionId = 0;
+        int firstConnectionId;
         string firstRestoredMode;
         Exception? migrationFailure;
 

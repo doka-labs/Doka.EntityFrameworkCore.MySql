@@ -99,6 +99,9 @@ internal sealed partial class MySqlUpsertCommandBuilder
         for (var index = 0; index < updatePropertyNames.Count; index++)
         {
             var name = updatePropertyNames[index];
+
+            // WHY: The names are caller input on a public API and can contain null despite the annotation.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var property = name is null
                 ? null
                 : entityType.FindProperty(name);

@@ -183,7 +183,7 @@ public sealed partial class MySqlNetTopologySuiteContractIntegrationTests
 
     private sealed class SpatialSridRow
     {
-        public int Id { get; set; }
-        public Point Location { get; set; } = null!;
+        public int Id { get; init; }
+        public Point Location { get; init; } = null!;
     }
 }

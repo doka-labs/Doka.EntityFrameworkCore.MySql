@@ -182,17 +182,17 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class NamedLineageNode
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int TargetId { get; set; }
+        public int TargetId { get; init; }
 
-        public NamedLineageTarget Target { get; set; } = null!;
+        public NamedLineageTarget Target { get; init; } = null!;
     }
 
     private sealed class NamedLineageTarget
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 }

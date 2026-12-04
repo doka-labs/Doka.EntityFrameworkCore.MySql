@@ -36,7 +36,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
         cancellationToken);
 
     /// <summary>Executes a fixture-owned SQL statement with explicit cancellation and optional native transaction.</summary>
-    private static async Task<int> ExecuteNativeAsync(
+    private static async Task ExecuteNativeAsync(
         MySqlConnection connection,
         string sql,
         CancellationToken cancellationToken,
@@ -45,7 +45,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
     {
         await using var command = new MySqlCommand(sql, connection, transaction);
 
-        return await command
+        _ = await command
             .ExecuteNonQueryAsync(cancellationToken)
             .ConfigureAwait(false);
     }
@@ -156,24 +156,24 @@ public sealed partial class MySqlLockingReadIntegrationTests
 
     private sealed class LockRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public int ParentId { get; set; }
+        public int ParentId { get; init; }
 
-        public LockParent Parent { get; set; } = null!;
+        public LockParent Parent { get; init; } = null!;
     }
 
     private sealed class LockParent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public List<LockRow> Children { get; set; } = [];
+        public List<LockRow> Children { get; init; } = [];
     }
 
     /// <summary>Owns its schema and service graph while every actor receives a distinct nonpooled connection.</summary>
@@ -199,7 +199,7 @@ public sealed partial class MySqlLockingReadIntegrationTests
             _services = services;
         }
 
-        public IntegrationDatabaseTarget Target { get; }
+        private IntegrationDatabaseTarget Target { get; }
 
         public string ConnectionString { get; }
 
@@ -459,6 +459,9 @@ public sealed partial class MySqlLockingReadIntegrationTests
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<DbDataReader> result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {

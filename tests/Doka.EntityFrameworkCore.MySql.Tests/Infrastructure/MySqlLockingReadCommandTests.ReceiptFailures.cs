@@ -21,8 +21,11 @@ public sealed partial class MySqlLockingReadCommandTests
             ? new CommittableTransaction()
             : null;
 
-        using var local = emulatedAmbient
+        await using var local = emulatedAmbient
             ? null
+
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverload
             : scope.Connection.BeginTransaction();
 
         if (ambient is not null)
@@ -49,6 +52,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -111,8 +117,11 @@ public sealed partial class MySqlLockingReadCommandTests
             ? new CommittableTransaction()
             : null;
 
-        using var local = emulatedAmbient
+        await using var local = emulatedAmbient
             ? null
+
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverload
             : scope.Connection.BeginTransaction();
 
         if (ambient is not null)
@@ -142,6 +151,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -196,8 +208,11 @@ public sealed partial class MySqlLockingReadCommandTests
             ? new CommittableTransaction()
             : null;
 
-        using var local = emulatedAmbient
+        await using var local = emulatedAmbient
             ? null
+
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverload
             : scope.Connection.BeginTransaction();
 
         if (ambient is not null)
@@ -230,6 +245,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert

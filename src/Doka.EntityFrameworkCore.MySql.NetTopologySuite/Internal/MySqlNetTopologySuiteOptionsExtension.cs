@@ -2,9 +2,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 
 internal sealed class MySqlNetTopologySuiteOptionsExtension : IDbContextOptionsExtension
 {
-    private DbContextOptionsExtensionInfo? _info;
-
-    public DbContextOptionsExtensionInfo Info => _info ??= new MySqlNetTopologySuiteOptionsExtensionInfo(this);
+    public DbContextOptionsExtensionInfo Info => field ??= new MySqlNetTopologySuiteOptionsExtensionInfo(this);
 
     public void ApplyServices(
         IServiceCollection services

@@ -11,7 +11,7 @@ internal static class DatabaseLockProbeCleanup
     /// <param name="afterDrain">Optional resource cleanup that may run only after owned work is observed.</param>
     internal static async Task CompleteLockProbeAsync(
         CancellationTokenSource? cancellation,
-        Func<Task> releaseLock,
+        [InstantHandle(RequireAwait = true)] Func<Task> releaseLock,
         Task pending,
         Exception? primaryFailure,
         Func<Task>? afterDrain

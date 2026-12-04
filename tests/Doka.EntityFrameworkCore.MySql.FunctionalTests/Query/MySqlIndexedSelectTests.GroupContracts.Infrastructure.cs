@@ -162,6 +162,7 @@ public sealed partial class MySqlIndexedSelectTests
                     : MySqlServerVersion.MySql(new Version(8, 4, 0)))
             .Options);
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class FilteredIndexedContext : DbContext
     {
         /// <summary>Initializes the context with its supplied options and model settings.</summary>

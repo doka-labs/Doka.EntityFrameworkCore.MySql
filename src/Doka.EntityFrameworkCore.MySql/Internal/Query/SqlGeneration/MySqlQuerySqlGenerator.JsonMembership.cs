@@ -2,8 +2,9 @@ namespace Doka.EntityFrameworkCore.MySql;
 
 internal sealed partial class MySqlQuerySqlGenerator
 {
-    private static readonly HashSet<string> s_jsonMembershipAggregateNames = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> s_jsonMembershipAggregateNames =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "AVG",
         "BIT_AND",
         "BIT_OR",
@@ -23,7 +24,7 @@ internal sealed partial class MySqlQuerySqlGenerator
         "VAR_POP",
         "VAR_SAMP",
         "VARIANCE",
-    };
+    ];
 
     /// <summary>
     /// Wraps a restricted <c>IN</c> subquery in a derived table. MySQL and
@@ -291,7 +292,7 @@ internal sealed partial class MySqlQuerySqlGenerator
                 Visit(
                     new ColumnExpression(
                         ordinalityColumnName,
-                        jsonTable.Alias!,
+                        jsonTable.Alias,
                         typeof(int),
                         RelationalTypeMapping.NullMapping,
                         nullable: false));
@@ -306,7 +307,7 @@ internal sealed partial class MySqlQuerySqlGenerator
                 Visit(
                     new ColumnExpression(
                         ordinalityColumnName,
-                        jsonTable.Alias!,
+                        jsonTable.Alias,
                         typeof(int),
                         RelationalTypeMapping.NullMapping,
                         nullable: false));

@@ -597,7 +597,7 @@ public sealed class CoverageContractTests
             Path = path;
         }
 
-        public string Path { get; }
+        private string Path { get; }
 
         public string ReportPath => System.IO.Path.Combine(Path, "coverage.cobertura.xml");
 

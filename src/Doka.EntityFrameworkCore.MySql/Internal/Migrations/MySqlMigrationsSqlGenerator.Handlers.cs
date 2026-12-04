@@ -308,6 +308,9 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         }
 
         if (commands.Length == 0
+
+            // WHY: The commands come from caller-supplied handler code and can contain null despite the annotation.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             || commands.Any(command => command is null || string.IsNullOrWhiteSpace(command.CommandText)))
         {
             throw CreateInvalidResultException(registration);

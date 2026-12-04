@@ -57,6 +57,10 @@ public sealed partial class MySqlCteTranslationTests
                 frontier => frontier
                     .Where(parent => EF.Property<int>(parent, "Payload47") < 10)
                     .Join(
+
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         context.Set<CteWideRow>(),
                         parent => parent.Id,
                         child => child.ParentId,
@@ -152,7 +156,7 @@ public sealed partial class MySqlCteTranslationTests
 
         // Assert
         Assert.Equal(["__empty", "__doka_depth"], ReadCteHeader(sql, "__doka_recursive_"));
-        Assert.Equal(2, Regex.Count(sql, @"SELECT 1 AS `__empty`,"));
+        Assert.Equal(2, Regex.Count(sql, "SELECT 1 AS `__empty`,"));
         Assert.Contains("UNION ALL", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("`Payload48`", sql, StringComparison.Ordinal);
     }

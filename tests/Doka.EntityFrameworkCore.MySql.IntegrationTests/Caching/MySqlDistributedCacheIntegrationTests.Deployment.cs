@@ -11,12 +11,17 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
     )
     {
         // Arrange
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         await using var store = await CacheIntegrationStore
             .CreateAsync(ParseTarget(targetName), CancellationToken.None, MySqlDistributedCacheFixture.DatabaseOwner)
             .ConfigureAwait(false);
 
         // Act
         var failure = await Record
+
+            // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .ExceptionAsync(() => store.Cache.GetAsync("before-deployment", CancellationToken.None))
             .ConfigureAwait(false);
 
@@ -432,6 +437,8 @@ public sealed partial class MySqlDistributedCacheIntegrationTests
         CancellationToken cancellationToken
     )
     {
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         var store = await CacheIntegrationStore
             .CreateAsync(target, cancellationToken, MySqlDistributedCacheFixture.DatabaseOwner)
             .ConfigureAwait(false);

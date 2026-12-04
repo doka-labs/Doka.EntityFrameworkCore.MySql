@@ -407,7 +407,7 @@ internal static class MySqlJsonTableValueEncoding
                 $"A provider mapping for '{providerType}' and store type "
                 + $"'{elementTypeMapping.StoreType}' could not be found.");
 
-        var transportProviderMapping = (RelationalTypeMapping)providerMapping.Clone(
+        var transportProviderMapping = providerMapping.Clone(
             jsonValueReaderWriter: providerReaderWriter);
 
         // Only the parameter's JSON representation changes. The inferred

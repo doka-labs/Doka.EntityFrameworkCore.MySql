@@ -47,6 +47,8 @@ public partial class QueryEnumerationBenchmark : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _context?.Dispose();
         GC.SuppressFinalize(this);
     }

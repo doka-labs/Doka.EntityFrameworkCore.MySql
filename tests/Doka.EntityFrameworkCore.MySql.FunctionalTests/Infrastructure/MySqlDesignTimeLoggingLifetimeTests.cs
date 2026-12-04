@@ -122,10 +122,16 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
         // Act
         if (asynchronous)
         {
+            // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+            // earlier step fails.
+            // ReSharper disable once DisposeOnUsingVariable
             await services.DisposeAsync();
         }
         else
         {
+            // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+            // earlier step fails.
+            // ReSharper disable once DisposeOnUsingVariable
             // WHY: This theory case verifies the root's synchronous ownership cleanup.
             // ReSharper disable once MethodHasAsyncOverload
             services.Dispose();
@@ -171,6 +177,9 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
         }
 
         // Act
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         services.Dispose();
 
         // Assert
@@ -313,7 +322,6 @@ public sealed class MySqlDesignTimeLoggingLifetimeTests
         {
             DisposeCount++;
             _inner.Dispose();
-            GC.SuppressFinalize(this);
         }
     }
 }

@@ -324,15 +324,15 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class PricedItem
     {
-        public int Id { get; set; }
-        public decimal Price { get; set; }
+        public int Id { get; init; }
+        public decimal Price { get; init; }
     }
 
     private sealed class DateRangeItem
     {
-        public int Id { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public int Id { get; init; }
+        public DateTime StartDate { get; init; }
+        public DateTime EndDate { get; init; }
     }
 
     private sealed class CheckConstraintContext : DbContext
@@ -357,6 +357,7 @@ public sealed partial class MySqlModelingBaselineTests
     }
 
     // Enum
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum Priority
     {
         Low,
@@ -366,11 +367,12 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class EnumEntity
     {
-        public int Id { get; set; }
-        public Priority Priority { get; set; }
-        public Priority StatusText { get; set; }
+        public int Id { get; init; }
+        public Priority Priority { get; init; }
+        public Priority StatusText { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class EnumContext : DbContext
     {
         public EnumContext(
@@ -397,10 +399,11 @@ public sealed partial class MySqlModelingBaselineTests
     // Keyless
     private sealed class KeylessView
     {
-        public string Name { get; set; } = string.Empty;
-        public int Count { get; set; }
+        public string Name { get; init; } = string.Empty;
+        public int Count { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class KeylessContext : DbContext
     {
         public KeylessContext(
@@ -424,10 +427,11 @@ public sealed partial class MySqlModelingBaselineTests
     // TPT 3-level
     private sealed class SequenceEntity
     {
-        public int Id { get; set; }
-        public long OrderNumber { get; set; }
+        public int Id { get; init; }
+        public long OrderNumber { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SequenceContext : DbContext
     {
         public SequenceContext(
@@ -453,11 +457,12 @@ public sealed partial class MySqlModelingBaselineTests
     // Global query filter
     private sealed class SoftDeleteEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public bool IsDeleted { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public bool IsDeleted { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class QueryFilterContext : DbContext
     {
         public QueryFilterContext(
@@ -481,10 +486,11 @@ public sealed partial class MySqlModelingBaselineTests
     // Default value
     private sealed class DefaultValueEntity
     {
-        public int Id { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public int Id { get; init; }
+        public DateTime CreatedAt { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class DefaultValueContext : DbContext
     {
         public DefaultValueContext(
@@ -511,10 +517,11 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class DbFunctionEntity
     {
-        public int Id { get; set; }
-        public decimal Price { get; set; }
+        public int Id { get; init; }
+        public decimal Price { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class DbFunctionContext : DbContext
     {
         public DbFunctionContext(
@@ -545,10 +552,11 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class SeedEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SeedDataContext : DbContext
     {
         public SeedDataContext(

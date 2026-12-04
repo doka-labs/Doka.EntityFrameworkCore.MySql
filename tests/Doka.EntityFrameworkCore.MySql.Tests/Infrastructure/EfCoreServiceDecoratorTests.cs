@@ -20,12 +20,12 @@ public sealed class EfCoreServiceDecoratorTests
         // Arrange
         var services = new ServiceCollection();
 
-        void act() => EfCoreServiceDecorator.Decorate<IMigrationsModelDiffer, MySqlMigrationsModelDiffer>(
+        void Act() => EfCoreServiceDecorator.Decorate<IMigrationsModelDiffer, MySqlMigrationsModelDiffer>(
             services,
             (inner, _) => new MySqlMigrationsModelDiffer(inner));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

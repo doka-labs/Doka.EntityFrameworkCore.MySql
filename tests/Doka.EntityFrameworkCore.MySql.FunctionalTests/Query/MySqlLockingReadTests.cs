@@ -146,6 +146,8 @@ public sealed partial class MySqlLockingReadTests
         using var context = CreateContext(mariaDb, connections);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => Mark(Mark(context.Set<LockRow>(), first), second)
             .ToQueryString());
 
@@ -285,6 +287,10 @@ public sealed partial class MySqlLockingReadTests
             .Select(row => new LockProjection
             {
                 Id = row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 ParentName = context
                     .Set<LockParent>()
                     .Where(parent => parent.Id >= row.ParentId)
@@ -406,14 +412,12 @@ public sealed partial class MySqlLockingReadTests
         Assert.Contains("`LockRows`", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("FOR UPDATE", sql, StringComparison.Ordinal);
 
-        if (mariaDb)
-        {
-            Assert.Contains("FOR SYSTEM_TIME AS OF", sql, StringComparison.Ordinal);
-        }
-        else
-        {
-            Assert.Contains("`LockRowsHistory`", sql, StringComparison.Ordinal);
-        }
+        Assert.Contains(
+            mariaDb
+                ? "FOR SYSTEM_TIME AS OF"
+                : "`LockRowsHistory`",
+            sql,
+            StringComparison.Ordinal);
 
         Assert.Equal(0, connections.Count);
     }

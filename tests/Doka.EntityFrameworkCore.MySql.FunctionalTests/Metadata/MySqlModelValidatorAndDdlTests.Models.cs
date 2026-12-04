@@ -189,6 +189,7 @@ public sealed partial class MySqlModelValidatorAndDdlTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Utf8Mb4OverlongScenario;
 
     private sealed class Utf8Mb4BoundaryScenario;
@@ -261,42 +262,42 @@ public sealed partial class MySqlModelValidatorAndDdlTests
 
     private sealed class ForeignKeyIndexWidthPrincipal
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string NaturalKey { get; set; } = string.Empty;
+        public string NaturalKey { get; init; } = string.Empty;
     }
 
     private sealed class ForeignKeyIndexWidthDependent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string PrincipalNaturalKey { get; set; } = string.Empty;
+        public string PrincipalNaturalKey { get; init; } = string.Empty;
     }
 
     private sealed class IndexWidthEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
-        public byte[] BinaryValue { get; set; } = [];
+        public byte[] BinaryValue { get; init; } = [];
     }
 
     private sealed class FullTextIndexEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Body { get; set; } = string.Empty;
+        public string Body { get; init; } = string.Empty;
     }
 
     private sealed class DdlTestEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class DdlTestView
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class JsonIndexContext<TScenario> : DbContext
@@ -342,17 +343,19 @@ public sealed partial class MySqlModelValidatorAndDdlTests
 
     private sealed class JsonScalarPathScenario;
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JsonGeneratedColumnScenario;
 
     private sealed class JsonIndexEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public JsonIndexPayload Payload { get; set; } = new();
+        public JsonIndexPayload Payload { get; init; } = new();
 
-        public string? PayloadCode { get; set; }
+        public string? PayloadCode { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class JsonIndexPayload
     {
         public string? Code { get; set; }

@@ -123,6 +123,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Nodes
             .Select(node => node.Id)
             .WithMaterializedSource(shared => shared.Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 other.Nodes,
                 id => id,
                 node => node.Id,
@@ -255,6 +259,9 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
         using var context = CreateContext(mariaDb);
 
         // Act
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var query = context.Nodes.SelectMany(outer => context
             .Nodes
             .Where(inner => inner.Id == outer.Id)
@@ -358,6 +365,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Nodes
             .Select(node => node.Id)
             .WithMaterializedSource(shared => shared.Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Nodes,
                 id => id,
                 node => node.Id,
@@ -389,6 +400,10 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
             .Nodes
             .Select(node => node.Id)
             .WithMaterializedSource(shared => shared.Join(
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.Nodes,
                 id => id,
                 node => node.Id,

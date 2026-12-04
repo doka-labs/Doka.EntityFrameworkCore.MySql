@@ -14,10 +14,10 @@ public sealed partial class MySqlMigrationOperationContractTests
     )
     {
         // Arrange
-        void act() => MySqlMigrationCommandSpec.Create(commandText);
+        void Act() => MySqlMigrationCommandSpec.Create(commandText);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -139,10 +139,10 @@ public sealed partial class MySqlMigrationOperationContractTests
             ? Array.Empty<string>()
             : ["SET @scope = NULL;"];
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(setup, body, cleanup);
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(setup, body, cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -168,10 +168,10 @@ public sealed partial class MySqlMigrationOperationContractTests
             ? [" "]
             : ["SET @scope = NULL;"];
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(setup, "SELECT @scope;", cleanup);
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(setup, "SELECT @scope;", cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -197,10 +197,10 @@ public sealed partial class MySqlMigrationOperationContractTests
             ? [null!]
             : ["SET @scope = NULL;"];
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(setup, "SELECT @scope;", cleanup);
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(setup, "SELECT @scope;", cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -261,7 +261,7 @@ public sealed partial class MySqlMigrationOperationContractTests
             throw new InvalidOperationException(message);
         }
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(
             failSetup
                 ? ThrowingCommands(sensitivePayload)
                 : ["SET @scope = 1;"],
@@ -271,7 +271,7 @@ public sealed partial class MySqlMigrationOperationContractTests
                 : ThrowingCommands(sensitivePayload));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentException>(recordedException);
@@ -312,10 +312,12 @@ public sealed partial class MySqlMigrationOperationContractTests
         // Arrange
         var setup = Enumerable.Repeat("S", 127);
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(setup, "B", ["C"]);
+        // WHY: Enumerable.Repeat is a repeatable source; the lazy sequence itself is the input under test.
+        // ReSharper disable once PossibleMultipleEnumeration
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(setup, "B", ["C"]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception =
@@ -334,10 +336,12 @@ public sealed partial class MySqlMigrationOperationContractTests
         // Arrange
         var cleanup = Enumerable.Repeat("C", 127);
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(["S"], "B", cleanup);
+        // WHY: Enumerable.Repeat is a repeatable source; the lazy sequence itself is the input under test.
+        // ReSharper disable once PossibleMultipleEnumeration
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(["S"], "B", cleanup);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentException>(recordedException);
@@ -354,10 +358,10 @@ public sealed partial class MySqlMigrationOperationContractTests
         // Arrange
         var body = new string('B', 1_048_575);
 
-        void act() => MySqlMigrationCommandSpec.CreateScoped(["S"], body, ["C"]);
+        void Act() => MySqlMigrationCommandSpec.CreateScoped(["S"], body, ["C"]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentException>(recordedException);

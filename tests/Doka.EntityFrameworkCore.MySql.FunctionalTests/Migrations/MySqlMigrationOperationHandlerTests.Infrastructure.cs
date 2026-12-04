@@ -97,21 +97,19 @@ public sealed partial class MySqlMigrationOperationHandlerTests
         /// <summary>
         /// Gets or sets the entity key.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the renamed value.
         /// </summary>
-        public string RenamedValue { get; set; } = string.Empty;
+        public string RenamedValue { get; init; } = string.Empty;
     }
 
     private sealed class HandlerOptionsExtension<THandler> : IDbContextOptionsExtension
         where THandler : class, IMySqlMigrationOperationHandler
     {
-        private DbContextOptionsExtensionInfo? _info;
-
         /// <inheritdoc />
-        public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
+        public DbContextOptionsExtensionInfo Info => field ??= new ExtensionInfo(this);
 
         /// <inheritdoc />
         public void ApplyServices(

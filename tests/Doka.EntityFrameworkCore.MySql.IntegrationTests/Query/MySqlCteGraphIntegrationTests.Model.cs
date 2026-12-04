@@ -33,6 +33,9 @@ public sealed partial class MySqlCteGraphIntegrationTests
 
         /// <summary>Maps a test-only native sleep used solely by the server-observed cancellation case.</summary>
         public static int NativeSleep(
+
+            // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+            // ReSharper disable once UnusedParameter.Local
             int seconds
         ) => throw new InvalidOperationException("A native SQL function cannot run on the client.");
 

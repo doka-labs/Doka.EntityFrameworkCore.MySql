@@ -26,6 +26,10 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
 
+  <ItemGroup Label="IDE annotations">
+    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Tests">
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />

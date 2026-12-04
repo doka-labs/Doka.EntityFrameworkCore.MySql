@@ -279,6 +279,7 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record PointSnapshot(
         int Id,
         double X,
@@ -330,14 +331,14 @@ public sealed partial class MySqlInsertSelectSpatialIntegrationTests
 
     private sealed class SpatialSource
     {
-        public int Id { get; set; }
-        public Point Location { get; set; } = null!;
+        public int Id { get; init; }
+        public Point Location { get; init; } = null!;
     }
 
     private sealed class SpatialTarget
     {
-        public int Id { get; set; }
-        public Point Location { get; set; } = null!;
+        public int Id { get; init; }
+        public Point Location { get; init; } = null!;
     }
 
     private sealed class SpatialCommands : DbCommandInterceptor

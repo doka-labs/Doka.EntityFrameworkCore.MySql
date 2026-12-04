@@ -153,6 +153,8 @@ public sealed partial class MySqlGuidTextIntegrationTests
         {
             // WHY: Formats have different default column types and need separate
             // schemas. The explicit owner stays stable when topic files move.
+            // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+            // ReSharper disable once ExplicitCallerInfoArgument
             var connectionString = IntegrationTestEnvironment.GetConnectionString(
                 target,
                 $"{nameof(MySqlGuidTextIntegrationTests)}.{format}");

@@ -126,6 +126,8 @@ public sealed class MySqlEnumerationQueryTests
         var select = CreateSelect(scalar);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => context
             .GetService<IQuerySqlGeneratorFactory>()
             .Create()

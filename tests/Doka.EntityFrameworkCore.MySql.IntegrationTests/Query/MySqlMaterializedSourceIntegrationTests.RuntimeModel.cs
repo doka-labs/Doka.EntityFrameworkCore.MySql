@@ -67,14 +67,14 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class RuntimeModelRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
-        public int? OptionalScore { get; set; }
+        public int? OptionalScore { get; init; }
 
-        public BoundCode Code { get; set; } = new(string.Empty);
+        public BoundCode Code { get; init; } = new(string.Empty);
 
-        public string[] Children { get; set; } = [];
+        public string[] Children { get; init; } = [];
     }
 }

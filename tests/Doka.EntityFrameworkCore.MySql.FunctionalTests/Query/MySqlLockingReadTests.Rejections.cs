@@ -173,11 +173,19 @@ public sealed partial class MySqlLockingReadTests
                     .Where(row => row.Value > 0)
                     .ToQueryString(),
                 "marked-subquery" => rows
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     .Where(row => context
                         .Set<LockParent>()
                         .ForUpdate()
                         .Any(parent => parent.Id == row.ParentId))
                     .ToQueryString(),
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 "collection-include" => context
                     .Set<LockParent>()
                     .Include(parent => parent.Children)
@@ -187,6 +195,10 @@ public sealed partial class MySqlLockingReadTests
                     .AsSplitQuery()
                     .ForUpdate()
                     .ToQueryString(),
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 "split-collection" => context
                     .Set<LockParent>()
                     .Include(parent => parent.Children)
@@ -197,10 +209,18 @@ public sealed partial class MySqlLockingReadTests
                     .FromSqlRaw("SELECT * FROM `LockRows`")
                     .ForUpdate()
                     .ToQueryString(),
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 "view" => context
                     .Set<LockView>()
                     .ForUpdate()
                     .ToQueryString(),
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 "keyless" => context
                     .Set<KeylessLockRow>()
                     .ForUpdate()
@@ -305,6 +325,8 @@ public sealed partial class MySqlLockingReadTests
         using var context = CreateContext(mariaDb, connections, storageEngine: "MyISAM");
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => Mark(context.Set<LockRow>(), mode)
             .ToQueryString());
 
@@ -344,7 +366,7 @@ public sealed partial class MySqlLockingReadTests
             .ForUpdate();
 
         // Act
-        var exception = Record.Exception(() => query.ToQueryString());
+        var exception = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(

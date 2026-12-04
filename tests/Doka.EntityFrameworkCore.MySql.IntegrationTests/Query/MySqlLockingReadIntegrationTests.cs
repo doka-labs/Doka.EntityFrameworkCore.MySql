@@ -165,6 +165,9 @@ public sealed partial class MySqlLockingReadIntegrationTests
             .ForUpdate()
             .SingleAsync(safety.Token);
 
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await context.DisposeAsync();
         var held = await ProbePkNoWaitAsync(store, RowsTable, 1, safety.Token);
         var callerStillOwnsConnection = ReferenceEquals(transaction.Connection, connection)

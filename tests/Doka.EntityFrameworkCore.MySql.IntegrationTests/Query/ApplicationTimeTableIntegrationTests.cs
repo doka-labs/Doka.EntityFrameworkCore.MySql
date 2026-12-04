@@ -35,12 +35,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies the bitemporal table declares its application period and overlap-free key.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Bitemporal_table_declares_the_application_period_and_overlap_free_key(
         string targetName
@@ -48,12 +48,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies the database model factory reads the application-time annotations.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Database_model_reads_the_application_time_annotations(
         string targetName
@@ -61,12 +61,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies the scaffolded context declares the application-time period.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Scaffolded_context_declares_the_application_time_period(
         string targetName
@@ -74,12 +74,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies updating a portion splits the row at both boundaries of the portion.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Updating_a_portion_splits_the_row_at_both_boundaries(
         string targetName
@@ -87,12 +87,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies deleting a portion splits the affected row at both boundaries of the portion.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Deleting_a_portion_splits_the_row_at_both_boundaries(
         string targetName
@@ -100,12 +100,12 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     /// <summary>Verifies the model-driven drop removes the bitemporal table.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedApplicationTimeTargets))]
     public Task Dropping_the_bitemporal_table_removes_it(
         string targetName
@@ -623,6 +623,7 @@ public sealed class ApplicationTimeTableIntegrationTests
         BitemporalContext BitemporalContext
     );
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record ExpectedRow(
         string Name,
         DateTime From,
@@ -631,13 +632,13 @@ public sealed class ApplicationTimeTableIntegrationTests
 
     private sealed class BitemporalItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = "";
+        public string Name { get; init; } = "";
 
-        public DateTime BusinessValidFrom { get; set; }
+        public DateTime BusinessValidFrom { get; init; }
 
-        public DateTime BusinessValidTo { get; set; }
+        public DateTime BusinessValidTo { get; init; }
     }
 
     private sealed class BitemporalContext : DbContext

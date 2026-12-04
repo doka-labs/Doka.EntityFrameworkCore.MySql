@@ -220,7 +220,7 @@ public sealed partial class MySqlLikeIntegrationTests : IClassFixture<MySqlLikeI
         var escapedPattern = "sale!_25!%!!";
         var escapeCharacter = "!";
         var genericQuery = context.Items.Where(item =>
-            EF.Functions.Like<string>(item.Text, escapedPattern, escapeCharacter));
+            EF.Functions.Like(item.Text, escapedPattern, escapeCharacter));
 
         var standardQuery = context.Items.Where(item =>
             DbFunctionsExtensions.Like(EF.Functions, item.Text, escapedPattern, escapeCharacter));
@@ -253,7 +253,7 @@ public sealed partial class MySqlLikeIntegrationTests : IClassFixture<MySqlLikeI
         var query = overload switch
         {
             "Generic" => context.Items.Where(item =>
-                EF.Functions.Like<string>(item.Text, escapedPattern, escapeCharacter)),
+                EF.Functions.Like(item.Text, escapedPattern, escapeCharacter)),
             "Standard" => context.Items.Where(item =>
                 DbFunctionsExtensions.Like(EF.Functions, item.Text, escapedPattern, escapeCharacter)),
             "Nullable" => context.Items.Where(item =>

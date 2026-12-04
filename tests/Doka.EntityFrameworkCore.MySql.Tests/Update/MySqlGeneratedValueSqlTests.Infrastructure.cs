@@ -400,58 +400,68 @@ public sealed partial class MySqlGeneratedValueSqlTests
         }
     }
 
+    // WHY: The parameter gives every mapping case its own entity type in SharedPrincipal<TMapping>.
+    // ReSharper disable UnusedTypeParameter
     private sealed class SharedPrincipal<TMapping>
+
+        // ReSharper restore UnusedTypeParameter
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Payload { get; set; }
+        public int Payload { get; init; }
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 
+    // WHY: The parameter gives every mapping case its own entity type in SharedDependent<TMapping>.
+    // ReSharper disable UnusedTypeParameter
     private sealed class SharedDependent<TMapping>
-    {
-        public int Id { get; set; }
 
-        public int Detail { get; set; }
+        // ReSharper restore UnusedTypeParameter
+    {
+        public int Id { get; init; }
+
+        public int Detail { get; init; }
     }
 
-    private sealed class TriggeredMapping { }
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
+    private sealed class TriggeredMapping;
 
-    private sealed class ConflictingEngineMapping { }
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
+    private sealed class ConflictingEngineMapping;
 
     private sealed class GuidIdentityRow
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public int Payload { get; set; }
+        public int Payload { get; init; }
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 
     private sealed class ShadowRow
     {
-        public int Payload { get; set; }
+        public int Payload { get; init; }
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 
     private sealed class ZeroSentinelIdentityRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Payload { get; set; }
+        public int Payload { get; init; }
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 
     private sealed class IdentityRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Payload { get; set; }
+        public int Payload { get; init; }
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 
     private readonly record struct ConvertedKey(int Value);

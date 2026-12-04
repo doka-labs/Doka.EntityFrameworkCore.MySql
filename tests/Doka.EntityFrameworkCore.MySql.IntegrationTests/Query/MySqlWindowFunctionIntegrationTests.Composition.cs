@@ -297,6 +297,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .Select(row => new
             {
                 row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 Members = context
                     .Rows
                     .Where(member => member.Group == row.Group)
@@ -356,6 +360,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .Select(row => new
             {
                 row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 Members = context
                     .Rows
                     .Where(member => member.Group == row.Group)
@@ -407,6 +415,10 @@ public sealed partial class MySqlWindowFunctionIntegrationTests
             .Select(row => new
             {
                 row.Id,
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 Members = context
                     .Rows
                     .Where(member => member.Group == row.Group)

@@ -550,43 +550,43 @@ public sealed class MySqlGuidFormatTests
 
     private sealed class Char36Entity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class Binary16Entity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class DefaultChar36Principal
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         public ICollection<DefaultChar36Dependent> Dependents { get; } = [];
     }
 
     private sealed class DefaultChar36Dependent
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid PrincipalId { get; set; }
+        public Guid PrincipalId { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public DefaultChar36Principal Principal { get; set; } = null!;
+        public DefaultChar36Principal Principal { get; init; } = null!;
     }
 
     private sealed class ExplicitBinary16UnderChar36
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class EmptyDefaultChar36GuidContext : DbContext

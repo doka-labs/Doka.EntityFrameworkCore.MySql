@@ -22,7 +22,7 @@ public sealed partial class MySqlScaffoldingScaleTests
     )
     {
         var account = RestrictedAccount.Create();
-        var executedCommandCount = 0;
+        int executedCommandCount;
 
         try
         {

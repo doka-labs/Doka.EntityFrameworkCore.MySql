@@ -66,17 +66,17 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the required value.
         /// </summary>
-        public Guid RequiredValue { get; set; }
+        public Guid RequiredValue { get; init; }
 
         /// <summary>
         /// Gets or sets the optional value.
         /// </summary>
-        public Guid? OptionalValue { get; set; }
+        public Guid? OptionalValue { get; init; }
     }
 
     private sealed class EmptyGuidContext : DbContext
@@ -172,12 +172,12 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// Gets or sets the revisions.
         /// </summary>
-        public ICollection<TextGuidDocumentRevision> Revisions { get; set; } = [];
+        public ICollection<TextGuidDocumentRevision> Revisions { get; init; } = [];
     }
 
     private sealed class TextGuidDocumentRevision
@@ -185,16 +185,16 @@ public sealed partial class MySqlGuidMigrationIntegrationTests
         /// <summary>
         /// Gets or sets the id.
         /// </summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>
         /// Gets or sets the document id.
         /// </summary>
-        public Guid DocumentId { get; set; }
+        public Guid DocumentId { get; init; }
 
         /// <summary>
         /// Gets or sets the document.
         /// </summary>
-        public TextGuidDocument Document { get; set; } = null!;
+        public TextGuidDocument Document { get; init; } = null!;
     }
 }

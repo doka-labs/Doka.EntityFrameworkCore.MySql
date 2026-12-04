@@ -258,8 +258,8 @@ public sealed partial class MySqlComprehensiveCoverageTests
 
     private sealed class HiLoE2EItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class HiLoE2EContext : DbContext
@@ -291,8 +291,8 @@ public sealed partial class MySqlComprehensiveCoverageTests
 
     private sealed class SimpleItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class SimpleParityContext : DbContext

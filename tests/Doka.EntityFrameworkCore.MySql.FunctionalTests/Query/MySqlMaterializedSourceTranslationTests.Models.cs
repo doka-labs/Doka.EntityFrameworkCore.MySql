@@ -249,22 +249,22 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
     private sealed class BindingNode
     {
         /// <summary>Gets or sets the key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the first bound.</summary>
-        public int Left { get; set; }
+        public int Left { get; init; }
 
         /// <summary>Gets or sets the second bound.</summary>
-        public int Right { get; set; }
+        public int Right { get; init; }
 
         /// <summary>Gets or sets the native binary GUID.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
 
         /// <summary>Gets or sets the ordering payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets a nullable, explicitly collated payload.</summary>
-        public string? OptionalName { get; set; }
+        public string? OptionalName { get; init; }
 
         /// <summary>Gets the collection used only in consumer result shaping.</summary>
         public List<BindingChild> Children { get; } = [];
@@ -274,108 +274,109 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
     private sealed class BindingChild
     {
         /// <summary>Gets or sets the dependent key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the principal key.</summary>
-        public int NodeId { get; set; }
+        public int NodeId { get; init; }
 
         /// <summary>Gets or sets the principal used by chained Include rejection tests.</summary>
-        public BindingNode Node { get; set; } = null!;
+        public BindingNode Node { get; init; } = null!;
 
         /// <summary>Gets or sets the dependent payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 
     /// <summary>A physical table whose name resembles a materialized-source alias.</summary>
     private sealed class CollisionRecord
     {
         /// <summary>Gets or sets the key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     /// <summary>A TPT principal with inherited payload.</summary>
     private abstract class TptRoot
     {
         /// <summary>Gets or sets the hierarchy key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the principal-table payload.</summary>
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 
     /// <summary>A TPT derived table with its own payload.</summary>
     private sealed class TptLeaf : TptRoot
     {
         /// <summary>Gets or sets the derived-table payload.</summary>
-        public int Score { get; set; }
+        public int Score { get; init; }
     }
 
     /// <summary>A TPC principal whose concrete tables form a completed UNION ALL source.</summary>
     private abstract class TpcRoot
     {
         /// <summary>Gets or sets the hierarchy key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the common payload.</summary>
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 
     /// <summary>The first concrete TPC branch.</summary>
-    private sealed class TpcFirst : TpcRoot { }
+    private sealed class TpcFirst : TpcRoot;
 
     /// <summary>The second concrete TPC branch.</summary>
-    private sealed class TpcSecond : TpcRoot { }
+    private sealed class TpcSecond : TpcRoot;
 
     /// <summary>An entity whose payload occupies two physical tables.</summary>
     private sealed class SplitRecord
     {
         /// <summary>Gets or sets the shared physical key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the primary-table payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the secondary-table payload.</summary>
-        public string Extra { get; set; } = string.Empty;
+        public string Extra { get; init; } = string.Empty;
     }
 
     /// <summary>A principal sharing its physical table with a separate dependent entity.</summary>
     private sealed class SharedRecord
     {
         /// <summary>Gets or sets the shared key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the principal payload.</summary>
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the required table-split dependent.</summary>
-        public SharedDetails Details { get; set; } = null!;
+        public SharedDetails Details { get; init; } = null!;
     }
 
     /// <summary>The dependent part of a table-split row.</summary>
     private sealed class SharedDetails
     {
         /// <summary>Gets or sets the shared principal key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the dependent payload.</summary>
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     /// <summary>An entity with an owned reference whose scalars can be projected.</summary>
     private sealed class OwnedRecord
     {
         /// <summary>Gets or sets the owner key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the required owned reference.</summary>
-        public OwnedProfile Profile { get; set; } = new();
+        public OwnedProfile Profile { get; init; } = new();
 
         /// <summary>Gets the owned collection used only in result shaping.</summary>
         public List<OwnedTag> Tags { get; } = [];
     }
 
     /// <summary>An owned collection row with an explicit occurrence identifier.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedTag
     {
         /// <summary>Gets or sets the identifier within the owner.</summary>
@@ -387,6 +388,7 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
     }
 
     /// <summary>A flat set of owned reference values.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedProfile
     {
         /// <summary>Gets or sets the SQL-native GUID.</summary>
@@ -400,17 +402,17 @@ public sealed partial class MySqlMaterializedSourceTranslationTests
     private sealed class ShadowRecord
     {
         /// <summary>Gets or sets the CLR component of the composite key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     /// <summary>An entity using a converter without an overloaded CLR equality operator.</summary>
     private sealed class ConvertedRecord
     {
         /// <summary>Gets or sets the ordinary entity key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the converted binary value used by the SQL join.</summary>
-        public ConvertedIdentifier Reference { get; set; } = new(Guid.Empty);
+        public ConvertedIdentifier Reference { get; init; } = new(Guid.Empty);
     }
 
     /// <summary>A converted reference value that deliberately declares no equality operator.</summary>

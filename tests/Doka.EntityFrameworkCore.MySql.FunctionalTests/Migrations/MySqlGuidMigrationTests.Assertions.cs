@@ -265,7 +265,13 @@ public sealed partial class MySqlGuidMigrationTests
 
     private static void AssertGuidColumn(
         ColumnOperation operation,
+
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         string storeType,
+
+        // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         bool isNullable,
         MySqlGuidFormat guidFormat = MySqlGuidFormat.Char36
     )

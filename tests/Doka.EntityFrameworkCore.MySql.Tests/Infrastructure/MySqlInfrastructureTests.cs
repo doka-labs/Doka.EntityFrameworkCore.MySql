@@ -129,7 +129,7 @@ public sealed class MySqlInfrastructureTests
 
     private sealed class InfraEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class InfraContext : DbContext

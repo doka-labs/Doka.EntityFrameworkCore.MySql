@@ -58,10 +58,14 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .Facets
             .Where(row => row.Id == 2)
             .Select(row => row.Id)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context.Vertices.Where(row => ids.Contains(row.Id)));
 
         Exception? primary = null;
-        Exception? observed = null;
+        Exception? observed;
 
         // Act
         var pending = query.ExecuteUpdateAsync(

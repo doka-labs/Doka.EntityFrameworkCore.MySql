@@ -61,6 +61,9 @@ public sealed class MigrationsSqlGeneratorMySqlTest
     public override void InsertDataOperation_required_args_multiple_rows()
         => VerifyGeneratedSql(base.InsertDataOperation_required_args_multiple_rows);
 
+    // WHY: MigrationsSqlGeneratorTestBase.All_tests_must_be_overriden fails unless this class
+    // overrides every upstream test; this case has no generated SQL to compare.
+    // ReSharper disable once RedundantOverriddenMember
     public override void InsertDataOperation_throws_for_unsupported_column_types()
         => base.InsertDataOperation_throws_for_unsupported_column_types();
 

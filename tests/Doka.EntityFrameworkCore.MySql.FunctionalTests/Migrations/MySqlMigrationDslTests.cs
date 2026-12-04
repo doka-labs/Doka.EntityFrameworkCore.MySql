@@ -322,7 +322,6 @@ public sealed partial class MySqlMigrationDslTests
 
         Assert.Contains(
             fullTextIndexCalls,
-            fragment => fragment.Method == nameof(MySqlIndexBuilderExtensions.IsFullText)
-                && fragment.Arguments.Count == 0);
+            fragment => fragment is { Method: nameof(MySqlIndexBuilderExtensions.IsFullText), Arguments.Count: 0 });
     }
 }

@@ -190,14 +190,14 @@ public sealed class MySqlRuntimeColumnTextFacetsTests
 
     private sealed class FacetRow
     {
-        public int Id { get; set; }
-        public string First { get; set; } = string.Empty;
-        public string Second { get; set; } = string.Empty;
-        public string Third { get; set; } = string.Empty;
-        public string Latin { get; set; } = string.Empty;
-        public Guid Token { get; set; }
-        public Guid NativeToken { get; set; }
-        public Guid BinaryToken { get; set; }
-        public DayOfWeek State { get; set; }
+        public int Id { get; init; }
+        public string First { get; init; } = string.Empty;
+        public string Second { get; init; } = string.Empty;
+        public string Third { get; init; } = string.Empty;
+        public string Latin { get; init; } = string.Empty;
+        public Guid Token { get; init; }
+        public Guid NativeToken { get; init; }
+        public Guid BinaryToken { get; init; }
+        public DayOfWeek State { get; init; }
     }
 }

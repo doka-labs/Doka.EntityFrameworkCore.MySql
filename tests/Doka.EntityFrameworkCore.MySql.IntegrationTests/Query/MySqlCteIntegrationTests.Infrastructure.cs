@@ -7,9 +7,9 @@ public sealed partial class MySqlCteIntegrationTests
 
     private sealed class CteRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 
     private sealed class CteContext : DbContext
@@ -68,8 +68,8 @@ public sealed partial class MySqlCteIntegrationTests
 
     private sealed class CteTarget
     {
-        public int Id { get; set; }
-        public int Value { get; set; }
+        public int Id { get; init; }
+        public int Value { get; init; }
     }
 
     /// <summary>Owns only its unique schema, observer and isolated provider graph.</summary>
@@ -86,7 +86,7 @@ public sealed partial class MySqlCteIntegrationTests
         private ServiceProvider? _bufferedServices;
 
         /// <summary>Takes ownership of the supplied database resources and configuration.</summary>
-        public CteStore(
+        private CteStore(
             string database,
             string connectionString,
             MySqlServerVersion version,

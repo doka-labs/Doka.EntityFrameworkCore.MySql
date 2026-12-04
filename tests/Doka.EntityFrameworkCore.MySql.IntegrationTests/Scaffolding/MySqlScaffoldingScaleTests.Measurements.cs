@@ -125,6 +125,7 @@ public sealed partial class MySqlScaffoldingScaleTests
         public required string[] CleanupAndCancellationTests { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ScaffoldingPerformanceBudgets
     {
         public required int MaximumSetBasedMetadataCommandsPerRun { get; init; }

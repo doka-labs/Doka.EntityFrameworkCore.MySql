@@ -304,9 +304,9 @@ public sealed class MySqlBulkInsertReturningTests
 
     private sealed class BulkItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int Score { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public int Score { get; init; }
     }
 
     private sealed class BulkContext : DbContext
@@ -334,9 +334,9 @@ public sealed class MySqlBulkInsertReturningTests
 
     private sealed class TriggerItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int Stamp { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public int Stamp { get; init; }
     }
 
     private sealed class TriggerContext : DbContext
@@ -369,8 +369,8 @@ public sealed class MySqlBulkInsertReturningTests
 
     private sealed class ExplicitKeyItem
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class ExplicitKeyContext : DbContext
@@ -402,14 +402,14 @@ public sealed class MySqlBulkInsertReturningTests
 
     private sealed class MixedA
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class MixedB
     {
-        public int Id { get; set; }
-        public int Value { get; set; }
+        public int Id { get; init; }
+        public int Value { get; init; }
     }
 
     private sealed class MixedContext : DbContext

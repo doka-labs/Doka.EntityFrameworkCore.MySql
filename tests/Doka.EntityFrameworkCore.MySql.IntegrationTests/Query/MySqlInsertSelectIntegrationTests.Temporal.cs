@@ -133,17 +133,17 @@ public sealed partial class MySqlInsertSelectIntegrationTests
 
     private sealed class TemporalInsertSource
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public int Value { get; set; }
     }
 
     private sealed class TemporalArchive
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int Value { get; set; }
+        public int Value { get; init; }
 
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 }

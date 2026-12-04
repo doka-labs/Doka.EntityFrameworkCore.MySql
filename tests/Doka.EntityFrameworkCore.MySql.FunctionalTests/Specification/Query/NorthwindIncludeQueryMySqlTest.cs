@@ -54,6 +54,9 @@ public class
         ss => ss
             .Set<Order>()
             .Include(order => order.OrderDetails)
+
+            // WHY: The comparison is translated to SQL, where the joined column can be NULL.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             .OrderBy(order => order.Customer!.CustomerID != null)
             .ThenBy(order => order.Customer != null
                 ? order.Customer.CustomerID

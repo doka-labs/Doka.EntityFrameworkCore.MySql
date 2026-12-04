@@ -54,7 +54,7 @@ public sealed partial class MySqlCteGraphIntegrationTests
             .TagWith(marker);
 
         Exception? primary = null;
-        Exception? observed = null;
+        Exception? observed;
 
         // Act
         Task pending = recursive

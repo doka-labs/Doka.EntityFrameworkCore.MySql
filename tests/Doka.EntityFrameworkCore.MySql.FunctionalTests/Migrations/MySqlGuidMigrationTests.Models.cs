@@ -356,18 +356,18 @@ public sealed partial class MySqlGuidMigrationTests
 
     private sealed class EvolutionCustomer
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ICollection<EvolutionShipment> Shipments { get; } = [];
     }
 
     private sealed class EvolutionShipment
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid CustomerId { get; set; }
+        public Guid CustomerId { get; init; }
 
-        public EvolutionCustomer Customer { get; set; } = null!;
+        public EvolutionCustomer Customer { get; init; } = null!;
     }
 
     private sealed class FixedMigrationsModelDiffer : IMigrationsModelDiffer
@@ -394,19 +394,19 @@ public sealed partial class MySqlGuidMigrationTests
 
     private sealed class TextGuidDocument
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ICollection<TextGuidDocumentRevision> Revisions { get; } = [];
     }
 
     private sealed class TextGuidDocumentRevision
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Guid DocumentId { get; set; }
+        public Guid DocumentId { get; init; }
 
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
 
-        public TextGuidDocument Document { get; set; } = null!;
+        public TextGuidDocument Document { get; init; } = null!;
     }
 }

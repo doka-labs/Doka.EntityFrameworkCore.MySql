@@ -401,7 +401,7 @@ public sealed class MySqlGuidTextTranslationTests
 
     private sealed class GuidItem
     {
-        public int Id { get; set; }
-        public string Pattern { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Pattern { get; init; } = string.Empty;
     }
 }

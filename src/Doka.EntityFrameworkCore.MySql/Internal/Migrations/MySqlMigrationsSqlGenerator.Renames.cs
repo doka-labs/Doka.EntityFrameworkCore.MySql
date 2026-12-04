@@ -233,7 +233,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             Schema = operation.Schema,
             Table = operation.Table,
             Name = operation.NewName,
-            ClrType = column.ProviderClrType ?? column.StoreType.GetType(),
+            ClrType = column.ProviderClrType,
             ColumnType = column.StoreType,
             IsNullable = column.IsNullable,
             DefaultValue = column.DefaultValue,

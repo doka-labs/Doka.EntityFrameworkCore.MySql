@@ -22,10 +22,10 @@ internal sealed class MySqlWindowExpression : SqlExpression
         typeof(List<OrderingExpression>).GetConstructor(Type.EmptyTypes)!;
 
     private static readonly MethodInfo s_sqlListAdd =
-        typeof(List<SqlExpression>).GetMethod(nameof(List<SqlExpression>.Add))!;
+        typeof(List<SqlExpression>).GetMethod(nameof(List<>.Add))!;
 
     private static readonly MethodInfo s_orderingListAdd =
-        typeof(List<OrderingExpression>).GetMethod(nameof(List<OrderingExpression>.Add))!;
+        typeof(List<OrderingExpression>).GetMethod(nameof(List<>.Add))!;
 
     /// <summary>Creates a complete typed calculation and takes snapshots of its child lists.</summary>
     public MySqlWindowExpression(

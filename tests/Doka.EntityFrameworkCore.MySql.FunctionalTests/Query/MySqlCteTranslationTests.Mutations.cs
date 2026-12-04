@@ -25,6 +25,10 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Where(row => row.Id > 2)
             .Select(row => row.TargetId)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context
                 .Set<CteTarget>()
                 .Where(target => ids.Contains(target.Id)));
@@ -69,6 +73,10 @@ public sealed partial class MySqlCteTranslationTests
         var query = context
             .Rows
             .Select(row => row.TargetId)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithCte(ids => context
                 .Set<CteTarget>()
                 .Where(target => ids.Contains(target.Id)));
@@ -110,6 +118,10 @@ public sealed partial class MySqlCteTranslationTests
             .Rows
             .Select(row => row.TargetId)
             .WithMaterializedSource(shared => shared.WithCte(ids =>
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context
                     .Set<CteTarget>()
                     .Where(target => ids.Contains(target.Id))));
@@ -222,5 +234,5 @@ public sealed partial class MySqlCteTranslationTests
     }
 
     /// <summary>Marks deliberate interception before the relational command opens its connection.</summary>
-    private sealed class CteCommandCapturedException : Exception { }
+    private sealed class CteCommandCapturedException : Exception;
 }

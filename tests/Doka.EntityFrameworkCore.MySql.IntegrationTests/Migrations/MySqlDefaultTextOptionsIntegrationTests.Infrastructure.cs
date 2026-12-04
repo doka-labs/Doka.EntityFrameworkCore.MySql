@@ -305,7 +305,7 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class TextRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public string Name { get; set; } = string.Empty;
 
@@ -320,11 +320,11 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
 
     private sealed class OverrideRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string ExternalText { get; set; } = string.Empty;
+        public string ExternalText { get; init; } = string.Empty;
     }
 
     /// <summary>Owns an isolated database so ALTER DATABASE tests cannot affect another fixture or parallel case.</summary>
@@ -453,6 +453,9 @@ public sealed partial class MySqlDefaultTextOptionsIntegrationTests
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<DbDataReader> result,
+
+            // WHY: Only the base declaration carries the default value; this override keeps the token required.
+            // ReSharper disable once OptionalParameterHierarchyMismatch
             CancellationToken cancellationToken
         )
         {

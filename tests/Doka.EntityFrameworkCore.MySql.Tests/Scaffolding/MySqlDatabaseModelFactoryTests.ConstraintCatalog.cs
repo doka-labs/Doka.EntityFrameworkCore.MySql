@@ -65,6 +65,9 @@ public sealed partial class MySqlDatabaseModelFactoryTests
         }
 
         private static DataTableReader CreateApplicationTimePeriodsReader(
+
+            // WHY: This assertion helper only checks the value; it has nothing else to do with it.
+            // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
             string commandText
         )
         {

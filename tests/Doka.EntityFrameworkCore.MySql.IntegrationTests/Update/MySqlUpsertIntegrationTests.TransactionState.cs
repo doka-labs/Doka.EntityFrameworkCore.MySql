@@ -277,7 +277,7 @@ public sealed partial class MySqlUpsertIntegrationTests
                 workerTransaction);
 
         Exception? primary = null;
-        Exception? victim = null;
+        Exception? victim;
 
         try
         {

@@ -102,6 +102,7 @@ public sealed partial class MySqlInsertSelectTranslationTests
     );
 
     /// <summary>Provides actual defaults, generation, converters, ownership and independent query filters.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class InsertContext : DbContext
     {
         private readonly bool _mariaDb;
@@ -270,28 +271,29 @@ public sealed partial class MySqlInsertSelectTranslationTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum InsertStatus { Pending, Active }
 
     private sealed class InsertSource
     {
-        public int Id { get; set; }
-        public int TenantId { get; set; }
-        public int Value { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public Guid TokenBinary { get; set; }
-        public Guid TokenText { get; set; }
-        public Guid TokenNative { get; set; }
-        public InsertStatus Status { get; set; }
-        public int LookupId { get; set; }
-        public InsertLookup Lookup { get; set; } = null!;
+        public int Id { get; init; }
+        public int TenantId { get; init; }
+        public int Value { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public Guid TokenBinary { get; init; }
+        public Guid TokenText { get; init; }
+        public Guid TokenNative { get; init; }
+        public InsertStatus Status { get; init; }
+        public int LookupId { get; init; }
+        public InsertLookup Lookup { get; init; } = null!;
     }
 
     private sealed class InsertLookup
     {
-        public int Id { get; set; }
-        public bool Visible { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public List<InsertSource> Rows { get; set; } = [];
+        public int Id { get; init; }
+        public bool Visible { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public List<InsertSource> Rows { get; init; } = [];
     }
 
     private sealed class InsertTarget
@@ -303,26 +305,26 @@ public sealed partial class MySqlInsertSelectTranslationTests
             throw new InvalidOperationException("INSERT SELECT must never invoke the target constructor.");
         }
 
-        public int Id { get; set; }
-        public int Value { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? DefaultText { get; set; }
-        public int ComputedLength { get; set; }
-        public Guid TokenBinary { get; set; }
-        public Guid TokenText { get; set; }
-        public Guid TokenNative { get; set; }
-        public InsertStatus Status { get; set; }
-        public InsertStatus OtherStatus { get; set; }
+        public int Id { get; init; }
+        public int Value { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string? DefaultText { get; init; }
+        public int ComputedLength { get; init; }
+        public Guid TokenBinary { get; init; }
+        public Guid TokenText { get; init; }
+        public Guid TokenNative { get; init; }
+        public InsertStatus Status { get; init; }
+        public InsertStatus OtherStatus { get; init; }
     }
 
     private class InsertBaseTarget
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class InsertDerivedTarget : InsertBaseTarget
     {
-        public int Detail { get; set; }
+        public int Detail { get; init; }
     }
 }

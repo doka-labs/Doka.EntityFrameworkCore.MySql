@@ -153,6 +153,9 @@ public sealed partial class MySqlBinaryByteArrayIntegrationTests
         )
         {
             var builder = IntegrationTestDbContextOptions.Create<BinaryContext>();
+
+            // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+            // ReSharper disable once ExplicitCallerInfoArgument
             builder.UseMySql(
                 IntegrationTestEnvironment.GetConnectionString(
                     target,

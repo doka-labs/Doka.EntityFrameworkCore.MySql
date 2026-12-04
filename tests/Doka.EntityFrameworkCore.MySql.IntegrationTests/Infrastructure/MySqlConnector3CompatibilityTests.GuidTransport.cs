@@ -204,9 +204,9 @@ public sealed partial class MySqlConnector3CompatibilityTests
     private sealed class GuidTransportRow
     {
         /// <summary>Gets or sets the caller-assigned row identity.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the binary GUID under the transport contract.</summary>
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
     }
 }

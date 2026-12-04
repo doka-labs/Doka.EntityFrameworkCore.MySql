@@ -62,6 +62,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
         await using var context = store.CreateContext();
         var query = context.Rows.Where(row => row
             .Values
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => CustomUnquote(value))
             .Contains("mapped:12"));
 
@@ -170,6 +174,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
         await using var context = store.CreateContext();
         var query = context.Rows.Where(row => row
             .Texts
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => BuiltinUnquote(value))
             .Contains("12"));
 
@@ -204,6 +212,10 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
         await using var context = store.CreateContext();
         var query = context.Rows.Where(row => row
             .Negatives
+
+            // WHY: The lambda is part of the query expression tree; a method group would change the
+            // expression the provider translates.
+            // ReSharper disable once ConvertClosureToMethodGroup
             .Select(value => Math.Abs(value))
             .Contains(12));
 
@@ -283,10 +295,16 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
                 .Contains(false)),
             (true, false) => context.Rows.Where(row => row
                 .Negatives
+
+                // WHY: The redundant comparison is part of the predicate shape whose translation is under test.
+                // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 .Select(value => value < 0 || value == -12)
                 .Contains(false)),
             (true, true) => context.Rows.Where(row => !row
                 .Negatives
+
+                // WHY: The redundant comparison is part of the predicate shape whose translation is under test.
+                // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 .Select(value => value < 0 || value == -12)
                 .Contains(false)),
         };
@@ -314,22 +332,37 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
 
     /// <summary>Represents the schema-qualified function whose name collides with a builtin decoder.</summary>
     private static string CustomUnquote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents a custom JSON string producer whose name collides with a builtin encoder.</summary>
     private static string CustomQuote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents the genuine builtin decoder around a custom text expression.</summary>
     private static string BuiltinUnquote(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         string value
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
     /// <summary>Represents a custom projection with one row-dependent and one literal or parameter argument.</summary>
     private static string CustomFormatWithPrefix(
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         int value,
+
+        // WHY: The method is a translation stub; EF Core maps this parameter to a SQL argument.
+        // ReSharper disable once UnusedParameter.Local
         string prefix
     ) => throw new InvalidOperationException("This function must be translated to SQL.");
 
@@ -381,24 +414,24 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
             });
 
             modelBuilder
-                .HasDbFunction(() => CustomUnquote(default))
+                .HasDbFunction(() => CustomUnquote(0))
                 .HasName("JSON_UNQUOTE")
                 .HasSchema(_database)
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => CustomQuote(default))
+                .HasDbFunction(() => CustomQuote(0))
                 .HasName("JSON_QUOTE")
                 .HasSchema(_database)
                 .IsBuiltIn(false);
 
             modelBuilder
-                .HasDbFunction(() => BuiltinUnquote(default!))
+                .HasDbFunction(() => BuiltinUnquote(null!))
                 .HasName("JSON_UNQUOTE")
                 .IsBuiltIn();
 
             modelBuilder
-                .HasDbFunction(() => CustomFormatWithPrefix(default, default!))
+                .HasDbFunction(() => CustomFormatWithPrefix(0, null!))
                 .HasName("FORMAT_MEMBER_PREFIX")
                 .HasSchema(_database)
                 .IsBuiltIn(false);
@@ -409,19 +442,19 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
     private sealed class FunctionIdentityRow
     {
         /// <summary>Gets or sets the row identifier used by the result oracle.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets JSON numeric members.</summary>
-        public int[] Values { get; set; } = [];
+        public int[] Values { get; init; } = [];
 
         /// <summary>Gets or sets strings whose literal quotes require an additional builtin transformation.</summary>
-        public string[] Texts { get; set; } = [];
+        public string[] Texts { get; init; } = [];
 
         /// <summary>Gets or sets negative JSON members requiring a real numeric transformation.</summary>
-        public int[] Negatives { get; set; } = [];
+        public int[] Negatives { get; init; } = [];
 
         /// <summary>Gets or sets a custom-function argument belonging to the enclosing row.</summary>
-        public string Prefix { get; set; } = string.Empty;
+        public string Prefix { get; init; } = string.Empty;
     }
 
     /// <summary>Owns one unique database, its stored functions and its isolated EF model cache.</summary>
@@ -436,7 +469,7 @@ public sealed class MySqlJsonMembershipFunctionIdentityIntegrationTests
         private readonly MySqlServerVersion _version;
 
         /// <summary>Takes ownership of the supplied database resources and configuration.</summary>
-        public FunctionIdentityStore(
+        private FunctionIdentityStore(
             string database,
             string connectionString,
             MySqlServerVersion version,

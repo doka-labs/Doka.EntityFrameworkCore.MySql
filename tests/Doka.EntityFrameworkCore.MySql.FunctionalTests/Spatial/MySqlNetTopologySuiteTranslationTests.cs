@@ -179,10 +179,17 @@ public sealed class MySqlNetTopologySuiteTranslationTests
 
         var query = operation switch
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "IsValid" => () => context
                 .Entities
                 .Where(entity => entity.Shape.IsValid)
                 .ToQueryString(),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "BufferStrategy" => () => context
                 .Entities
                 .Where(entity => entity.Shape.Buffer(1, 4)
@@ -445,20 +452,20 @@ public sealed class MySqlNetTopologySuiteTranslationTests
 
     private sealed class SpatialEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public Point Location { get; set; } = default!;
+        public Point Location { get; init; } = null!;
 
-        public LineString Route { get; set; } = default!;
+        public LineString Route { get; init; } = null!;
 
-        public Polygon Region { get; set; } = default!;
+        public Polygon Region { get; init; } = null!;
 
-        public GeometryCollection ShapeCollection { get; set; } = default!;
+        public GeometryCollection ShapeCollection { get; init; } = null!;
 
-        public Geometry Shape { get; set; } = default!;
+        public Geometry Shape { get; init; } = null!;
 
-        public Geometry? OptionalShape { get; set; }
+        public Geometry? OptionalShape { get; init; }
 
-        public Geometry? OptionalRegion { get; set; }
+        public Geometry? OptionalRegion { get; init; }
     }
 }

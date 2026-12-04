@@ -96,85 +96,156 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var cancellationToken = TestContext.Current.CancellationToken;
         Func<Task<int>> operation = kind switch
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "constructor" => () => context
                 .Sources
                 .Select(_ => new SourceProjectionCanary(callback))
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "projection-method" => () => context
                 .Sources
                 .Select(_ => callback.Projection())
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "projection-getter" => () => context
                 .Sources
                 .Select(_ => callback.Projected)
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "predicate-method" => () => context
                 .Sources
                 .Where(_ => callback.Accept())
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "predicate-getter" => () => context
                 .Sources
                 .Where(_ => callback.Accepted)
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "predicate-delegate" => () => context
                 .Sources
                 .Where(_ => predicate())
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "array-method" => () => context
                 .Sources
                 .Where(row => callback
                     .Identifiers()
                     .Contains(row.Id))
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "array-getter" => () => context
                 .Sources
                 .Where(row => callback.IdValues.Contains(row.Id))
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
                         .SetProperty(row => row.Value, value => value.Value),
                     cancellationToken),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "array-delegate" => () => context
                 .Sources
                 .Where(row => identifiers()
                     .Contains(row.Id))
                 .ExecuteInsertFromQueryAsync(
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Targets,
                     setters => setters
                         .SetProperty(row => row.Name, value => value.Name)
@@ -297,20 +368,17 @@ public sealed partial class MySqlInsertSelectTranslationTests
 
     private sealed class SourceProjectionCanary
     {
-        private readonly string _name = string.Empty;
-        private readonly int _value;
-
         public SourceProjectionCanary(
             SourceCallbackCanary callback
         )
         {
-            _value = callback.Accept()
+            Value = callback.Accept()
                 ? 1
                 : 0;
         }
 
-        public string Name => _name;
-        public int Value => _value;
+        public string Name { get; } = string.Empty;
+        public int Value { get; }
     }
 
     private sealed class SqlSourceDto
@@ -320,7 +388,7 @@ public sealed partial class MySqlInsertSelectTranslationTests
             throw new NotSupportedException("A SQL DTO projection must not invoke its constructor.");
         }
 
-        public string Name { get; set; } = string.Empty;
-        public int Value { get; set; }
+        public string Name { get; init; } = string.Empty;
+        public int Value { get; init; }
     }
 }

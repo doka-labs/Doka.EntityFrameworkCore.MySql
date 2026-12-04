@@ -99,7 +99,7 @@ public sealed class FullMigrationsMySqlTest
                 Assert.Equal("dbo2", employersTable.Schema);
                 Assert.Equal("dbo2", peopleTable.Schema);
                 Assert.Collection(
-                    peopleTable.Columns.OrderBy(column => column.Name),
+                    peopleTable.Columns.OrderBy(column => column.Name, StringComparer.Ordinal),
                     column =>
                     {
                         Assert.Equal("CustomId", column.Name);
@@ -361,7 +361,7 @@ public sealed class FullMigrationsMySqlTest
         MigrationsSqlGenerationOptions migrationsSqlGenerationOptions = MigrationsSqlGenerationOptions.Default
     )
     {
-        using var context = CreateContext();
+        await using var context = CreateContext();
         var serviceProvider = ((IInfrastructure<IServiceProvider>)context).Instance;
         var migrationsSqlGenerator = serviceProvider.GetRequiredService<IMigrationsSqlGenerator>();
         var modelDiffer = serviceProvider.GetRequiredService<IMigrationsModelDiffer>();
@@ -520,11 +520,13 @@ public sealed class FullMigrationsMySqlTest
         IModel? targetModel
     )
     {
-        var databases = new List<string>
-        {
+        List<string> databases =
+        [
             activeDatabase,
-        };
+        ];
 
+        // WHY: The appended schemas come from a fluent query; it stays a query instead of a spread element.
+        // ReSharper disable once AppendToCollectionExpression
         databases.AddRange(
             sourceModel
                 .GetRelationalModel()

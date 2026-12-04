@@ -196,17 +196,17 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
     private sealed class OptionalOwnedOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Label { get; set; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
 
-        public OptionalOwnedProfile? Profile { get; set; }
+        public OptionalOwnedProfile? Profile { get; init; }
     }
 
     private sealed class OptionalOwnedProfile
     {
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public Guid Token { get; set; }
+        public Guid Token { get; init; }
     }
 }

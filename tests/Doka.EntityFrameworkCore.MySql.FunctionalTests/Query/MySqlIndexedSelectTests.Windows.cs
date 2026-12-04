@@ -17,7 +17,7 @@ public sealed partial class MySqlIndexedSelectTests
             .PartitionBy(row.AccountId));
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -50,7 +50,7 @@ public sealed partial class MySqlIndexedSelectTests
         });
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -152,7 +152,7 @@ public sealed partial class MySqlIndexedSelectTests
             });
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -190,7 +190,7 @@ public sealed partial class MySqlIndexedSelectTests
                 .ToList());
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(
@@ -326,7 +326,7 @@ public sealed partial class MySqlIndexedSelectTests
             <= 2);
 
         // Act
-        var error = Record.Exception(() => query.ToQueryString());
+        var error = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Contains(

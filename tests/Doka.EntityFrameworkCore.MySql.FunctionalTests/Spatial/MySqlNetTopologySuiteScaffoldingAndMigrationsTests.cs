@@ -103,6 +103,9 @@ public sealed partial class MySqlNetTopologySuiteScaffoldingAndMigrationsTests
         // may be canceled before starting; Task.WhenAll drains both owned operations.
         var mySqlTask = Task.Factory.StartNew(
             () => ScaffoldAndAssertStateConsumed(
+
+                // WHY: Task.WhenAll below drains both tasks before the service provider is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 serviceProvider,
                 "Server=localhost;Database=spatial_mysql;User ID=root;Password=secret;"),
             CancellationToken.None,
@@ -111,6 +114,9 @@ public sealed partial class MySqlNetTopologySuiteScaffoldingAndMigrationsTests
 
         var mariaDbTask = Task.Factory.StartNew(
             () => ScaffoldAndAssertStateConsumed(
+
+                // WHY: Task.WhenAll below drains both tasks before the service provider is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 serviceProvider,
                 "Server=localhost;Database=plain_mariadb;User ID=root;Password=secret;"),
             CancellationToken.None,
@@ -157,6 +163,8 @@ public sealed partial class MySqlNetTopologySuiteScaffoldingAndMigrationsTests
         using var serviceProvider = CreateFailingDesignTimeServiceProvider(cancel);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => ScaffoldModel(serviceProvider, connectionString));
 
         // Assert

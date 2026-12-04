@@ -4,10 +4,11 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 {
     private const string TemporalInfinity = "9999-12-31 23:59:59.999999";
 
-    private bool TryGetTemporalMigrationContract(
-        CreateTableOperation operation,
-        out TemporalMigrationContract? contract
-    ) => TryGetTemporalMigrationContract(operation, operation.Name, sourceContract: false, out contract);
+    private TemporalMigrationContract? FindTemporalMigrationContract(
+        CreateTableOperation operation
+    ) => TryGetTemporalMigrationContract(operation, operation.Name, sourceContract: false, out var contract)
+        ? contract
+        : null;
 
     private bool TryGetTemporalMigrationContract(
         MigrationOperation operation,

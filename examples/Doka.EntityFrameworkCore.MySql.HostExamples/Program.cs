@@ -14,6 +14,8 @@ internal static class Program
         string[] args
     )
     {
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         using var startupActivity = SampleTelemetry.ActivitySource.StartActivity("host-example-bootstrap");
 
         var builder = Host.CreateApplicationBuilder(args);

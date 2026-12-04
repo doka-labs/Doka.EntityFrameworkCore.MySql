@@ -22,7 +22,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.RetryAttemptsTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.RetryAttemptsTotalMetricName);
 
         // Act
         using (var activity = MySqlActivitySource.StartRetryAttempt(attemptNumber: 3, EngineFamily.MySql))
@@ -49,7 +49,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var histogramSink = new HistogramSink<double>(MySqlDiagnostics.MigrationLockAcquireDurationMetricName);
+        using var histogramSink = new HistogramSink(MySqlDiagnostics.MigrationLockAcquireDurationMetricName);
 
         // Act
         using (var activity = MySqlActivitySource.StartMigrationLockAcquire(EngineFamily.MySql))
@@ -76,12 +76,12 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var calls = new CounterSink<long>(MySqlDiagnostics.MigrationOperationHandlerCallsTotalMetricName);
-        using var failures = new CounterSink<long>(MySqlDiagnostics.MigrationOperationHandlerFailuresTotalMetricName);
-        using var violations = new CounterSink<long>(
+        using var calls = new CounterSink(MySqlDiagnostics.MigrationOperationHandlerCallsTotalMetricName);
+        using var failures = new CounterSink(MySqlDiagnostics.MigrationOperationHandlerFailuresTotalMetricName);
+        using var violations = new CounterSink(
             MySqlDiagnostics.MigrationOperationHandlerContractViolationsTotalMetricName);
 
-        using var duration = new HistogramSink<double>(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
+        using var duration = new HistogramSink(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
         var tags = new TagList
         {
             { MySqlDiagnosticTags.MigrationHandlerId, "tests.handler" },
@@ -137,8 +137,8 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var calls = new CounterSink<long>(MySqlDiagnostics.MigrationOperationHandlerCallsTotalMetricName);
-        using var duration = new HistogramSink<double>(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
+        using var calls = new CounterSink(MySqlDiagnostics.MigrationOperationHandlerCallsTotalMetricName);
+        using var duration = new HistogramSink(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
         var services = new ServiceCollection();
         services.AddScoped<IMySqlMigrationOperationHandler, OutcomeHandler>();
         services.AddEntityFrameworkDokaMySql();
@@ -193,15 +193,15 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         const string sensitiveMessage = "password=secret;SELECT private_data";
         const string sensitiveData = "tenant=private_tenant";
         using var activitySink = new ActivitySink();
-        using var failures = new CounterSink<long>(MySqlDiagnostics.MigrationOperationHandlerFailuresTotalMetricName);
-        using var duration = new HistogramSink<double>(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
+        using var failures = new CounterSink(MySqlDiagnostics.MigrationOperationHandlerFailuresTotalMetricName);
+        using var duration = new HistogramSink(MySqlDiagnostics.MigrationOperationHandlerDurationMetricName);
         var logSink = new TestLogSink();
         using var loggerFactory = LoggerFactory.Create(builder => builder
             .SetMinimumLevel(LogLevel.Trace)
             .AddProvider(new TestLoggerProvider(logSink)));
 
         var services = new ServiceCollection();
-        services.AddSingleton<ILoggerFactory>(loggerFactory);
+        services.AddSingleton(loggerFactory);
         services.AddScoped<IMySqlMigrationOperationHandler, FailureHandler>();
         services.AddEntityFrameworkDokaMySql();
         using var serviceProvider = services.BuildServiceProvider(validateScopes: true);
@@ -214,12 +214,19 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
 
         using var context = new FailureContext(options);
 
-        void act() => context
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => context
             .GetService<IMigrationsSqlGenerator>()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Generate([new FailureOperation()], context.Model);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -310,7 +317,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     )
     {
         // Arrange
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.CancellationTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.CancellationTotalMetricName);
 
         // Act
         MySqlMeter.CancellationTotal.Add(
@@ -331,7 +338,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     public void Command_timeout_counter_increments()
     {
         // Arrange
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.CommandTimeoutTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.CommandTimeoutTotalMetricName);
 
         // Act
         MySqlMeter.CommandTimeoutTotal.Add(
@@ -350,7 +357,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     public void Commit_unknown_counter_increments()
     {
         // Arrange
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.CommitUnknownTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.CommitUnknownTotalMetricName);
 
         // Act
         MySqlMeter.CommitUnknownTotal.Add(
@@ -370,7 +377,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.RetryLimitExceededTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.RetryLimitExceededTotalMetricName);
         using var rootActivity = new Activity("retry-exhaustion-smoke").Start();
         var exception = new InvalidOperationException("sensitive-message");
 
@@ -408,7 +415,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     {
         // Arrange
         using var activitySink = new ActivitySink();
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.MigrationLockReleaseFailedTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.MigrationLockReleaseFailedTotalMetricName);
         var exception = new IOException("sensitive-message");
 
         // Act
@@ -424,8 +431,11 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         // Assert
         Assert.Contains(
             activitySink.Activities,
-            activity => activity.OperationName == MySqlDiagnostics.MigrationLockReleaseFailedSpanName
-                && activity.Status == ActivityStatusCode.Error);
+            activity => activity is
+            {
+                OperationName: MySqlDiagnostics.MigrationLockReleaseFailedSpanName,
+                Status: ActivityStatusCode.Error,
+            });
 
         Assert.True(meterSink.TotalDelta >= 1);
         AssertEngineTags(meterSink.TagSets, MySqlDiagnosticTags.MySql);
@@ -478,7 +488,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
     public void Server_version_resolution_counter_increments_with_bounded_tags()
     {
         // Arrange
-        using var meterSink = new CounterSink<long>(MySqlDiagnostics.ServerVersionResolutionTotalMetricName);
+        using var meterSink = new CounterSink(MySqlDiagnostics.ServerVersionResolutionTotalMetricName);
 
         // Act
         MySqlMeter.ServerVersionResolutionTotal.Add(
@@ -486,10 +496,10 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
             new KeyValuePair<string, object?>(MySqlDiagnosticTags.Engine, MySqlDiagnosticTags.MySql),
             new KeyValuePair<string, object?>(
                 MySqlDiagnosticTags.MetricSupportStatus,
-                MySqlServerVersionSupportStatus.Supported.ToString()),
+                nameof(MySqlServerVersionSupportStatus.Supported)),
             new KeyValuePair<string, object?>(
                 MySqlDiagnosticTags.MetricCompatibilityMode,
-                MySqlServerVersionCompatibilityMode.SupportedOnly.ToString()));
+                nameof(MySqlServerVersionCompatibilityMode.SupportedOnly)));
 
         // Assert
         Assert.True(meterSink.TotalDelta >= 1);

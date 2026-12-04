@@ -376,6 +376,8 @@ public sealed class MySqlDatabaseLifecycleTests
             duplicateRowCommand.CommandText =
                 $"INSERT INTO `__efsequence_{sequenceName}` (`id`, `value`, `is_called`) VALUES (2, 100, FALSE);";
 
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             var duplicateRowFailure = Record.Exception(() => duplicateRowCommand.ExecuteNonQuery());
 
             // Assert
@@ -643,6 +645,7 @@ public sealed class MySqlDatabaseLifecycleTests
 
     // -- Context --
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class LifecycleContext : DbContext
     {
         public LifecycleContext(
@@ -665,22 +668,22 @@ public sealed class MySqlDatabaseLifecycleTests
 
     private sealed class LifecycleEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     // -- GUID entities --
 
     private sealed class GuidBinEntity
     {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = "";
+        public Guid Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class GuidCharEntity
     {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = "";
+        public Guid Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class GuidContext : DbContext

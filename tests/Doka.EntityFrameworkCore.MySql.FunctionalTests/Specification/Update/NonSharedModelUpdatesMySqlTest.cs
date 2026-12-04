@@ -59,7 +59,7 @@ public sealed class NonSharedModelUpdatesMySqlTest : NonSharedModelUpdatesTestBa
                     exception
                         .Entries
                         .Select(entry => (Blog)entry.Entity)
-                        .OrderBy(blog => blog.Name),
+                        .OrderBy(blog => blog.Name, StringComparer.Ordinal),
                     blog => Assert.Equal("Blog1", blog.Name),
                     blog => Assert.Equal("Blog2", blog.Name),
                     blog => Assert.Equal("Blog3", blog.Name));

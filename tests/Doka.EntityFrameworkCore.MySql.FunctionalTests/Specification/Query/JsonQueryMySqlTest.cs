@@ -25,16 +25,6 @@ public partial class JsonQueryMySqlTest : JsonQueryRelationalTestBase<JsonQueryM
     ) : base(fixture) { }
 
     /// <summary>
-    /// MySQL bug #114897: JSON_TABLE inside EXISTS with a nested correlated JSON_TABLE
-    /// COUNT subquery returns zero rows on MySQL 8.x. The provider rewrites the EXISTS
-    /// expression as a limited scalar subquery, which preserves the test semantics without
-    /// entering the affected semijoin optimizer path.
-    /// </summary>
-    public override Task Json_collection_within_collection_Count(
-        bool async
-    ) => base.Json_collection_within_collection_Count(async);
-
-    /// <summary>
     /// Executes the relational base assertion with directly declared async data. EF Core
     /// redeclares inheritable test data on two base levels for this method; direct discovery
     /// prevents duplicate IDs without changing the assertion.

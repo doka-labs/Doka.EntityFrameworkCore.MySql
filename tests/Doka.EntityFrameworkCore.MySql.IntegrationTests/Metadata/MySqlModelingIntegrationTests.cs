@@ -399,13 +399,13 @@ public sealed class MySqlModelingIntegrationTests
 
     private abstract class TptVehicle
     {
-        public int Id { get; set; }
-        public string Make { get; set; } = "";
+        public int Id { get; init; }
+        public string Make { get; init; } = "";
     }
 
     private sealed class TptCar : TptVehicle
     {
-        public int SeatCount { get; set; }
+        public int SeatCount { get; init; }
     }
 
     private sealed class TptCrudContext : DbContext
@@ -442,11 +442,11 @@ public sealed class MySqlModelingIntegrationTests
 
     private sealed class ConcurrencyEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string Name { get; set; } = "";
 
         [ConcurrencyCheck]
-        public int Version { get; set; }
+        public int Version { get; init; }
     }
 
     private sealed class ConcurrencyCrudContext : DbContext
@@ -477,9 +477,9 @@ public sealed class MySqlModelingIntegrationTests
 
     private sealed class ConverterEntity
     {
-        public int Id { get; set; }
-        public bool IsActive { get; set; }
-        public Money Price { get; set; }
+        public int Id { get; init; }
+        public bool IsActive { get; init; }
+        public Money Price { get; init; }
     }
 
     private sealed class ConverterCrudContext : DbContext
@@ -518,18 +518,18 @@ public sealed class MySqlModelingIntegrationTests
 
     private abstract class TphAnimal
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
     }
 
     private sealed class TphDog : TphAnimal
     {
-        public string Breed { get; set; } = "";
+        public string Breed { get; init; } = "";
     }
 
     private sealed class TphCat : TphAnimal
     {
-        public bool IsIndoor { get; set; }
+        public bool IsIndoor { get; init; }
     }
 
     private sealed class TphCrudContext : DbContext
@@ -569,15 +569,15 @@ public sealed class MySqlModelingIntegrationTests
 
     private sealed class OwnedCustomer
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-        public OwnedAddress? Address { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
+        public OwnedAddress? Address { get; init; }
     }
 
     private sealed class OwnedAddress
     {
-        public string Street { get; set; } = "";
-        public string City { get; set; } = "";
+        public string Street { get; init; } = "";
+        public string City { get; init; } = "";
     }
 
     private sealed class OwnedCrudContext : DbContext
@@ -617,18 +617,19 @@ public sealed class MySqlModelingIntegrationTests
 
     private sealed class M2MStudent
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-        public List<M2MCourse> Courses { get; set; } = [];
+        public int Id { get; init; }
+        public string Name { get; init; } = "";
+        public List<M2MCourse> Courses { get; init; } = [];
     }
 
     private sealed class M2MCourse
     {
-        public int Id { get; set; }
-        public string Title { get; set; } = "";
-        public List<M2MStudent> Students { get; set; } = [];
+        public int Id { get; init; }
+        public string Title { get; init; } = "";
+        public List<M2MStudent> Students { get; init; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class M2MCrudContext : DbContext
     {
         public M2MCrudContext(

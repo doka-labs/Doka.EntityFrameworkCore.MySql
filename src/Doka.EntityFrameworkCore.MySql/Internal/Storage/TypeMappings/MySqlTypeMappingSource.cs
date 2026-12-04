@@ -62,7 +62,7 @@ internal sealed partial class MySqlTypeMappingSource : RelationalTypeMappingSour
             // they do not declare a MySQL temporal column. Preserve the facet on
             // IElementType while using the provider's valid default mapping for
             // serialization. Explicit temporal store types remain fail-closed.
-            var mappingInfo = new RelationalTypeMappingInfo(elementType) with { Precision = null };
+            var mappingInfo = new RelationalTypeMappingInfo(elementType) { Precision = null };
             var mapping = FindMapping(mappingInfo)
                 ?.WithComposedConverter(
                     converter,

@@ -28,7 +28,12 @@ internal sealed class RequiresDatabaseTargetFactAttribute : FactAttribute
         IntegrationDatabaseTarget[] targets,
         string? sourceFilePath,
         int sourceLineNumber
+
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable ExplicitCallerInfoArgument
     ) : base(sourceFilePath, sourceLineNumber)
+
+    // ReSharper restore ExplicitCallerInfoArgument
     {
         var selectedTargets = targets
             .Where(IntegrationTestEnvironment.IsTargetSelected)

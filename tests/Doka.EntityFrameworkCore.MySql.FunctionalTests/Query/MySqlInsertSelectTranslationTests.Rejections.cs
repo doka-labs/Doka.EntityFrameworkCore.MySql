@@ -50,14 +50,14 @@ public sealed partial class MySqlInsertSelectTranslationTests
     }
 
     /// <summary>Reports callback/constructor cases separately rather than executing them as test preparation.</summary>
-    public static TheoryData<string> ClientAssignmentCases => new()
-    {
+    public static TheoryData<string> ClientAssignmentCases =>
+    [
         "source-dependent",
         "source-independent",
         "constructor",
         "getter",
         "concat-object",
-    };
+    ];
 
     /// <summary>Projection cannot erase an incompatible loading or read-only source request.</summary>
     /// <param name="mariaDb">Whether translation uses the MariaDB dialect.</param>
@@ -273,7 +273,7 @@ public sealed partial class MySqlInsertSelectTranslationTests
         var observation = new InsertObservation();
         await using var context = CreateContext(false, observation);
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var invoked = false;
 
         // Act
@@ -343,13 +343,11 @@ public sealed partial class MySqlInsertSelectTranslationTests
 
     private sealed class ClientConstructorCanary
     {
-        private readonly string _name = string.Empty;
-
         public ClientConstructorCanary()
         {
             throw new NotSupportedException("Client constructor was executed.");
         }
 
-        public string Name => _name;
+        public string Name { get; } = string.Empty;
     }
 }

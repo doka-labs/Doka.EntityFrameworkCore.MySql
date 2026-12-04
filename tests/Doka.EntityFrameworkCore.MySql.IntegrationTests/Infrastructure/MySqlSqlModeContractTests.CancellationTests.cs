@@ -238,7 +238,7 @@ public sealed partial class MySqlSqlModeContractTests
             .ConfigureAwait(false);
 
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var failure = await Record.ExceptionAsync(() => IsWaitingForMetadataLockAsync(

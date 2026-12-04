@@ -28,7 +28,7 @@ public sealed partial class MySqlUpsertIntegrationTests
         await waiting.Database.OpenConnectionAsync(safety.Token);
         var worker = (MySqlConnection)waiting.Database.GetDbConnection();
         Exception? primary = null;
-        Exception? canceled = null;
+        Exception? canceled;
 
         // Act
         var pending = waiting.ExecuteUpsertAsync(
@@ -113,7 +113,7 @@ public sealed partial class MySqlUpsertIntegrationTests
 
         await using var first = store.CreateContext(firstCapture);
         await using var second = store.CreateContext(secondCapture);
-        long[]? affected = null;
+        long[]? affected;
         Exception? primary = null;
 
         // Act

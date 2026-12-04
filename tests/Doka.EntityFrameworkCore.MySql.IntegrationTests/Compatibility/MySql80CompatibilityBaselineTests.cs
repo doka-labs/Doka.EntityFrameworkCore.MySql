@@ -169,8 +169,8 @@ public sealed class MySql80CompatibilityBaselineTests
 
     private sealed class MySql80CompatibilityEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 }

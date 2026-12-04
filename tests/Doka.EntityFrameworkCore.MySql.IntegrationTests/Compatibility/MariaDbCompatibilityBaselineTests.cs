@@ -23,12 +23,12 @@ public sealed class MariaDbCompatibilityBaselineTests
 
     /// <summary>Verifies the detected server reports the approved MariaDB capability profile.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedMariaDbTargets))]
     public Task Detected_server_reports_the_mariadb_capability_profile(
         string targetName
@@ -36,12 +36,12 @@ public sealed class MariaDbCompatibilityBaselineTests
 
     /// <summary>Verifies rolling back to a savepoint keeps only the rows written before it.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedMariaDbTargets))]
     public Task Rollback_to_savepoint_keeps_only_rows_written_before_it(
         string targetName
@@ -49,12 +49,12 @@ public sealed class MariaDbCompatibilityBaselineTests
 
     /// <summary>Verifies the JSON payload column is stored as binary-collated long text.</summary>
     [RequiresDatabaseTargetsTheory(
-        [
-            IntegrationDatabaseTarget.MariaDb1011,
-            IntegrationDatabaseTarget.MariaDb114,
-            IntegrationDatabaseTarget.MariaDb118,
-            IntegrationDatabaseTarget.MariaDb123,
-        ])]
+    [
+        IntegrationDatabaseTarget.MariaDb1011,
+        IntegrationDatabaseTarget.MariaDb114,
+        IntegrationDatabaseTarget.MariaDb118,
+        IntegrationDatabaseTarget.MariaDb123,
+    ])]
     [MemberData(nameof(SelectedMariaDbTargets))]
     public Task Json_payload_column_is_stored_as_binary_collated_long_text(
         string targetName
@@ -152,6 +152,9 @@ public sealed class MariaDbCompatibilityBaselineTests
             .ExecuteAsync(
                 async executionCancellationToken =>
                 {
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     await using var transaction = await context
                         .Database
                         .BeginTransactionAsync(executionCancellationToken)
@@ -159,6 +162,9 @@ public sealed class MariaDbCompatibilityBaselineTests
 
                     supportsSavepoints = transaction.SupportsSavepoints;
 
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Entities.Add(
                         new MariaDbEntity
                         {
@@ -166,6 +172,9 @@ public sealed class MariaDbCompatibilityBaselineTests
                             Payload = """{"kind":"alpha","items":[1,2]}""",
                         });
 
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     await context
                         .SaveChangesAsync(executionCancellationToken)
                         .ConfigureAwait(false);
@@ -176,6 +185,9 @@ public sealed class MariaDbCompatibilityBaselineTests
                             executionCancellationToken)
                         .ConfigureAwait(false);
 
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Entities.Add(
                         new MariaDbEntity
                         {
@@ -183,6 +195,9 @@ public sealed class MariaDbCompatibilityBaselineTests
                             Payload = """{"kind":"beta","items":[1,2,3]}""",
                         });
 
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     await context
                         .SaveChangesAsync(executionCancellationToken)
                         .ConfigureAwait(false);
@@ -344,14 +359,14 @@ public sealed class MariaDbCompatibilityBaselineTests
 
     private sealed class MariaDbEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
 
-        public string Payload { get; set; } = string.Empty;
+        public string Payload { get; init; } = string.Empty;
 
-        public string VirtualKind { get; set; } = string.Empty;
+        public string VirtualKind { get; init; } = string.Empty;
 
-        public int StoredCount { get; set; }
+        public int StoredCount { get; init; }
     }
 }

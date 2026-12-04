@@ -26,6 +26,7 @@ global using BenchmarkDotNet.Reports;
 global using Doka.EntityFrameworkCore.MySql.AdrValidator;
 global using Doka.EntityFrameworkCore.MySql.Benchmarks;
 global using Doka.EntityFrameworkCore.MySql.TestUtilities;
+global using JetBrains.Annotations;
 global using Microsoft.CodeAnalysis;
 global using Microsoft.CodeAnalysis.CSharp;
 global using Microsoft.EntityFrameworkCore;

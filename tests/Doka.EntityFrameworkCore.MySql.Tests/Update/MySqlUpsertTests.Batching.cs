@@ -226,7 +226,13 @@ public sealed partial class MySqlUpsertTests
 
         // Act
         var error = Record.Exception(()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable AccessToDisposedClosure
             => shape.BindNextBatch(context, parameterFactory, rows, ref next, ref pending, CancellationToken.None));
+
+        // ReSharper restore AccessToDisposedClosure
 
         // Assert
         Assert.Contains(

@@ -243,30 +243,30 @@ public sealed class MySqlDirectWriteTargetTests
         public string FieldValue = string.Empty;
 
         /// <summary>Gets or sets the mapped key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the renamed CLR property.</summary>
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
 
         /// <summary>Gets or sets the property whose store name collides with another logical name.</summary>
-        public string NameEcho { get; set; } = string.Empty;
+        public string NameEcho { get; init; } = string.Empty;
     }
 
     /// <summary>Provides matching names on a different physical table.</summary>
     private sealed class ForeignRow
     {
         /// <summary>Gets or sets the mapped key.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the colliding property.</summary>
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     /// <summary>Provides view metadata with no physical table-column mapping.</summary>
     private sealed class ViewRow
     {
         /// <summary>Gets or sets the colliding view property.</summary>
-        public string Value { get; set; } = string.Empty;
+        public string Value { get; init; } = string.Empty;
     }
 
     /// <summary>Rejects accidental I/O immediately instead of relying on connection timeouts.</summary>

@@ -343,13 +343,13 @@ public sealed class CommonTableExpressionIntegrationTests
 
     private sealed class CteItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = "";
+        public string Name { get; init; } = "";
 
-        public int Score { get; set; }
+        public int Score { get; init; }
 
-        public string Category { get; set; } = "";
+        public string Category { get; init; } = "";
     }
 
     private sealed class CteContext : DbContext

@@ -48,7 +48,7 @@ internal static class Program
         var services = new ServiceCollection();
         if (timeProvider is not null)
         {
-            services.AddSingleton<TimeProvider>(timeProvider);
+            services.AddSingleton(timeProvider);
         }
 
         services.AddDistributedMySqlCache(options =>

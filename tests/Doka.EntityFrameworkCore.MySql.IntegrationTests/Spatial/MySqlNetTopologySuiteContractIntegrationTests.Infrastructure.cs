@@ -12,6 +12,8 @@ public sealed partial class MySqlNetTopologySuiteContractIntegrationTests
     {
         // WHY: Dataset ownership must not depend on which topic file resolves
         // the connection through IntegrationTestEnvironment's CallerFilePath default.
+        // WHY: The explicit value is intended; the caller information of this call site would be wrong here.
+        // ReSharper disable once ExplicitCallerInfoArgument
         return IntegrationTestEnvironment.GetConnectionString(
             target,
             $"{nameof(MySqlNetTopologySuiteContractIntegrationTests)}.{purpose}");

@@ -151,16 +151,16 @@ public sealed partial class MySqlModelingBaselineTests
     // Table splitting
     private sealed class OrderHeader
     {
-        public int Id { get; set; }
-        public string Reference { get; set; } = string.Empty;
-        public OrderDetail Detail { get; set; } = null!;
+        public int Id { get; init; }
+        public string Reference { get; init; } = string.Empty;
+        public OrderDetail Detail { get; init; } = null!;
     }
 
     private sealed class OrderDetail
     {
-        public int Id { get; set; }
-        public decimal Total { get; set; }
-        public OrderHeader Header { get; set; } = null!;
+        public int Id { get; init; }
+        public decimal Total { get; init; }
+        public OrderHeader Header { get; init; } = null!;
     }
 
     private sealed class TableSplitContext : DbContext
@@ -190,16 +190,20 @@ public sealed partial class MySqlModelingBaselineTests
     // Check constraints
     private sealed class CustomOwner
     {
-        public int Id { get; set; }
-        public CustomAddress? Address { get; set; }
+        public int Id { get; init; }
+
+        // WHY: The property and the nested entity type both carry the name the mapped model uses.
+        // ReSharper disable once MemberHidesStaticFromOuterClass
+        public CustomAddress? Address { get; init; }
     }
 
     private sealed class CustomAddress
     {
-        public string Street { get; set; } = string.Empty;
-        public string City { get; set; } = string.Empty;
+        public string Street { get; init; } = string.Empty;
+        public string City { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CustomColumnOwnedContext : DbContext
     {
         public CustomColumnOwnedContext(
@@ -228,12 +232,13 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class SplitProduct
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public decimal Price { get; set; }
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+        public decimal Price { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class EntitySplitContext : DbContext
     {
         public EntitySplitContext(
@@ -264,24 +269,25 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class Customer
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public Address? HomeAddress { get; set; }
-        public List<PhoneNumber> PhoneNumbers { get; set; } = [];
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public Address? HomeAddress { get; init; }
+        public List<PhoneNumber> PhoneNumbers { get; init; } = [];
     }
 
     private sealed class Address
     {
-        public string Street { get; set; } = string.Empty;
-        public string City { get; set; } = string.Empty;
+        public string Street { get; init; } = string.Empty;
+        public string City { get; init; } = string.Empty;
     }
 
     private sealed class PhoneNumber
     {
-        public string Number { get; set; } = string.Empty;
-        public string Label { get; set; } = string.Empty;
+        public string Number { get; init; } = string.Empty;
+        public string Label { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedContext : DbContext
     {
         public OwnedContext(
@@ -308,11 +314,12 @@ public sealed partial class MySqlModelingBaselineTests
 
     private sealed class Order
     {
-        public int Id { get; set; }
-        public string Reference { get; set; } = string.Empty;
-        public ComplexAddress BillingAddress { get; set; } = new();
+        public int Id { get; init; }
+        public string Reference { get; init; } = string.Empty;
+        public ComplexAddress BillingAddress { get; init; } = new();
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ComplexAddress
     {
         public string Street { get; set; } = string.Empty;
@@ -320,6 +327,7 @@ public sealed partial class MySqlModelingBaselineTests
         public string ZipCode { get; set; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ComplexTypeContext : DbContext
     {
         public ComplexTypeContext(

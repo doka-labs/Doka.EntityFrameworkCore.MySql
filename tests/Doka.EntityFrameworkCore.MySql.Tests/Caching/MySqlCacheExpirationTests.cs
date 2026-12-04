@@ -188,7 +188,7 @@ public sealed class MySqlCacheExpirationTests
     public void Absolute_expiration_before_mysql_datetime_range_is_rejected()
     {
         // Arrange
-        static void act() => MySqlCacheExpiration.Resolve(
+        static void Act() => MySqlCacheExpiration.Resolve(
             new DistributedCacheEntryOptions
             {
                 AbsoluteExpiration = new DateTimeOffset(
@@ -203,7 +203,7 @@ public sealed class MySqlCacheExpirationTests
             12_345L);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -230,10 +230,10 @@ public sealed class MySqlCacheExpirationTests
             options.AbsoluteExpirationRelativeToNow = TimeSpan.FromTicks(9);
         }
 
-        void act() => MySqlCacheExpiration.Resolve(options, 12_345L);
+        void Act() => MySqlCacheExpiration.Resolve(options, 12_345L);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -266,10 +266,10 @@ public sealed class MySqlCacheExpirationTests
     public void Null_expiration_options_are_rejected()
     {
         // Arrange
-        static void act() => MySqlCacheExpiration.Resolve(null!, 12_345L);
+        static void Act() => MySqlCacheExpiration.Resolve(null!, 12_345L);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentNullException>(recordedException);

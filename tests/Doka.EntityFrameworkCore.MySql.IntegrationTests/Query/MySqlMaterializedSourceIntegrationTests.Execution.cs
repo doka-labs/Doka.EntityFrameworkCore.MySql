@@ -18,6 +18,9 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
         var query = fixture
             .Context
             .Items
+
+            // WHY: The test changes the captured value afterwards and runs the query again to observe the new value.
+            // ReSharper disable once AccessToModifiedClosure
             .Where(item => item.Id >= minimum)
             .WithMaterializedSource(source => source.Select(item => item.Id))
             .OrderBy(id => id);
@@ -319,6 +322,10 @@ public sealed partial class MySqlMaterializedSourceIntegrationTests
 
         // Act
         var query = fixture.Context.Items.WithMaterializedSource(source => source.Join(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             foreign.Items,
             local => local.Id,
             remote => remote.Id,
