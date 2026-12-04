@@ -9,7 +9,7 @@ namespace Doka.EntityFrameworkCore.MySql.SpecificationContract;
 internal static class SpecificationContractValidator
 {
     private const string ContractsRelativePath =
-        "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts";
+        "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts";
 
     /// <summary>
     /// Validates the repository contract for the current restored EF Core version.

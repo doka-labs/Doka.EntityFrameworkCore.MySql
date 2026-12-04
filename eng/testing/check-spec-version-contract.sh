@@ -7,7 +7,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts}"
+contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts}"
 ef_core_version="${1:?EF Core version is required}"
 inventory="${contracts_root}/SpecSuiteInventory.${ef_core_version}.json"
 discovery="${contracts_root}/SpecDiscovery.${ef_core_version}.json"
@@ -15,7 +15,7 @@ baseline="${contracts_root}/SpecSuiteBaseline.json"
 
 report_remediation() {
     echo "Generate and review the exact-version contracts before retrying; see" >&2
-    echo "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/README.md." >&2
+    echo "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/README.md." >&2
 }
 
 if [[ ! "${ef_core_version}" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z]+([.][0-9A-Za-z]+)*)?$ ]]; then
@@ -95,7 +95,7 @@ jq -e \
     select(
       .schemaVersion == 1
       and .efCoreVersion == $version
-      and .providerAssembly == "Doka.EntityFrameworkCore.MySql.FunctionalTests"
+      and .providerAssembly == "Doka.EntityFrameworkCore.MySql.Functional.Tests"
       and ([.targets[].target] | sort) == $supportedTargets
       and all(
         .targets[];

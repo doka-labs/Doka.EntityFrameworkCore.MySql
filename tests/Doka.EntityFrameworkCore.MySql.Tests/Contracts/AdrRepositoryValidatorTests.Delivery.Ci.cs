@@ -344,7 +344,7 @@ public sealed partial class AdrRepositoryValidatorTests
         Assert.Contains("--vulnerable", qualityGates, StringComparison.Ordinal);
         Assert.Contains("audit_project \"${cache_project}\" \"cache\"", qualityGates, StringComparison.Ordinal);
         Assert.Contains("src/Doka.Caching.MySql/Doka.Caching.MySql.csproj", qualityGates, StringComparison.Ordinal);
-        Assert.Contains("examples/*/*.csproj", qualityGates, StringComparison.Ordinal);
+        Assert.Contains("samples/*/*.csproj", qualityGates, StringComparison.Ordinal);
         Assert.Contains("eng/quality/check-migration-model.sh", qualityGates, StringComparison.Ordinal);
         Assert.Contains("eng/quality-gates.sh\" --fast", preCommit, StringComparison.Ordinal);
         Assert.Contains("git diff --cached --check", preCommit, StringComparison.Ordinal);

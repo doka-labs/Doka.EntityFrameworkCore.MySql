@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 BUNDLE_BUILDER = REPOSITORY_ROOT / "eng" / "testing" / "build-migration-bundle.sh"
-MIGRATION_PROJECT = REPOSITORY_ROOT / "examples" / "MigrationsWorkflow" / "MigrationsWorkflow.csproj"
+MIGRATION_PROJECT = REPOSITORY_ROOT / "samples" / "MigrationsWorkflow" / "MigrationsWorkflow.csproj"
 PROVIDER_PROJECT = (
     REPOSITORY_ROOT
     / "src"

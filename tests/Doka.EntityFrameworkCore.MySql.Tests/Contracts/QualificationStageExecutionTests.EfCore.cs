@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 public sealed partial class QualificationStageExecutionTests
 {
     private const string EfContracts =
-        "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts";
+        "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts";
 
     private const string EfProbeEvidence = "artifacts/efcore-patch-matrix/probe";
 
@@ -463,7 +463,7 @@ public sealed partial class QualificationStageExecutionTests
                     {
                         schemaVersion = 1,
                         efCoreVersion = version,
-                        providerAssembly = "Doka.EntityFrameworkCore.MySql.FunctionalTests",
+                        providerAssembly = "Doka.EntityFrameworkCore.MySql.Functional.Tests",
                         targets = targets.Select(target => new
                         {
                             target,

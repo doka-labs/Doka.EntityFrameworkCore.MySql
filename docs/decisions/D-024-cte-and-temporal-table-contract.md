@@ -666,8 +666,8 @@ annotation quotation helper.
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Query/Translation/MySqlQueryableMethodTranslatingExpressionVisitor.MaterializedSources.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Query/Expressions/MySqlMaterializedQueryRootExpression.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Query/Translation/MySqlNavigationExpansionExtensibilityHelper.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Query/MySqlMaterializedSourceLineageTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Query/MySqlMaterializedSourceTranslationTests.Names.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Query/MySqlMaterializedSourceLineageTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Query/MySqlMaterializedSourceTranslationTests.Names.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlMaterializedSourceExpressionTests.cs`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlQueryableExtensions.StraightJoin.cs`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlQueryableExtensions.Ctes.cs`
@@ -682,8 +682,8 @@ annotation quotation helper.
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlStraightJoinExpressionTests.cs`
 - `docs/ctes.md`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlTableBuilderExtensions.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Query`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Query`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests`
 
 ### Sources
 

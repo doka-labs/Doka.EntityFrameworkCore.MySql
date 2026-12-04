@@ -19,7 +19,7 @@ from xml.etree import ElementTree
 
 POLICY_PATH = Path(__file__).resolve().with_name("lines-policy.json")
 SPECIFICATION_BASELINE_PATH = Path(
-    "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/SpecSuiteBaseline.json"
+    "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/SpecSuiteBaseline.json"
 )
 
 REPOSITORY = "doka-labs/Doka.EntityFrameworkCore.MySql"

@@ -7,7 +7,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-integration_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Doka.EntityFrameworkCore.MySql.IntegrationTests.csproj"
+integration_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj"
 compose_file="${repo_root}/docker/compose.yml"
 repo_fingerprint="$(printf '%s' "${repo_root}" | cksum | awk '{print $1}')"
 compose_project_name="${DOKA_COMPOSE_PROJECT_NAME:-doka-${repo_fingerprint}}"

@@ -201,7 +201,7 @@ the supported update and delete contracts.
 
 ## Runnable Verification
 
-The [TemporalTablesAndCtes example](../examples/TemporalTablesAndCtes/README.md)
+The [TemporalTablesAndCtes example](../samples/TemporalTablesAndCtes/README.md)
 creates, updates, and deletes a temporal row and verifies `TemporalAll` and
 `TemporalAsOf`. `./eng/test-examples.sh` executes that invariant on all six
 supported LTS targets in the explicit live example matrix.

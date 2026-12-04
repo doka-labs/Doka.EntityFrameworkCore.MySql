@@ -47,7 +47,7 @@ REQUIRED_PACKAGES = (
     "MySqlConnector",
 )
 INTEGRATION_MATRIX_EVIDENCE = Path("integration/compatibility-matrix-evidence.json")
-LIVE_EXAMPLE_MATRIX_EVIDENCE = Path("integration/examples/live-example-matrix-evidence.json")
+LIVE_EXAMPLE_MATRIX_EVIDENCE = Path("integration/samples/live-example-matrix-evidence.json")
 RUNTIME_POSTURE_EVIDENCE = Path("runtime/runtime-posture-evidence.json")
 EFCORE_PATCH_MATRIX_ROOT = Path("efcore-patch-matrix")
 RECONCILIATION_EVIDENCE = Path("release-candidate-reconciliation.json")

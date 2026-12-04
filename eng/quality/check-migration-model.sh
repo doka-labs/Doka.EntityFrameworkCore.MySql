@@ -6,7 +6,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-migration_project="${repo_root}/examples/MigrationsWorkflow/MigrationsWorkflow.csproj"
+migration_project="${repo_root}/samples/MigrationsWorkflow/MigrationsWorkflow.csproj"
 migration_context="Doka.EntityFrameworkCore.MySql.Examples.MigrationsWorkflow.MigrationWorkflowContext"
 
 "${repo_root}/eng/common/verify-dotnet.sh"

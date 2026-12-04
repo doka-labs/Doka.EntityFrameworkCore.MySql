@@ -8,10 +8,10 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 unit_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Tests/Doka.EntityFrameworkCore.MySql.Tests.csproj"
-functional_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+functional_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 restore_projects=(
     "Doka.EntityFrameworkCore.MySql.Tests"
-    "Doka.EntityFrameworkCore.MySql.FunctionalTests"
+    "Doka.EntityFrameworkCore.MySql.Functional.Tests"
     "Doka.EntityFrameworkCore.MySql"
     "Doka.EntityFrameworkCore.MySql.NetTopologySuite"
     "Doka.Caching.MySql"
@@ -97,7 +97,7 @@ bash "${repo_root}/eng/quality/check-coverage-threshold.sh" --modules \
 functional_coverage_prefix="$(mktemp "${coverage_results_dir}/functional-XXXXXXXX")"
 functional_coverage_prefix="${functional_coverage_prefix##*/}"
 dotnet test --project "${functional_test_project}" --configuration Release --no-build --no-restore --tl:off \
-    --filter "FullyQualifiedName!~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.&Category!=Spec&Category!=Live" \
+    --filter "FullyQualifiedName!~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.&Category!=Spec&Category!=Live" \
     --coverlet \
     --coverlet-output-format cobertura \
     --coverlet-file-prefix "${functional_coverage_prefix}" \

@@ -493,7 +493,7 @@ public sealed partial class AdrRepositoryValidatorTests
             Path.Combine(
                 repositoryRoot,
                 "tests",
-                "Doka.EntityFrameworkCore.MySql.IntegrationTests",
+                "Doka.EntityFrameworkCore.MySql.Integration.Tests",
                 "Infrastructure",
                 "MySqlSqlModeContractTests.cs"));
 
@@ -501,7 +501,7 @@ public sealed partial class AdrRepositoryValidatorTests
             Path.Combine(
                 repositoryRoot,
                 "tests",
-                "Doka.EntityFrameworkCore.MySql.IntegrationTests",
+                "Doka.EntityFrameworkCore.MySql.Integration.Tests",
                 "Infrastructure",
                 "MySqlTlsAuthenticationContractTests.cs"));
 
@@ -509,7 +509,7 @@ public sealed partial class AdrRepositoryValidatorTests
             Path.Combine(
                 repositoryRoot,
                 "tests",
-                "Doka.EntityFrameworkCore.MySql.IntegrationTests",
+                "Doka.EntityFrameworkCore.MySql.Integration.Tests",
                 "Infrastructure",
                 "MySqlPoolAndFailoverContractTests.cs"));
 
@@ -517,7 +517,7 @@ public sealed partial class AdrRepositoryValidatorTests
             Path.Combine(
                 repositoryRoot,
                 "tests",
-                "Doka.EntityFrameworkCore.MySql.IntegrationTests",
+                "Doka.EntityFrameworkCore.MySql.Integration.Tests",
                 "TestUtilities",
                 "TlsDatabaseFixture.cs"));
 

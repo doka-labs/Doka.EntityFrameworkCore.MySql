@@ -279,7 +279,7 @@ python3 -m eng.release.consumer \
 ```
 
 The command installs no SDK/tool and publishes nothing. It materializes
-[`PublicRcConsumer`](../../examples/PublicRcConsumer), selects the exact
+[`PublicRcConsumer`](../../samples/PublicRcConsumer), selects the exact
 installed SDK and package ranges, and performs isolated NuGet.org-only restore,
 build and model/SQL/spatial/cache assertions. It rejects local-feed or project
 substitutions and content differing from authenticated public readback. Hashing

@@ -34,7 +34,7 @@ public sealed class RepositoryContractTests
         // Arrange
         var repositoryRoot = FindRepositoryRoot();
         using var directory = new TemporaryDirectory();
-        var relativeExample = "examples/CharSetAndCollation";
+        var relativeExample = "samples/CharSetAndCollation";
         var exampleDirectory = Path.Combine(directory.Path, relativeExample);
         Directory.CreateDirectory(exampleDirectory);
 

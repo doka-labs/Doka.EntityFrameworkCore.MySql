@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `Include` with several sibling collection branches below a shared collection
+  no longer fails during query compilation under split queries with an
+  `ArgumentOutOfRangeException`.
+
 ## [11.0.0] - 2026-11-15
 
 Preparation for the first stable .NET 11 / EF Core 11 provider line. Publication
@@ -2083,9 +2091,10 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   baseline
 - Representative dual-engine benchmark smoke and scorecard runs
 
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.0...HEAD
+[11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.0...v11.0.0
 [10.7.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.7...v10.7.0
 [10.6.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.7
-[11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v11.0.0
 [10.6.6]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.6
 [10.6.5]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.5
 [10.6.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.4

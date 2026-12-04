@@ -7,7 +7,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 contract_project="${repo_root}/eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
-provider_assembly="${repo_root}/artifacts/bin/Doka.EntityFrameworkCore.MySql.FunctionalTests/release/Doka.EntityFrameworkCore.MySql.FunctionalTests.dll"
+provider_assembly="${repo_root}/artifacts/bin/Doka.EntityFrameworkCore.MySql.Functional.Tests/release/Doka.EntityFrameworkCore.MySql.Functional.Tests.dll"
 debt_output="${DOKA_SPEC_DEBT_OUTPUT:-${repo_root}/artifacts/specification/provider-debt.json}"
 
 if [[ ! -f "${provider_assembly}" ]]; then

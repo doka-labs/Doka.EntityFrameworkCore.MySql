@@ -204,7 +204,7 @@ run_efcore_matrix_gate() {
         ]
         | max_by(.components)
         | .version
-    ' "${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/SpecSuiteBaseline.json")"
+    ' "${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/SpecSuiteBaseline.json")"
     qualified_pattern="^${qualified_version//./[.]}$"
 
     for leg in "11.0.0:^11[.]0[.]0$:minimum-11-0-0:dependency-graph" \

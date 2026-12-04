@@ -7,7 +7,7 @@ framework does not expose the required contract.
 These entries are external facts, not architecture decisions. D-021 defines
 how an external limitation must be proved and governed. The machine-readable
 authority is
-`tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/SpecDispositions.json`.
+`tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/SpecDispositions.json`.
 The detailed documents are its readable projection.
 
 The contract has a zero provider-gap budget. A behavior is not listed as an

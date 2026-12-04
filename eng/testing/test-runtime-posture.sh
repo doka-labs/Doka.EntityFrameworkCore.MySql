@@ -6,14 +6,14 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-runtime_smoke_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.RuntimeSmoke"
+runtime_smoke_project="${repo_root}/eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke"
 runtime_smoke_project+="/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj"
 runtime_provider_project="${repo_root}/src/Doka.EntityFrameworkCore.MySql"
 runtime_provider_project+="/Doka.EntityFrameworkCore.MySql.csproj"
 runtime_spatial_project="${repo_root}/src/Doka.EntityFrameworkCore.MySql.NetTopologySuite"
 runtime_spatial_project+="/Doka.EntityFrameworkCore.MySql.NetTopologySuite.csproj"
 cache_project="${repo_root}/src/Doka.Caching.MySql/Doka.Caching.MySql.csproj"
-cache_smoke_project="${repo_root}/tests/Doka.Caching.MySql.RuntimeSmoke/Doka.Caching.MySql.RuntimeSmoke.csproj"
+cache_smoke_project="${repo_root}/eng/runtime-smoke/Doka.Caching.MySql.RuntimeSmoke/Doka.Caching.MySql.RuntimeSmoke.csproj"
 compose_file="${repo_root}/docker/compose.yml"
 runtime_run_id="${DOKA_RUNTIME_POSTURE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
 repo_fingerprint="$(printf '%s' "${repo_root}" | cksum | awk '{print $1}')"

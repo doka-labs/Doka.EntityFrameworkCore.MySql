@@ -47,7 +47,7 @@ class IntegrationTargetParallelismTests(unittest.TestCase):
         build_directory = self.root / "build"
         build_directory.mkdir()
         self.test_assembly = (
-            build_directory / "Doka.EntityFrameworkCore.MySql.IntegrationTests.dll"
+            build_directory / "Doka.EntityFrameworkCore.MySql.Integration.Tests.dll"
         )
         self.test_assembly.write_bytes(b"isolated-test-assembly")
 

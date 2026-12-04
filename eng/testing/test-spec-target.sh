@@ -35,7 +35,7 @@ fi
 mkdir -p "${results_directory}"
 export DOKA_SPEC_TEST_TARGET="${target}"
 export DOKA_TEST_DATABASE_EVIDENCE_FILE="${results_directory}/test-database-evidence.json"
-project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 
 if [[ "${target}" == "mysql84" ]]; then
     bash "${repo_root}/eng/testing/check-spec-contract.sh"
@@ -68,7 +68,7 @@ case "${runner}" in
         coverage_run_prefix="$(mktemp "${results_directory}/spec-${target}-XXXXXXXX")"
         coverage_run_prefix="${coverage_run_prefix##*/}"
         dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
-            --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.|Category=Spec|Category=Live" \
+            --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.|Category=Spec|Category=Live" \
             --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "${coverage_run_prefix}" \
             --results-directory "${results_directory}" \
             --report-xunit-trx --report-xunit-trx-filename spec-tests.trx

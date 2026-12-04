@@ -4,7 +4,7 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 public sealed partial class AdrRepositoryValidatorTests
 {
     private const string SpecificationFilter =
-        "--filter \"FullyQualifiedName~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.|Category=Spec|Category=Live\"";
+        "--filter \"FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.|Category=Spec|Category=Live\"";
 
     /// <summary>
     /// Keeps the public migration-fragment contract and its runtime behavior
@@ -53,11 +53,11 @@ public sealed partial class AdrRepositoryValidatorTests
         var projectDirectory = Path.Combine(
             FindRepositoryRoot(),
             "tests",
-            "Doka.EntityFrameworkCore.MySql.FunctionalTests");
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests");
 
         // Act
         var project = File.ReadAllText(
-            Path.Combine(projectDirectory, "Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"));
+            Path.Combine(projectDirectory, "Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"));
 
         // Assert
         Assert.DoesNotContain("RunSettingsFilePath", project, StringComparison.Ordinal);

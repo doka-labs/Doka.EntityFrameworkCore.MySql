@@ -8,7 +8,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 contract_project="${repo_root}/eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
-functional_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+functional_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 ef_core_version=""
 mysqlconnector_version=""
 
@@ -104,7 +104,7 @@ dotnet build \
     "${build_properties[@]}"
 
 contract_assembly="${build_root}/bin/Doka.EntityFrameworkCore.MySql.SpecificationContract/release/Doka.EntityFrameworkCore.MySql.SpecificationContract.dll"
-provider_assembly="${build_root}/bin/Doka.EntityFrameworkCore.MySql.FunctionalTests/release/Doka.EntityFrameworkCore.MySql.FunctionalTests.dll"
+provider_assembly="${build_root}/bin/Doka.EntityFrameworkCore.MySql.Functional.Tests/release/Doka.EntityFrameworkCore.MySql.Functional.Tests.dll"
 
 if [[ ! -f "${provider_assembly}" ]]; then
     echo "Functional-test assembly not found at '${provider_assembly}'." >&2

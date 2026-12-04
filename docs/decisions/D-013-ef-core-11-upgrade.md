@@ -198,8 +198,8 @@ remain separate evidence requirements.
 - `global.json`
 - `Directory.Build.props`
 - `Directory.Packages.props`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
 - `eng/testing/test-spec-matrix.sh`
 
 ### Sources

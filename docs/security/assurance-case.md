@@ -42,9 +42,9 @@ grammar-token smuggling, and accidental client evaluation of a predicate.
 
 **Evidence.** The
 [SQL token tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Storage/MySqlSqlTokenValidatorTests.cs),
-[defensive validation tests](../../tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Infrastructure/MySqlDefensiveValidationTests.cs),
-[query translation tests](../../tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Query/MySqlQueryTranslationCoverageTests.cs),
-and [live query tests](../../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Query/MySqlQueryTranslationIntegrationTests.Strings.cs)
+[defensive validation tests](../../tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Infrastructure/MySqlDefensiveValidationTests.cs),
+[query translation tests](../../tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Query/MySqlQueryTranslationCoverageTests.cs),
+and [live query tests](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Query/MySqlQueryTranslationIntegrationTests.Strings.cs)
 exercise accepted and rejected inputs. `CONTRIBUTING.md` owns the `EF1002`
 enforcement and raw-SQL test convention; `docs/query-functions.md` owns the
 public translation contract.
@@ -65,12 +65,12 @@ their dedicated escaping rules; generated source uses EF Core C# helpers.
 literals, JSON-path injection, source-code injection, and double encoding.
 
 **Evidence.** Positive and hostile-input tests cover
-[column defaults](../../tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlColumnDefaultSqlGenerationTests.cs),
-[GUID formats](../../tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Storage/MySqlGuidFormatTests.cs),
+[column defaults](../../tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlColumnDefaultSqlGenerationTests.cs),
+[GUID formats](../../tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Storage/MySqlGuidFormatTests.cs),
 [JSON literals](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Storage/MySqlJsonLiteralEscapeTests.cs),
 and [spatial inputs](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Spatial/MySqlSpatialInputGuardTests.cs).
 Generated-context compilation and execution is exercised by the
-[scaffolding round-trip suite](../../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Scaffolding/MySqlScaffoldingRoundTripTests.cs).
+[scaffolding round-trip suite](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Scaffolding/MySqlScaffoldingRoundTripTests.cs).
 
 ## Case 3: Hostile Metadata Does Not Become Executable Source
 
@@ -93,8 +93,8 @@ logging.
 
 **Evidence.** The
 [database-model factory tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Scaffolding/MySqlDatabaseModelFactoryTests.cs),
-[scaffolding scale tests](../../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Scaffolding/MySqlScaffoldingScaleTests.cs),
-and [round-trip suite](../../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Scaffolding/MySqlScaffoldingRoundTripTests.cs)
+[scaffolding scale tests](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Scaffolding/MySqlScaffoldingScaleTests.cs),
+and [round-trip suite](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Scaffolding/MySqlScaffoldingRoundTripTests.cs)
 cover bounded parsing, hostile metadata, generated-context compilation, and
 all-target live scaffolding.
 
@@ -146,7 +146,7 @@ advisory locks.
 [execution-strategy tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Resilience/MySqlExecutionStrategyTests.cs),
 [scoped migration-command tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Migrations/MySqlScopedMigrationCommandTests.cs),
 [advisory-lock stress tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Migrations/MySqlAdvisoryLockLifecycleStressTests.cs),
-and [live pool/failover contract](../../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Infrastructure/MySqlPoolAndFailoverContractTests.cs)
+and [live pool/failover contract](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Infrastructure/MySqlPoolAndFailoverContractTests.cs)
 cover the bounded algorithms and database-visible lifecycle. Runtime-posture
 and migration-workflow release gates cover built artifacts.
 

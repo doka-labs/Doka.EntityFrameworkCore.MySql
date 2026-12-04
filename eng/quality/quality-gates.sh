@@ -139,7 +139,7 @@ audit_project "${cache_project}" "cache"
 
 echo "Building standalone example projects..."
 example_build_failed=0
-for example_project in "${repo_root}"/examples/*/*.csproj; do
+for example_project in "${repo_root}"/samples/*/*.csproj; do
     if ! dotnet build "${example_project}" --tl:off -m:1 > /dev/null 2>&1; then
         echo "FAIL: ${example_project}" >&2
         example_build_failed=1

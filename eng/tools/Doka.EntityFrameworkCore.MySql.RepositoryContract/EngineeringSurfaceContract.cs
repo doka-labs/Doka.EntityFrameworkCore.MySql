@@ -762,14 +762,8 @@ internal static partial class EngineeringSurfaceContract
                 .ToArray();
 
             if (references.All(reference => (string?)reference.Attribute("Include") != specification)
-                || string.Equals(
-                    document
-                        .Descendants("IsTestProject")
-                        .FirstOrDefault()
-                        ?.Value
-                        .Trim(),
-                    "true",
-                    StringComparison.OrdinalIgnoreCase))
+                // WHY: tests/Directory.Build.props makes exactly the projects named *.Tests test applications.
+                || project.EndsWith(".Tests.csproj", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -805,7 +799,7 @@ internal static partial class EngineeringSurfaceContract
         foreach (var project in new[]
             {
                 "Doka.EntityFrameworkCore.MySql.Tests",
-                "Doka.EntityFrameworkCore.MySql.FunctionalTests",
+                "Doka.EntityFrameworkCore.MySql.Functional.Tests",
                 "Doka.EntityFrameworkCore.MySql",
                 "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
                 "Doka.EntityFrameworkCore.MySql.AdrValidator",

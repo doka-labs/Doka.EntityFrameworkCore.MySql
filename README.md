@@ -681,7 +681,7 @@ The product is MIT-licensed. See [LICENSE][license]. The adapted
 [release-verification]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/release-verification.md
 [dependency-security-upgrade]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/dependency-audits.md#mysqlconnector-security-floor
 [release-lines]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/release-lines.md
-[runnable-examples]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/examples/README.md
+[runnable-examples]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/samples/README.md
 [security-assurance-case]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/assurance-case.md
 [security-policy]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/SECURITY.md
 [support]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/SUPPORT.md

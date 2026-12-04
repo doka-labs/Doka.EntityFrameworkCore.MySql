@@ -78,7 +78,7 @@ generated_code = true
 [*Generated.cs]
 generated_code = true
 
-[tests/**/CompiledModels/**.cs]
+[eng/**/CompiledModels/**.cs]
 generated_code = true
 
 # -----------------------------------------------------------------------------

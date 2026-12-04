@@ -7,12 +7,12 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-functional_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/"
-functional_project+="Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+functional_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/"
+functional_project+="Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 contract_project="${repo_root}/eng/tools/"
 contract_project+="Doka.EntityFrameworkCore.MySql.SpecificationContract/"
 contract_project+="Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
-target_contract="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/"
+target_contract="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/"
 target_contract+="Specification/SpecDispositions.json"
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 results_root="${repo_root}/artifacts/spec-tests/${run_id}"

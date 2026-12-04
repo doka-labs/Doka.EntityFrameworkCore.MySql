@@ -655,14 +655,14 @@ relational `TIME` value while being stored.
 
 ## Runnable Verification
 
-- [HostExamples](../examples/Doka.EntityFrameworkCore.MySql.HostExamples/README.md)
+- [HostExamples](../samples/Doka.EntityFrameworkCore.MySql.HostExamples/README.md)
   covers dependency injection, data sources, health checks, telemetry, and
   legacy `Char36` configuration.
-- [GuidFormats](../examples/GuidFormats/README.md) covers provider- and
+- [GuidFormats](../samples/GuidFormats/README.md) covers provider- and
   property-level GUID selection.
-- [CharSetAndCollation](../examples/CharSetAndCollation/README.md) covers model,
+- [CharSetAndCollation](../samples/CharSetAndCollation/README.md) covers model,
   entity, storage-engine, and index-prefix configuration.
-- [SpatialQueries](../examples/SpatialQueries/README.md) covers
+- [SpatialQueries](../samples/SpatialQueries/README.md) covers
   `UseNetTopologySuite()`, SRIDs, and spatial indexes.
 - The HiLo functional and integration suites cover native MariaDB sequences and
   MySQL sequence emulation.

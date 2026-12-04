@@ -9,7 +9,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 compose_file="${repo_root}/docker/compose.yml"
-migration_project="${repo_root}/examples/MigrationsWorkflow/MigrationsWorkflow.csproj"
+migration_project="${repo_root}/samples/MigrationsWorkflow/MigrationsWorkflow.csproj"
 migration_context="Doka.EntityFrameworkCore.MySql.Examples.MigrationsWorkflow.MigrationWorkflowContext"
 migration_executable="${repo_root}/artifacts/bin/MigrationsWorkflow/release/MigrationsWorkflow.dll"
 run_id="${DOKA_MIGRATION_DEPLOYMENT_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"

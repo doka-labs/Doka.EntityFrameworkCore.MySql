@@ -13,7 +13,7 @@ compose_file="${repo_root}/docker/compose.yml"
 repo_fingerprint="$(printf '%s' "${repo_root}" | cksum | awk '{print $1}')"
 run_id="${DOKA_EXAMPLE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
 compose_project_name="doka-examples-${repo_fingerprint}-$$"
-evidence_dir="${DOKA_EXAMPLE_EVIDENCE_DIR:-${repo_root}/artifacts/examples/${run_id}}"
+evidence_dir="${DOKA_EXAMPLE_EVIDENCE_DIR:-${repo_root}/artifacts/samples/${run_id}}"
 evidence_file="${evidence_dir}/live-example-matrix-evidence.json"
 summary_file="${evidence_dir}/live-example-matrix-summary.md"
 results_file="${evidence_dir}/results.tsv"
@@ -147,7 +147,7 @@ build_examples() {
     local project
 
     for example_name in "${example_projects[@]}"; do
-        project="${repo_root}/examples/${example_name}/${example_name}.csproj"
+        project="${repo_root}/samples/${example_name}/${example_name}.csproj"
         echo "Building example ${example_name}..."
         dotnet restore "${project}" --tl:off || return $?
         dotnet build "${project}" \
@@ -267,7 +267,7 @@ run_example_matrix() {
         initialize_sentinel_catalog "${target}" || return $?
 
         for example_name in "${example_projects[@]}"; do
-            project="${repo_root}/examples/${example_name}/${example_name}.csproj"
+            project="${repo_root}/samples/${example_name}/${example_name}.csproj"
             echo "Running ${example_name} against ${target}..."
 
             set +e

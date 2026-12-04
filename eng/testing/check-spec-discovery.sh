@@ -7,7 +7,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-functional_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+functional_test_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 contract_project="${repo_root}/eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
 discovery_targets=(
     "mysql84"
@@ -30,7 +30,7 @@ for discovery_target in "${discovery_targets[@]}"; do
     if ! DOKA_SPEC_TEST_TARGET="${discovery_target}" dotnet test --project "${functional_test_project}" \
         --configuration Release --no-build --no-restore --tl:off \
         --no-progress --output Normal \
-        --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.|Category=Spec" \
+        --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.|Category=Spec" \
         --list-tests text > "${discovery_output}" 2>&1; then
         cat "${discovery_output}" >&2
         echo "Specification test discovery failed for ${discovery_target}." >&2

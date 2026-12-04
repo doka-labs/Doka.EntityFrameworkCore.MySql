@@ -519,8 +519,8 @@ release source and dependency graph:
 ```bash
 dotnet tool restore
 dotnet tool run dotnet-ef -- migrations bundle \
-    --project examples/MigrationsWorkflow/MigrationsWorkflow.csproj \
-    --startup-project examples/MigrationsWorkflow/MigrationsWorkflow.csproj \
+    --project samples/MigrationsWorkflow/MigrationsWorkflow.csproj \
+    --startup-project samples/MigrationsWorkflow/MigrationsWorkflow.csproj \
     --context Doka.EntityFrameworkCore.MySql.Examples.MigrationsWorkflow.MigrationWorkflowContext \
     --configuration Release \
     --output artifacts/migration-deployment/efbundle

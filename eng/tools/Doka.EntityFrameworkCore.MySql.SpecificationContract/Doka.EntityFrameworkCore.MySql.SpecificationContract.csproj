@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.SpecificationContract</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.SpecificationContract</RootNamespace>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational.Specification.Tests" />
+
     <!-- WHY: Reflection loads the provider tests in this process; its xUnit
          contract must match the provider rather than EF's older minimum. -->
     <PackageReference Include="xunit.v3.extensibility.core" />

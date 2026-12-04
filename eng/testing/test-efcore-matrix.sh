@@ -99,7 +99,7 @@ jq -r --argjson required "${required_packages}" '
 # WHY: Only scheduled discovery may report an entirely unregistered newer
 # patch. Existing contracts and every qualification caller still fail closed.
 if [[ "${validation_scope}" == "upstream-probe" ]]; then
-    contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts}"
+    contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts}"
     baseline="${contracts_root}/SpecSuiteBaseline.json"
     reviewed_version="$(jq -er --arg version "${resolved_version}" '
         .efCoreVersions

@@ -1,12 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.RepositoryContract</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.RepositoryContract</RootNamespace>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
-
 
   <ItemGroup>
     <!-- One wildcard keeps topic partials nested without per-file maintenance. -->
@@ -14,4 +11,5 @@
       <DependentUpon>EngineeringSurfaceContract.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

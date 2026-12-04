@@ -19,7 +19,7 @@ public sealed class EngineeringToolContractTests
 
         // Assert
         Assert.Contains(
-            "FullyQualifiedName!~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification."
+            "FullyQualifiedName!~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification."
             + "&Category!=Spec&Category!=Live",
             testRunner,
             StringComparison.Ordinal);

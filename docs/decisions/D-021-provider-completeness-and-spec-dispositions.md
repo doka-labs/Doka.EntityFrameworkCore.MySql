@@ -135,7 +135,7 @@ infrastructure, the provider is changed and the inherited assertion continues to
 ### Executable Contract
 
 The machine-readable contract is
-`tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/SpecDispositions.json`.
+`tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/SpecDispositions.json`.
 
 ### Executable skip contract
 
@@ -368,9 +368,9 @@ specification corpus; D-021 governs how exceptions are classified and enforced.
 
 ### Implementation References
 
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/SpecDispositions.json`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/SpecDispositionContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/SpecDispositions.json`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/SpecDispositionContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
 - `docs/limitations.md`
 - `eng/testing/check-spec-contract.sh`
 - `eng/testing/check-spec-discovery.sh`

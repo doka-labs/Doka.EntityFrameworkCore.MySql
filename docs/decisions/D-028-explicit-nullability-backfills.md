@@ -218,13 +218,13 @@ for changing existing application data.
 
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Migrations/MySqlMigrationsSqlGenerator.Columns.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Migrations/MySqlMigrationsModelDiffer.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationDdlCoverageTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationBackfillContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlGuidMigrationTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationDslTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Migrations/MySqlColumnDefaultIntegrationTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Migrations/MySqlGuidMigrationIntegrationTests.cs`
-- `examples/MigrationsWorkflow/Migrations/20260820121000_UpdateTemporalDefaults.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationDdlCoverageTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationBackfillContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlGuidMigrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationDslTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Migrations/MySqlColumnDefaultIntegrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Migrations/MySqlGuidMigrationIntegrationTests.cs`
+- `samples/MigrationsWorkflow/Migrations/20260820121000_UpdateTemporalDefaults.cs`
 - `docs/operations/migrations.md`
 
 ### Sources

@@ -576,7 +576,7 @@ visibility predicates remain the application's responsibility.
 
 ## Runnable Verification
 
-The [TemporalTablesAndCtes example](../examples/TemporalTablesAndCtes/README.md)
+The [TemporalTablesAndCtes example](../samples/TemporalTablesAndCtes/README.md)
 executes a parameterized recursive CTE followed by a composed LINQ predicate.
 `./eng/test-examples.sh` runs the invariant on all six supported LTS targets in
 the explicit live example matrix. Provider functional tests additionally cover

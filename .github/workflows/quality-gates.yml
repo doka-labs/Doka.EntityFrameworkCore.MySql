@@ -162,8 +162,8 @@ jobs:
         run: |
           contract_project="eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract"
           contract_project+="/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
-          functional_project="tests/Doka.EntityFrameworkCore.MySql.FunctionalTests"
-          functional_project+="/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj"
+          functional_project="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests"
+          functional_project+="/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj"
 
           dotnet restore "${contract_project}" --tl:off
           dotnet restore "${functional_project}" --tl:off

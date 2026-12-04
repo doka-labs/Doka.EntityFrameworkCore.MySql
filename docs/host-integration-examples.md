@@ -4,7 +4,7 @@ These examples demonstrate host-level integration around
 `Doka.EntityFrameworkCore.MySql` without adding `OpenTelemetry` or `Serilog`
 dependencies to the provider packages themselves.
 
-The runnable sample lives in [Doka.EntityFrameworkCore.MySql.HostExamples.csproj](../examples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj).
+The runnable sample lives in [Doka.EntityFrameworkCore.MySql.HostExamples.csproj](../samples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj).
 
 ## OpenTelemetry
 
@@ -14,7 +14,7 @@ The provider stays compatible with `OpenTelemetry` through the standard .NET dia
 - `Activity` and `ActivitySource`
 - `System.Diagnostics.Metrics`
 
-The sample wires host-level telemetry in [Program.cs](../examples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs) through `AddOpenTelemetry()`, `AddSource(...)`, `AddMeter(...)`, and the console exporter.
+The sample wires host-level telemetry in [Program.cs](../samples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs) through `AddOpenTelemetry()`, `AddSource(...)`, `AddMeter(...)`, and the console exporter.
 
 ```csharp
 builder.Services.AddOpenTelemetry()
@@ -27,7 +27,7 @@ This is intentionally a host concern. The provider package itself does not take 
 
 ## Serilog
 
-`Serilog` support is provided through the normal `Microsoft.Extensions.Logging` integration path. The sample uses `AddSerilog()` in [Program.cs](../examples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs):
+`Serilog` support is provided through the normal `Microsoft.Extensions.Logging` integration path. The sample uses `AddSerilog()` in [Program.cs](../samples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs):
 
 ```csharp
 builder.Services.AddSerilog(
@@ -44,7 +44,7 @@ This keeps the provider compatible with `Serilog` while avoiding provider-specif
 
 ## Legacy `char(36)` GUID Configuration
 
-The supported compatibility path for legacy textual GUID schemas is explicit property configuration, not inference. The sample shows that configuration in [Program.cs](../examples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs) inside `LegacyGuidContext.OnModelCreating(...)`:
+The supported compatibility path for legacy textual GUID schemas is explicit property configuration, not inference. The sample shows that configuration in [Program.cs](../samples/Doka.EntityFrameworkCore.MySql.HostExamples/Program.cs) inside `LegacyGuidContext.OnModelCreating(...)`:
 
 ```csharp
 entity.Property(candidate => candidate.LegacyId)
@@ -116,7 +116,7 @@ The pattern is intentionally host-side: the provider package does not depend on 
 Build the sample without adding any host dependencies to the provider packages:
 
 ```bash
-dotnet build examples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj --configuration Release
+dotnet build samples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj --configuration Release
 ```
 
 The sample is intentionally outside the provider runtime package graph and exists only as a host-level integration reference.

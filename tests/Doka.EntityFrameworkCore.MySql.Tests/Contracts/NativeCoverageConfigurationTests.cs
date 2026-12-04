@@ -73,8 +73,8 @@ public sealed class NativeCoverageConfigurationTests
     /// <param name="project">The test module that must receive the shared configuration.</param>
     [Theory]
     [InlineData("Doka.EntityFrameworkCore.MySql.Tests")]
-    [InlineData("Doka.EntityFrameworkCore.MySql.FunctionalTests")]
-    [InlineData("Doka.EntityFrameworkCore.MySql.IntegrationTests")]
+    [InlineData("Doka.EntityFrameworkCore.MySql.Functional.Tests")]
+    [InlineData("Doka.EntityFrameworkCore.MySql.Integration.Tests")]
     public void Every_native_test_project_copies_the_shared_configuration(
         string project
     )

@@ -238,7 +238,7 @@ internal static partial class DocumentationContract
             .GetFiles(root, "*.md", SearchOption.TopDirectoryOnly)
             .ToList();
 
-        foreach (var directory in new[] { ".github", "docs", "examples", "tests" })
+        foreach (var directory in new[] { ".github", "docs", "samples", "tests" })
         {
             var path = Path.Combine(root, directory);
             if (Directory.Exists(path))

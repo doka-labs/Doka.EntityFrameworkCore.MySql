@@ -75,9 +75,9 @@ public sealed partial class DependencySecurityAuditTests
     {
         // Arrange
         using var fixture = new AuditFixture();
-        fixture.AddProject("examples/Second/Second.csproj");
+        fixture.AddProject("samples/Second/Second.csproj");
         fixture.AddProject("src/Alpha/obj/generated/Excluded.csproj");
-        fixture.AddTemplate("examples/PublicRcConsumer/Consumer.csproj.template");
+        fixture.AddTemplate("samples/PublicRcConsumer/Consumer.csproj.template");
 
         // Act
         var result = fixture.Execute();
@@ -408,7 +408,7 @@ public sealed partial class DependencySecurityAuditTests
                     "tests/Test/Test.csproj",
                     "benchmarks/Bench/Bench.csproj",
                     "eng/tools/Tool/Tool.csproj",
-                    "examples/Example/Example.csproj",
+                    "samples/Example/Example.csproj",
                 })
             {
                 AddProject(relative);

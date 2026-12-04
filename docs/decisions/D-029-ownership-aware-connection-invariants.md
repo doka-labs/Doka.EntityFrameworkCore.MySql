@@ -186,7 +186,7 @@ or broaden that preexisting lease contract.
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Infrastructure/MySqlRelationalConnection.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Infrastructure/MySqlOptionsExtension.cs`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlDbContextOptionsBuilder.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Infrastructure/MySqlProviderConnectionContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Infrastructure/MySqlProviderConnectionContractTests.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Infrastructure/MySqlConnectionContractTests.cs`
 
 ### Sources

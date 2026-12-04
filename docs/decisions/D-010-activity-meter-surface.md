@@ -247,8 +247,8 @@ no-listener case stays effectively zero-cost.
 - `docs/operations/observability-contract.json`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/MySqlActivityAndMeterSmokeTests.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/MySqlObservabilityContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Infrastructure/MySqlCrossLayerObservabilityTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Infrastructure/MySqlNetworkFaultContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Infrastructure/MySqlCrossLayerObservabilityTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Infrastructure/MySqlNetworkFaultContractTests.cs`
 
 ### Sources
 

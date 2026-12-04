@@ -166,9 +166,9 @@ than assuming that a typed operand makes the search index-friendly.
 
 ## Runnable Verification
 
-- [JsonColumns](../examples/JsonColumns/README.md) exercises JSON inspection
+- [JsonColumns](../samples/JsonColumns/README.md) exercises JSON inspection
   and containment through the public query surface.
-- [SpatialQueries](../examples/SpatialQueries/README.md) exercises the optional
+- [SpatialQueries](../samples/SpatialQueries/README.md) exercises the optional
   NetTopologySuite package and provider-specific spatial helpers.
 - The functional and integration query-translation suites cover construction,
   mutation, full-text, regular-expression, and spatial translations and execute

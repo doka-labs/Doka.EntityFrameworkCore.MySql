@@ -57,7 +57,7 @@ because official inherited suites provide the strongest shared contract for
 an EF Core provider.
 
 Add a `Specification/` directory under
-`tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/` containing
+`tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/` containing
 provider-specific subclasses of the upstream specification fixtures.
 
 Coverage includes every concrete implementation required by the official
@@ -234,8 +234,8 @@ probes, and re-evaluation triggers.
 
 ### Implementation References
 
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
 - `eng/testing/check-spec-discovery.sh`
 
 ### Sources

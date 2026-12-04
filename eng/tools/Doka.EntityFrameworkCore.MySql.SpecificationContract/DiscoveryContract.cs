@@ -10,7 +10,7 @@ internal static class DiscoveryContract
 
     private static readonly string[] s_specificationTestPrefixes =
     [
-        "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.",
+        "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.",
         "Microsoft.EntityFrameworkCore.RuntimeMigrationMySqlTest.",
     ];
 

@@ -777,7 +777,7 @@ class FinalizationEvidenceContractTests(unittest.TestCase):
         contracts = (
             REPOSITORY_ROOT
             / "tests"
-            / "Doka.EntityFrameworkCore.MySql.FunctionalTests"
+            / "Doka.EntityFrameworkCore.MySql.Functional.Tests"
             / "Specification"
             / "Contracts"
         )

@@ -215,7 +215,7 @@ internal static class Program
         var dispositions = Path.Combine(
             root,
             "tests",
-            "Doka.EntityFrameworkCore.MySql.FunctionalTests",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests",
             "Specification",
             "SpecDispositions.json");
 
@@ -255,7 +255,7 @@ internal static class Program
     ) => Path.Combine(
         root,
         "tests",
-        "Doka.EntityFrameworkCore.MySql.FunctionalTests",
+        "Doka.EntityFrameworkCore.MySql.Functional.Tests",
         "Specification",
         "Contracts",
         $"SpecDiscovery.{version}.json");

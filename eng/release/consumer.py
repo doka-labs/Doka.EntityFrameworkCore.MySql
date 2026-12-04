@@ -172,7 +172,7 @@ def prepare_fixture(root: Path, version: str, sdk: str, ef: str, target_framewor
         raise ConsumerError("The public consumer output directory must be empty.")
 
     root.mkdir(parents=True, exist_ok=True)
-    template_root = repository / "examples/PublicRcConsumer"
+    template_root = repository / "samples/PublicRcConsumer"
     for name in ("Imports.cs", "Program.cs"):
         shutil.copyfile(template_root / name, root / name)
 

@@ -90,7 +90,7 @@ that discards column differences. Supported per-column collation overrides use
 UseCollation; a raw provider annotation is not an additional property-charset
 API. Scaffolding and native facts remain the evidence for physical exceptions.
 See the [model-difference regression tests](../tests/Doka.EntityFrameworkCore.MySql.Tests/Migrations/MySqlDefaultTextMigrationTests.cs)
-and [native centralization and scaffolding tests](../tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Migrations/MySqlDefaultTextOptionsIntegrationTests.cs)
+and [native centralization and scaffolding tests](../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Migrations/MySqlDefaultTextOptionsIntegrationTests.cs)
 for the explicit/inherited transitions and their positive and negative controls.
 
 Scaffolding records the actual database/schema facts. It must preserve real

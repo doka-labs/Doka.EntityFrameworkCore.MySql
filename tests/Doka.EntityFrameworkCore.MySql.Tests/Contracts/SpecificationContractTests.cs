@@ -12,7 +12,7 @@ public partial class SpecificationContractTests
     private const string UpstreamBaseId = "Specification.Tests:ExampleTestBase";
 
     private const string Fixture =
-        "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.ExampleMySqlTest";
+        "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.ExampleMySqlTest";
 
     private const string PassedTestId = Fixture + ".Passes";
     private const string SkippedTestId = Fixture + ".Skipped(async: False)";
@@ -342,7 +342,7 @@ public partial class SpecificationContractTests
             [
                 PassedTestId,
                 SkippedTestId,
-                "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.DifferentMySqlTest.Unexpected",
+                "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.DifferentMySqlTest.Unexpected",
             ],
             _ => throw new ArgumentOutOfRangeException(nameof(violation), violation, "Unknown discovery violation."),
         };
@@ -369,7 +369,7 @@ public partial class SpecificationContractTests
         [
             PassedTestId,
             PassedTestId,
-            "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.DifferentMySqlTest.Unexpected",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.DifferentMySqlTest.Unexpected",
         ];
 
         // Act

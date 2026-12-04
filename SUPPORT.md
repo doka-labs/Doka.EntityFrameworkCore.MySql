@@ -20,7 +20,7 @@ public.
 
 ## Before Opening an Issue
 
-Check the [README](README.md), runnable [examples](examples/README.md), existing
+Check the [README](README.md), runnable [examples](samples/README.md), existing
 issues, and the current engine support matrix. Then reduce the behavior to the
 smallest reproducible case.
 

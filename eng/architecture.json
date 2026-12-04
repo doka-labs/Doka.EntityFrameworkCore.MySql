@@ -161,7 +161,7 @@
       "outputs": "Build and behavior verification results for all examples.",
       "sideEffects": "Builds example projects and writes normal build intermediates.",
       "consumers": [
-        "examples/README.md"
+        "samples/README.md"
       ]
     },
     {

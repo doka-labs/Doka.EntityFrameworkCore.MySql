@@ -119,7 +119,7 @@ internal static class ExampleContractValidator
     )
     {
         List<ContractError> errors = [];
-        var examplesRoot = Path.Combine(repositoryRoot, "examples");
+        var examplesRoot = Path.Combine(repositoryRoot, "samples");
         var expected = s_contracts
             .Select(static contract => contract.Directory)
             .ToHashSet(StringComparer.Ordinal);
@@ -136,12 +136,12 @@ internal static class ExampleContractValidator
 
         foreach (var missing in expected.Except(actual, StringComparer.Ordinal))
         {
-            errors.Add(new ContractError("examples", null, $"Declared example project is missing: {missing}."));
+            errors.Add(new ContractError("samples", null, $"Declared example project is missing: {missing}."));
         }
 
         foreach (var undeclared in actual.Except(expected, StringComparer.Ordinal))
         {
-            errors.Add(new ContractError("examples", null, $"Example project has no reviewed contract: {undeclared}."));
+            errors.Add(new ContractError("samples", null, $"Example project has no reviewed contract: {undeclared}."));
         }
 
         ValidateRootFiles(repositoryRoot, errors);
@@ -158,10 +158,10 @@ internal static class ExampleContractValidator
         List<ContractError> errors
     )
     {
-        var readmePath = Path.Combine(repositoryRoot, "examples", "README.md");
+        var readmePath = Path.Combine(repositoryRoot, "samples", "README.md");
         if (!File.Exists(readmePath))
         {
-            errors.Add(new ContractError("examples/README.md", null, "File is missing."));
+            errors.Add(new ContractError("samples/README.md", null, "File is missing."));
         }
         else
         {
@@ -171,7 +171,7 @@ internal static class ExampleContractValidator
             {
                 errors.Add(
                     new ContractError(
-                        "examples/README.md",
+                        "samples/README.md",
                         null,
                         $"Omits {contract.Directory}."));
             }
@@ -179,14 +179,15 @@ internal static class ExampleContractValidator
 
         var configurationPath = Path.Combine(
             repositoryRoot,
-            "examples",
+            "samples",
+            "Shared",
             "ExampleDatabaseConfiguration.cs");
 
         if (!File.Exists(configurationPath))
         {
             errors.Add(
                 new ContractError(
-                    "examples/ExampleDatabaseConfiguration.cs",
+                    "samples/Shared/ExampleDatabaseConfiguration.cs",
                     null,
                     "Shared example database configuration is missing."));
 
@@ -208,7 +209,7 @@ internal static class ExampleContractValidator
             {
                 errors.Add(
                     new ContractError(
-                        "examples/ExampleDatabaseConfiguration.cs",
+                        "samples/Shared/ExampleDatabaseConfiguration.cs",
                         null,
                         $"Omits {token}."));
             }
@@ -221,7 +222,7 @@ internal static class ExampleContractValidator
         List<ContractError> errors
     )
     {
-        var relativeDirectory = $"examples/{contract.Directory}";
+        var relativeDirectory = $"samples/{contract.Directory}";
         var directory = Path.Combine(repositoryRoot, relativeDirectory);
         var requiredFiles = new[] { contract.Project, "README.md", "Program.cs" };
         foreach (var requiredFile in requiredFiles.Where(file =>

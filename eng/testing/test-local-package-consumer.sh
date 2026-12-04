@@ -8,8 +8,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-runtime_smoke_root="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.RuntimeSmoke"
-cache_smoke_root="${repo_root}/tests/Doka.Caching.MySql.RuntimeSmoke"
+runtime_smoke_root="${repo_root}/eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke"
+cache_smoke_root="${repo_root}/eng/runtime-smoke/Doka.Caching.MySql.RuntimeSmoke"
 project_template="${repo_root}/eng/templates/nuget-readback.csproj.template"
 release_version="${1:-}"
 packages_dir="${2:-}"

@@ -670,7 +670,7 @@ public sealed partial class QualificationStageExecutionTests
     [Theory]
     [InlineData("")]
     [InlineData("integration")]
-    [InlineData("examples")]
+    [InlineData("samples")]
     public void Integration_recipe_preserves_full_configuration_and_example_contracts(
         string failure
     )
@@ -740,7 +740,7 @@ public sealed partial class QualificationStageExecutionTests
                 examples,
                 StringComparison.Ordinal);
 
-            Assert.EndsWith("/integration/examples", examples, StringComparison.Ordinal);
+            Assert.EndsWith("/integration/samples", examples, StringComparison.Ordinal);
         }
     }
 
@@ -833,7 +833,7 @@ public sealed partial class QualificationStageExecutionTests
             : string.Empty;
 
         repository.Write(
-            "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/SpecSuiteBaseline.json",
+            "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/SpecSuiteBaseline.json",
             "{\"efCoreVersions\":[\"11.0.0\",\"11.0.1\"]}");
 
         repository.Write(
@@ -1028,8 +1028,8 @@ public sealed partial class QualificationStageExecutionTests
         var results = Path.Combine(repository.Root, "artifacts/spec-tests", target);
         var project = Path.Combine(
             repository.Root,
-            "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests",
-            "Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj");
+            "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj");
 
         // Act
         var result = repository.RunStage("test-spec-target.sh", target, $"artifacts/spec-tests/{target}");
@@ -1091,7 +1091,7 @@ public sealed partial class QualificationStageExecutionTests
         else
         {
             Assert.Equal(
-                "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification."
+                "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification."
                 + "|Category=Spec|Category=Live",
                 ArgumentAfter(command, "--filter"));
 

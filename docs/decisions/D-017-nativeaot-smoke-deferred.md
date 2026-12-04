@@ -156,7 +156,7 @@ No mainstream EF Core provider ships a Design-assembly split today; the structur
 ### Implementation References
 
 - `eng/test-runtime-posture.sh`
-- `tests/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/`
+- `eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/`
 
 ### Sources
 
