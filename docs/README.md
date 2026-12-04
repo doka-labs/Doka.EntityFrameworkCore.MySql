@@ -106,8 +106,7 @@ before selecting 3.x explicitly.
 ## Operate the Provider
 
 - [Workflow Overview](operations/workflow-overview.md) maps shared PR/RC
-  qualification, separate publication and scheduled checks, including hosted
-  benchmark enforcement without hardware-dependent time gates.
+  qualification, separate publication and scheduled checks.
 - [Operations Runbook](operations-runbook.md) routes incidents, migrations,
   resilience, publication, and performance work to their owned procedures.
 - [Release Publication](operations/release-publication.md) defines the ordered
@@ -120,10 +119,10 @@ before selecting 3.x explicitly.
   retains the existing single-maintainer/admin-bypass arrangement and `nuget`
   environment, with no publisher migration or transition-report subsystem.
 - [Performance Evidence](operations/performance-evidence.md) routes benchmark
-  execution and failure triage to the profile/schema
-  [reference](operations/performance-evidence-reference.md), retired paired
-  [methodology](operations/paired-performance-methodology.md), and budget
-  [operations](operations/performance-baseline-operations.md).
+  execution to the [benchmark instructions](../benchmarks/README.md), the
+  measurement [reference](operations/performance-evidence-reference.md), the
+  retired paired [methodology](operations/paired-performance-methodology.md),
+  and the tooling [notes](operations/performance-baseline-operations.md).
 - [Repository Security Settings](operations/repository-security-settings.md)
   records the GitHub controls that cannot be verified from the repository tree.
 - [Release Governance](release-governance.md) defines release gates, evidence,

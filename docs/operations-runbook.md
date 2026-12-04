@@ -19,14 +19,14 @@ response, migration safety, and release governance independently reviewable.
 - [Release Publication Operations](operations/release-publication.md) defines
   release-candidate qualification, trusted NuGet publication, readback, and
   evidence preservation.
-- [Performance Evidence](operations/performance-evidence.md) owns benchmark
-  execution and failure triage.
+- [Performance Evidence](operations/performance-evidence.md) routes benchmark
+  execution to its owned documents.
 - [Performance Evidence Reference](operations/performance-evidence-reference.md)
-  defines profiles, schemas, termination states, and soak invariants.
+  records earlier measurements with their hosts, versions and methods.
 - [Paired Performance Methodology](operations/paired-performance-methodology.md)
   records the retired paired design and the current contract boundary.
 - [Performance Baseline Operations](operations/performance-baseline-operations.md)
-  owns engine-image acceptance and reviewed budget changes.
+  owns engine-image acceptance and the benchmark tooling notes.
 
 ## Stable Alert Links
 

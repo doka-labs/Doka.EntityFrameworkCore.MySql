@@ -385,6 +385,17 @@
         "D-024"
       ],
       "amendedBy": []
+    },
+    {
+      "id": "D-032",
+      "title": "Run benchmarks directly and gate nothing on their results",
+      "status": "proposed",
+      "date": "2026-12-04",
+      "path": "docs/decisions/D-032-benchmarks-without-a-gate.md",
+      "supersedes": [],
+      "supersededBy": [],
+      "amends": [],
+      "amendedBy": []
     }
   ]
 }

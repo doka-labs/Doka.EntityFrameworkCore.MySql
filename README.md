@@ -176,8 +176,8 @@ materialize its rowset; this does not change collection defaults or guarantee
 any particular execution plan.
 
 Qualification measures shipping code explicitly, counts canonical coverage
-lines once and uses fixed warm samples for large cache-write allocations
-without changing their ceilings. BenchmarkDotNet's official .NET 11-capable
+lines once and uses fixed warm samples for large cache-write allocation
+measurements. BenchmarkDotNet's official .NET 11-capable
 preview is a temporary development dependency; shipping package graphs remain
 independent of it. See the [changelog][changelog] and
 [allocation measurement protocol](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/performance-baseline-operations.md).
@@ -641,8 +641,8 @@ questions. Report suspected vulnerabilities privately through
 
 Repository setup, test tiers, coding conventions, public API governance, and
 pull-request requirements are documented in [CONTRIBUTING.md][contributing].
-Performance evidence is independent engineering feedback and does not block
-release publication; its measurement and triage contract lives in the
+Benchmarks are independent engineering feedback and never block a build, a
+test run or a release; see the
 [Performance Evidence runbook][performance-evidence].
 
 ## License

@@ -422,12 +422,10 @@ internal static partial class EngineeringSurfaceContract
         var workflows = Path.Combine(root, ".github", "workflows");
         var ci = File.ReadAllText(Path.Combine(workflows, "ci.yml"));
         var shared = File.ReadAllText(Path.Combine(workflows, "quality-gates.yml"));
-        var benchmark = File.ReadAllText(Path.Combine(workflows, "benchmark.yml"));
         var containerMatrix = File.ReadAllText(Path.Combine(workflows, "container-matrix.yml"));
         var scorecard = File.ReadAllText(Path.Combine(workflows, "scorecard.yml"));
         var dependencyReview = File.ReadAllText(Path.Combine(workflows, "dependency-review.yml"));
         var securityAudit = File.ReadAllText(Path.Combine(workflows, "security-audit.yml"));
-        errors.AddRange(ValidateHostedBenchmarkWorkflow(benchmark));
         errors.AddRange(ValidateQualificationWorkflow(shared));
 
         if (!TriggerBlock(ci)
@@ -438,15 +436,12 @@ internal static partial class EngineeringSurfaceContract
             errors.Add(".github/workflows/ci.yml: product qualification must run on PRs, not push main.");
         }
 
-        foreach (var (name, workflow) in new[] { ("benchmark.yml", benchmark), ("scorecard.yml", scorecard) })
+        var scorecardTriggers = TriggerBlock(scorecard);
+        if (!scorecardTriggers.Contains("  workflow_dispatch:\n", StringComparison.Ordinal)
+            || !scorecardTriggers.Contains("  schedule:\n", StringComparison.Ordinal)
+            || scorecardTriggers.Contains("  push:\n", StringComparison.Ordinal))
         {
-            var triggers = TriggerBlock(workflow);
-            if (!triggers.Contains("  workflow_dispatch:\n", StringComparison.Ordinal)
-                || !triggers.Contains("  schedule:\n", StringComparison.Ordinal)
-                || triggers.Contains("  push:\n", StringComparison.Ordinal))
-            {
-                errors.Add($".github/workflows/{name}: must be scheduled/manual and must not run on push.");
-            }
+            errors.Add(".github/workflows/scorecard.yml: must be scheduled/manual and must not run on push.");
         }
 
         if (ci.Contains("merge_group", StringComparison.Ordinal)
@@ -490,7 +485,6 @@ internal static partial class EngineeringSurfaceContract
         foreach (var (name, workflow) in new[]
             {
                 ("ci.yml", ci),
-                ("benchmark.yml", benchmark),
                 ("container-matrix.yml", containerMatrix),
                 ("security-audit.yml", securityAudit),
             })
@@ -506,25 +500,6 @@ internal static partial class EngineeringSurfaceContract
         {
             errors.Add(".github/workflows/dependency-review.yml: snapshot readiness must remain platform-owned.");
         }
-    }
-
-    /// <summary>Prevents a routine hosted benchmark from becoming a hardware-speed gate again.</summary>
-    public static IReadOnlyList<string> ValidateHostedBenchmarkWorkflow(
-        string workflow
-    )
-    {
-        var benchmark = JobBlock(workflow, "benchmark");
-        if (!benchmark.Contains("DOKA_BENCHMARK_EVALUATION: allocations-only", StringComparison.Ordinal)
-            || !benchmark.Contains("bash ./eng/benchmark.sh --up-run-down", StringComparison.Ordinal)
-            || benchmark.Contains("continue-on-error:", StringComparison.Ordinal))
-        {
-            return
-            [
-                "benchmark.yml: hosted execution must enforce allocations/resource correctness without suppressing failures.",
-            ];
-        }
-
-        return [];
     }
 
     /// <summary>
@@ -583,12 +558,7 @@ internal static partial class EngineeringSurfaceContract
                 || producers.Length == 0
                 || producers.Any(producer =>
                     !JobBlock(workflow, producer.GetString() ?? string.Empty)
-                        .Contains("needs: schedule-identity", StringComparison.Ordinal)
-                    && !(producer.GetString() == "benchmark"
-                        && JobBlock(workflow, "benchmark")
-                            .Contains("needs: resolve-targets", StringComparison.Ordinal)
-                        && JobBlock(workflow, "resolve-targets")
-                            .Contains("needs: schedule-identity", StringComparison.Ordinal))))
+                        .Contains("needs: schedule-identity", StringComparison.Ordinal)))
             {
                 errors.Add($".github/workflows/{name}: every scheduled producer must depend on the identity guard.");
             }

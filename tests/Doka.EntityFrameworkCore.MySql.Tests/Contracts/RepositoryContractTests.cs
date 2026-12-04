@@ -125,7 +125,6 @@ public sealed class RepositoryContractTests
                 "docker/compose.yml",
                 ".github/workflows/ci.yml",
                 ".github/workflows/quality-gates.yml",
-                "benchmarks/performance-contract.json",
                 "tests/Doka.EntityFrameworkCore.MySql.TestUtilities/TestDatabaseImages.cs",
             })
         {

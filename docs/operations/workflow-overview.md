@@ -125,7 +125,6 @@ detached test fixtures are not hosted jobs and may retain older sample labels.
 | Daily | [`security-audit.yml`](../../.github/workflows/security-audit.yml) | Branch-local dependency vulnerability audit. |
 | Weekly | [`ci.yml`](../../.github/workflows/ci.yml) | Migration-deployment checks and independent floating EF Core/MySqlConnector drift probes. |
 | Weekly | [`container-matrix.yml`](../../.github/workflows/container-matrix.yml) | Full supported database/configuration matrix. |
-| Monthly | [`benchmark.yml`](../../.github/workflows/benchmark.yml) | Performance measurements and allocation/resource regression checks. |
 
 These workflows also support explicit manual execution. A schedule runs the
 default line once and dispatches each other **active** line's own workflow,

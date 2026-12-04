@@ -107,10 +107,6 @@
       <DependentUpon>GenericLikeBenchmarkTests.cs</DependentUpon>
     </Compile>
 
-    <Compile Update="Performance/PerformanceGateTests.*.cs">
-      <DependentUpon>PerformanceGateTests.cs</DependentUpon>
-    </Compile>
-
     <Compile Update="Query/MySqlIndependentCollectionMembershipSqlTests.*.cs">
       <DependentUpon>MySqlIndependentCollectionMembershipSqlTests.cs</DependentUpon>
     </Compile>

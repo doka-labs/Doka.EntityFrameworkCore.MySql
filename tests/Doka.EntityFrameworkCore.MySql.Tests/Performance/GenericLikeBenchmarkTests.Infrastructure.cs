@@ -50,32 +50,6 @@ public sealed partial class GenericLikeBenchmarkTests
         return contexts;
     }
 
-    private static void AssertControlBinding(
-        JsonElement[] controls,
-        string controlId,
-        string methodName
-    )
-    {
-        var control = Assert.Single(
-            controls,
-            entry => entry
-                    .GetProperty("id")
-                    .GetString()
-                == controlId);
-
-        Assert.Equal(
-            methodName,
-            control
-                .GetProperty("method")
-                .GetString());
-
-        Assert.Equal(
-            "allocatedBytes",
-            control
-                .GetProperty("metric")
-                .GetString());
-    }
-
     /// <summary>
     /// Captures references immediately after one call so later iterations cannot hide a temporary replacement.
     /// </summary>

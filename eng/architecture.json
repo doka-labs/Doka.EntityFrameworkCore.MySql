@@ -61,22 +61,6 @@
   },
   "rootEntrypoints": [
     {
-      "path": "eng/benchmark.sh",
-      "target": "eng/performance/benchmark.sh",
-      "classification": "operator-command",
-      "owner": "performance",
-      "cost": "high",
-      "purpose": "Run BenchmarkDotNet for one database target and evaluate its raw report once.",
-      "inputs": "Benchmark profile, engine lifecycle flag, and the versioned performance contract.",
-      "outputs": "Raw BenchmarkDotNet results, optional soak results, and diagnostics below artifacts/.",
-      "sideEffects": "Builds projects, writes artifacts, and can start and stop database containers.",
-      "consumers": [
-        ".github/workflows/benchmark.yml",
-        "CONTRIBUTING.md",
-        "docs/operations/performance-evidence.md"
-      ]
-    },
-    {
       "path": "eng/check-publication-readiness.sh",
       "target": "eng/release/check-publication-readiness.sh",
       "classification": "operator-command",

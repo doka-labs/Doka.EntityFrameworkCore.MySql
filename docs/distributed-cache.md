@@ -378,26 +378,25 @@ database families, expiration, binary key equality, concurrent operations,
 cancellation, and explicit schema deployment. Use the repository runtime and
 benchmark entry points for the package's trimming/AOT and performance probes.
 
-The existing benchmark contract covers 1 KiB and 1 MiB hits and writes,
+The cache benchmarks cover 1 KiB and 1 MiB hits and writes,
 misses, sliding refresh, multi-segment writes, and 16 parallel buffer reads
 against both absolute-only entries and one shared sliding key.
-The parallel sliding workload has both an allocation ceiling and a same-run
-mean-time ratio limit against absolute-only reads, calibrated per engine
-target in `benchmarks/performance-contract.json`. This ratio includes all
+The parallel sliding workload is compared with absolute-only reads in the same
+run. This ratio includes all
 refresh transaction and round-trip costs; it is not a pure lock-duration or
 machine-independent measurement. See the
 [Performance Evidence Reference](operations/performance-evidence-reference.md)
-for its interpretation and invalid-evidence rules.
+for the measured ratios and their interpretation.
 
-For warmed 1 MiB reads, the buffer path's total allocation ceiling is 1 MiB
-plus 64 KiB; ordinary byte-array reads have a 2 MiB plus 64 KiB ceiling.
-The buffer/ordinary allocation ratio must not exceed 55%, protecting the
-eliminated result copy. Large writes have a 1 MiB plus 64 KiB ceiling because
-the .NET 10.0.11 macOS SecureTransport TLS path allocates outgoing encrypted
-chunks. Linux uses pooled TLS output and can allocate less. These budgets
-include operation, driver, and transport costs, exclude the caller-owned
-reusable destination, and do not promise zero allocations on a cold pool.
-TLS is not disabled or reconfigured to improve the measurements.
+In local measurements on .NET 10.0.11 to 11.0.0, a warmed 1 MiB read allocated
+about 1.05 MiB through the buffer path and about 2.1 MiB as an ordinary byte
+array; the buffer path avoids the result copy. Large writes allocated between
+about 10 KiB and about 1.06 MiB per operation in single runs. The .NET 10.0.11
+macOS SecureTransport TLS path allocates outgoing encrypted chunks; Linux uses
+pooled TLS output and can allocate less. The measurements include operation,
+driver, and transport costs and exclude the caller-owned reusable destination.
+They are observations of one host, not guarantees, and say nothing about a
+cold pool. TLS is not disabled or reconfigured to improve the measurements.
 
 A deployment check must use the actual runtime identity to write, read, and
 remove a temporary key after the table has been provisioned. Do not infer

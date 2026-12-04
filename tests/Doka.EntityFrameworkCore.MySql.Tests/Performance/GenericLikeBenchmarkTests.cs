@@ -201,44 +201,31 @@ public sealed partial class GenericLikeBenchmarkTests
     }
 
     /// <summary>
-    /// Verifies exactly two string benchmarks are bound to their allocation controls.
+    /// Verifies the benchmark type declares exactly its two parameterless string benchmarks.
     /// </summary>
     [Fact]
-    public void Exactly_two_string_benchmarks_are_bound_to_their_allocation_controls()
+    public void Exactly_two_parameterless_string_benchmarks_are_declared()
     {
         // Arrange
-        var benchmarkMethods = typeof(GenericLikeBenchmark)
-            .GetMethods()
-            .Where(method => method.IsDefined(typeof(BenchmarkAttribute), inherit: true))
-            .ToArray();
-
         var expectedMethods = new[]
         {
             nameof(GenericLikeBenchmark.CachedScalarQueryToQueryString),
             nameof(GenericLikeBenchmark.CompileScalarQueryToQueryString),
         };
 
-        using var document = JsonDocument.Parse(
-            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "performance-contract.json")));
-
         // Act
-        var actual = benchmarkMethods
-            .Select(method => method.Name)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-
-        var controls = document
-            .RootElement
-            .GetProperty("benchmarkDotNetControls")
-            .EnumerateArray()
-            .Where(control => control
-                    .GetProperty("type")
-                    .GetString()
-                == nameof(GenericLikeBenchmark))
+        var benchmarkMethods = typeof(GenericLikeBenchmark)
+            .GetMethods()
+            .Where(method => method.IsDefined(typeof(BenchmarkAttribute), inherit: true))
             .ToArray();
 
         // Assert
-        Assert.Equal(expectedMethods.Order(StringComparer.Ordinal), actual);
+        Assert.Equal(
+            expectedMethods.Order(StringComparer.Ordinal),
+            benchmarkMethods
+                .Select(method => method.Name)
+                .Order(StringComparer.Ordinal));
+
         Assert.All(
             benchmarkMethods,
             method =>
@@ -246,16 +233,5 @@ public sealed partial class GenericLikeBenchmarkTests
                 Assert.Equal(typeof(string), method.ReturnType);
                 Assert.Empty(method.GetParameters());
             });
-
-        Assert.Equal(expectedMethods.Length, controls.Length);
-        AssertControlBinding(
-            controls,
-            "generic-like-cached-query-allocation",
-            nameof(GenericLikeBenchmark.CachedScalarQueryToQueryString));
-
-        AssertControlBinding(
-            controls,
-            "generic-like-compilation-allocation",
-            nameof(GenericLikeBenchmark.CompileScalarQueryToQueryString));
     }
 }

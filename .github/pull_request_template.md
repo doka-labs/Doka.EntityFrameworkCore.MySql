@@ -47,8 +47,6 @@ Applicability:
   containers, migrations, scaffolding, networking, or integration fixtures.
 - `./eng/test-runtime-posture.sh --up-test-down`: runtime posture, trimming,
   deployment, packaging, or runtime dependency changes.
-- `./eng/benchmark.sh --up-smoke-down`: performance-sensitive provider paths,
-  benchmark infrastructure, or performance-evidence changes.
 - Local commands below: record applicable targeted verification; the shared
   workflow supplies the complete automated qualification result.
 
@@ -58,7 +56,6 @@ Applicability:
 | `./eng/test.sh` |  |  |
 | `./eng/test-integration.sh` |  |  |
 | `./eng/test-runtime-posture.sh --up-test-down` |  |  |
-| `./eng/benchmark.sh --up-smoke-down` |  |  |
 | Other targeted checks |  |  |
 
 Release-only source/version binding, candidate assembly and attestation,

@@ -49,10 +49,9 @@ new project-specific decisions.
   pooled buffers and async state retain explicit ownership and lifetime.
   Pattern matching, range syntax and collection expressions preserve evaluation
   order, binding, copies, null behavior and server-side query translation.
-- Benchmarks are explicitly started diagnostic work. CPU time, wall-clock time,
-  latency and throughput cannot reject a run because of hardware or load.
-  Functional correctness, evidence integrity and qualified resource checks
-  remain enforced. See [Performance Evidence](operations/performance-evidence.md).
+- Benchmarks are explicitly started diagnostic work. No measured value, such
+  as CPU time, wall-clock time, latency, throughput or allocation, rejects a
+  build, test or release. See [Performance Evidence](operations/performance-evidence.md).
 
 ## C# and API Contracts
 

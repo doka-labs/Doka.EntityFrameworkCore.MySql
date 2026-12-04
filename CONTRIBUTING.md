@@ -231,26 +231,15 @@ evidence is accepted. Provider NativeAOT remains deferred under
 [D-017](docs/decisions/D-017-nativeaot-smoke-deferred.md); the EF-free cache's
 separate success does not establish provider NativeAOT support.
 
-**Benchmark smoke** (fast harness and contract check, MySQL 8.4 or MariaDB
-11.8):
+**Benchmarks** are started explicitly with BenchmarkDotNet and are no gate;
+see [Benchmarks](benchmarks/README.md) for targets, profiles and commands:
 
 ```bash
-DOKA_BENCHMARK_TARGET=mysql84 ./eng/benchmark.sh --up-run-down
+docker compose -f docker/compose.yml up -d --wait mysql84
+dotnet run --project benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks -c Release -- \
+  --filter '*ProviderWorkloadBenchmarks*' --artifacts <fresh-results-directory>
+docker compose -f docker/compose.yml down --volumes
 ```
-
-**Performance scorecard** (complete named workload, historical budget, and
-soak evidence):
-
-```bash
-DOKA_BENCHMARK_TARGET=mysql84 \
-DOKA_BENCHMARK_PROFILE=scorecard \
-./eng/benchmark.sh --up-run-down
-```
-
-See
-[Performance and memory evidence](docs/operations/performance-evidence.md) for
-runner identity, complete LTS target coverage, checked-in budgets, same-run
-controls, and failure triage.
 
 **Pre-tag qualification lookup** (run only after the candidate is current on
 protected `main` and its merged pull request was green):

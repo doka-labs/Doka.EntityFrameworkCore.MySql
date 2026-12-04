@@ -18,13 +18,9 @@ public class ProviderWorkloadBenchmarks : IDisposable
 
     public IEnumerable<string> WorkloadIds
     {
-        get
-        {
-            var contract = PerformanceContract.Load();
-            return ApplicableDefinitions(contract)
-                .Select(static definition => definition.Id)
-                .Order(StringComparer.Ordinal);
-        }
+        get => ApplicableDefinitions()
+            .Select(static definition => definition.Id)
+            .Order(StringComparer.Ordinal);
     }
 
     [GlobalCleanup]
@@ -46,21 +42,20 @@ public class ProviderWorkloadBenchmarks : IDisposable
                 $"Benchmark target parameter '{Target}' does not match the active database target.");
         }
 
-        var contract = PerformanceContract.Load();
         _catalog = PerformanceWorkloadCatalog.Create();
         var registered = _catalog.Workloads.Keys.ToHashSet(StringComparer.Ordinal);
-        var declared = contract
-            .Workloads
+        var declared = PerformanceWorkloadDefinition
+            .All
             .Select(static definition => definition.Id)
             .ToHashSet(StringComparer.Ordinal);
 
         if (!registered.SetEquals(declared))
         {
             throw new InvalidDataException(
-                "The performance workload catalog and contract do not declare the same IDs.");
+                "The performance workload catalog and the workload definitions do not declare the same IDs.");
         }
 
-        var definition = ApplicableDefinitions(contract)
+        var definition = ApplicableDefinitions()
             .Single(candidate => string.Equals(candidate.Id, WorkloadId, StringComparison.Ordinal));
 
         _workload = _catalog.Workloads[definition.Id];
@@ -74,7 +69,7 @@ public class ProviderWorkloadBenchmarks : IDisposable
     [IterationSetup]
     public void IterationSetup() => InvokeLifecycle(_workload?.PrepareAsync);
 
-    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
+    // WHY: Earlier measurements of these workloads include this ValueTask shape; it stays comparable with them.
     [Benchmark]
     public async ValueTask<long> Execute()
     {
@@ -96,11 +91,10 @@ public class ProviderWorkloadBenchmarks : IDisposable
     [IterationCleanup]
     public void IterationCleanup() => InvokeLifecycle(_workload?.CleanupAsync);
 
-    private static IEnumerable<PerformanceWorkloadDefinition> ApplicableDefinitions(
-        PerformanceContract contract
-    ) => string.Equals(BenchmarkProfiles.Current, BenchmarkProfiles.SmokeProfile, StringComparison.Ordinal)
-        ? contract.Workloads.Where(static definition => definition.Smoke)
-        : contract.Workloads;
+    private static IEnumerable<PerformanceWorkloadDefinition> ApplicableDefinitions()
+        => string.Equals(BenchmarkProfiles.Current, BenchmarkProfiles.SmokeProfile, StringComparison.Ordinal)
+            ? PerformanceWorkloadDefinition.All.Where(static definition => definition.Smoke)
+            : PerformanceWorkloadDefinition.All;
 
     private static void InvokeLifecycle(
         Func<CancellationToken, ValueTask>? lifecycle

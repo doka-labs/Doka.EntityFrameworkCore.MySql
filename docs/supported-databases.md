@@ -114,10 +114,9 @@ comparison must fail closed where metadata is lossy; they must not rewrite the
 correct literal or infer equality from a truncated value.
 
 Compose is the Dependabot-maintained source for the exact container names and
-SHA-256 manifest-list digests. `TestDatabaseImages.cs` mirrors those pins for
-test-owned containers, and the image-pin gate reconciles every applicable
-workflow and performance-contract copy. Test results record the actual image
-identity used by each run.
+SHA-256 manifest-list digests. Test-owned containers read those pins from the
+Compose file, and the repository contract rejects any copy of a pin elsewhere.
+Test results record the actual image identity used by each run.
 
 ## Unsupported Execution
 

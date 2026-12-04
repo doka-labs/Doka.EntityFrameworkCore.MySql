@@ -7,4 +7,11 @@
     <PackageReference Include="Testcontainers.MySql" />
   </ItemGroup>
 
+  <ItemGroup Label="Pinned database images">
+    <!-- WHY: Fixtures read the image pins from the one file that names them. -->
+    <EmbeddedResource Include="../../docker/compose.yml"
+                      LogicalName="Doka.EntityFrameworkCore.MySql.DatabaseImages"
+                      Link="Infrastructure/compose.yml" />
+  </ItemGroup>
+
 </Project>

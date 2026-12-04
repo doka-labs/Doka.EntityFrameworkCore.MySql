@@ -7,8 +7,6 @@ internal static partial class ImagePinContract
     private const string CSharpPath =
         "tests/Doka.EntityFrameworkCore.MySql.TestUtilities/TestDatabaseImages.cs";
 
-    private const string PerformanceContractPath = "benchmarks/performance-contract.json";
-
     private static readonly Dictionary<string, string> s_services =
         new(StringComparer.Ordinal)
         {
@@ -31,26 +29,17 @@ internal static partial class ImagePinContract
             ["mariadb123"] = "mariadb:12.3",
         };
 
-    private static readonly Dictionary<string, string> s_csharpConstants =
-        new(StringComparer.Ordinal)
-        {
-            ["mysql84"] = "MySql84",
-            ["mysql97"] = "MySql97",
-            ["mariadb1011"] = "MariaDb1011",
-            ["mariadb114"] = "MariaDb114",
-            ["mariadb118"] = "MariaDb118",
-            ["mariadb123"] = "MariaDb123",
-        };
-
     private static readonly Dictionary<string, Dictionary<string, int>> s_mirrors =
         new(StringComparer.Ordinal)
         {
             // WHY: Workflow recipes now resolve native pins; any future literal must still match compose.
             [".github/workflows/ci.yml"] = new Dictionary<string, int>(StringComparer.Ordinal),
             [".github/workflows/quality-gates.yml"] = new Dictionary<string, int>(StringComparer.Ordinal),
-            [PerformanceContractPath] = SixTargets(1),
-            [CSharpPath] = SixTargets(1),
         };
+
+    // WHY: Dependabot updates only docker/compose.yml. A copy of a pin anywhere else would make every image
+    // update fail until someone carries it over by hand, so this file must read the pins and hold none.
+    private static readonly string[] s_pinFreeFiles = [CSharpPath];
 
     public static IReadOnlyList<ContractError> Validate(
         string repositoryRoot
@@ -120,8 +109,18 @@ internal static partial class ImagePinContract
             }
         }
 
-        ValidateCSharpConstants(repositoryRoot, expected, errors);
-        ValidatePerformanceTargets(repositoryRoot, expected, errors);
+        foreach (var relativePath in s_pinFreeFiles)
+        {
+            foreach (var reference in ReferencesIn(repositoryRoot, relativePath, errors))
+            {
+                errors.Add(
+                    new ContractError(
+                        relativePath,
+                        null,
+                        $"Holds its own image reference {reference}; {ComposePath} is the only place that pins images."));
+            }
+        }
+
         return errors;
     }
 
@@ -225,109 +224,6 @@ internal static partial class ImagePinContract
             // ReSharper disable once UseCollectionExpression
             .ToArray();
     }
-
-    private static void ValidateCSharpConstants(
-        string root,
-        Dictionary<string, string> expected,
-        List<ContractError> errors
-    )
-    {
-        var path = Path.Combine(root, CSharpPath);
-        if (!File.Exists(path))
-        {
-            return;
-        }
-
-        var text = File.ReadAllText(path);
-        foreach (var (target, constant) in s_csharpConstants)
-        {
-            var match = Regex.Match(
-                text,
-                $"{Regex.Escape(constant)}\\s*=\\s*\\n?\\s*\"(?<image>[^\"]+)\"",
-                RegexOptions.CultureInvariant);
-
-            if (!match.Success)
-            {
-                errors.Add(
-                    new ContractError(
-                        CSharpPath,
-                        null,
-                        $"Declares no {constant} constant."));
-            }
-            else if (match.Groups["image"].Value != expected[target])
-            {
-                errors.Add(
-                    new ContractError(
-                        CSharpPath,
-                        null,
-                        $"Declares {constant} as {match.Groups["image"].Value}, but "
-                        + $"{ComposePath} pins {expected[target]} for '{target}'."));
-            }
-        }
-    }
-
-    private static void ValidatePerformanceTargets(
-        string root,
-        Dictionary<string, string> expected,
-        List<ContractError> errors
-    )
-    {
-        var path = Path.Combine(root, PerformanceContractPath);
-        if (!File.Exists(path))
-        {
-            return;
-        }
-
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
-        var targets = document.RootElement.GetProperty("requiredTargets");
-        var declared = targets
-            .EnumerateObject()
-            .Where(static target => target.Value.TryGetProperty("serverImage", out _))
-            .ToDictionary(
-                static target => target.Name,
-                static target => target
-                        .Value
-                        .GetProperty("serverImage")
-                        .GetString()
-                    ?? string.Empty,
-                StringComparer.Ordinal);
-
-        foreach (var target in s_mirrors[PerformanceContractPath].Keys)
-        {
-            if (!declared.TryGetValue(target, out var image))
-            {
-                errors.Add(
-                    new ContractError(
-                        PerformanceContractPath,
-                        null,
-                        $"Declares no server image for required target '{target}'."));
-            }
-            else if (image != expected[target])
-            {
-                errors.Add(
-                    new ContractError(
-                        PerformanceContractPath,
-                        null,
-                        $"Declares '{target}' as {image}, but {ComposePath} pins "
-                        + $"{expected[target]}."));
-            }
-        }
-
-        // WHY: Report each unsupported benchmark target with its owning contract path.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var target in declared.Keys.Except(expected.Keys, StringComparer.Ordinal))
-        {
-            errors.Add(
-                new ContractError(
-                    PerformanceContractPath,
-                    null,
-                    $"Requires target '{target}', which {ComposePath} does not declare."));
-        }
-    }
-
-    private static Dictionary<string, int> SixTargets(
-        int count
-    ) => s_services.Values.ToDictionary(static target => target, _ => count, StringComparer.Ordinal);
 
     private static string ReleaseLine(
         string reference

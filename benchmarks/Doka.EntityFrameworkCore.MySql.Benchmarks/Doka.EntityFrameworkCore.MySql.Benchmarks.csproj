@@ -61,9 +61,6 @@
       <DependentUpon>DirectWriteBenchmark.cs</DependentUpon>
     </Compile>
 
-    <Compile Update="PerformanceGate.*.cs">
-      <DependentUpon>PerformanceGate.cs</DependentUpon>
-    </Compile>
   </ItemGroup>
 
   <ItemGroup Condition="'$(DokaBenchmarkUsesPackagedProvider)' == 'false'">
@@ -91,11 +88,6 @@
 
   <ItemGroup>
     <None Include="../corpora/*.json" Link="corpora/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-
-    <None
-      Include="../performance-contract.json"
-      Link="performance-contract.json"
-      CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

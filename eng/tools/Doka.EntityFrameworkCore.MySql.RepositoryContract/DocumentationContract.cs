@@ -88,23 +88,21 @@ internal static partial class DocumentationContract
             ["docs/operations/performance-baseline-operations.md"] =
             [
                 "Accept an Engine Image Update",
-                "Seed an Accepted Baseline",
-                "Hosted Runner Baseline",
+                ".NET 11 Benchmark Tooling",
+                "Large Cache Write Allocation Samples",
                 "Primary Sources",
             ],
             ["docs/operations/performance-evidence-reference.md"] =
             [
+                "Evaluation Policy",
                 "Profiles",
-                "Evidence Layout",
-                "Measurement Quality and Termination",
-                "Soak Interpretation",
                 "Primary Sources",
             ],
             ["docs/operations/performance-evidence.md"] =
             [
                 "Choose the Right Document",
                 "Run One Target",
-                "Failure Triage",
+                "Evidence Locations",
             ],
             ["docs/operations/resilience-and-topology.md"] =
             [

@@ -151,31 +151,11 @@ The release-hardening evidence model is intentionally explicit and repeatable:
     - `artifacts/integration/<run-id>/compatibility-matrix-summary.md`
     - `artifacts/integration/<run-id>/compatibility-matrix-evidence.json`
     - `artifacts/integration/<run-id>/test-database-evidence.json`
-- Dedicated benchmark scorecard:
-  - workflow: `.github/workflows/benchmark.yml`
-  - cadence: monthly and on demand; never automatically after a merge
-  - profiles: `smoke`, `scorecard`, and `stress`
-  - evaluation: one C# gate reads the raw BenchmarkDotNet reports exactly once
-    and applies checked-in absolute budgets plus same-run controls
-  - no workflow attempts, confirmations, receipts, or baseline promotion
-  - targets: every key in `performance-contract.json.requiredTargets`; the
-    workflow derives its matrix from that contract instead of duplicating it
-  - local path for one selected target:
-
-    ```bash
-    DOKA_BENCHMARK_TARGET=<target> \
-    DOKA_BENCHMARK_PROFILE=scorecard \
-    ./eng/benchmark.sh --up-run-down
-    ```
-
-  - retained evidence:
-    - `artifacts/benchmarks/<target>/reports/<run-id>/...`
-    - `artifacts/benchmarks/<target>/diagnostics/<run-id>.log`
-  - authority: independent engineering evidence only; benchmark outcomes and
-    artifacts are not release gates and are absent from candidate manifests
-  - hardware-dependent timing, CPU admission and working-set thresholds never
-    enter shared qualification; hosted performance diagnostics retain their
-    separate allocation and resource-ownership contract
+- Benchmarks:
+  - started explicitly with BenchmarkDotNet, as described in
+    [Benchmarks](../benchmarks/README.md); no workflow runs them
+  - authority: engineering information only; no measured value is a gate, and
+    benchmark results are absent from candidate manifests
 - Hosted candidate and protected publication:
   - workflow: `.github/workflows/release-candidate.yml`
   - trigger: one manual dispatch from exact current `main`, with the package

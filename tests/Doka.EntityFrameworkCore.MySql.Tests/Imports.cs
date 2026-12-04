@@ -22,7 +22,6 @@ global using System.Text.Json.Nodes;
 global using System.Text.RegularExpressions;
 global using System.Threading;
 global using System.Threading.Tasks;
-global using BenchmarkDotNet.Reports;
 global using Doka.EntityFrameworkCore.MySql.AdrValidator;
 global using Doka.EntityFrameworkCore.MySql.Benchmarks;
 global using Doka.EntityFrameworkCore.MySql.TestUtilities;
@@ -53,7 +52,6 @@ global using Xunit;
 
 // WHY: Keep the repository contract's existing identity type unambiguous after importing Roslyn.
 global using AssemblyIdentity = Doka.EntityFrameworkCore.MySql.SpecificationContract.AssemblyIdentity;
-global using BenchmarkPerformanceGate = Doka.EntityFrameworkCore.MySql.Benchmarks.PerformanceGate;
 
 // WHY: Named ambient-transaction imports keep System.Data.IsolationLevel unambiguous.
 global using CommittableTransaction = System.Transactions.CommittableTransaction;

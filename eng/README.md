@@ -6,13 +6,13 @@ The `eng` tree is an execution boundary, not a second product framework.
 
 | Owner | Responsibility |
 | --- | --- |
-| .NET test projects | Product behavior, repository contracts, coverage evaluation, and performance evaluation |
+| .NET test projects | Product behavior, repository contracts, and coverage evaluation |
 | BenchmarkDotNet | Warmup, measurement iterations, statistics, and allocation data |
 | Shell | Thin process, container, environment, and version-matrix orchestration |
 | GitHub Actions | Triggers, jobs, permissions, concurrency, and artifact transport |
 | `eng/release` Python | Release trust, immutable evidence, provenance, publication, and public readback |
 
-Python is intentionally absent from `eng/quality` and `eng/performance`.
+Python is intentionally absent from `eng/quality`.
 `eng/common/deadline.py` and `eng/testing/spec_matrix.py` remain small bounded
 helpers. Python release tests run only through `eng/release/test-tools.sh`;
 the general provider test path runs no Python self-test suite.
@@ -23,7 +23,6 @@ the general provider test path runs no Python self-test suite.
 | --- | --- |
 | `eng/common/` | SDK and process deadline primitives |
 | `eng/development/` | Local contributor setup |
-| `eng/performance/` | Thin BenchmarkDotNet and container orchestration |
 | `eng/quality/` | Shell entry points for compiled and external quality tools |
 | `eng/release/` | Release candidate, trust, publication, and release-only tests |
 | `eng/testing/` | Product, integration, specification, and runtime orchestration |
@@ -70,14 +69,8 @@ Release-only Python contracts run from the release owner:
 ./eng/release/test-tools.sh
 ```
 
-Benchmarks are explicit high-cost operations:
-
-```bash
-DOKA_BENCHMARK_TARGET=mysql84 \
-DOKA_BENCHMARK_PROFILE=smoke \
-DOKA_BENCHMARK_PORT=0 \
-./eng/benchmark.sh --up-run-down
-```
+Benchmarks are started explicitly and are no engineering gate; see
+[Benchmarks](../benchmarks/README.md).
 
 ## Change Rules
 
