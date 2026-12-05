@@ -160,8 +160,8 @@ reviewed. Known patches still execute the complete matrix. Missing known,
 partial or malformed contracts and real producer failures remain fatal; the
 default `full` and `dependency-graph` scopes never permit unregistered patches.
 
-After a live specification run, reconcile its TRX results with the exact
-discovery and disposition contracts:
+After a live specification run, compare the number of its TRX results with the
+discovery contract and the number of skipped tests with the dispositions:
 
 ```bash
 dotnet run \

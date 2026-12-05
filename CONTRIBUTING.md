@@ -160,7 +160,8 @@ dotnet run \
 
 The first command validates the exact EF Core patch inventory, monotonic
 provider mapping baseline, fixtures, and discovered test IDs. The TRX command
-rejects missing, duplicate, failed, unexpected, or undeclared skipped results;
+compares the number of specification results with the discovery contract and
+the number of skipped tests with the declared dispositions;
 `./eng/testing/test-spec-target.sh` runs it after every specification run.
 
 Coverage is measured across unit, functional, specification, and integration

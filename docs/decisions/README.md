@@ -27,7 +27,7 @@ validated ADR metadata. Manual edits are rejected by the governance gate.
 | [D-018](D-018-coverage-gate-calibration.md) | implemented | 2026-11-19 | Enforce coverage by shipped assembly and risk-critical class | amended by D-023 |
 | [D-019](D-019-performance-gate-architecture.md) | implemented | 2026-11-19 | Gate performance from direct BenchmarkDotNet evidence | amended by D-026 |
 | [D-020](D-020-test-owned-database-lifecycle.md) | accepted | 2026-11-19 | Make live tests own their database lifecycle | - |
-| [D-021](D-021-provider-completeness-and-spec-dispositions.md) | implemented | 2026-11-19 | Enforce a zero provider-gap specification ledger | amends D-011 |
+| [D-021](D-021-provider-completeness-and-spec-dispositions.md) | implemented | 2026-12-05 | Enforce a zero provider-gap specification ledger | amends D-011 |
 | [D-022](D-022-madr-enterprise-profile.md) | implemented | 2026-11-19 | Adopt MADR 4.0.0 with the Doka enterprise profile | - |
 | [D-023](D-023-tiered-ci-verification.md) | superseded | 2026-11-19 | Use tiered CI verification under a fixed runner budget | superseded by D-025; amends D-009, D-018 |
 | [D-024](D-024-cte-and-temporal-table-contract.md) | accepted | 2026-11-19 | Support native CTEs, directed joins, and portable temporal tables | amends D-004; amended by D-031 |

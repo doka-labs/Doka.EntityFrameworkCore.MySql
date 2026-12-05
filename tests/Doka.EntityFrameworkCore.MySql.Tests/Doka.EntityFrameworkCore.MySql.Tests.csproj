@@ -51,10 +51,6 @@
       <DependentUpon>EngineProfileTableTests.cs</DependentUpon>
     </Compile>
 
-    <Compile Update="Contracts/SpecificationContractTests.*.cs">
-      <DependentUpon>SpecificationContractTests.cs</DependentUpon>
-    </Compile>
-
     <Compile Update="Contracts/MySqlRuntimeBaselineTests.*.cs">
       <DependentUpon>MySqlRuntimeBaselineTests.cs</DependentUpon>
     </Compile>

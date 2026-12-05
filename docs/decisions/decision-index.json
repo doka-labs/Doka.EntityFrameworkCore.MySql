@@ -242,7 +242,7 @@
       "id": "D-021",
       "title": "Enforce a zero provider-gap specification ledger",
       "status": "implemented",
-      "date": "2026-11-19",
+      "date": "2026-12-05",
       "path": "docs/decisions/D-021-provider-completeness-and-spec-dispositions.md",
       "supersedes": [],
       "supersededBy": [],

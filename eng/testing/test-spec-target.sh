@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Executes one complete branch-owned specification partition and reconciles its TRX.
+# Executes one complete branch-owned specification partition and compares its TRX counts.
 # The shared workflow and local matrix use this same command, including coverage.
 
 set -euo pipefail
@@ -43,8 +43,8 @@ dotnet test --project "${project}" --configuration Release --no-build --no-resto
     --results-directory "${results_directory}" \
     --report-xunit-trx --report-xunit-trx-filename spec-tests.trx
 
-# WHY: The exit code of the test process is not complete conformance proof;
-# the TRX outcomes must match the expected specification outcomes of the target.
+# WHY: The exit code of the test process does not show a skipped test; the
+# number of results and of skips must match the contract of the target.
 dotnet run \
     --project "${repo_root}/eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj" \
     --configuration Release \
