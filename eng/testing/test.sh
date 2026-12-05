@@ -102,7 +102,10 @@ check_publication_readiness() (
         "-p:ArtifactsPath=${build_root}"
         "-p:DokaEfCoreVersion=${ef_core_version}"
         "-p:DokaMySqlConnectorVersion=${mysqlconnector_version}"
-        "-p:NuGetLockFilePath=${build_root}/locks/\$(MSBuildProjectName).packages.lock.json"
+        # WHY: A property given on the command line is not expanded per project, so one lock path there would be
+        # shared by every project and rejected by the locked restore of the CI. The root lets
+        # Directory.Build.props derive one lock file per project.
+        "-p:DokaIsolatedNuGetLockRoot=${build_root}/locks"
     )
 
     dotnet restore "${contract_project}" "${build_properties[@]}" --tl:off

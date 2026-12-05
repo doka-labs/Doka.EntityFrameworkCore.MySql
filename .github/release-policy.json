@@ -52,7 +52,7 @@
       "eng/tools/*/packages.lock.json",
       "eng/runtime-smoke/*/packages.lock.json"
     ],
-    "expectedLockfiles": 31,
+    "expectedLockfiles": 30,
     "versionPrefix": "src/Directory.Build.props",
     "coupling": "coupled"
   },

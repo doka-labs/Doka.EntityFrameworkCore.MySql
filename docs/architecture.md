@@ -377,7 +377,9 @@ flowchart LR
   pkg_TemporalTablesAndCtes["TemporalTablesAndCtes"]
   pkg_BulkOperations --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_CharSetAndCollation --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_CrudOperations --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_DistributedCache --> pkg_Doka_Caching_MySql
+  pkg_DockerIntegration --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_Doka_Caching_MySql_RuntimeSmoke --> pkg_Doka_Caching_MySql
   pkg_Doka_EntityFrameworkCore_MySql_Benchmarks --> pkg_Doka_Caching_MySql
   pkg_Doka_EntityFrameworkCore_MySql_Benchmarks --> pkg_Doka_EntityFrameworkCore_MySql
@@ -393,11 +395,19 @@ flowchart LR
   pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Caching_MySql
   pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_GeneratedColumns --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_GettingStarted --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_GuidFormats --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_InheritancePatterns --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_JsonColumns --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_MigrationsWorkflow --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_MultiTenancy --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_PerformanceBestPractices --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Relationships --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_RetryAndResilience --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_SpatialQueries --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_SpatialQueries --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_SpecificationAdapters --> pkg_Doka_EntityFrameworkCore_MySql
   pkg_TemporalTablesAndCtes --> pkg_Doka_EntityFrameworkCore_MySql
 ```
 
