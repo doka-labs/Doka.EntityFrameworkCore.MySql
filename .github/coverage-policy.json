@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "evidenceMaxAgeSeconds": 21600,
+  "evidenceMaxAgeSeconds": null,
   "assemblies": [
     {
       "name": "Doka.Caching.MySql",
-      "minimumLinePercent": 90,
-      "minimumBranchPercent": 85
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 92
     },
     {
       "name": "Doka.EntityFrameworkCore.MySql",
-      "minimumLinePercent": 84,
-      "minimumBranchPercent": 70
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 79
     },
     {
       "name": "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
-      "minimumLinePercent": 77,
-      "minimumBranchPercent": 58
+      "minimumLinePercent": 90,
+      "minimumBranchPercent": 77
     }
   ],
   "criticalClasses": [

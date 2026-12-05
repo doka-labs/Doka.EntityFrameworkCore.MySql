@@ -142,9 +142,9 @@ all test jobs of a run:
 
 | Assembly | Lines | Branches |
 | --- | --- | --- |
-| `Doka.Caching.MySql` | 90 % | 85 % |
-| `Doka.EntityFrameworkCore.MySql` | 84 % | 70 % |
-| `Doka.EntityFrameworkCore.MySql.NetTopologySuite` | 77 % | 58 % |
+| `Doka.Caching.MySql` | 96 % | 92 % |
+| `Doka.EntityFrameworkCore.MySql` | 91 % | 79 % |
+| `Doka.EntityFrameworkCore.MySql.NetTopologySuite` | 90 % | 77 % |
 
 It also sets thresholds for 20 classes whose defects would change SQL or
 data silently.
