@@ -42,10 +42,10 @@ them; link its result.
 
 Applicability:
 
-- `./eng/test.sh`: source, test, build, engineering-tool, or workflow changes.
-- `./eng/test-integration.sh`: database-visible behavior, engine differences,
+- `./eng/testing/test.sh`: source, test, build, engineering-tool, or workflow changes.
+- `./eng/testing/test-integration.sh`: database-visible behavior, engine differences,
   containers, migrations, scaffolding, networking, or integration fixtures.
-- `./eng/test-runtime-posture.sh --up-test-down`: runtime posture, trimming,
+- `./eng/testing/test-runtime-posture.sh --up-test-down`: runtime posture, trimming,
   deployment, packaging, or runtime dependency changes.
 - Local commands below: record applicable targeted verification; the shared
   workflow supplies the complete automated qualification result.
@@ -53,9 +53,9 @@ Applicability:
 | Validation | Status | Evidence or rationale |
 | --- | --- | --- |
 | `ci.yml` via `required / Required` |  |  |
-| `./eng/test.sh` |  |  |
-| `./eng/test-integration.sh` |  |  |
-| `./eng/test-runtime-posture.sh --up-test-down` |  |  |
+| `./eng/testing/test.sh` |  |  |
+| `./eng/testing/test-integration.sh` |  |  |
+| `./eng/testing/test-runtime-posture.sh --up-test-down` |  |  |
 | Other targeted checks |  |  |
 
 Release-only source/version binding, candidate assembly and attestation,

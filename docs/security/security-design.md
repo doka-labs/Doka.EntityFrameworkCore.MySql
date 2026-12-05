@@ -72,8 +72,8 @@ lists every field.
 
 ### Repository to build and release workflows
 
-Repository content crosses into local hooks, build tools, package restore and
-GitHub Actions. Contributors of a pull request can change scripts and project
+Repository content crosses into build tools, package restore and GitHub
+Actions. Contributors of a pull request can change scripts and project
 files that the CI runs.
 
 ## Threats and controls

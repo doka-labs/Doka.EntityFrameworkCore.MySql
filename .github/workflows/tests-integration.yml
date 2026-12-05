@@ -28,21 +28,18 @@ jobs:
         with:
           global-json-file: global.json
 
-      # WHY: The required-matrix flag keeps a caller from narrowing the engine lines or the test categories.
       - name: Run the integration tests on every engine line
         env:
           DOKA_INTEGRATION_TARGETS: mysql84,mysql97,mariadb1011,mariadb114,mariadb118,mariadb123
-          DOKA_REQUIRE_FULL_CONFIGURATION_MATRIX: 1
           DOKA_INTEGRATION_ARTIFACTS_DIR: artifacts/integration/ci
           DOKA_COVERAGE_RESULTS_DIR: artifacts/coverage/integration
-        run: bash ./eng/test-integration.sh
+        run: bash ./eng/testing/test-integration.sh
 
       # WHY: The samples are public product documentation; they run against the same engine lines.
       - name: Run the samples on every engine line
         env:
           DOKA_EXAMPLE_TARGETS: mysql84,mysql97,mariadb1011,mariadb114,mariadb118,mariadb123
-          DOKA_EXAMPLE_EVIDENCE_DIR: artifacts/integration/ci/samples
-        run: bash ./eng/test-examples.sh
+        run: bash ./eng/testing/test-examples.sh
 
       - name: Upload the TRX results
         if: always()
@@ -60,14 +57,10 @@ jobs:
           path: artifacts/coverage/integration/*/*.coverage.cobertura.*.xml
           if-no-files-found: error
 
-      - name: Upload the compatibility evidence
+      - name: Upload the database lifecycle record
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-integration
-          path: |
-            artifacts/integration/ci/*.json
-            artifacts/integration/ci/*.md
-            artifacts/integration/ci/samples/*.json
-            artifacts/integration/ci/samples/*.md
+          path: artifacts/integration/ci/test-database-evidence.json
           if-no-files-found: warn

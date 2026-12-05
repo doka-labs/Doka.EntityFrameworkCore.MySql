@@ -200,7 +200,7 @@ remain separate evidence requirements.
 - `Directory.Packages.props`
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
-- `eng/testing/test-spec-matrix.sh`
+- `eng/testing/test-spec-target.sh`
 
 ### Sources
 

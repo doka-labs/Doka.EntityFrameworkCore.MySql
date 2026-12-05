@@ -110,11 +110,11 @@ declared by a library or application and has a meaningful inactive state.
 
 ### Confirmation
 
-- Run `./eng/test.sh` for public API, unit, functional, documentation, and
+- Run `./eng/testing/test.sh` for public API, unit, functional, documentation, and
   repository contracts.
-- Run `./eng/test-integration.sh` for matched-row, user-variable, and GUID
+- Run `./eng/testing/test-integration.sh` for matched-row, user-variable, and GUID
   behavior on every supported MySQL and MariaDB target.
-- Run `./eng/test-runtime-posture.sh --up-test-down` for trimmed and published
+- Run `./eng/testing/test-runtime-posture.sh --up-test-down` for trimmed and published
   consumer paths.
 - Run `./eng/benchmark.sh --up-smoke-down` to retain performance evidence for
   provider hot paths after removal of the binary GUID converter.

@@ -1657,24 +1657,9 @@ manifest verification.
 - `docs/decisions/D-019-performance-gate-architecture.md`
 - `docs/decisions/D-025-public-repository-verification-model.md`
 - `.github/workflows/ci.yml`
-- `.github/workflows/benchmark.yml`
 - `.github/workflows/release-candidate.yml`
-- `benchmarks/performance-contract.json`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceGate.cs`
-- `eng/release/check-publication-readiness.sh`
-- `eng/release/evidence-policy.json`
-- `eng/release/pre-tag-check.sh`
-- `eng/release/trust.py`
+- `eng/pre-tag-check.sh`
 - `eng/testing/test-runtime-posture.sh`
-- `eng/tests/test_publication_readiness.py`
-- `eng/tests/test_release_finalization_chain.py`
-- `eng/tests/test_release_trust.py`
-- `eng/tests/test_runtime_posture_evidence_chain.py`
-- `eng/release/gate_results.py`
-- `eng/release/qualification.py`
-- `eng/release/evidence.py`
-- `eng/release/release-candidate.sh`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/AdrRepositoryValidatorTests.cs`
 - `docs/operations/release-publication.md`
 
 ### Sources

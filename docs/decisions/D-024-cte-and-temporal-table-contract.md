@@ -680,7 +680,7 @@ annotation quotation helper.
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlStraightJoinTests.Compiled.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlStraightJoinTests.Tracking.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlStraightJoinExpressionTests.cs`
-- `docs/ctes.md`
+- `docs/guides/ctes.md`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlTableBuilderExtensions.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Query`
 - `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests`

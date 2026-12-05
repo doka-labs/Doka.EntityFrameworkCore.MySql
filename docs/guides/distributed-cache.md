@@ -366,8 +366,8 @@ instances still use it. See [Migrating from Pomelo](migrating-from-pomelo.md).
 
 ## Runnable verification
 
-Run the repository unit and functional checks with `./eng/test.sh`. Live
-cache contracts run through `./eng/test-integration.sh` and cover both
+Run the repository unit and functional checks with `./eng/testing/test.sh`. Live
+cache contracts run through `./eng/testing/test-integration.sh` and cover both
 database families, expiration, binary key equality, concurrent operations,
 cancellation, and explicit schema deployment. Use the repository runtime and
 benchmark entry points for the package's trimming/AOT and performance probes.

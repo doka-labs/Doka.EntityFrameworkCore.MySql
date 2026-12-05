@@ -22,7 +22,7 @@ lists the services and how to stop them.
 All samples that need a database service run against every engine line with:
 
 ```sh
-./eng/test-examples.sh
+./eng/testing/test-examples.sh
 ```
 
 The command starts its own servers on free ports and removes them when it

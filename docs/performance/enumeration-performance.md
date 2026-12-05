@@ -95,7 +95,7 @@ Each new test has one explicit Arrange/Act/Assert sequence.
 
 Local verification passed:
 
-- `./eng/test.sh`: 3,173 unit and 1,638 non-live functional tests; exact
+- `./eng/testing/test.sh`: 3,173 unit and 1,638 non-live functional tests; exact
   six-engine specification discovery and isolated publication-readiness checks.
 - The final unit rerun: 3,173 passed after the declaration-only style fixes.
 - Targeted generated-value integration: 157 passed across all six supported

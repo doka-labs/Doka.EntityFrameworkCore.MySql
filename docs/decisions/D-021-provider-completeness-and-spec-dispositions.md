@@ -110,7 +110,7 @@ infrastructure, the provider is changed and the inherited assertion continues to
 ### Confirmation
 
 - Run `SpecDispositionContractTests` and
-  `eng/testing/check-spec-discovery.sh`.
+  `eng/testing/check-spec-contract.sh`.
 - Run the specification suite on every active LTS target.
 
 ## Pros and Cons of the Options
@@ -373,9 +373,8 @@ specification corpus; D-021 governs how exceptions are classified and enforced.
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
 - `docs/limitations.md`
 - `eng/testing/check-spec-contract.sh`
-- `eng/testing/check-spec-discovery.sh`
-- `eng/testing/check-spec-results.sh`
-- `eng/check-publication-readiness.sh`
+- `eng/testing/test-spec-target.sh`
+- `eng/testing/test.sh`
 
 ### Sources
 

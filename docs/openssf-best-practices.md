@@ -34,7 +34,7 @@ an organizational property that documentation alone cannot create.
 | High-level architecture | [Architecture](architecture.md) | Ready |
 | Security requirements | [`SECURITY.md`](../SECURITY.md) and the [security design](security/security-design.md) | Ready |
 | Quick start | [`README.md`](../README.md#quick-start) | Ready |
-| Current documentation | [Documentation index](README.md) and the link check of the repository contract | Ready, subject to every change keeping the gate green |
+| Current documentation | [Documentation index](README.md) | Ready |
 | Achievement link | [`README.md`](../README.md) | Ready |
 | Vulnerability response | [`SECURITY.md`](../SECURITY.md) and the [Doka Labs security policy](https://github.com/doka-labs/.github/blob/main/SECURITY.md) | Ready |
 | Coding standards and enforcement | [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`.editorconfig`](../.editorconfig), and quality gates | Ready |

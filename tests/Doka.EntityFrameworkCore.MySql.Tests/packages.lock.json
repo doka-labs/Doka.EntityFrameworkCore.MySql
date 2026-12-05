@@ -751,9 +751,6 @@
           "NetTopologySuite": "[2.6.0, )"
         }
       },
-      "doka.entityframeworkcore.mysql.repositorycontract": {
-        "type": "Project"
-      },
       "doka.entityframeworkcore.mysql.specificationcontract": {
         "type": "Project",
         "dependencies": {

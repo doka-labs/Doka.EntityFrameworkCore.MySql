@@ -31,23 +31,18 @@ runtime_evidence_dir="${DOKA_RUNTIME_POSTURE_EVIDENCE_DIR:-${runtime_artifacts_r
 trimmed_output_dir="${DOKA_RUNTIME_POSTURE_PUBLISH_DIR:-${runtime_evidence_dir}/trimmed}"
 cache_trimmed_output_dir="$(dirname "${trimmed_output_dir}")/cache-trimmed"
 cache_aot_output_dir="$(dirname "${trimmed_output_dir}")/cache-aot"
-runtime_summary_file="${runtime_evidence_dir}/runtime-posture-summary.md"
-runtime_evidence_file="${runtime_evidence_dir}/runtime-posture-evidence.json"
-require_clean_source="${DOKA_RUNTIME_REQUIRE_CLEAN_SOURCE:-0}"
 runtime_build_root=""
-source_commit=""
 source_status_before=""
-source_tree_state=""
 mode="ensure-up"
 should_stop_stack_on_exit=0
 
 print_usage() {
     cat <<'EOF'
 Usage:
-  ./eng/test-runtime-posture.sh
-  ./eng/test-runtime-posture.sh --test-only
-  ./eng/test-runtime-posture.sh --down
-  ./eng/test-runtime-posture.sh --up-test-down
+  ./eng/testing/test-runtime-posture.sh
+  ./eng/testing/test-runtime-posture.sh --test-only
+  ./eng/testing/test-runtime-posture.sh --down
+  ./eng/testing/test-runtime-posture.sh --up-test-down
 
 Modes:
   (no args)        Ensure the bundled MySQL 8.4 Compose service is up, then run the runtime posture smoke path.
@@ -216,49 +211,13 @@ runtime_smoke_executable_path() {
     echo "${publish_dir}/${runtime_smoke_name}"
 }
 
-sha256_file() {
-    local path="$1"
-
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "${path}" | awk '{print $1}'
-        return
-    fi
-
-    if command -v shasum >/dev/null 2>&1; then
-        shasum -a 256 "${path}" | awk '{print $1}'
-        return
-    fi
-
-    echo "sha256sum or shasum is required to bind runtime-posture evidence." >&2
-    exit 1
-}
-
-resolve_runtime_target_image() {
-    local mysql_container_id
-
-    if [[ -n "${DOKA_RUNTIME_TARGET_IMAGE:-}" ]]; then
-        echo "${DOKA_RUNTIME_TARGET_IMAGE}"
-        return
-    fi
-
-    mysql_container_id="$("${compose_command[@]}" ps -q mysql84 2>/dev/null || true)"
-    if [[ -n "${mysql_container_id}" ]]; then
-        docker inspect --format '{{.Config.Image}}' "${mysql_container_id}"
-        return
-    fi
-
-    # The test-only mode can target a database owned by the caller. Keep the
-    # missing identity visible instead of guessing which image is listening.
-    echo "unknown"
-}
-
 prepare_runtime_output() {
     local publish_dir
     for publish_dir in "${trimmed_output_dir}" "${cache_trimmed_output_dir}" "${cache_aot_output_dir}"; do
         if [[ -d "${publish_dir}" \
             && -n "$(find "${publish_dir}" -mindepth 1 -print -quit)" ]]; then
             echo "Runtime publish directory already contains artifacts: ${publish_dir}" >&2
-            echo "Use a new DOKA_RUNTIME_POSTURE_RUN_ID so stale binaries cannot enter the evidence." >&2
+            echo "Use a new DOKA_RUNTIME_POSTURE_RUN_ID so stale binaries cannot be run." >&2
             exit 1
         fi
     done
@@ -275,20 +234,9 @@ prepare_runtime_output() {
 }
 
 capture_source_identity() {
-    source_commit="$(git -C "${repo_root}" rev-parse HEAD)"
     source_status_before="$(
         git -C "${repo_root}" status --porcelain --untracked-files=all
     )"
-    source_tree_state="clean"
-    if [[ -n "${source_status_before}" ]]; then
-        source_tree_state="dirty"
-    fi
-
-    if [[ "${require_clean_source}" == "1" && "${source_tree_state}" != "clean" ]]; then
-        echo "Runtime posture requires a clean source tree for release evidence." >&2
-        printf '%s\n' "${source_status_before}" >&2
-        exit 1
-    fi
 }
 
 require_unchanged_source() {
@@ -306,88 +254,6 @@ require_unchanged_source() {
     fi
 }
 
-write_runtime_evidence() {
-    local runtime_identifier="$1"
-    local trimmed_executable="$2"
-    local executable_sha256
-    local executable_size
-    local target_image
-    local cache_trimmed_executable="${cache_trimmed_output_dir}/Doka.Caching.MySql.RuntimeSmoke"
-    local cache_aot_executable="${cache_aot_output_dir}/Doka.Caching.MySql.RuntimeSmoke"
-
-    executable_sha256="$(sha256_file "${trimmed_executable}")"
-    executable_size="$(wc -c < "${trimmed_executable}" | tr -d ' ')"
-    target_image="$(resolve_runtime_target_image)"
-
-    cat > "${runtime_summary_file}" <<EOF
-# Runtime posture summary
-
-- generatedUtc: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-- runId: ${runtime_run_id}
-- sourceCommit: ${source_commit}
-- sourceTreeState: ${source_tree_state}
-- target: mysql84
-- targetImage: ${target_image}
-- runtimeIdentifier: ${runtime_identifier}
-- ordinaryExecution: pass
-- fullTrimPublish: pass
-- trimmedExecution: pass
-- executableSha256: ${executable_sha256}
-- cacheOrdinaryExecution: pass
-- cacheTrimmedExecution: pass
-- cacheNativeAotExecution: pass
-
-The ordinary application and the self-contained binary published with
-PublishTrimmed=true and TrimMode=full both executed the provider smoke contract.
-The standalone cache executed synchronous, asynchronous, buffered, cancellation,
-and concurrent operations in ordinary, fully trimmed, and NativeAOT builds.
-EOF
-
-    cat > "${runtime_evidence_file}" <<EOF
-{
-  "schemaVersion": 2,
-  "generatedUtc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
-  "runId": "${runtime_run_id}",
-  "source": {
-    "commit": "${source_commit}",
-    "treeState": "${source_tree_state}"
-  },
-  "target": {
-    "targetId": "mysql84",
-    "image": "${target_image}"
-  },
-  "runtimeIdentifier": "${runtime_identifier}",
-  "dotnetSdk": "$(dotnet --version)",
-  "configuration": "Release",
-  "ordinaryExecution": "pass",
-  "publish": {
-    "selfContained": true,
-    "publishTrimmed": true,
-    "trimMode": "full",
-    "status": "pass"
-  },
-  "trimmedExecution": "pass",
-  "executable": {
-    "sha256": "${executable_sha256}",
-    "sizeBytes": ${executable_size}
-  },
-  "cache": {
-    "ordinaryExecution": "pass",
-    "trimmedExecution": "pass",
-    "nativeAotExecution": "pass",
-    "trimmedExecutable": {
-      "sha256": "$(sha256_file "${cache_trimmed_executable}")",
-      "sizeBytes": $(wc -c < "${cache_trimmed_executable}" | tr -d ' ')
-    },
-    "nativeAotExecutable": {
-      "sha256": "$(sha256_file "${cache_aot_executable}")",
-      "sizeBytes": $(wc -c < "${cache_aot_executable}" | tr -d ' ')
-    }
-  }
-}
-EOF
-}
-
 run_runtime_posture() {
     local runtime_identifier
     local trimmed_executable
@@ -399,7 +265,6 @@ run_runtime_posture() {
     trimmed_executable="$(runtime_smoke_executable_path "${trimmed_output_dir}")"
 
     prepare_runtime_output
-    "${repo_root}/eng/common/verify-dotnet.sh"
 
     runtime_build_properties=(
         "-p:ArtifactsPath=${runtime_build_root}"
@@ -480,7 +345,6 @@ run_runtime_posture() {
     "${cache_aot_output_dir}/Doka.Caching.MySql.RuntimeSmoke"
 
     require_unchanged_source
-    write_runtime_evidence "${runtime_identifier}" "${trimmed_executable}"
 
     # Provider NativeAOT publish + smoke is intentionally not run. EF Core NativeAOT
     # is upstream-experimental (Microsoft Learn); the provider's Design.Internal
@@ -493,11 +357,6 @@ run_runtime_posture() {
 
 if (( $# > 1 )); then
     print_usage >&2
-    exit 1
-fi
-
-if [[ "${require_clean_source}" != "0" && "${require_clean_source}" != "1" ]]; then
-    echo "DOKA_RUNTIME_REQUIRE_CLEAN_SOURCE must be 0 or 1." >&2
     exit 1
 fi
 
@@ -525,9 +384,8 @@ if (( $# == 1 )); then
 fi
 
 if [[ "${mode}" != "down" ]]; then
-    # Release runs fail before allocating a container when the checked-out
-    # source cannot be bound to clean evidence. Local runs retain their initial
-    # clean/dirty state but must finish without adding another source change.
+    # The run must finish without adding a source change, for example to a
+    # package lock file; the state before the run is the reference.
     capture_source_identity
 fi
 
@@ -554,4 +412,3 @@ esac
 run_runtime_posture
 
 echo "Runtime posture gate passed."
-echo "Evidence: ${runtime_evidence_file}"

@@ -578,7 +578,7 @@ visibility predicates remain the application's responsibility.
 
 The [TemporalTablesAndCtes example](../../samples/TemporalTablesAndCtes/README.md)
 executes a parameterized recursive CTE followed by a composed LINQ predicate.
-`./eng/test-examples.sh` runs the invariant on all six supported LTS targets in
+`./eng/testing/test-examples.sh` runs the invariant on all six supported LTS targets in
 the explicit live example matrix. Provider functional tests additionally cover
 composability, parameterization, synchronous and asynchronous execution, and
 affected command boundaries. Live integration tests exercise CTE data

@@ -14,41 +14,20 @@ baselines.
 - [Docker](https://docs.docker.com/get-docker/), required for the MySQL and
   MariaDB specification, integration, sample, engine-contract and benchmark
   runs
-- Bash, `jq` and Python 3, which the test scripts use
+- Bash and `jq`, which the test scripts use
 
-The repository tracks its canonical `commit-msg`, `pre-commit`, and `pre-push`
-hooks under `.githooks`. Git intentionally does not activate hooks from a clone,
-so enable them once for each working copy:
+A commit message has an ASCII Conventional Commit subject of at most 72
+characters, one rationale bullet, a blank line, and one or more change
+bullets. Wrapped bullet lines use two spaces. For example:
 
-```bash
-./eng/install-git-hooks.sh
+```text
+fix(provider): harden resource identity
+
+- Incomplete endpoint identity allowed unrelated databases to share state.
+
+- Include the normalized transport endpoint in the cache key.
+- Cover distinct and equivalent endpoints with regression tests.
 ```
-
-The installer sets only this repository's local `core.hooksPath`. It refuses to
-replace a different contributor-owned hook path.
-
-- `commit-msg` requires an ASCII Conventional Commit subject of at most 72
-  characters, one rationale bullet, a blank line, and one or more change
-  bullets. Wrapped bullet lines use two spaces. For example:
-
-  ```text
-  fix(provider): harden resource identity
-
-  - Incomplete endpoint identity allowed unrelated databases to share state.
-
-  - Include the normalized transport endpoint in the cache key.
-  - Cover distinct and equivalent endpoints with regression tests.
-  ```
-
-- `pre-commit` runs `./eng/quality-gates.sh --fast`. This no-network gate checks
-  code style, unnecessary usings, the build and the repository contract against
-  existing restore assets.
-- `pre-push` runs the complete `./eng/quality-gates.sh`, which adds a restore
-  and the migration model of the sample.
-
-Run `dotnet restore Doka.EntityFrameworkCore.MySql.slnx --tl:off` once before
-the first commit in a fresh clone. Git's standard `--no-verify` option remains
-available for an explicit emergency bypass; the CI remains authoritative.
 
 ## Build
 
@@ -74,7 +53,7 @@ these files alongside Docker and local test configuration.
 **Unit and functional tests** (no Docker required):
 
 ```bash
-./eng/test.sh
+./eng/testing/test.sh
 ```
 
 This runs unit and functional tests with `--no-build --no-restore` after a single restore and build pass.
@@ -82,7 +61,7 @@ This runs unit and functional tests with `--no-build --no-restore` after a singl
 **Integration tests** (requires Docker):
 
 ```bash
-./eng/test-integration.sh
+./eng/testing/test-integration.sh
 ```
 
 The test assembly starts isolated containers on dynamic ports for every active
@@ -93,10 +72,10 @@ command starts.
 For a representative subset, scope the target selection:
 
 ```bash
-DOKA_INTEGRATION_TARGETS=mysql84,mariadb118 ./eng/test-integration.sh
+DOKA_INTEGRATION_TARGETS=mysql84,mariadb118 ./eng/testing/test-integration.sh
 ```
 
-Use `./eng/test-integration.sh --up-test-down` only when an explicit Compose stack is useful for debugging. That mode exposes the documented host ports and removes the stack plus its volumes after the run. External targets remain available through the `DOKA_<TARGET>_CONNECTION_STRING` variables. MySQL 8.0 is not part of the supported release matrix; its retained legacy tests require both an explicit `mysql80` selection and an external connection string.
+External targets remain available through the `DOKA_<TARGET>_CONNECTION_STRING` variables. MySQL 8.0 is not part of the supported release matrix; its retained legacy tests require both an explicit `mysql80` selection and an external connection string.
 
 Specification and standalone live functional tests execute exactly one target
 per test-host process. The shared C# target resolver selects `mariadb123` when
@@ -125,13 +104,15 @@ target, for pull requests and release candidates. The category includes the
 runtime-migration adapter that resides in EF Core's namespace because its
 generated source resolves the test context there.
 
-For the complete local matrix, use the repository runner. It builds once,
-starts a separate test host and test-owned container for every target in the
-versioned specification contract, and validates each target's TRX result:
+Run one target with its own test host and test-owned container; the script
+validates the TRX result of the target:
 
 ```bash
-./eng/test-spec-matrix.sh
+./eng/testing/test-spec-target.sh mysql84 artifacts/spec-tests/mysql84
 ```
+
+The targets are `mysql84`, `mysql97`, `mariadb1011`, `mariadb114`,
+`mariadb118` and `mariadb123`; CI runs each as its own job.
 
 No per-workstation Rider configuration is required for the container-owned
 MariaDB 12.3 LTS default. For repeated IDE stress runs, avoid starting and stopping
@@ -171,13 +152,16 @@ The specification contract is stricter than a passing aggregate test count:
 
 ```bash
 bash eng/testing/check-spec-contract.sh
-bash eng/testing/check-spec-discovery.sh
-bash eng/testing/check-spec-results.sh mysql84 artifacts/spec-tests/mysql84
+dotnet run \
+  --project eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract \
+  --configuration Release --no-build -- \
+  trx --root . --trx artifacts/spec-tests/mysql84 --target mysql84
 ```
 
-The first two commands validate the exact EF Core patch inventory, monotonic
+The first command validates the exact EF Core patch inventory, monotonic
 provider mapping baseline, fixtures, and discovered test IDs. The TRX command
-rejects missing, duplicate, failed, unexpected, or undeclared skipped results.
+rejects missing, duplicate, failed, unexpected, or undeclared skipped results;
+`./eng/testing/test-spec-target.sh` runs it after every specification run.
 
 Coverage is measured across unit, functional, specification, and integration
 tests. The provider, spatial, and cache assemblies have independent line and
@@ -189,7 +173,7 @@ judges the merged reports of a run.
 builds, and standalone-cache ordinary, full-trim, and NativeAOT builds:
 
 ```bash
-./eng/test-runtime-posture.sh --up-test-down
+./eng/testing/test-runtime-posture.sh --up-test-down
 ```
 
 The cache's native publish requires the host platform's NativeAOT toolchain.
@@ -253,11 +237,11 @@ The commands reproduce them locally from the repository root.
 
 | Gate | Local command |
 | --- | --- |
-| Code style | `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --severity warn --verify-no-changes --no-restore` and `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore`; `./eng/quality-gates.sh` runs both with the build and the repository contract |
-| Repository tests | `./eng/test.sh` |
-| Specification tests | `./eng/test-spec-matrix.sh` |
-| Integration tests and samples | `./eng/test-integration.sh` and `./eng/test-examples.sh` |
-| Engine contracts | `./eng/test-migration-deployment.sh`, `./eng/test-runtime-posture.sh --up-test-down`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
+| Code style | `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --severity warn --verify-no-changes --no-restore` and `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore` |
+| Repository tests | `./eng/testing/test.sh` |
+| Specification tests | `./eng/testing/test-spec-target.sh <target> artifacts/spec-tests/<target>` for each of the six targets |
+| Integration tests and samples | `./eng/testing/test-integration.sh` and `./eng/testing/test-examples.sh` |
+| Engine contracts | `./eng/testing/test-migration-deployment.sh`, `./eng/testing/test-runtime-posture.sh --up-test-down`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.MySql/artifacts --policy /path/to/Doka.EntityFrameworkCore.MySql/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.MySql/.github/release-policy.json` |
 | Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
 | Architecture document | after the restore under [Build](#build): `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |

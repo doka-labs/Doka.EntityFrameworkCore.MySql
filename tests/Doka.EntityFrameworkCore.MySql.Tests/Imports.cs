@@ -53,11 +53,6 @@ global using AssemblyIdentity = Doka.EntityFrameworkCore.MySql.SpecificationCont
 
 // WHY: Named ambient-transaction imports keep System.Data.IsolationLevel unambiguous.
 global using CommittableTransaction = System.Transactions.CommittableTransaction;
-global using DocumentationContract = Doka.EntityFrameworkCore.MySql.RepositoryContract.DocumentationContract;
-global using ExampleContractValidator = Doka.EntityFrameworkCore.MySql.RepositoryContract.ExampleContractValidator;
-global using ImagePinContract = Doka.EntityFrameworkCore.MySql.RepositoryContract.ImagePinContract;
-global using RepositoryContractValidator =
-    Doka.EntityFrameworkCore.MySql.RepositoryContract.RepositoryContractValidator;
 global using Transaction = System.Transactions.Transaction;
 global using TransactionScope = System.Transactions.TransactionScope;
 global using TransactionScopeAsyncFlowOption = System.Transactions.TransactionScopeAsyncFlowOption;

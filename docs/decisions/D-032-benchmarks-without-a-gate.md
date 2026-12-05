@@ -84,7 +84,6 @@ build, a test run, a workflow or a release.
   migration lock.
 - `BenchmarkDatabaseTargetTests` verifies the six engine lines of the benchmark
   project.
-- The repository contract validates the links of the benchmark documents.
 
 ## Pros and Cons of the Options
 
@@ -129,8 +128,8 @@ D-026 stays retired.
 - `benchmarks/README.md`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/BenchmarkDatabaseTarget.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceWorkloadDefinition.cs`
-- `docs/operations/performance-evidence.md`
-- `docs/operations/performance-evidence-reference.md`
+- `docs/performance/performance-evidence.md`
+- `docs/performance/performance-evidence-reference.md`
 
 ### Sources
 

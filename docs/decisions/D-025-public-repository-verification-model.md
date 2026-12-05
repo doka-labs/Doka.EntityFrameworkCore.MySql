@@ -445,16 +445,7 @@ version control. They are documented in
 - `.github/workflows/ci.yml`
 - `.github/workflows/dependency-review.yml`
 - `.github/workflows/scorecard.yml`
-- `eng/quality/lint-workflows.sh`
-- `eng/quality/check-vulnerability-audit.sh`
-- `eng/release/evidence-policy.json`
-- `eng/release/trust.py`
-- `eng/performance/check-benchmark-ratios.sh`
 - `eng/testing/test-runtime-posture.sh`
-- `eng/tests/test_release_trust.py`
-- `eng/tests/test_runtime_posture_evidence_chain.py`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/AdrRepositoryValidatorTests.cs`
-- `docs/operations/repository-security-settings.md`
 
 ### Sources
 

@@ -686,20 +686,10 @@ A baseline update requires:
 
 ### Implementation References
 
-- `benchmarks/performance-contract.json`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceGate.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceEvaluationPolicy.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceSoakRunner.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceMeasurement.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/ProviderWorkloadBenchmarks.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Program.cs`
-- `eng/benchmark.sh`
-- `eng/performance/benchmark.sh`
-- `eng/performance/check-benchmark-ratios.sh`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Performance/PerformanceGateTests.cs`
-- `.github/workflows/benchmark.yml`
-- `docs/operations/performance-evidence.md`
-- `docs/operations/performance-evidence-reference.md`
+- `docs/performance/performance-evidence.md`
+- `docs/performance/performance-evidence-reference.md`
 
 ### Sources
 

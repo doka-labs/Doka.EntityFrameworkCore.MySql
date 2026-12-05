@@ -2,7 +2,7 @@
 
 # Executes every database-backed example against the supported engine matrix.
 # The runner owns an isolated Compose project, uses dynamically assigned host
-# ports, records every example result, and removes its containers and volumes.
+# ports, reports every failed example, and removes its containers and volumes.
 
 set -euo pipefail
 
@@ -11,13 +11,7 @@ export DOTNET_CLI_USE_MSBUILD_SERVER=0
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 compose_file="${repo_root}/docker/compose.yml"
 repo_fingerprint="$(printf '%s' "${repo_root}" | cksum | awk '{print $1}')"
-run_id="${DOKA_EXAMPLE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
 compose_project_name="doka-examples-${repo_fingerprint}-$$"
-evidence_dir="${DOKA_EXAMPLE_EVIDENCE_DIR:-${repo_root}/artifacts/samples/${run_id}}"
-evidence_file="${evidence_dir}/live-example-matrix-evidence.json"
-summary_file="${evidence_dir}/live-example-matrix-summary.md"
-results_file="${evidence_dir}/results.tsv"
-engines_file="${evidence_dir}/engines.tsv"
 compose_command=(docker compose -p "${compose_project_name}" -f "${compose_file}")
 
 example_projects=(
@@ -40,20 +34,17 @@ example_projects=(
 sentinel_database="doka_example_sentinel"
 
 selected_targets=()
+failed_runs=()
 matrix_exit_code=0
-cleanup_exit_code=0
-cleanup_completed=false
 cleanup_required=false
 
 print_usage() {
     cat <<'EOF'
 Usage:
-  ./eng/test-examples.sh
+  ./eng/testing/test-examples.sh
 
 Environment:
   DOKA_EXAMPLE_TARGETS=mysql84,mysql97,mariadb1011,mariadb114,mariadb118,mariadb123
-  DOKA_EXAMPLE_EVIDENCE_DIR=<evidence output directory>
-  DOKA_EXAMPLE_RUN_ID=<stable run identity>
 
 The default exercises all fifteen live-matrix examples against the complete
 supported engine matrix. A subset is useful for local diagnosis; release
@@ -113,32 +104,6 @@ configure_targets() {
         echo "DOKA_EXAMPLE_TARGETS must select at least one supported target." >&2
         exit 1
     fi
-}
-
-capture_engine_identity() {
-    # Retain both the pinned reference and platform-specific local image ID so
-    # release evidence can bind the exact engine bytes used by this runner.
-    local target="$1"
-    local container_id
-    local endpoint
-    local image_reference
-    local image_id
-
-    container_id="$("${compose_command[@]}" ps -q "${target}")"
-    endpoint="$("${compose_command[@]}" port "${target}" 3306)"
-    image_reference="$(docker inspect --format '{{.Config.Image}}' "${container_id}")"
-    image_id="$(docker inspect --format '{{.Image}}' "${container_id}")"
-
-    if [[ -z "${container_id}" || -z "${endpoint}" || -z "${image_id}" ]]; then
-        echo "Unable to resolve the live identity for ${target}." >&2
-        return 1
-    fi
-
-    printf '%s\t%s\t%s\t%s\n' \
-        "${target}" \
-        "${endpoint}" \
-        "${image_reference}" \
-        "${image_id}" >> "${engines_file}"
 }
 
 build_examples() {
@@ -255,10 +220,6 @@ run_example_matrix() {
         --wait-timeout 120 \
         "${selected_targets[@]}" || return $?
 
-    for target in "${selected_targets[@]}"; do
-        capture_engine_identity "${target}" || return $?
-    done
-
     build_examples || return $?
 
     for target in "${selected_targets[@]}"; do
@@ -286,12 +247,8 @@ run_example_matrix() {
                 example_exit_code=1
             fi
 
-            printf '%s\t%s\t%s\n' \
-                "${target}" \
-                "${example_name}" \
-                "${example_exit_code}" >> "${results_file}"
-
             if [[ "${example_exit_code}" -ne 0 ]]; then
+                failed_runs+=("${example_name} on ${target}")
                 matrix_exit_code=1
             fi
         done
@@ -304,11 +261,10 @@ cleanup_stack() {
     echo "Removing live-example stack '${compose_project_name}' and its volumes..."
     set +e
     "${compose_command[@]}" down --volumes --remove-orphans
-    cleanup_exit_code=$?
+    local cleanup_exit_code=$?
     set -e
 
     if [[ "${cleanup_exit_code}" -eq 0 ]]; then
-        cleanup_completed=true
         cleanup_required=false
     else
         matrix_exit_code=1
@@ -320,90 +276,11 @@ cleanup_on_exit() {
         return
     fi
 
-    # Signals and unexpected shell failures bypass the normal evidence path.
+    # Signals and unexpected shell failures bypass the normal cleanup path.
     # The EXIT trap still removes anything the isolated Compose project owns.
     set +e
     echo "Emergency cleanup for live-example stack '${compose_project_name}'..." >&2
     "${compose_command[@]}" down --volumes --remove-orphans
-}
-
-write_evidence() {
-    # Convert the append-only TSV receipts only after cleanup so the canonical
-    # JSON records both the workload result and the resource lifecycle result.
-    local completed_count
-    local expected_count
-    local passed_count
-    local failed_count
-    local results_json="${evidence_dir}/results.json"
-    local engines_json="${evidence_dir}/engines.json"
-
-    completed_count="$(wc -l < "${results_file}" | tr -d ' ')"
-    expected_count=$(( ${#selected_targets[@]} * ${#example_projects[@]} ))
-    passed_count="$(awk -F '\t' '$3 == 0 { count++ } END { print count + 0 }' "${results_file}")"
-    failed_count=$(( completed_count - passed_count ))
-
-    jq -Rn \
-        '[inputs | split("\t") | {
-            target: .[0],
-            example: .[1],
-            exitCode: (.[2] | tonumber),
-            status: (if (.[2] | tonumber) == 0 then "pass" else "fail" end)
-        }]' < "${results_file}" > "${results_json}"
-
-    jq -Rn \
-        '[inputs | split("\t") | {
-            target: .[0],
-            endpoint: .[1],
-            imageReference: .[2],
-            imageId: .[3]
-        }]' < "${engines_file}" > "${engines_json}"
-
-    jq -n \
-        --arg generatedUtc "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
-        --arg runId "${run_id}" \
-        --arg composeProject "${compose_project_name}" \
-        --argjson expectedCount "${expected_count}" \
-        --argjson completedCount "${completed_count}" \
-        --argjson passedCount "${passed_count}" \
-        --argjson failedCount "${failed_count}" \
-        --argjson matrixExitCode "${matrix_exit_code}" \
-        --argjson cleanupExitCode "${cleanup_exit_code}" \
-        --argjson cleanupCompleted "${cleanup_completed}" \
-        --slurpfile engines "${engines_json}" \
-        --slurpfile results "${results_json}" \
-        '{
-            schemaVersion: 1,
-            generatedUtc: $generatedUtc,
-            runId: $runId,
-            composeProject: $composeProject,
-            expectedCount: $expectedCount,
-            completedCount: $completedCount,
-            passedCount: $passedCount,
-            failedCount: $failedCount,
-            matrixExitCode: $matrixExitCode,
-            cleanup: {
-                completed: $cleanupCompleted,
-                exitCode: $cleanupExitCode,
-                volumesRemoved: $cleanupCompleted
-            },
-            engines: $engines[0],
-            results: $results[0]
-        }' > "${evidence_file}"
-
-    {
-        echo "# Live example matrix summary"
-        echo
-        echo "- generatedUtc: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-        echo "- runId: ${run_id}"
-        echo "- expectedRuns: ${expected_count}"
-        echo "- completedRuns: ${completed_count}"
-        echo "- passedRuns: ${passed_count}"
-        echo "- failedRuns: ${failed_count}"
-        echo "- cleanupCompleted: ${cleanup_completed}"
-        echo
-        echo "Each example owns its database; ten examples also verify an explicit" \
-            "scenario invariant."
-    } > "${summary_file}"
 }
 
 if (( $# > 1 )); then
@@ -426,7 +303,6 @@ fi
 
 require_command docker
 require_command dotnet
-require_command jq
 
 if ! docker compose version >/dev/null 2>&1; then
     echo "docker compose is required for the live example matrix." >&2
@@ -434,13 +310,10 @@ if ! docker compose version >/dev/null 2>&1; then
 fi
 
 configure_targets
-mkdir -p "${evidence_dir}"
-: > "${results_file}"
-: > "${engines_file}"
 trap cleanup_on_exit EXIT
 
-# Capture all executed cases before returning failure so a red run remains
-# diagnosable. Infrastructure failures still produce a partial evidence file.
+# Run all cases before returning failure so a red run names every failed
+# example in one pass.
 set +e
 run_example_matrix
 run_exit_code=$?
@@ -450,11 +323,13 @@ if [[ "${run_exit_code}" -ne 0 ]]; then
 fi
 
 cleanup_stack
-write_evidence
 
 if [[ "${matrix_exit_code}" -ne 0 ]]; then
-    echo "Live example matrix failed; see ${evidence_file}." >&2
+    echo "Live example matrix failed:" >&2
+    if (( ${#failed_runs[@]} > 0 )); then
+        printf -- '- %s\n' "${failed_runs[@]}" >&2
+    fi
     exit "${matrix_exit_code}"
 fi
 
-echo "Live example matrix passed; evidence: ${evidence_file}"
+echo "Live example matrix passed."

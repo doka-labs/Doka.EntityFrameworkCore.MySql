@@ -9,7 +9,6 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 migration_project="${repo_root}/samples/MigrationsWorkflow/MigrationsWorkflow.csproj"
 migration_context="Doka.EntityFrameworkCore.MySql.Examples.MigrationsWorkflow.MigrationWorkflowContext"
 
-"${repo_root}/eng/common/verify-dotnet.sh"
 dotnet tool restore
 dotnet restore "${migration_project}" --tl:off
 dotnet build \

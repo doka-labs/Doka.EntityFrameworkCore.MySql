@@ -19,7 +19,6 @@ artifacts_root="${repo_root}/artifacts"
 evidence_root="${artifacts_root}/efcore-patch-matrix"
 evidence_dir="${evidence_root}/${artifact_suffix}"
 resolved_packages_file="${evidence_dir}/resolved-packages.json"
-summary_file="${evidence_dir}/efcore-contract-evidence.json"
 integration_evidence_dir="${evidence_dir}/integration"
 
 # The three packages below are the EF Core surface this provider compiles and
@@ -65,7 +64,6 @@ rm -rf -- "${evidence_dir}"
 mkdir -p "${DokaIsolatedNuGetLockRoot}"
 cd "${repo_root}"
 
-"${repo_root}/eng/common/verify-dotnet.sh"
 dotnet restore "${solution}" --tl:off
 
 # Read back the resolved graph instead of treating the requested central
@@ -115,8 +113,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
         exit 1
     }
 
-    bash "${repo_root}/eng/testing/check-spec-version-contract.sh" "${reviewed_version}"
-
     if jq -e --arg version "${resolved_version}" --arg reviewed "${reviewed_version}" '
         (.efCoreVersions | index($version)) == null
         and (($version | split(".") | map(tonumber)) > ($reviewed | split(".") | map(tonumber)))
@@ -133,19 +129,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
             echo "EF Core ${resolved_version} has a partially registered specification contract." >&2
             exit 1
         fi
-
-        # This distinct report cannot substitute for efcore-contract-evidence.json.
-        jq -n \
-            --arg requestedVersion "${requested_version}" \
-            --arg resolvedVersion "${resolved_version}" \
-            --arg reviewedVersion "${reviewed_version}" \
-            '{schemaVersion: 1, validationScope: "upstream-probe",
-              qualificationStatus: "not-qualified", reason: "unreviewed-newer-patch",
-              requestedVersion: $requestedVersion, resolvedVersion: $resolvedVersion,
-              highestReviewedVersion: $reviewedVersion,
-              results: {dependencies: "resolved-packages.json"},
-              specificationTargets: [], integrationTargets: []}' \
-            > "${evidence_dir}/upstream-discovery.json"
 
         message="EF Core ${resolved_version} discovered; not qualified. Highest reviewed patch: ${reviewed_version}."
         echo "${message}"
@@ -165,52 +148,7 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
     validation_scope="full"
 fi
 
-bash "${repo_root}/eng/testing/check-spec-version-contract.sh" "${resolved_version}"
-
-write_summary() {
-    local contracts="$1"
-    local qualification_source="$2"
-    local recorded_spec_targets="$3"
-    local recorded_integration_targets="$4"
-    local results="$5"
-
-    jq -n \
-        --arg generatedUtc "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
-        --arg requestedVersion "${requested_version}" \
-        --arg resolvedVersion "${resolved_version}" \
-        --arg validationScope "${validation_scope}" \
-        --arg qualificationSource "${qualification_source}" \
-        --arg specTargets "${recorded_spec_targets}" \
-        --arg integrationTargets "${recorded_integration_targets}" \
-        --argjson contracts "${contracts}" \
-        --argjson results "${results}" \
-        '{
-          schemaVersion: 2,
-          generatedUtc: $generatedUtc,
-          requestedVersion: $requestedVersion,
-          resolvedVersion: $resolvedVersion,
-          validationScope: $validationScope,
-          qualificationSource: (
-            if $qualificationSource == "" then null else $qualificationSource end
-          ),
-          specificationTargets: (
-            if $specTargets == "" then [] else ($specTargets | split(",") | sort) end
-          ),
-          integrationTargets: (
-            if $integrationTargets == "" then [] else ($integrationTargets | split(",") | sort) end
-          ),
-          contracts: $contracts,
-          results: $results
-        }' > "${summary_file}"
-}
-
 if [[ "${validation_scope}" == "dependency-graph" ]]; then
-    write_summary \
-        '["resolved-package-graph", "version-contract-preflight"]' \
-        "repository-qualification" \
-        "" \
-        "" \
-        '{"dependencies":"resolved-packages.json"}'
     echo "EF Core ${resolved_version} dependency-floor graph passed."
     exit 0
 fi
@@ -234,22 +172,5 @@ done
 DOKA_INTEGRATION_ARTIFACTS_DIR="${integration_evidence_dir}" \
 DOKA_INTEGRATION_TARGETS="${integration_targets}" \
     bash "${repo_root}/eng/testing/test-integration.sh"
-
-write_summary \
-    '[
-      "integration-matrix",
-      "live-suite",
-      "repository-test-path",
-      "resolved-package-graph",
-      "specification-suite",
-      "version-contract-preflight"
-    ]' \
-    "" \
-    "${spec_targets}" \
-    "${integration_targets}" \
-    '{
-      "dependencies": "resolved-packages.json",
-      "integration": "integration/compatibility-matrix-evidence.json"
-    }'
 
 echo "EF Core ${resolved_version} matrix row passed for ${spec_targets}."

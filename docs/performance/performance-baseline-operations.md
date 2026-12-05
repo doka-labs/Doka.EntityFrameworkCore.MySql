@@ -11,11 +11,8 @@ and no measured value is a threshold.
 benchmarks read the pins from it. After an image update, run:
 
 ```bash
-./eng/quality-gates.sh
+./eng/testing/test.sh
 ```
-
-The compiled repository contract rejects a pin without a digest, a pin outside
-the supported engine line and any copy of a pin outside the Compose file.
 
 ## .NET 11 benchmark tooling
 

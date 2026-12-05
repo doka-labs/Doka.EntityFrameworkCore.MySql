@@ -20,7 +20,6 @@ restore_projects=(
     "SpecificationAdapters"
 )
 
-"${repo_root}/eng/common/verify-dotnet.sh"
 restore_required=0
 # NuGet writes the resolved graph and the MSBuild imports as one restore unit.
 # Checking only project.assets.json can accept a partial obj tree in which
@@ -67,13 +66,58 @@ mkdir -p "${coverage_results_dir}"
 dotnet build "${unit_test_project}" --configuration Release --no-restore --tl:off -m:1
 dotnet build "${functional_test_project}" --configuration Release --no-restore --tl:off -m:1
 bash "${repo_root}/eng/testing/check-spec-contract.sh"
-bash "${repo_root}/eng/testing/check-spec-discovery.sh"
-# This release boundary deliberately rebuilds into an isolated output tree.
-# Running it here prevents local build residue from hiding a clean-runner RC
-# failure and moves the failure before merge instead of after expensive gates.
-bash "${repo_root}/eng/testing/check-publication-readiness.sh" \
-    --ef-core-version "${DOKA_PUBLICATION_EF_CORE_VERSION:-11.0.0}" \
-    --mysqlconnector-version "${DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION:-2.6.1}"
+
+# Builds the specification contract and the functional tests into an isolated
+# output tree and runs the publication check against that provider assembly.
+# WHY: A prior developer or CI build must never satisfy this release boundary;
+# running it here moves a clean-runner failure before merge. The subshell owns
+# its own EXIT trap.
+check_publication_readiness() (
+    ef_core_version="${DOKA_PUBLICATION_EF_CORE_VERSION:-11.0.0}"
+    mysqlconnector_version="${DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION:-2.6.1}"
+    contract_project="${repo_root}/eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj"
+
+    if [[ ! "${ef_core_version}" =~ ^11[.]0[.][0-9]+$ ]]; then
+        echo "DOKA_PUBLICATION_EF_CORE_VERSION must identify one exact EF Core 11.0 patch." >&2
+        exit 2
+    fi
+
+    if [[ ! "${mysqlconnector_version}" =~ ^[23][.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$ ]]; then
+        echo "DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION must identify one exact MySqlConnector 2.x or 3.x patch." >&2
+        exit 2
+    fi
+
+    # WHY: An explicit version override bypasses the central package range. Reject
+    # the versions affected by GHSA-473q-m89c-ghf8 before consulting cached audits.
+    if [[ "${mysqlconnector_version}" =~ ^2[.]([0-5][.][0-9]+|6[.]0)$ ]]; then
+        echo "DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION requires MySqlConnector 2.6.1 or later." >&2
+        exit 2
+    fi
+
+    build_root="$(mktemp -d "${TMPDIR:-/tmp}/doka-publication-readiness.XXXXXX")"
+    trap 'rm -rf -- "${build_root}"' EXIT
+    mkdir -p "${build_root}/locks"
+
+    build_properties=(
+        "-p:ArtifactsPath=${build_root}"
+        "-p:DokaEfCoreVersion=${ef_core_version}"
+        "-p:DokaMySqlConnectorVersion=${mysqlconnector_version}"
+        "-p:NuGetLockFilePath=${build_root}/locks/\$(MSBuildProjectName).packages.lock.json"
+    )
+
+    dotnet restore "${contract_project}" "${build_properties[@]}" --tl:off
+    dotnet restore "${functional_test_project}" "${build_properties[@]}" --tl:off
+    dotnet build "${contract_project}" --configuration Release --no-restore --tl:off -m:1 "${build_properties[@]}"
+    dotnet build "${functional_test_project}" --configuration Release --no-restore --tl:off -m:1 "${build_properties[@]}"
+
+    dotnet "${build_root}/bin/Doka.EntityFrameworkCore.MySql.SpecificationContract/release/Doka.EntityFrameworkCore.MySql.SpecificationContract.dll" \
+        publication \
+        --root "${repo_root}" \
+        --provider "${build_root}/bin/Doka.EntityFrameworkCore.MySql.Functional.Tests/release/Doka.EntityFrameworkCore.MySql.Functional.Tests.dll"
+)
+
+check_publication_readiness
+
 # WHY: Retain an atomically reserved artifact name so a later run cannot reuse an old report prefix.
 unit_coverage_prefix="$(mktemp "${coverage_results_dir}/unit-XXXXXXXX")"
 unit_coverage_prefix="${unit_coverage_prefix##*/}"

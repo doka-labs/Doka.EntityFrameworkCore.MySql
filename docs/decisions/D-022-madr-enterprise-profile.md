@@ -116,8 +116,6 @@ MADR remains the structural basis rather than a locally forked replacement.
 
 - `docs/decisions/MADR-PROFILE.md`
 - `docs/decisions/adr-template.md`
-- `eng/tools/Doka.EntityFrameworkCore.MySql.AdrValidator/`
-- `eng/validate-adrs.sh`
 
 ### Sources
 

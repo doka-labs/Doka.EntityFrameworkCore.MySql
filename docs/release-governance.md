@@ -57,15 +57,10 @@ Every release has:
 - the packages read back from nuget.org with their repository signature and
   symbols, and the immutable GitHub release with exactly the candidate assets.
 
-The engine jobs of the run write their own evidence files next to the TRX
-results:
-
-| Job | Evidence |
-| --- | --- |
-| Integration, per engine line | `compatibility-matrix-summary.md`, `compatibility-matrix-evidence.json` and `test-database-evidence.json`, which records the image each test database ran on |
-| MySqlConnector range, per version | `resolved-packages.json`, `driver-contract-evidence.json` and `test-database-evidence.json` |
-| EF Core range | `resolved-packages.json` and `compatibility-matrix-evidence.json` |
-| Migration deployment | `migration-deployment-summary.md` and `migration-deployment-evidence.json` |
+The integration, specification and MySqlConnector range jobs write
+`test-database-evidence.json` next to their TRX results; it records the image
+each test database ran on and whether it was removed. The two range jobs
+write `resolved-packages.json` with the package versions NuGet resolved.
 
 Benchmark results are engineering information only: no measured value is a
 gate, and no benchmark result is part of a candidate.

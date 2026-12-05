@@ -482,7 +482,7 @@ migration is added or the unintended model change is reverted.
 Run the deployment lifecycle before a release candidate:
 
 ```bash
-./eng/test-migration-deployment.sh
+./eng/testing/test-migration-deployment.sh
 ```
 
 This gate uses isolated, dynamically published containers for all six active
@@ -497,8 +497,8 @@ LTS targets. For each target it:
 7. independently reads back both the latest and absent application schema
 8. reapplies the bundle and verifies the latest schema and seed data
 
-Evidence is retained under
-`artifacts/migration-deployment/<run-id>/migration-deployment-evidence.json`.
+The generated scripts and the bundle are written to
+`artifacts/migration-deployment/<run-id>/`.
 The regular integration suite separately kills a real migrator process while
 the provider owns the advisory lock, then proves lock release and recovery.
 

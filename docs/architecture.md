@@ -190,7 +190,7 @@ signal.
 ### Trimming and deployment
 
 All three packages enable the trim and AOT analyzers.
-`./eng/test-runtime-posture.sh --up-test-down` publishes and runs a trimmed
+`./eng/testing/test-runtime-posture.sh --up-test-down` publishes and runs a trimmed
 consumer of the provider and the spatial extension and a trimmed and a
 NativeAOT consumer of the cache against the pinned MySQL 8.4 image; NativeAOT
 for the provider is deferred under
@@ -201,9 +201,8 @@ for the provider is deferred under
 | EF Core provider and spatial extension | Required | Required | Deferred under D-017 |
 | Standalone cache, without EF Core | Required | Required | Required |
 
-The run writes `runtime-posture-evidence.json` with the published executable
-hashes and requires a clean source tree. A successful publish without running
-the resulting binary is not enough.
+The run requires a clean source tree in the CI. A successful publish without
+running the resulting binary is not enough.
 
 ## Verification architecture
 

@@ -311,18 +311,9 @@ operations remain separately approved and observed.
 
 ### Implementation References
 
-- `eng/release/lines.py`
-- `eng/release/lines-policy.json`
-- `eng/release/publication.py`
-- `eng/release/completion.py`
-- `eng/release/schedules.py`
-- `eng/release/consumer.py`
 - `.github/workflows/release-candidate.yml`
-- `.github/workflows/quality-gates.yml`
-- `eng/testing/qualify-packages.sh`
-- `eng/testing/generate-package-sbom.sh`
-- `eng/testing/qualify-engine.sh`
-- `eng/tests/test_release_line_consumer.py`
+- `.github/workflows/release-lines.yml`
+- `.github/release-policy.json`
 - `docs/operations/release-lines.md`
 
 ### Sources

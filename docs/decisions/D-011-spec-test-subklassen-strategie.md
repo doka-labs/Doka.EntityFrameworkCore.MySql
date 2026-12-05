@@ -123,7 +123,7 @@ probes, and re-evaluation triggers.
 
 ### Confirmation
 
-- Run `eng/testing/check-spec-discovery.sh` and every supported-engine
+- Run `eng/testing/check-spec-contract.sh` and every supported-engine
   specification matrix.
 - Apply the executable disposition contract defined by D-021.
 
@@ -236,7 +236,7 @@ probes, and re-evaluation triggers.
 
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
 - `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
-- `eng/testing/check-spec-discovery.sh`
+- `eng/testing/check-spec-contract.sh`
 
 ### Sources
 

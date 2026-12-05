@@ -31,7 +31,7 @@ jobs:
       # WHY: The script restores, builds, checks the specification contract and discovery, and runs both test
       # projects with coverage. It writes unit.trx, functional.trx and one Cobertura report per project.
       - name: Run the unit and functional tests
-        run: bash ./eng/test.sh
+        run: bash ./eng/testing/test.sh
 
       # WHY: The migration sample ships a model snapshot; a model change without a migration would let the
       # sample generate an unexpected migration.

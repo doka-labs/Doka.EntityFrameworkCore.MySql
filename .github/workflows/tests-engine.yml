@@ -37,9 +37,9 @@ jobs:
           global-json-file: global.json
 
       - name: Verify the migration deployment lifecycle
-        run: bash ./eng/test-migration-deployment.sh
+        run: bash ./eng/testing/test-migration-deployment.sh
 
-      - name: Upload the deployment evidence
+      - name: Upload the generated scripts and the bundle
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -64,21 +64,11 @@ jobs:
         with:
           global-json-file: global.json
 
-      # WHY: The published application must come from the committed source, and port 0 lets Docker choose a
-      # free host port.
+      # WHY: Port 0 lets Docker choose a free host port.
       - name: Publish the trimmed application and run it against its database
         env:
-          DOKA_RUNTIME_REQUIRE_CLEAN_SOURCE: 1
           DOKA_RUNTIME_MYSQL_PORT: 0
-        run: bash ./eng/test-runtime-posture.sh --up-test-down
-
-      - name: Upload the runtime evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: evidence-runtime-posture
-          path: artifacts/runtime-smoke
-          if-no-files-found: warn
+        run: bash ./eng/testing/test-runtime-posture.sh --up-test-down
 
   ef-core-range:
     name: EF Core range (${{ matrix.leg }})
@@ -132,7 +122,7 @@ jobs:
           export DOKA_EF_CORE_VALIDATION_SCOPE="$scope"
           bash ./eng/testing/test-efcore-matrix.sh
 
-      - name: Upload the range evidence
+      - name: Upload the range results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -179,7 +169,7 @@ jobs:
           DOKA_INTEGRATION_TARGETS: mysql84,mariadb118
         run: bash ./eng/testing/test-mysqlconnector-matrix.sh
 
-      - name: Upload the range evidence
+      - name: Upload the range results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

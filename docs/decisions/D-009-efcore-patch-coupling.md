@@ -141,9 +141,9 @@ missing, swapped, widened, or non-exact row.
 
 - Run the `efcore-patch-matrix` CI job for the floor and latest 10.0.x patch.
 - Retain the resolved package JSON for both matrix entries.
-- For a new unregistered patch, retain `upstream-discovery.json` with status
-  `not-qualified`, the resolved version and highest reviewed reference. Confirm
-  that this report cannot replace release qualification evidence.
+- For a new unregistered patch, report the status `not-qualified`, the
+  resolved version and the highest reviewed reference in the job summary.
+  Confirm that this report cannot replace release qualification.
 - Confirm that the fast lane restores and tests the deterministic floor on
   every pull request and explicit manual CI run, without a duplicate `main`
   push run.
@@ -191,11 +191,10 @@ missing, swapped, widened, or non-exact row.
   floating versions remain disabled by default and are enabled only inside
   this matrix job, as documented by [NuGet error NU1011][nuget-nu1011].
 - Every matrix restore is followed by a machine-readable `dotnet package list` readback. The job fails unless Design, Relational, and Relational.Specification.Tests resolve to one version matching the matrix contract. The JSON readback is retained as an artifact.
-- Each admitted full entry runs `eng/test.sh`, specification plus live functional tests against MySQL 8.4 and MariaDB 11.8, and the representative MySQL 8.4 plus MariaDB 11.8 integration matrix. Test-owned containers make the live paths identical locally and in CI.
-- Before expensive tests begin, `check-spec-version-contract.sh` requires an
-  exact version-bound inventory, baseline membership for every entry, and a
-  complete six-target discovery contract. The scheduled `upstream-probe` first
-  validates the highest reviewed same-line contract. Only a newer version
+- Each admitted full entry runs `eng/testing/test.sh`, specification plus live functional tests against MySQL 8.4 and MariaDB 11.8, and the representative MySQL 8.4 plus MariaDB 11.8 integration matrix. Test-owned containers make the live paths identical locally and in CI.
+- `check-spec-contract.sh` requires an exact version-bound inventory,
+  baseline membership for every entry, and a complete six-target discovery
+  contract for the version the build resolved. In the scheduled `upstream-probe`, only a newer version
   absent from both baseline membership and all exact-version contract files
   may return successful discovery with explicit `not-qualified` status.
   Numeric patch ordering is required; missing older or partial registrations
@@ -273,9 +272,8 @@ missing, swapped, widened, or non-exact row.
 
 - `Directory.Packages.props`
 - `.github/workflows/ci.yml`
-- `eng/testing/check-spec-version-contract.sh`
+- `eng/testing/check-spec-contract.sh`
 - `eng/testing/test-efcore-matrix.sh`
-- `eng/release/evidence.py`
 
 ### Sources
 

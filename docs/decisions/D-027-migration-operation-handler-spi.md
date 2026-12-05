@@ -200,7 +200,7 @@ strategy cannot retry an already committed but ambiguously reported DDL body.
 
 ### Confirmation
 
-- Run `./eng/test.sh` to validate registry, capability, diagnostics, a local
+- Run `./eng/testing/test.sh` to validate registry, capability, diagnostics, a local
   package-only consumer dispatch, and functional service-graph contracts.
 - Run `dotnet test tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj --filter FullyQualifiedName~MySqlMigrationOperationHandlerTests` to validate exact dispatch, every generation mode, baseline rendering, and independent options extensions.
 - Run `dotnet build eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj --configuration Release` to compile the public SPI in the trim and NativeAOT smoke consumer.
@@ -216,7 +216,7 @@ strategy cannot retry an already committed but ambiguously reported DDL body.
   and cleanup order, synchronous and asynchronous failure, cancellation,
   prepared-statement deallocation, caller-owned and provider-owned connection
   behavior, pool reuse, and combined body/cleanup failure reporting.
-- Run `./eng/test-migration-deployment.sh` to prove the same options-owned
+- Run `./eng/testing/test-migration-deployment.sh` to prove the same options-owned
   handler through design-time normal and idempotent scripts, runtime migration,
   bundle generation, rollback, and reapply on all six active LTS targets.
 - Run the release-candidate package stage to restore an isolated consumer from
@@ -329,7 +329,7 @@ contract.
 - `eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Program.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/MigrationOperationHandlerGenerationBenchmark.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/MigrationOperationHandlerDispatchBenchmark.cs`
-- `docs/migration-operation-handlers.md`
+- `docs/guides/migration-operation-handlers.md`
 - `docs/operations/observability-contract.json`
 
 ### Sources
