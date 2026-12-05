@@ -8,7 +8,7 @@ earlier benchmark gate with its checked-in ceilings is retired; where a section
 mentions a ceiling, it describes how that former limit was derived.
 
 The integration scaffolding scale tests keep their own
-[resource policy](../../eng/scaffolding-performance-policy.json): the
+[resource policy](../../tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Scaffolding/scaffolding-performance-policy.json): the
 128-table, least-privilege scenario records duration as a diagnostic without a
 runtime ceiling and enforces allocation, managed-heap growth and
 metadata-command budgets; output determinism, visibility and cleanup checks

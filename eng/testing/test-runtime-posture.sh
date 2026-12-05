@@ -24,7 +24,9 @@ wait_timeout_seconds=60
 wait_interval_seconds=2
 health_status_format='{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}'
 mysql_host="127.0.0.1"
-mysql_port="${DOKA_RUNTIME_MYSQL_PORT:-33068}"
+# WHY: Port 0 lets Docker choose a free host port, so the run cannot collide
+# with a developer stack.
+mysql_port="${DOKA_RUNTIME_MYSQL_PORT:-0}"
 runtime_smoke_name="Doka.EntityFrameworkCore.MySql.RuntimeSmoke"
 runtime_artifacts_root="${DOKA_RUNTIME_POSTURE_ARTIFACTS_ROOT:-${repo_root}/artifacts/runtime-smoke}"
 runtime_evidence_dir="${DOKA_RUNTIME_POSTURE_EVIDENCE_DIR:-${runtime_artifacts_root}/${runtime_run_id}}"
@@ -33,22 +35,15 @@ cache_trimmed_output_dir="$(dirname "${trimmed_output_dir}")/cache-trimmed"
 cache_aot_output_dir="$(dirname "${trimmed_output_dir}")/cache-aot"
 runtime_build_root=""
 source_status_before=""
-mode="ensure-up"
 should_stop_stack_on_exit=0
 
 print_usage() {
     cat <<'EOF'
 Usage:
   ./eng/testing/test-runtime-posture.sh
-  ./eng/testing/test-runtime-posture.sh --test-only
-  ./eng/testing/test-runtime-posture.sh --down
-  ./eng/testing/test-runtime-posture.sh --up-test-down
 
-Modes:
-  (no args)        Ensure the bundled MySQL 8.4 Compose service is up, then run the runtime posture smoke path.
-  --test-only      Run the runtime posture smoke path without starting the bundled Compose service.
-  --down           Stop and remove the bundled Compose stack without running the runtime posture smoke path.
-  --up-test-down   Start the bundled Compose service, run the runtime posture smoke path, then stop the stack again.
+Starts the MySQL 8.4 service of docker/compose.yml, runs the runtime posture
+smoke path against it and removes the service and its volumes again.
 EOF
 }
 
@@ -87,14 +82,12 @@ trap 'cleanup "$?"' EXIT
 
 ensure_docker_compose_available() {
     if ! command -v docker >/dev/null 2>&1; then
-        echo "docker is required for the bundled runtime-posture path." >&2
-        echo "Use --test-only only when the local MySQL 8.4 smoke target is already reachable on ${mysql_host}:${mysql_port}." >&2
+        echo "docker is required for the runtime-posture run." >&2
         exit 1
     fi
 
     if ! docker compose version >/dev/null 2>&1; then
-        echo "docker compose is required for the bundled runtime-posture path." >&2
-        echo "Use --test-only only when the local MySQL 8.4 smoke target is already reachable on ${mysql_host}:${mysql_port}." >&2
+        echo "docker compose is required for the runtime-posture run." >&2
         exit 1
     fi
 }
@@ -171,11 +164,6 @@ start_compose_stack() {
     runtime_connection_string="Server=${mysql_host};Port=${mysql_port};"
     runtime_connection_string+="User ID=root;Password=root_password;"
     export DOKA_RUNTIME_SMOKE_CONNECTION_STRING="${runtime_connection_string}"
-}
-
-stop_compose_stack() {
-    echo "Stopping bundled runtime-posture Compose stack..."
-    "${compose_command[@]}" down --volumes --remove-orphans
 }
 
 resolve_runtime_identifier() {
@@ -355,23 +343,8 @@ run_runtime_posture() {
     # See ADR D-017 for the full record + re-evaluation trigger.
 }
 
-if (( $# > 1 )); then
-    print_usage >&2
-    exit 1
-fi
-
-if (( $# == 1 )); then
+if (( $# > 0 )); then
     case "$1" in
-        --test-only)
-            mode="test-only"
-            ;;
-        --down)
-            mode="down"
-            ;;
-        --up-test-down)
-            mode="up-test-down"
-            should_stop_stack_on_exit=1
-            ;;
         --help|-h)
             print_usage
             exit 0
@@ -383,31 +356,14 @@ if (( $# == 1 )); then
     esac
 fi
 
-if [[ "${mode}" != "down" ]]; then
-    # The run must finish without adding a source change, for example to a
-    # package lock file; the state before the run is the reference.
-    capture_source_identity
-fi
+# The run must finish without adding a source change, for example to a
+# package lock file; the state before the run is the reference.
+capture_source_identity
 
-case "${mode}" in
-    ensure-up)
-        ensure_docker_compose_available
-        start_compose_stack
-        wait_for_mysql
-        ;;
-    test-only)
-        ;;
-    down)
-        ensure_docker_compose_available
-        stop_compose_stack
-        exit 0
-        ;;
-    up-test-down)
-        ensure_docker_compose_available
-        start_compose_stack
-        wait_for_mysql
-        ;;
-esac
+ensure_docker_compose_available
+should_stop_stack_on_exit=1
+start_compose_stack
+wait_for_mysql
 
 run_runtime_posture
 

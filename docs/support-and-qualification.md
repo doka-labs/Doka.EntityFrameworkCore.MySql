@@ -163,7 +163,7 @@ run and read them.
 | --- | --- | --- |
 | Repository tests | `./eng/testing/test.sh` | unit and functional tests without a server, the specification contract and discovery |
 | One engine line | `./eng/testing/test-spec-target.sh mysql84 artifacts/spec-tests/mysql84` and `DOKA_INTEGRATION_TARGETS=mysql84 ./eng/testing/test-integration.sh` | specification and integration tests of one line |
-| Full run | `./eng/testing/test-spec-target.sh` for each of the six targets, `./eng/testing/test-integration.sh`, `./eng/testing/test-examples.sh`, `./eng/testing/test-migration-deployment.sh` and `./eng/testing/test-runtime-posture.sh --up-test-down` | everything the CI runs except the two dependency ranges |
+| Full run | `./eng/testing/test-spec-target.sh` for each of the six targets, `./eng/testing/test-integration.sh`, `./eng/testing/test-examples.sh`, `./eng/testing/test-migration-deployment.sh` and `./eng/testing/test-runtime-posture.sh` | everything the CI runs except the two dependency ranges |
 
 ## Evidence boundaries
 

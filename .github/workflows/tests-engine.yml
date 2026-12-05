@@ -64,11 +64,8 @@ jobs:
         with:
           global-json-file: global.json
 
-      # WHY: Port 0 lets Docker choose a free host port.
       - name: Publish the trimmed application and run it against its database
-        env:
-          DOKA_RUNTIME_MYSQL_PORT: 0
-        run: bash ./eng/testing/test-runtime-posture.sh --up-test-down
+        run: bash ./eng/testing/test-runtime-posture.sh
 
   ef-core-range:
     name: EF Core range (${{ matrix.leg }})

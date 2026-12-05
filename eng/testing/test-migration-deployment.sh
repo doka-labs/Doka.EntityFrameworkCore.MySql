@@ -370,7 +370,7 @@ run_bundle_lifecycle() {
 require_docker_compose
 mkdir -p "${evidence_dir}"
 
-bash "${repo_root}/eng/quality/check-migration-model.sh"
+bash "${repo_root}/eng/testing/check-migration-model.sh"
 
 # Generate through every active profile rather than assuming one family's
 # offline SQL also proves the other family's handler context.

@@ -301,7 +301,9 @@ public sealed partial class MySqlScaffoldingScaleTests
     {
         var policyPath = Path.Combine(
             FindRepositoryRoot(),
-            "eng",
+            "tests",
+            "Doka.EntityFrameworkCore.MySql.Integration.Tests",
+            "Scaffolding",
             "scaffolding-performance-policy.json");
 
         return JsonSerializer.Deserialize<ScaffoldingPerformancePolicy>(

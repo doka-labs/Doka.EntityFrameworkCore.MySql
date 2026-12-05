@@ -174,7 +174,7 @@ judges the merged reports of a run.
 builds, and standalone-cache ordinary, full-trim, and NativeAOT builds:
 
 ```bash
-./eng/testing/test-runtime-posture.sh --up-test-down
+./eng/testing/test-runtime-posture.sh
 ```
 
 The cache's native publish requires the host platform's NativeAOT toolchain.
@@ -242,7 +242,7 @@ The commands reproduce them locally from the repository root.
 | Repository tests | `./eng/testing/test.sh` |
 | Specification tests | `./eng/testing/test-spec-target.sh <target> artifacts/spec-tests/<target>` for each of the six targets |
 | Integration tests and samples | `./eng/testing/test-integration.sh` and `./eng/testing/test-examples.sh` |
-| Engine contracts | `./eng/testing/test-migration-deployment.sh`, `./eng/testing/test-runtime-posture.sh --up-test-down`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
+| Engine contracts | `./eng/testing/test-migration-deployment.sh`, `./eng/testing/test-runtime-posture.sh`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.MySql/artifacts --policy /path/to/Doka.EntityFrameworkCore.MySql/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.MySql/.github/release-policy.json` |
 | Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
 | Architecture document | after the restore under [Build](#build): `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
