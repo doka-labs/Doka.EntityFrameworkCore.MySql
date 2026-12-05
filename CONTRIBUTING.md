@@ -43,8 +43,8 @@ replace a different contributor-owned hook path.
 - `pre-commit` runs `./eng/quality-gates.sh --fast`. This no-network gate checks
   code style, unnecessary usings, the build and the repository contract against
   existing restore assets.
-- `pre-push` runs the complete `./eng/quality-gates.sh`, which adds a restore,
-  the README snippets and the migration model of the sample.
+- `pre-push` runs the complete `./eng/quality-gates.sh`, which adds a restore
+  and the migration model of the sample.
 
 Run `dotnet restore Doka.EntityFrameworkCore.MySql.slnx --tl:off` once before
 the first commit in a fresh clone. Git's standard `--no-verify` option remains

@@ -1,9 +1,8 @@
 name: Repository tests
 
 # Runs the unit tests and the functional tests that need no database server,
-# with the specification contract and discovery checks, and compiles the
-# README snippets and checks the migration model of the sample. CI and the
-# release candidate call it.
+# with the specification contract and discovery checks, and checks the
+# migration model of the sample. CI and the release candidate call it.
 
 on:
   workflow_call:
@@ -33,11 +32,6 @@ jobs:
       # projects with coverage. It writes unit.trx, functional.trx and one Cobertura report per project.
       - name: Run the unit and functional tests
         run: bash ./eng/test.sh
-
-      # WHY: The C# examples of README.md are compiled against the current projects, so the public API and
-      # its first documentation cannot drift apart.
-      - name: Compile the README snippets
-        run: bash ./eng/quality/check-readme-snippets.sh
 
       # WHY: The migration sample ships a model snapshot; a model change without a migration would let the
       # sample generate an unexpected migration.

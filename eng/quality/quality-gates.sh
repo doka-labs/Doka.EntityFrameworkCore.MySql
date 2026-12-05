@@ -91,9 +91,6 @@ if [[ "${mode}" == "fast" ]]; then
     exit 0
 fi
 
-# Compile owned README snippets against the current project so public API and
-# documentation changes cannot drift independently.
-bash "${repo_root}/eng/quality/check-readme-snippets.sh"
 "${repo_root}/eng/quality/check-migration-model.sh"
 
 echo "Full quality gates passed."

@@ -163,7 +163,7 @@ run and read them.
 | Level | Command | Covers |
 | --- | --- | --- |
 | Commit check | `./eng/quality-gates.sh --fast` | code style, unnecessary usings, build and the repository contract, without network |
-| Push check | `./eng/quality-gates.sh` | the commit check with a restore, the README snippets and the migration model |
+| Push check | `./eng/quality-gates.sh` | the commit check with a restore and the migration model |
 | Repository tests | `./eng/test.sh` | unit and functional tests without a server, specification contract and discovery |
 | One engine line | `./eng/testing/test-spec-target.sh mysql84 artifacts/spec-tests/mysql84` and `DOKA_INTEGRATION_TARGETS=mysql84 ./eng/test-integration.sh` | specification and integration tests of one line |
 | Full run | `./eng/test-spec-matrix.sh`, `./eng/test-integration.sh`, `./eng/test-examples.sh`, `./eng/test-migration-deployment.sh` and `./eng/test-runtime-posture.sh --up-test-down` | everything the CI runs except the two dependency ranges |
