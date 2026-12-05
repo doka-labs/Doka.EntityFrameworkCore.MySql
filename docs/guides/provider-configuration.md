@@ -669,7 +669,7 @@ relational `TIME` value while being stored.
 - The HiLo functional and integration suites cover native MariaDB sequences and
   MySQL sequence emulation.
 
-`./eng/testing/test-examples.sh` builds and verifies the public examples. Unit,
+The integration tests build and run the public examples. Unit,
 functional, and integration suites pin option validation, metadata precedence,
 generated SQL, reverse engineering, and every supported engine line.
 The server-version unit and driver integration tests cover both detection

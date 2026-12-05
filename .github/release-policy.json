@@ -91,7 +91,7 @@
         "engine / Runtime posture",
         "engine / EF Core range",
         "engine / MySqlConnector range",
-        "integration / Integration tests and samples"
+        "integration / Integration tests"
       ],
       "timeoutMinutes": 180
     }

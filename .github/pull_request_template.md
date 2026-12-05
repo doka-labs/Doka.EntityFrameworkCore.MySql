@@ -54,7 +54,7 @@ Applicability:
 | --- | --- | --- |
 | `ci.yml` via `required / Required` |  |  |
 | `./eng/testing/test.sh` |  |  |
-| `./eng/testing/test-integration.sh` |  |  |
+| `./eng/testing/test-integration.sh <target> <results>` |  |  |
 | `./eng/testing/test-runtime-posture.sh` |  |  |
 | Other targeted checks |  |  |
 

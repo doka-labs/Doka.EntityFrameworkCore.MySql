@@ -118,7 +118,7 @@ integration and specification tests. Those jobs invoke the same fixture-owned
 lifecycle used locally. The specification matrix is binding for all six active
 LTS targets; failures are not allowed to continue silently.
 
-Compose remains the mechanism of the sample, migration deployment, runtime posture and benchmark runs. `eng/testing/test-integration.sh` uses Testcontainers.
+Compose remains the mechanism of the migration deployment, runtime posture and benchmark runs. `eng/testing/test-integration.sh`, which also starts the samples, uses Testcontainers.
 
 ### Re-evaluation Triggers
 

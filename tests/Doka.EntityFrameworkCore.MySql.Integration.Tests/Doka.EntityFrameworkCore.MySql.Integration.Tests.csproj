@@ -21,6 +21,25 @@
       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup Label="Samples started by SampleExecutionTests">
+    <!-- WHY: The tests start the built samples as processes; the references only order the build. -->
+    <ProjectReference Include="../../samples/BulkOperations/BulkOperations.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/CharSetAndCollation/CharSetAndCollation.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/CrudOperations/CrudOperations.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/DistributedCache/DistributedCache.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/DockerIntegration/DockerIntegration.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/GeneratedColumns/GeneratedColumns.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/GettingStarted/GettingStarted.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/GuidFormats/GuidFormats.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/InheritancePatterns/InheritancePatterns.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/JsonColumns/JsonColumns.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/MultiTenancy/MultiTenancy.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/PerformanceBestPractices/PerformanceBestPractices.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/Relationships/Relationships.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/SpatialQueries/SpatialQueries.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../samples/TemporalTablesAndCtes/TemporalTablesAndCtes.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- One wildcard per family keeps new topic partials nested without per-file maintenance. -->
     <Compile Update="Query/MySqlCteIntegrationTests.*.cs">

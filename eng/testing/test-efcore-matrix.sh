@@ -9,6 +9,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 solution="${repo_root}/Doka.EntityFrameworkCore.MySql.slnx"
+integration_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj"
 requested_version="${DokaEfCoreVersion:?DokaEfCoreVersion is required}"
 resolved_pattern="${DOKA_EF_CORE_RESOLVED_PATTERN:?DOKA_EF_CORE_RESOLVED_PATTERN is required}"
 artifact_suffix="${DOKA_EF_CORE_ARTIFACT_SUFFIX:?DOKA_EF_CORE_ARTIFACT_SUFFIX is required}"
@@ -167,8 +168,13 @@ for spec_target in "${spec_target_list[@]}"; do
     bash "${repo_root}/eng/testing/test-spec-target.sh" "${spec_target}" "${target_dir}"
 done
 
-DOKA_INTEGRATION_ARTIFACTS_DIR="${integration_evidence_dir}" \
-DOKA_INTEGRATION_TARGETS="${integration_targets}" \
-    bash "${repo_root}/eng/testing/test-integration.sh"
+dotnet restore "${integration_project}" --tl:off
+dotnet build "${integration_project}" --configuration Release --no-restore --tl:off
+
+IFS=',' read -r -a integration_target_list <<< "${integration_targets}"
+for integration_target in "${integration_target_list[@]}"; do
+    bash "${repo_root}/eng/testing/test-integration.sh" \
+        "${integration_target}" "${integration_evidence_dir}/${integration_target}"
+done
 
 echo "EF Core ${resolved_version} matrix row passed for ${spec_targets}."

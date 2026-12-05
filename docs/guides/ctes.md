@@ -578,8 +578,7 @@ visibility predicates remain the application's responsibility.
 
 The [TemporalTablesAndCtes example](../../samples/TemporalTablesAndCtes/README.md)
 executes a parameterized recursive CTE followed by a composed LINQ predicate.
-`./eng/testing/test-examples.sh` runs the invariant on all six supported LTS targets in
-the explicit live example matrix. Provider functional tests additionally cover
+The integration tests run the example on all six supported LTS targets. Provider functional tests additionally cover
 composability, parameterization, synchronous and asynchronous execution, and
 affected command boundaries. Live integration tests exercise CTE data
 modification on MySQL 8.4 / 9.7 and MariaDB 12.3.

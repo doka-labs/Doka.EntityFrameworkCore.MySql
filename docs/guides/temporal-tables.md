@@ -203,8 +203,8 @@ the supported update and delete contracts.
 
 The [TemporalTablesAndCtes example](../../samples/TemporalTablesAndCtes/README.md)
 creates, updates, and deletes a temporal row and verifies `TemporalAll` and
-`TemporalAsOf`. `./eng/testing/test-examples.sh` executes that invariant on all six
-supported LTS targets in the explicit live example matrix.
+`TemporalAsOf`. The integration tests run the example on all six supported
+LTS targets.
 
 The live integration matrix additionally verifies every temporal query root,
 half-open and inclusive interval endpoints, server-side aggregates, transaction

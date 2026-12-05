@@ -19,14 +19,16 @@ Every sample replaces the database name of the connection with its own name
 before it creates or deletes data. [Database images](../docker/README.md)
 lists the services and how to stop them.
 
-All samples that need a database service run against every engine line with:
+The integration tests start every sample that needs a database service
+against each engine line; `SampleExecutionTests` lists them. For one engine
+line:
 
 ```sh
-./eng/testing/test-examples.sh
+dotnet build tests/Doka.EntityFrameworkCore.MySql.Integration.Tests --configuration Release
+./eng/testing/test-integration.sh mysql84 artifacts/integration/mysql84
 ```
 
-The command starts its own servers on free ports and removes them when it
-ends.
+The tests start their own server on a free port and remove it when they end.
 
 ## Example catalog
 

@@ -61,19 +61,15 @@ This runs unit and functional tests with `--no-build --no-restore` after a singl
 **Integration tests** (requires Docker):
 
 ```bash
-./eng/testing/test-integration.sh
+dotnet build tests/Doka.EntityFrameworkCore.MySql.Integration.Tests --configuration Release
+./eng/testing/test-integration.sh mysql84 artifacts/integration/mysql84
 ```
 
-The test assembly starts isolated containers on dynamic ports for every active
-LTS target, waits for database readiness, runs the live tests, and removes
-every owned container. No database service needs to be running before the
-command starts.
-
-For a representative subset, scope the target selection:
-
-```bash
-DOKA_INTEGRATION_TARGETS=mysql84,mariadb118 ./eng/testing/test-integration.sh
-```
+The test assembly starts an isolated container on a dynamic port for the
+target, waits for database readiness, runs the live tests and every sample,
+and removes the container. No database service needs to be running before
+the command starts. Repeat the second command for each of the other targets:
+`mysql97`, `mariadb1011`, `mariadb114`, `mariadb118` and `mariadb123`.
 
 External targets remain available through the `DOKA_<TARGET>_CONNECTION_STRING` variables. MySQL 8.0 is not part of the supported release matrix; its retained legacy tests require both an explicit `mysql80` selection and an external connection string.
 
@@ -241,7 +237,7 @@ The commands reproduce them locally from the repository root.
 | Code style | `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --severity warn --verify-no-changes --no-restore` and `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore` |
 | Repository tests | `./eng/testing/test.sh` |
 | Specification tests | `./eng/testing/test-spec-target.sh <target> artifacts/spec-tests/<target>` for each of the six targets |
-| Integration tests and samples | `./eng/testing/test-integration.sh` and `./eng/testing/test-examples.sh` |
+| Integration tests and samples | `./eng/testing/test-integration.sh <target> artifacts/integration/<target>` for each of the six targets, after building the integration tests in Release |
 | Engine contracts | `./eng/testing/test-migration-deployment.sh`, `./eng/testing/test-runtime-posture.sh`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.MySql/artifacts --policy /path/to/Doka.EntityFrameworkCore.MySql/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.MySql/.github/release-policy.json` |
 | Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
