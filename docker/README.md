@@ -9,10 +9,10 @@ multi-platform index; no other file holds a pin.
 | --- | --- | --- |
 | `mysql84` | `mysql:8.4.13` | specification and integration tests, samples, engine contracts, benchmarks |
 | `mysql97` | `mysql:9.7.4` | specification and integration tests, samples, benchmarks |
-| `mariadb1011` | `mariadb:10.11.19` | the same |
-| `mariadb114` | `mariadb:11.4.13` | the same |
-| `mariadb118` | `mariadb:11.8.9` | specification and integration tests, samples, engine contracts, benchmarks |
-| `mariadb123` | `mariadb:12.3.3` | specification and integration tests, samples, benchmarks |
+| `mariadb1011` | `mariadb:10.11.20` | the same |
+| `mariadb114` | `mariadb:11.4.14` | the same |
+| `mariadb118` | `mariadb:11.8.10` | specification and integration tests, samples, engine contracts, benchmarks |
+| `mariadb123` | `mariadb:12.3.4` | specification and integration tests, samples, benchmarks |
 
 ## How tests use the images
 
@@ -28,7 +28,7 @@ Change the tag and the digest of the service in the same commit as the test
 changes the new version needs. The current index digest of a tag:
 
 ```sh
-docker buildx imagetools inspect mariadb:12.3.3 --format '{{json .Manifest.Digest}}'
+docker buildx imagetools inspect mariadb:12.3.4 --format '{{json .Manifest.Digest}}'
 ```
 
 Expected: the digest of the multi-platform index in quotes, `"sha256:..."`;

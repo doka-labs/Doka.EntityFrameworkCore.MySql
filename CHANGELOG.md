@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.0.1] - 2026-12-06
+
+### Changed
+
+- `Doka.EntityFrameworkCore.MySql.NetTopologySuite` depends on exactly the
+  same version of `Doka.EntityFrameworkCore.MySql`; update both packages
+  together.
+- Each package shows its own README on nuget.org.
+- The supported MariaDB lines are tested against 10.11.20, 11.4.14, 11.8.10
+  and 12.3.4.
+
 ### Fixed
 
 - `Include` with several sibling collection branches below a shared collection
@@ -2073,7 +2084,8 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   caller-provided messages or connection-string representations. Detailed
   validation errors remain available through the thrown exception.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.0...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.1...HEAD
+[11.0.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.0...v11.0.1
 [11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.0...v11.0.0
 [10.7.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.7...v10.7.0
 [10.6.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.6...v10.6.7

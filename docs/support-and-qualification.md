@@ -26,7 +26,7 @@ lowest version without
 | Component | Supported | Tested in CI |
 | --- | --- | --- |
 | MySQL | 8.4 LTS, 9.7 LTS | 8.4.13, 9.7.4 |
-| MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS, 12.3 LTS | 10.11.19, 11.4.13, 11.8.9, 12.3.3 |
+| MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS, 12.3 LTS | 10.11.20, 11.4.14, 11.8.10, 12.3.4 |
 | EF Core | 11.0.x | 11.0.0 and the newest 11.0 patch the specification baseline records; every week the newest published patch |
 | MySqlConnector | 2.x from 2.6.1, 3.x | 2.6.1, the newest 2.x and the newest 3.x |
 | Operating system of the tests | not restricted by the packages | Ubuntu 26.04 on x64 runners |
@@ -49,10 +49,10 @@ the replacement image.
 | --- | --- | --- | --- | --- | --- |
 | MySQL | 8.4 LTS | 8.4.13 | 2024-04-30 | Extended Support through Apr 2032 | `mysql84` |
 | MySQL | 9.7 LTS | 9.7.4 | 2026-04-21 | 5 years Premier plus 3 years Extended; exact chart row pending | `mysql97` |
-| MariaDB | 10.11 LTS | 10.11.19 | 2023-02-16 | Community maintenance through 2028-02-16 | `mariadb1011` |
-| MariaDB | 11.4 LTS | 11.4.13 | 2024-05-29 | Community maintenance through 2029-05-29 | `mariadb114` |
-| MariaDB | 11.8 LTS | 11.8.9 | 2025-06-04 | Community maintenance through 2028-06-04 | `mariadb118` |
-| MariaDB | 12.3 LTS | 12.3.3 | 2026-05-29 | TBC by the MariaDB Foundation | `mariadb123` |
+| MariaDB | 10.11 LTS | 10.11.20 | 2023-02-16 | Community maintenance through 2028-02-16 | `mariadb1011` |
+| MariaDB | 11.4 LTS | 11.4.14 | 2024-05-29 | Community maintenance through 2029-05-29 | `mariadb114` |
+| MariaDB | 11.8 LTS | 11.8.10 | 2025-06-04 | Community maintenance through 2028-06-04 | `mariadb118` |
+| MariaDB | 12.3 LTS | 12.3.4 | 2026-05-29 | TBC by the MariaDB Foundation | `mariadb123` |
 
 Oracle documents 8.4 and 9.7 as consecutive MySQL LTS series. The MariaDB
 Foundation identifies 10.11, 11.4, 11.8, and 12.3 as LTS series; 12.3.2 is the
@@ -73,9 +73,8 @@ for MySQL and Amazon Aurora MySQL are not inferred to be compatible from
 their version strings; they remain outside this matrix until tests of this
 repository run against them.
 
-The lifecycle sources were retrieved on 2026-08-11; the MariaDB 10.11.19
-release status was reverified on 2026-09-05 and the official image catalogs
-on 2026-10-29:
+The lifecycle sources were retrieved on 2026-08-11; the image tags and
+digests were read from the registry on 2026-12-05:
 
 - [MySQL release model and LTS policy](https://dev.mysql.com/doc/refman/9.7/en/mysql-releases.html)
 - [MySQL 8.4.0 GA release notes](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-0.html)

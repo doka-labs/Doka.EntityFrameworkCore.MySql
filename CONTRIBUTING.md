@@ -149,7 +149,7 @@ when a saved configuration should be self-contained:
 ```text
 DOKA_SPEC_TEST_TARGET=mariadb123
 DOKA_SPEC_TEST_CONNECTION_STRING=Server=127.0.0.1;Port=33071;Database=doka_provider;User ID=root;Password=root_password;Allow User Variables=true
-DOKA_SPEC_TEST_SERVER_VERSION=mariadb:12.3.3
+DOKA_SPEC_TEST_SERVER_VERSION=mariadb:12.3.4
 ```
 
 Stop the service with `docker compose -f docker/compose.yml stop mariadb123`
