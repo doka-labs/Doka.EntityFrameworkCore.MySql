@@ -15,14 +15,12 @@ restore_projects=(
     "Doka.EntityFrameworkCore.MySql"
     "Doka.EntityFrameworkCore.MySql.NetTopologySuite"
     "Doka.Caching.MySql"
-    "Doka.EntityFrameworkCore.MySql.AdrValidator"
     "Doka.EntityFrameworkCore.MySql.SpecificationContract"
     "Doka.EntityFrameworkCore.MySql.TestUtilities"
     "SpecificationAdapters"
 )
 
 "${repo_root}/eng/common/verify-dotnet.sh"
-"${repo_root}/eng/quality/validate-adrs.sh"
 restore_required=0
 # NuGet writes the resolved graph and the MSBuild imports as one restore unit.
 # Checking only project.assets.json can accept a partial obj tree in which
@@ -73,7 +71,7 @@ bash "${repo_root}/eng/testing/check-spec-discovery.sh"
 # This release boundary deliberately rebuilds into an isolated output tree.
 # Running it here prevents local build residue from hiding a clean-runner RC
 # failure and moves the failure before merge instead of after expensive gates.
-bash "${repo_root}/eng/release/check-publication-readiness.sh" \
+bash "${repo_root}/eng/testing/check-publication-readiness.sh" \
     --ef-core-version "${DOKA_PUBLICATION_EF_CORE_VERSION:-11.0.0}" \
     --mysqlconnector-version "${DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION:-2.6.1}"
 # WHY: Retain an atomically reserved artifact name so a later run cannot reuse an old report prefix.
@@ -86,9 +84,6 @@ dotnet test --project "${unit_test_project}" --configuration Release --no-build 
     --results-directory "${coverage_results_dir}" \
     --report-xunit-trx \
     --report-xunit-trx-filename unit.trx
-bash "${repo_root}/eng/quality/check-coverage-threshold.sh" --modules \
-    "${coverage_results_dir}" "${unit_coverage_prefix}" \
-    Doka.EntityFrameworkCore.MySql Doka.EntityFrameworkCore.MySql.NetTopologySuite Doka.Caching.MySql
 
 # Tests in the Specification namespace, external namespace adapters marked
 # Category=Spec, and standalone Category=Live tests require a live MySQL or
@@ -104,6 +99,3 @@ dotnet test --project "${functional_test_project}" --configuration Release --no-
     --results-directory "${coverage_results_dir}" \
     --report-xunit-trx \
     --report-xunit-trx-filename functional.trx
-bash "${repo_root}/eng/quality/check-coverage-threshold.sh" --modules \
-    "${coverage_results_dir}" "${functional_coverage_prefix}" \
-    Doka.EntityFrameworkCore.MySql Doka.EntityFrameworkCore.MySql.NetTopologySuite

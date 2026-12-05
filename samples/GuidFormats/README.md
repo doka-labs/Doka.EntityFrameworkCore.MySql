@@ -1,4 +1,4 @@
-# GUID Formats
+# GUID formats
 
 Demonstrates a new-schema `binary(16)` GUID key alongside a legacy `char(36)`
 GUID property. Client-side GUID generation is explicit on the key, and the

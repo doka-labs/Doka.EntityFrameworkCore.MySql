@@ -1,4 +1,4 @@
-# Retry and Resilience
+# Retry and resilience
 
 Demonstrates explicit transient-failure retry configuration with bounded retry
 count and maximum delay.

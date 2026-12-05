@@ -32,13 +32,13 @@ Use `passed`, `not applicable`, or `pending` for every row. A `passed` result
 must identify where it ran. `Not applicable` requires a change-specific reason.
 Resolve every `pending` row before marking the PR ready for review.
 
-Normal PR CI invokes the read-only shared
-`.github/workflows/quality-gates.yml`: quality and repository tests, six-engine
-specifications, full integration and examples, migration deployment, runtime
-trim/cache NativeAOT, qualified dependency matrices, all three package/symbol
-pairs, isolated package consumers with runtime readback, SBOM, and coverage.
-Link its automated result; package-consumer and SBOM checks are part of normal
-PR readiness.
+The CI of a pull request runs `.github/workflows/ci.yml`: code style, workflow
+lint, release policy, decision records and the architecture document, the
+unit and functional tests, the specification and integration tests and the
+samples on six engine lines, the engine contracts (migration deployment,
+trimmed runtime, EF Core range, MySqlConnector range), coverage, pack and
+the package check. The required check `required / Required` judges all of
+them; link its result.
 
 Applicability:
 
@@ -52,7 +52,7 @@ Applicability:
 
 | Validation | Status | Evidence or rationale |
 | --- | --- | --- |
-| Shared `quality-gates.yml` via `repository-qualification` |  |  |
+| `ci.yml` via `required / Required` |  |  |
 | `./eng/test.sh` |  |  |
 | `./eng/test-integration.sh` |  |  |
 | `./eng/test-runtime-posture.sh --up-test-down` |  |  |

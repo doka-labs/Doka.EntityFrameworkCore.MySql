@@ -1,0 +1,85 @@
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    # WHY: The database images in docker/compose.yml are digest-pinned, so a fixed image reaches the
+    # tests only through a proposed new digest. Each engine line is a deliberate support target;
+    # only patches within a line are proposed. Accepting an image is not a file edit alone, so
+    # proposals arrive monthly and not for every rebuild of an image.
+    directory: /docker
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Berlin
+    groups:
+      database-images:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: mysql
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: mariadb
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    groups:
+      nuget-dependencies:
+        patterns:
+          - "*"
+        # WHY: A major upgrade needs its own compatibility decision.
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # WHY: The minimum remains 2.6.1 even though 3.x is already qualified. Suppress floor-bump
+      # proposals within that admitted line, not a future 4.x. The NuGet updater requires
+      # comparisons, not package-range brackets.
+      - dependency-name: MySqlConnector
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
+        versions:
+          - ">= 3.0.0, < 4.0.0"
+    # WHY: Allow the routine group alongside an independent major proposal.
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: chore
+      include: scope

@@ -1,4 +1,4 @@
-# Getting Started
+# Getting started
 
 Minimal setup for `Doka.EntityFrameworkCore.MySql`.
 

@@ -19,12 +19,13 @@ try
     };
 
     var serializedPayload = payload.ToJsonString();
-    context.Documents.Add(new JsonDocumentEntity
-    {
-        Name = "release-candidate",
-        Payload = payload,
-        SearchDocument = serializedPayload,
-    });
+    context.Documents.Add(
+        new JsonDocumentEntity
+        {
+            Name = "release-candidate",
+            Payload = payload,
+            SearchDocument = serializedPayload,
+        });
 
     await context.SaveChangesAsync(cancellationToken);
     context.ChangeTracker.Clear();

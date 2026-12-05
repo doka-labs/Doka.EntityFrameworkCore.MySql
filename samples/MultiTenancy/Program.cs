@@ -16,46 +16,50 @@ try
     // test convenience, because callers may choose sync or async persistence.
     // Each tenant also reuses the same external IDs, proving that uniqueness
     // is scoped to a tenant rather than accidentally becoming global.
-    using (var syncDefault = new TenantContext(options, "tenant-a"))
+    await using (var syncDefault = new TenantContext(options, "tenant-a"))
     {
-        syncDefault.Documents.Add(new TenantDocument
-        {
-            ExternalId = "sync",
-            Title = "Tenant A sync",
-        });
+        syncDefault.Documents.Add(
+            new TenantDocument
+            {
+                ExternalId = "sync",
+                Title = "Tenant A sync",
+            });
 
         syncDefault.SaveChanges();
     }
 
-    using (var syncBoolean = new TenantContext(options, "tenant-b"))
+    await using (var syncBoolean = new TenantContext(options, "tenant-b"))
     {
-        syncBoolean.Documents.Add(new TenantDocument
-        {
-            ExternalId = "sync",
-            Title = "Tenant B sync",
-        });
+        syncBoolean.Documents.Add(
+            new TenantDocument
+            {
+                ExternalId = "sync",
+                Title = "Tenant B sync",
+            });
 
         syncBoolean.SaveChanges(acceptAllChangesOnSuccess: true);
     }
 
     await using (var asyncDefault = new TenantContext(options, "tenant-a"))
     {
-        asyncDefault.Documents.Add(new TenantDocument
-        {
-            ExternalId = "async",
-            Title = "Tenant A async",
-        });
+        asyncDefault.Documents.Add(
+            new TenantDocument
+            {
+                ExternalId = "async",
+                Title = "Tenant A async",
+            });
 
         await asyncDefault.SaveChangesAsync(cancellationToken);
     }
 
     await using (var asyncBoolean = new TenantContext(options, "tenant-b"))
     {
-        asyncBoolean.Documents.Add(new TenantDocument
-        {
-            ExternalId = "async",
-            Title = "Tenant B async",
-        });
+        asyncBoolean.Documents.Add(
+            new TenantDocument
+            {
+                ExternalId = "async",
+                Title = "Tenant B async",
+            });
 
         await asyncBoolean.SaveChangesAsync(acceptAllChangesOnSuccess: true, cancellationToken);
     }

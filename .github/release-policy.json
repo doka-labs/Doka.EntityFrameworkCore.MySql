@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-04.1",
+  "repository": "doka-labs/Doka.EntityFrameworkCore.MySql",
+  "authorityRef": "refs/heads/main",
+  "release": {
+    "workflowPath": ".github/workflows/release-candidate.yml",
+    "environment": "nuget",
+    "packages": [
+      "Doka.EntityFrameworkCore.MySql",
+      "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
+      "Doka.Caching.MySql"
+    ],
+    "metadata": {
+      "authors": [
+        "Dominic Kalkbrenner"
+      ],
+      "license": {
+        "type": "expression",
+        "value": "MIT"
+      },
+      "projectUrl": "https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/"
+    },
+    "packageRules": {
+      "tags": true,
+      "description": true,
+      "rootLicense": true,
+      "xmlDocumentation": true
+    }
+  },
+  "toolchain": {
+    "frameworkPackages": [
+      "Microsoft.EntityFrameworkCore",
+      "Microsoft.EntityFrameworkCore.*"
+    ],
+    "majorCeilingPackages": [
+      "Microsoft.Extensions.*",
+      "Serilog.Extensions.Hosting",
+      "System.IO.Hashing"
+    ],
+    "coherentGroups": [
+      [
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.EntityFrameworkCore.*"
+      ]
+    ],
+    "lockfiles": [
+      "src/*/packages.lock.json",
+      "tests/*/packages.lock.json",
+      "samples/*/packages.lock.json",
+      "benchmarks/*/packages.lock.json",
+      "eng/tools/*/packages.lock.json",
+      "eng/runtime-smoke/*/packages.lock.json"
+    ],
+    "expectedLockfiles": 31,
+    "versionPrefix": "src/Directory.Build.props",
+    "coupling": "coupled"
+  },
+  "lines": [
+    {
+      "sourceRef": "refs/heads/main",
+      "role": "main",
+      "packageMajor": 11,
+      "channel": "stable-and-prerelease",
+      "upstreamStage": "ga",
+      "state": "active"
+    },
+    {
+      "sourceRef": "refs/heads/maintenance/10.x",
+      "role": "maintenance",
+      "packageMajor": 10,
+      "channel": "stable-and-prerelease",
+      "upstreamStage": "ga",
+      "state": "active"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "audit",
+      "workflow": ".github/workflows/dependency-audit.yml",
+      "requiredJobs": [
+        "dependency-audit / Audit"
+      ],
+      "timeoutMinutes": 60
+    },
+    {
+      "id": "maintenance",
+      "workflow": ".github/workflows/maintenance.yml",
+      "requiredJobs": [
+        "engine / Migration deployment",
+        "engine / Runtime posture",
+        "engine / EF Core range",
+        "engine / MySqlConnector range",
+        "integration / Integration tests and samples"
+      ],
+      "timeoutMinutes": 180
+    }
+  ],
+  "qualification": {
+    "gates": [
+      {
+        "name": "required / Required",
+        "kind": "protected-check",
+        "workflow": ".github/workflows/ci.yml"
+      },
+      {
+        "name": "coverage / Gate",
+        "kind": "candidate-produced",
+        "workflow": ".github/workflows/release-candidate.yml"
+      }
+    ],
+    "testResults": {
+      "skips": [
+        {
+          "project": "Doka.EntityFrameworkCore.MySql.Functional.Tests"
+        },
+        {
+          "project": "Doka.EntityFrameworkCore.MySql.Integration.Tests"
+        }
+      ]
+    }
+  }
+}

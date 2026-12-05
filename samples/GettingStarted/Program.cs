@@ -18,11 +18,12 @@ using var context = new AppDbContext(optionsBuilder.Options);
 context.Database.EnsureCreated();
 
 // Insert a new entity.
-context.Products.Add(new Product
-{
-    Name = "Widget",
-    Price = 9.99m,
-});
+context.Products.Add(
+    new Product
+    {
+        Name = "Widget",
+        Price = 9.99m,
+    });
 
 context.SaveChanges();
 

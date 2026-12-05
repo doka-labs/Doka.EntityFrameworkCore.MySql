@@ -66,9 +66,9 @@ reports, execution failures, allocation regressions and resource leaks still
 reject the run. This does not promise immunity to genuine runner outages or
 execution timeouts. Neither performance mode grants release authority.
 
-The [workflow overview](../operations/workflow-overview.md) explains the
+The [workflow overview](../release-process.md) explains the
 independent PR, schedule and release paths; the
-[performance runbook](../operations/performance-evidence.md) owns invocation
+[performance runbook](../performance/performance-evidence.md) owns invocation
 and interpretation. This amendment supersedes older hosted budget-enforcement
 descriptions below, without discarding historical measurements or changing
 their original meaning.

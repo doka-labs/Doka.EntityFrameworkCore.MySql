@@ -1,4 +1,4 @@
-# Docker Integration
+# Docker integration
 
 Demonstrates a complete connection round-trip against one service from the
 repository Docker Compose stack. It verifies connectivity, creates an isolated

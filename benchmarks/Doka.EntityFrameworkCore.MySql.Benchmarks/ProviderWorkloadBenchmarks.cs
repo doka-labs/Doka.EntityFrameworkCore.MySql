@@ -91,10 +91,12 @@ public class ProviderWorkloadBenchmarks : IDisposable
     [IterationCleanup]
     public void IterationCleanup() => InvokeLifecycle(_workload?.CleanupAsync);
 
-    private static IEnumerable<PerformanceWorkloadDefinition> ApplicableDefinitions()
-        => string.Equals(BenchmarkProfiles.Current, BenchmarkProfiles.SmokeProfile, StringComparison.Ordinal)
-            ? PerformanceWorkloadDefinition.All.Where(static definition => definition.Smoke)
-            : PerformanceWorkloadDefinition.All;
+    private static IEnumerable<PerformanceWorkloadDefinition> ApplicableDefinitions() => string.Equals(
+        BenchmarkProfiles.Current,
+        BenchmarkProfiles.SmokeProfile,
+        StringComparison.Ordinal)
+        ? PerformanceWorkloadDefinition.All.Where(static definition => definition.Smoke)
+        : PerformanceWorkloadDefinition.All;
 
     private static void InvokeLifecycle(
         Func<CancellationToken, ValueTask>? lifecycle

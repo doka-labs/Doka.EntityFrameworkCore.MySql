@@ -1,4 +1,4 @@
-# Generated Columns
+# Generated columns
 
 Demonstrates both generated-column storage modes:
 

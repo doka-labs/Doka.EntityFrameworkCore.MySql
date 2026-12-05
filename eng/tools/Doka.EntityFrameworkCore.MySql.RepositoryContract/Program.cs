@@ -8,43 +8,7 @@ internal static class Program
     {
         try
         {
-            if (args is ["--actionlint-snapshot", _, ..])
-            {
-                var snapshotRoot = ParseRepositoryRoot(args[2..]);
-                var errors = EngineeringSurfaceContract.PrepareActionlintSnapshot(snapshotRoot, args[1]);
-                foreach (var error in errors)
-                {
-                    Console.Error.WriteLine(error);
-                }
-
-                Console.WriteLine($"Actionlint compatibility snapshot completed with {errors.Count} error(s).");
-
-                return errors.Count == 0
-                    ? 0
-                    : 1;
-            }
-
-            var concurrencyOnly = args.Length > 0 && args[0] == "--workflow-concurrency";
-            var root = ParseRepositoryRoot(
-                concurrencyOnly
-                    ? args[1..]
-                    : args);
-
-            if (concurrencyOnly)
-            {
-                var errors = EngineeringSurfaceContract.ValidateWorkflowConcurrencyFiles(root);
-                foreach (var error in errors)
-                {
-                    Console.Error.WriteLine(error);
-                }
-
-                Console.WriteLine($"Workflow concurrency contract completed with {errors.Count} error(s).");
-
-                return errors.Count == 0
-                    ? 0
-                    : 1;
-            }
-
+            var root = ParseRepositoryRoot(args);
             var report = RepositoryContractValidator.Validate(root);
             if (!report.IsValid)
             {
@@ -95,5 +59,5 @@ internal static class Program
     }
 
     private static void WriteUsage() => Console.WriteLine(
-        "Usage: RepositoryContract [--workflow-concurrency | --actionlint-snapshot <directory>] [--root <repository>]");
+        "Usage: RepositoryContract [--root <repository>]");
 }

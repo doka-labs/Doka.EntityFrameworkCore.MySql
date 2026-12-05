@@ -1,0 +1,61 @@
+name: Repository tests
+
+# Runs the unit tests and the functional tests that need no database server,
+# with the specification contract and discovery checks, and compiles the
+# README snippets and checks the migration model of the sample. CI and the
+# release candidate call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit and functional tests
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the job took up to about ten minutes in the earlier CI.
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # WHY: The script restores, builds, checks the specification contract and discovery, and runs both test
+      # projects with coverage. It writes unit.trx, functional.trx and one Cobertura report per project.
+      - name: Run the unit and functional tests
+        run: bash ./eng/test.sh
+
+      # WHY: The C# examples of README.md are compiled against the current projects, so the public API and
+      # its first documentation cannot drift apart.
+      - name: Compile the README snippets
+        run: bash ./eng/quality/check-readme-snippets.sh
+
+      # WHY: The migration sample ships a model snapshot; a model change without a migration would let the
+      # sample generate an unexpected migration.
+      - name: Check the migration model of the sample
+        run: bash ./eng/quality/check-migration-model.sh
+
+      - name: Upload the TRX results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-repository
+          path: artifacts/coverage/*.trx
+          if-no-files-found: error
+
+      - name: Upload the coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-repository
+          path: artifacts/coverage/*.coverage.cobertura.*.xml
+          if-no-files-found: error

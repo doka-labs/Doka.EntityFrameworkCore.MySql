@@ -1,4 +1,4 @@
-# Inheritance Patterns
+# Inheritance patterns
 
 Demonstrates table-per-hierarchy inheritance with a discriminator and an owned
 address mapped into its owner's table.

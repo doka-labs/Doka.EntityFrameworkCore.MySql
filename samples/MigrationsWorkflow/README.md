@@ -1,4 +1,4 @@
-# Migrations Workflow
+# Migrations workflow
 
 Demonstrates the operational migration lifecycle used by the repository:
 script generation, bundle generation, apply, verification, and rollback-aware

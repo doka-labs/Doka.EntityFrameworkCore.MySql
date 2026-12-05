@@ -70,7 +70,7 @@ no connection.
 - `ParameterizedCollectionBenchmark` compares the JSON, multiple-parameter and
   constant translations of one membership predicate inside the same run.
 
-[Performance Evidence Reference](../docs/operations/performance-evidence-reference.md)
+[Performance Evidence Reference](../docs/performance/performance-evidence-reference.md)
 records earlier measurements of these families with their hosts and versions.
 
 ## Exports and comparisons

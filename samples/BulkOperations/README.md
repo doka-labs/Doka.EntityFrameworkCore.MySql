@@ -1,4 +1,4 @@
-# Bulk Operations
+# Bulk operations
 
 Demonstrates the provider's set-based and batched write paths without relying
 on a third-party bulk extension.

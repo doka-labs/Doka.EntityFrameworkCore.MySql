@@ -1,12 +1,10 @@
 namespace Doka.EntityFrameworkCore.MySql.Tests;
 
 /// <summary>
-/// Verifies engineering scripts preserve their SDK, benchmark selection, and vulnerability-audit contracts.
+/// Verifies that the engineering scripts preserve their SDK and test-selection contracts.
 /// </summary>
 public sealed class EngineeringToolContractTests
 {
-    private static readonly string[] s_auditSources = ["https://api.nuget.org/v3/index.json"];
-
     /// <summary>Verifies both routes into specification tests remain excluded from repository tests.</summary>
     [Fact]
     public void Repository_test_filter_excludes_both_specification_routes()
@@ -25,87 +23,6 @@ public sealed class EngineeringToolContractTests
             StringComparison.Ordinal);
 
         Assert.DoesNotContain("Specification.&Category!=Live\"", testRunner, StringComparison.Ordinal);
-    }
-
-    /// <summary>Uses the repository coverage tool and preserves errors even when a global tool exists.</summary>
-    /// <param name="restoreExitCode">The declared local tool's restore result.</param>
-    /// <param name="generatorExitCode">The declared local generator's result.</param>
-    /// <param name="expectedExitCode">The expected merge-script result.</param>
-    [Theory]
-    [InlineData(0, 0, 0)]
-    [InlineData(7, 0, 7)]
-    [InlineData(0, 17, 17)]
-    public void Coverage_merge_uses_the_manifest_tool_and_preserves_failures(
-        int restoreExitCode,
-        int generatorExitCode,
-        int expectedExitCode
-    )
-    {
-        // Arrange
-        if (OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        var repositoryRoot = FindRepositoryRoot();
-        using var directory = new TemporaryDirectory();
-        var input = Path.Combine(directory.Path, "input");
-        var output = Path.Combine(directory.Path, "output");
-        Directory.CreateDirectory(input);
-        File.WriteAllText(Path.Combine(input, "coverage.cobertura.xml"), "<coverage />");
-        WriteExecutable(
-            Path.Combine(directory.Path, "dotnet"),
-            $$"""
-            #!/usr/bin/env bash
-            set -euo pipefail
-            tool_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-            case "$*" in
-                "run --project "*) exit 0 ;;
-                "tool restore")
-                    echo restore >> "${tool_root}/events"
-                    exit {{restoreExitCode}}
-                    ;;
-                "tool run reportgenerator "*)
-                    echo manifest-generator >> "${tool_root}/events"
-                    if [[ "{{generatorExitCode}}" != "0" ]]; then
-                        exit {{generatorExitCode}}
-                    fi
-
-                    for argument in "$@"; do
-                        if [[ "${argument}" == -targetdir:* ]]; then
-                            printf '<coverage />' > "${argument#-targetdir:}/Cobertura.xml"
-                        fi
-                    done
-                    ;;
-                *) exit 42 ;;
-            esac
-            """);
-
-        WriteExecutable(
-            Path.Combine(directory.Path, "reportgenerator"),
-            """
-            #!/usr/bin/env bash
-            tool_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-            echo global-generator >> "${tool_root}/events"
-            exit 99
-            """);
-
-        // Act
-        var result = Run(
-            repositoryRoot,
-            Path.Combine(repositoryRoot, "eng/quality/merge-coverage.sh"),
-            ("PATH", directory.Path + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH")),
-            input,
-            output);
-
-        // Assert
-        Assert.Equal(expectedExitCode, result.ExitCode);
-        var events = File.ReadAllText(Path.Combine(directory.Path, "events"));
-
-        Assert.DoesNotContain("global-generator", events, StringComparison.Ordinal);
-        Assert.Contains("restore", events, StringComparison.Ordinal);
-        Assert.Equal(restoreExitCode == 0, events.Contains("manifest-generator", StringComparison.Ordinal));
-        Assert.Equal(expectedExitCode == 0, File.Exists(Path.Combine(output, "coverage.cobertura.xml")));
     }
 
     /// <summary>
@@ -161,120 +78,6 @@ public sealed class EngineeringToolContractTests
                 result.StandardError,
                 StringComparison.Ordinal);
         }
-    }
-
-    /// <summary>
-    /// Verifies a complete vulnerability audit without findings passes the gate.
-    /// </summary>
-    [Fact]
-    public void Vulnerability_gate_accepts_a_complete_clean_audit()
-    {
-        // Arrange
-        var document = new
-        {
-            version = 1,
-            parameters = "--vulnerable --include-transitive",
-            sources = s_auditSources,
-            projects = new[] { new { path = "/repo/src/Provider/Provider.csproj" } },
-        };
-
-        // Act
-        var result = RunVulnerabilityGate(document);
-
-        // Assert
-        Assert.Equal(0, result.ExitCode);
-        Assert.Equal("0", result.StandardOutput.Trim());
-    }
-
-    /// <summary>
-    /// Verifies transitive package vulnerabilities fail the audit gate.
-    /// </summary>
-    [Fact]
-    public void Vulnerability_gate_rejects_findings()
-    {
-        // Arrange
-        var document = new
-        {
-            version = 1,
-            parameters = "--vulnerable --include-transitive",
-            sources = s_auditSources,
-            projects = new[]
-            {
-                new
-                {
-                    path = "/repo/src/Provider/Provider.csproj",
-                    frameworks = new[]
-                    {
-                        new
-                        {
-                            framework = "net11.0",
-                            transitivePackages = new[]
-                            {
-                                new
-                                {
-                                    id = "Vulnerable.Package",
-                                    resolvedVersion = "1.0.0",
-                                    vulnerabilities = new[]
-                                    {
-                                        new
-                                        {
-                                            severity = "High",
-                                            advisoryurl = "https://example.invalid/a",
-                                        },
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        };
-
-        // Act
-        var vulnerable = RunVulnerabilityGate(document);
-
-        // Assert
-        Assert.NotEqual(0, vulnerable.ExitCode);
-        Assert.Contains("vulnerable package entries", vulnerable.StandardError, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Verifies an audit that omits transitive dependencies fails the completeness contract.
-    /// </summary>
-    [Fact]
-    public void Vulnerability_gate_rejects_incomplete_audits()
-    {
-        // Arrange
-        var document = new
-        {
-            version = 1,
-            parameters = "--vulnerable",
-            projects = new[] { new { path = "/repo/src/Provider/Provider.csproj" } },
-        };
-
-        // Act
-        var incomplete = RunVulnerabilityGate(document);
-
-        // Assert
-        Assert.NotEqual(0, incomplete.ExitCode);
-        Assert.Contains("--include-transitive", incomplete.StandardError, StringComparison.Ordinal);
-    }
-
-    private static ProcessResult RunVulnerabilityGate<T>(
-        T document
-    )
-    {
-        var repositoryRoot = FindRepositoryRoot();
-        using var directory = new TemporaryDirectory();
-        var audit = Path.Combine(directory.Path, "audit.json");
-        File.WriteAllText(audit, JsonSerializer.Serialize(document));
-
-        return Run(
-            repositoryRoot,
-            Path.Combine(repositoryRoot, "eng/quality/check-vulnerability-audit.sh"),
-            default,
-            audit,
-            "/repo/src/Provider/Provider.csproj");
     }
 
     private static ProcessResult Run(

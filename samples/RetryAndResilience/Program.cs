@@ -6,7 +6,8 @@ var connectionString = Environment.GetEnvironmentVariable("DOKA_MYSQL_CONNECTION
     ?? "Server=localhost;Port=33068;Database=retry_example;User ID=root;Password=root_password;";
 
 var options = new DbContextOptionsBuilder<RetryContext>()
-    .UseMySql(connectionString,
+    .UseMySql(
+        connectionString,
         MySqlServerVersion.MySql(new Version(8, 4, 0)),
         mySqlOptions =>
         {

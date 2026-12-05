@@ -9,7 +9,6 @@ global using System.Diagnostics;
 global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
 global using System.IO;
-global using System.IO.Compression;
 global using System.Linq;
 global using System.Linq.Expressions;
 global using System.Net;
@@ -22,7 +21,6 @@ global using System.Text.Json.Nodes;
 global using System.Text.RegularExpressions;
 global using System.Threading;
 global using System.Threading.Tasks;
-global using Doka.EntityFrameworkCore.MySql.AdrValidator;
 global using Doka.EntityFrameworkCore.MySql.Benchmarks;
 global using Doka.EntityFrameworkCore.MySql.TestUtilities;
 global using JetBrains.Annotations;
@@ -55,13 +53,9 @@ global using AssemblyIdentity = Doka.EntityFrameworkCore.MySql.SpecificationCont
 
 // WHY: Named ambient-transaction imports keep System.Data.IsolationLevel unambiguous.
 global using CommittableTransaction = System.Transactions.CommittableTransaction;
-global using CoverageContract = Doka.EntityFrameworkCore.MySql.CoverageGate.CoverageContract;
 global using DocumentationContract = Doka.EntityFrameworkCore.MySql.RepositoryContract.DocumentationContract;
-global using EngineeringSurfaceContract = Doka.EntityFrameworkCore.MySql.RepositoryContract.EngineeringSurfaceContract;
 global using ExampleContractValidator = Doka.EntityFrameworkCore.MySql.RepositoryContract.ExampleContractValidator;
 global using ImagePinContract = Doka.EntityFrameworkCore.MySql.RepositoryContract.ImagePinContract;
-global using NuGetSymbolReadbackManifestBuilder =
-    Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback.SymbolReadbackManifestBuilder;
 global using RepositoryContractValidator =
     Doka.EntityFrameworkCore.MySql.RepositoryContract.RepositoryContractValidator;
 global using Transaction = System.Transactions.Transaction;

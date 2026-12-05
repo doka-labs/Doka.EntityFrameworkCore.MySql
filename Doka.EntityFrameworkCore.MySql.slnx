@@ -63,6 +63,7 @@
     <Project Path="samples/BulkOperations/BulkOperations.csproj" />
     <Project Path="samples/CharSetAndCollation/CharSetAndCollation.csproj" />
     <Project Path="samples/CrudOperations/CrudOperations.csproj" />
+    <Project Path="samples/DistributedCache/DistributedCache.csproj" />
     <Project Path="samples/DockerIntegration/DockerIntegration.csproj" />
     <Project Path="samples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj" />
     <Project Path="samples/GeneratedColumns/GeneratedColumns.csproj" />
@@ -86,9 +87,6 @@
   <Folder Name="/eng/">
     <Project Path="eng/runtime-smoke/Doka.Caching.MySql.RuntimeSmoke/Doka.Caching.MySql.RuntimeSmoke.csproj" />
     <Project Path="eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.AdrValidator/Doka.EntityFrameworkCore.MySql.AdrValidator.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.CoverageGate/Doka.EntityFrameworkCore.MySql.CoverageGate.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback.csproj" />
     <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.RepositoryContract/Doka.EntityFrameworkCore.MySql.RepositoryContract.csproj" />
     <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj" />
   </Folder>

@@ -1,4 +1,4 @@
-# Multi-Tenancy
+# Multi-tenancy
 
 Demonstrates row-level tenant isolation with:
 

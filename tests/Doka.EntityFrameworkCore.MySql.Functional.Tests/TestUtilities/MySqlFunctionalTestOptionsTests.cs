@@ -108,7 +108,11 @@ public sealed class MySqlFunctionalTestOptionsTests
     public void Raw_options_builder_sites_have_explicit_provider_ownership()
     {
         // Arrange
-        var projectRoot = Path.Combine(FindRepositoryRoot(), "tests", "Doka.EntityFrameworkCore.MySql.Functional.Tests");
+        var projectRoot = Path.Combine(
+            FindRepositoryRoot(),
+            "tests",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests");
+
         var expected = s_expectedRawBuilderSites
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -144,7 +148,10 @@ public sealed class MySqlFunctionalTestOptionsTests
     public void On_configuring_provider_paths_use_the_transient_policy()
     {
         // Arrange
-        var projectRoot = Path.Combine(FindRepositoryRoot(), "tests", "Doka.EntityFrameworkCore.MySql.Functional.Tests");
+        var projectRoot = Path.Combine(
+            FindRepositoryRoot(),
+            "tests",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests");
 
         // Act
         var unprotected = EnumerateSourceTrees(projectRoot)
@@ -178,7 +185,11 @@ public sealed class MySqlFunctionalTestOptionsTests
     public void UseMySql_sites_without_a_transient_policy_have_registered_owners()
     {
         // Arrange
-        var projectRoot = Path.Combine(FindRepositoryRoot(), "tests", "Doka.EntityFrameworkCore.MySql.Functional.Tests");
+        var projectRoot = Path.Combine(
+            FindRepositoryRoot(),
+            "tests",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests");
+
         var expected = s_expectedNonTransientUseMySqlSites
             .Order(StringComparer.Ordinal)
             .ToArray();

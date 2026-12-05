@@ -28,7 +28,7 @@ Standalone soak execution follows the same boundary while preserving the raw
 threshold-based success flags for evidence consistency checks. Actual execution
 failures, missing/non-finite observations, allocation regressions and explicit
 resource-ownership failures remain rejecting. The
-[performance runbook](../operations/performance-evidence.md) defines invocation
+[performance runbook](../performance/performance-evidence.md) defines invocation
 and interpretation. Earlier descriptions of local full-mode rejection below
 remain historical; this amendment supersedes that enforcement policy.
 
@@ -56,7 +56,7 @@ Historical baseline and paired-comparison sections below are retained as
 decision history and are not current implementation where they conflict with
 this amendment.
 
-The [sliding-cache ratio calibration](../operations/performance-evidence-reference.md#sliding-cache-ratio-calibration)
+The [sliding-cache ratio calibration](../performance/performance-evidence-reference.md#sliding-cache-ratio-calibration)
 records the eighteen-run local evidence, target ceilings, measurement limits,
 and manual re-evaluation and tightening triggers. These reviewed contract
 values do not restore historical baseline machinery or automatic budget updates.

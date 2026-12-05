@@ -32,7 +32,9 @@ internal static class MigrationWorkflowOperationHandlerExtensions
 
     /// <summary>Groups the example evidence-table operations for the active migration.</summary>
     /// <param name="migrationBuilder">The active migration builder.</param>
-    extension(MigrationBuilder migrationBuilder)
+    extension(
+        MigrationBuilder migrationBuilder
+    )
     {
         /// <summary>
         /// Adds a custom operation that delegates creation of the evidence table
@@ -43,14 +45,15 @@ internal static class MigrationWorkflowOperationHandlerExtensions
             ArgumentNullException.ThrowIfNull(migrationBuilder);
 
             var createTable = new CreateTableOperation { Name = EvidenceTableName };
-            createTable.Columns.Add(new AddColumnOperation
-            {
-                Table = EvidenceTableName,
-                Name = "Id",
-                ClrType = typeof(int),
-                ColumnType = "int",
-                IsNullable = false,
-            });
+            createTable.Columns.Add(
+                new AddColumnOperation
+                {
+                    Table = EvidenceTableName,
+                    Name = "Id",
+                    ClrType = typeof(int),
+                    ColumnType = "int",
+                    IsNullable = false,
+                });
 
             createTable.PrimaryKey = new AddPrimaryKeyOperation
             {
@@ -171,9 +174,7 @@ internal sealed class MigrationWorkflowOperationHandler
 internal sealed class MigrationWorkflowHandlerOptionsExtension
     : IDbContextOptionsExtension
 {
-    private DbContextOptionsExtensionInfo? _info;
-
-    public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
+    public DbContextOptionsExtensionInfo Info => field ??= new ExtensionInfo(this);
 
     public void ApplyServices(
         IServiceCollection services

@@ -20,6 +20,11 @@ internal static class ExampleContractValidator
             ["EnsureCreated", "SaveChanges", "EnsureDeleted"],
             false),
         new(
+            "DistributedCache",
+            "DistributedCache.csproj",
+            ["GetCreateScript", "AddDistributedMySqlCache", "SetAsync", "GetAsync"],
+            false),
+        new(
             "DockerIntegration",
             "DockerIntegration.csproj",
             ["CanConnectAsync", "SELECT VERSION()", "SaveChangesAsync"],

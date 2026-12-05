@@ -4,4 +4,4 @@ set -euo pipefail
 
 eng_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-exec "${eng_root}/release/check-publication-readiness.sh" "$@"
+exec "${eng_root}/testing/check-publication-readiness.sh" "$@"

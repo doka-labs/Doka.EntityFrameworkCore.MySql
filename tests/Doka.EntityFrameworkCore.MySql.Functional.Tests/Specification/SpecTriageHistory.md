@@ -1,4 +1,4 @@
-# Specification Triage History
+# Specification triage history
 
 > Historical record only. This file captures the exploratory triage state before ADR D-021.
 > It is not the current skip contract and must not be used to classify release readiness.

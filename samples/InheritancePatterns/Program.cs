@@ -12,17 +12,19 @@ using var context = new InheritanceContext(options);
 context.Database.EnsureCreated();
 
 // TPH: Insert different animal types into the same table.
-context.Animals.Add(new Dog
-{
-    Name = "Rex",
-    Breed = "Shepherd",
-});
+context.Animals.Add(
+    new Dog
+    {
+        Name = "Rex",
+        Breed = "Shepherd",
+    });
 
-context.Animals.Add(new Cat
-{
-    Name = "Whiskers",
-    IsIndoor = true,
-});
+context.Animals.Add(
+    new Cat
+    {
+        Name = "Whiskers",
+        IsIndoor = true,
+    });
 
 context.SaveChanges();
 
@@ -35,15 +37,16 @@ var dogs = context
 Console.WriteLine($"Dogs: {dogs.Count}");
 
 // OwnsOne: Customer with embedded Address.
-context.Customers.Add(new Customer
-{
-    Name = "Alice",
-    Address = new Address
+context.Customers.Add(
+    new Customer
     {
-        Street = "123 Main St",
-        City = "Berlin",
-    },
-});
+        Name = "Alice",
+        Address = new Address
+        {
+            Street = "123 Main St",
+            City = "Berlin",
+        },
+    });
 
 context.SaveChanges();
 

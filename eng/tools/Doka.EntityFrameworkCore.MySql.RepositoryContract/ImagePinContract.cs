@@ -7,6 +7,8 @@ internal static partial class ImagePinContract
     private const string CSharpPath =
         "tests/Doka.EntityFrameworkCore.MySql.TestUtilities/TestDatabaseImages.cs";
 
+    private const string WorkflowsPath = ".github/workflows";
+
     private static readonly Dictionary<string, string> s_services =
         new(StringComparer.Ordinal)
         {
@@ -29,87 +31,29 @@ internal static partial class ImagePinContract
             ["mariadb123"] = "mariadb:12.3",
         };
 
-    private static readonly Dictionary<string, Dictionary<string, int>> s_mirrors =
-        new(StringComparer.Ordinal)
-        {
-            // WHY: Workflow recipes now resolve native pins; any future literal must still match compose.
-            [".github/workflows/ci.yml"] = new Dictionary<string, int>(StringComparer.Ordinal),
-            [".github/workflows/quality-gates.yml"] = new Dictionary<string, int>(StringComparer.Ordinal),
-        };
-
-    // WHY: Dependabot updates only docker/compose.yml. A copy of a pin anywhere else would make every image
-    // update fail until someone carries it over by hand, so this file must read the pins and hold none.
-    private static readonly string[] s_pinFreeFiles = [CSharpPath];
-
     public static IReadOnlyList<ContractError> Validate(
         string repositoryRoot
     )
     {
         List<ContractError> errors = [];
-        var expected = ReadComposePins(repositoryRoot, errors);
+        ValidateComposePins(repositoryRoot, errors);
         if (errors.Count > 0)
         {
             return errors;
         }
 
-        var byLine = expected.Values.ToDictionary(ReleaseLine, StringComparer.Ordinal);
-        foreach (var (relativePath, requiredCounts) in s_mirrors)
-        {
-            var references = ReferencesIn(repositoryRoot, relativePath, errors);
-            var seenCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var reference in references)
-            {
-                if (!DigestPinPattern()
-                    .IsMatch(reference))
-                {
-                    errors.Add(
-                        new ContractError(
-                            relativePath,
-                            null,
-                            $"References {reference} without a digest."));
+        // WHY: Dependabot updates only docker/compose.yml. A copy of a pin anywhere else would make every image
+        // update fail until someone carries it over by hand, so these files must read the pins and hold none.
+        var workflows = Path.Combine(repositoryRoot, WorkflowsPath);
+        var pinFreeFiles = Directory.Exists(workflows)
+            ? Directory
+                .EnumerateFiles(workflows, "*.yml")
+                .Select(static path => $"{WorkflowsPath}/{Path.GetFileName(path)}")
+                .Order(StringComparer.Ordinal)
+                .Prepend(CSharpPath)
+            : [CSharpPath];
 
-                    continue;
-                }
-
-                var line = ReleaseLine(reference);
-                if (!byLine.TryGetValue(line, out var expectedReference))
-                {
-                    errors.Add(
-                        new ContractError(
-                            relativePath,
-                            null,
-                            $"References {reference}, which {ComposePath} does not pin."));
-
-                    continue;
-                }
-
-                seenCounts[line] = seenCounts.GetValueOrDefault(line) + 1;
-                if (reference != expectedReference)
-                {
-                    errors.Add(
-                        new ContractError(
-                            relativePath,
-                            null,
-                            $"References {reference}, but {ComposePath} pins {expectedReference}."));
-                }
-            }
-
-            foreach (var (target, count) in requiredCounts)
-            {
-                var line = ReleaseLine(expected[target]);
-                var seen = seenCounts.GetValueOrDefault(line);
-                if (seen != count)
-                {
-                    errors.Add(
-                        new ContractError(
-                            relativePath,
-                            null,
-                            $"References {line} {seen} time(s), expected {count}."));
-                }
-            }
-        }
-
-        foreach (var relativePath in s_pinFreeFiles)
+        foreach (var relativePath in pinFreeFiles)
         {
             foreach (var reference in ReferencesIn(repositoryRoot, relativePath, errors))
             {
@@ -124,7 +68,7 @@ internal static partial class ImagePinContract
         return errors;
     }
 
-    private static Dictionary<string, string> ReadComposePins(
+    private static void ValidateComposePins(
         string root,
         List<ContractError> errors
     )
@@ -133,7 +77,7 @@ internal static partial class ImagePinContract
         if (!File.Exists(path))
         {
             errors.Add(new ContractError(ComposePath, null, "File is missing."));
-            return [];
+            return;
         }
 
         var pins = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -199,8 +143,6 @@ internal static partial class ImagePinContract
                         + $"{s_supportedLines[target]}."));
             }
         }
-
-        return pins;
     }
 
     private static string[] ReferencesIn(

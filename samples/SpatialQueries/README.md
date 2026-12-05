@@ -1,4 +1,4 @@
-# Spatial Queries
+# Spatial queries
 
 Demonstrates the optional NetTopologySuite package:
 

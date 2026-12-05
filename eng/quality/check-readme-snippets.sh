@@ -166,13 +166,6 @@ done < "${type_manifest_file}"
 
 cat >> "${program_file}" <<'EOF'
 
-internal sealed class AppDbContext : DbContext
-{
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
-
-    public DbSet<Product> Products => Set<Product>();
-}
-
 internal sealed class ReadmeContext : DbContext
 {
     public ReadmeContext(DbContextOptions<ReadmeContext> options) : base(options) { }
@@ -182,14 +175,6 @@ internal sealed class ReadmeContext : DbContext
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Place> Places => Set<Place>();
-}
-
-internal sealed class Product
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Sku { get; set; } = string.Empty;
-    public decimal Price { get; set; }
 }
 
 internal sealed class Article

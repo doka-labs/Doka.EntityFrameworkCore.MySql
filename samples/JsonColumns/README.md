@@ -1,4 +1,4 @@
-# JSON Columns
+# JSON columns
 
 Demonstrates two complementary JSON paths:
 

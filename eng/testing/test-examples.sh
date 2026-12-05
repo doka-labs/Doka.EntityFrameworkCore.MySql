@@ -24,6 +24,7 @@ example_projects=(
     "BulkOperations"
     "CharSetAndCollation"
     "CrudOperations"
+    "DistributedCache"
     "DockerIntegration"
     "GeneratedColumns"
     "GettingStarted"
@@ -54,7 +55,7 @@ Environment:
   DOKA_EXAMPLE_EVIDENCE_DIR=<evidence output directory>
   DOKA_EXAMPLE_RUN_ID=<stable run identity>
 
-The default exercises all fourteen live-matrix examples against the complete
+The default exercises all fifteen live-matrix examples against the complete
 supported engine matrix. A subset is useful for local diagnosis; release
 qualification always supplies the complete matrix explicitly.
 EOF

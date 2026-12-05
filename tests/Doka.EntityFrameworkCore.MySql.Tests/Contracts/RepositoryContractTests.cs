@@ -17,7 +17,7 @@ public sealed class RepositoryContractTests
 
         // Assert
         Assert.True(report.IsValid, string.Join(Environment.NewLine, report.Errors));
-        Assert.Equal(17, report.ExampleCount);
+        Assert.Equal(18, report.ExampleCount);
         Assert.True(report.MarkdownDocumentCount > 0);
         Assert.True(report.LocalLinkCount > 0);
     }
@@ -88,6 +88,49 @@ public sealed class RepositoryContractTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Verifies that a package README accepts absolute links and in-document anchors and rejects a relative
+    /// link, which nuget.org cannot resolve.
+    /// </summary>
+    /// <param name="target">The link target of the package README.</param>
+    /// <param name="accepted">Whether the contract accepts the target.</param>
+    [Theory]
+    [InlineData("https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/README.md", true)]
+    [InlineData("#usage", true)]
+    [InlineData("../../README.md", false)]
+    [InlineData("../../docs/guides/migrations.md#deploy", false)]
+    public void Documentation_contract_accepts_only_absolute_links_in_package_readmes(
+        string target,
+        bool accepted
+    )
+    {
+        // Arrange
+        using var directory = new TemporaryDirectory();
+        var package = Path.Combine(directory.Path, "src", "Package");
+        Directory.CreateDirectory(package);
+        Directory.CreateDirectory(Path.Combine(directory.Path, "src", "WithoutReadme"));
+        File.WriteAllText(
+            Path.Combine(package, "README.md"),
+            $"# Package\n\n## Usage\n\n[Link]({target})\n");
+
+        // Act
+        var errors = DocumentationContract
+            .ValidatePackageReadme(directory.Path)
+            .ToArray();
+
+        // Assert
+        if (accepted)
+        {
+            Assert.Empty(errors);
+        }
+        else
+        {
+            var error = Assert.Single(errors);
+            Assert.Equal("src/Package/README.md", error.RelativePath);
+            Assert.Contains("must be absolute", error.Message, StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>Verifies illustrative links inside fenced code do not become documentation dependencies.</summary>
     [Fact]
     public void Documentation_contract_ignores_fenced_examples()
@@ -107,14 +150,16 @@ public sealed class RepositoryContractTests
     }
 
     /// <summary>
-    /// Verifies image pin contract rejects a mirror with another digest.
+    /// Verifies that the image pin contract accepts workflows without an image reference and rejects a workflow
+    /// that holds one, whether it equals the Compose pin or not.
     /// </summary>
-    /// <param name="relativeWorkflow">The workflow receiving an image literal.</param>
+    /// <param name="copy">The copy the workflow receives; null leaves the workflow unchanged.</param>
     [Theory]
-    [InlineData(".github/workflows/ci.yml")]
-    [InlineData(".github/workflows/quality-gates.yml")]
-    public void Image_pin_contract_rejects_a_mirror_with_another_digest(
-        string relativeWorkflow
+    [InlineData(null)]
+    [InlineData("same")]
+    [InlineData("other")]
+    public void Image_pin_contract_accepts_only_workflows_without_an_image_reference(
+        string? copy
     )
     {
         // Arrange
@@ -124,7 +169,6 @@ public sealed class RepositoryContractTests
             {
                 "docker/compose.yml",
                 ".github/workflows/ci.yml",
-                ".github/workflows/quality-gates.yml",
                 "tests/Doka.EntityFrameworkCore.MySql.TestUtilities/TestDatabaseImages.cs",
             })
         {
@@ -133,24 +177,41 @@ public sealed class RepositoryContractTests
             File.Copy(Path.Combine(repositoryRoot, relativePath), destination);
         }
 
-        var workflowPath = Path.Combine(directory.Path, relativeWorkflow);
-        var workflow = File.ReadAllText(workflowPath);
         var compose = File.ReadAllText(Path.Combine(directory.Path, "docker/compose.yml"));
         var pin = Regex.Match(compose, "mysql:8\\.4[^\\s]+@sha256:[0-9a-f]{64}", RegexOptions.CultureInvariant)
             .Value;
 
-        var replacement = pin[..^1]
-            + (pin[^1] == '0'
-                ? '1'
-                : '0');
+        var reference = copy switch
+        {
+            "same" => pin,
+            "other" => pin[..^1]
+                + (pin[^1] == '0'
+                    ? '1'
+                    : '0'),
+            _ => null,
+        };
 
-        File.WriteAllText(workflowPath, workflow + $"\n# Declared image: {replacement}\n");
+        if (reference is not null)
+        {
+            File.AppendAllText(
+                Path.Combine(directory.Path, ".github/workflows/ci.yml"),
+                $"\n# Declared image: {reference}\n");
+        }
 
         // Act
         var errors = ImagePinContract.Validate(directory.Path);
 
         // Assert
-        Assert.Contains(errors, error => error.Message.Contains("docker/compose.yml pins", StringComparison.Ordinal));
+        if (reference is null)
+        {
+            Assert.Empty(errors);
+        }
+        else
+        {
+            var error = Assert.Single(errors);
+            Assert.Equal(".github/workflows/ci.yml", error.RelativePath);
+            Assert.Contains(reference, error.Message, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>
@@ -190,38 +251,6 @@ public sealed class RepositoryContractTests
         {
             Assert.Contains("Commit message rejected", standardError, StringComparison.Ordinal);
         }
-    }
-
-    /// <summary>
-    /// Verifies engineering contract rejects python quality code and general test discovery.
-    /// </summary>
-    [Theory]
-    [InlineData("eng/quality/policy.py", "pass\n", "eng/quality")]
-    [InlineData("eng/testing/test.sh", "python3 -m unittest discover\n", "general provider test path")]
-    public void Engineering_contract_rejects_Python_quality_code_and_general_test_discovery(
-        string relativePath,
-        string content,
-        string expectedError
-    )
-    {
-        // Arrange
-        using var directory = new TemporaryDirectory();
-        Directory.CreateDirectory(Path.Combine(directory.Path, "eng/performance"));
-        Directory.CreateDirectory(Path.Combine(directory.Path, "eng/quality"));
-        Directory.CreateDirectory(Path.Combine(directory.Path, "eng/testing"));
-
-        // WHY: Every isolated violation still needs the test entrypoint that this contract always inspects.
-        File.WriteAllText(
-            Path.Combine(directory.Path, "eng/testing/test.sh"),
-            "#!/usr/bin/env bash\nset -euo pipefail\n");
-
-        File.WriteAllText(Path.Combine(directory.Path, relativePath), content);
-
-        // Act
-        var errors = EngineeringSurfaceContract.ValidatePythonBoundary(directory.Path);
-
-        // Assert
-        Assert.Contains(expectedError, Assert.Single(errors), StringComparison.Ordinal);
     }
 
     private static string FindRepositoryRoot()

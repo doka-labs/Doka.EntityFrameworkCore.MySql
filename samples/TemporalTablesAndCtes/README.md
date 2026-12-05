@@ -1,4 +1,4 @@
-# Temporal Tables and CTEs
+# Temporal tables and CTEs
 
 Demonstrates the portable system-versioned temporal contract and composable
 common table expressions on every supported engine:
@@ -19,6 +19,6 @@ dotnet run --project samples/TemporalTablesAndCtes/TemporalTablesAndCtes.csproj
 ```
 
 See [the shared example configuration](../README.md) for prerequisites and
-engine selection. See [Temporal tables](../../docs/temporal-tables.md) and
-[Common table expressions](../../docs/ctes.md) for the complete support and
+engine selection. See [Temporal tables](../../docs/guides/temporal-tables.md) and
+[Common table expressions](../../docs/guides/ctes.md) for the complete support and
 schema-safety contracts.

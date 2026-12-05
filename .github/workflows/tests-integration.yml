@@ -1,0 +1,73 @@
+name: Integration tests
+
+# Runs the integration tests against every supported engine line and then the
+# samples against the same lines. CI, the release candidate and the weekly
+# maintenance run call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Integration tests and samples
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the job took up to about forty minutes in the earlier CI.
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # WHY: The required-matrix flag keeps a caller from narrowing the engine lines or the test categories.
+      - name: Run the integration tests on every engine line
+        env:
+          DOKA_INTEGRATION_TARGETS: mysql84,mysql97,mariadb1011,mariadb114,mariadb118,mariadb123
+          DOKA_REQUIRE_FULL_CONFIGURATION_MATRIX: 1
+          DOKA_INTEGRATION_ARTIFACTS_DIR: artifacts/integration/ci
+          DOKA_COVERAGE_RESULTS_DIR: artifacts/coverage/integration
+        run: bash ./eng/test-integration.sh
+
+      # WHY: The samples are public product documentation; they run against the same engine lines.
+      - name: Run the samples on every engine line
+        env:
+          DOKA_EXAMPLE_TARGETS: mysql84,mysql97,mariadb1011,mariadb114,mariadb118,mariadb123
+          DOKA_EXAMPLE_EVIDENCE_DIR: artifacts/integration/ci/samples
+        run: bash ./eng/test-examples.sh
+
+      - name: Upload the TRX results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-integration
+          path: artifacts/coverage/integration/*/integration.trx
+          if-no-files-found: error
+
+      - name: Upload the coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-integration
+          path: artifacts/coverage/integration/*/*.coverage.cobertura.*.xml
+          if-no-files-found: error
+
+      - name: Upload the compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-integration
+          path: |
+            artifacts/integration/ci/*.json
+            artifacts/integration/ci/*.md
+            artifacts/integration/ci/samples/*.json
+            artifacts/integration/ci/samples/*.md
+          if-no-files-found: warn

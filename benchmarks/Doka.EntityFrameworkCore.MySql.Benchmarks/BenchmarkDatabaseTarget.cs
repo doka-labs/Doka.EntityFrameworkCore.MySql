@@ -53,6 +53,9 @@ internal sealed class BenchmarkDatabaseTarget
 
     public bool IsMariaDb { get; }
 
+    /// <summary>Gets the identifiers of every engine line the benchmarks can run against.</summary>
+    internal static IReadOnlyCollection<string> TargetIds => s_targets.Keys;
+
     public string CreateConnectionString(
         string databaseName
     )
@@ -81,9 +84,6 @@ internal sealed class BenchmarkDatabaseTarget
         var configuredPort = Environment.GetEnvironmentVariable(BenchmarkPortVariable);
         return Resolve(configuredTarget, configuredPort);
     }
-
-    /// <summary>Gets the identifiers of every engine line the benchmarks can run against.</summary>
-    internal static IReadOnlyCollection<string> TargetIds => s_targets.Keys;
 
     internal static BenchmarkDatabaseTarget Resolve(
         string? configuredTarget,

@@ -105,7 +105,10 @@ public sealed partial class MySqlJsonValueComparersTests
 
         // Assert
         Assert.Equal(pool.RentCount, pool.ReturnCount);
-        Assert.True(pool.RentCount >= streamCount, $"Every stream rents at least once, but the pool counted {pool.RentCount}.");
+        Assert.True(
+            pool.RentCount >= streamCount,
+            $"Every stream rents at least once, but the pool counted {pool.RentCount}.");
+
         Assert.Equal(0, pool.OutstandingCount);
 
         return;

@@ -210,16 +210,16 @@ public sealed partial class MySqlObservabilityContractTests
                 .GetString()!)
             .ToHashSet(StringComparer.Ordinal);
 
-        var operationsRoot = Path.Combine(
+        var runbooksRoot = Path.Combine(
             FindRepositoryRoot(),
             "docs",
-            "operations");
+            "runbooks");
 
         // Act
         var runbooks = string.Join(
             Environment.NewLine,
             Directory
-                .EnumerateFiles(operationsRoot, "*.md", SearchOption.TopDirectoryOnly)
+                .EnumerateFiles(runbooksRoot, "*.md", SearchOption.TopDirectoryOnly)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .Select(File.ReadAllText));
 

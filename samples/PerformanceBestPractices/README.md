@@ -1,4 +1,4 @@
-# Performance Best Practices
+# Performance best practices
 
 Demonstrates provider usage for a stable hot read path:
 

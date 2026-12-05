@@ -57,9 +57,12 @@ fi
 
 export DokaEfCoreVersion="${requested_version}"
 export CentralPackageFloatingVersionsEnabled=true
+# WHY: A matrix leg resolves another EF Core patch than the committed lockfiles record. Its own lock root
+# keeps the locked restore of a runner from rejecting that graph and keeps the committed lockfiles unchanged.
+export DokaIsolatedNuGetLockRoot="${evidence_dir}/locks"
 
 rm -rf -- "${evidence_dir}"
-mkdir -p "${evidence_dir}"
+mkdir -p "${DokaIsolatedNuGetLockRoot}"
 cd "${repo_root}"
 
 "${repo_root}/eng/common/verify-dotnet.sh"

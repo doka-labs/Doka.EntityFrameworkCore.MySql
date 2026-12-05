@@ -3,7 +3,8 @@ var cancellationToken = CancellationToken.None;
 
 // WHY: Options supply missing model defaults; explicit column contracts retain precedence.
 var options = new DbContextOptionsBuilder<CollationContext>()
-    .UseMySql(database.ConnectionString,
+    .UseMySql(
+        database.ConnectionString,
         database.ServerVersion,
         provider => provider
             .DefaultCharSet("utf8mb4")
@@ -22,7 +23,8 @@ try
     var schema = context.Database.GenerateCreateScript();
 
     if (model.GetCollation() != "utf8mb4_unicode_ci"
-        || !schema.Contains("ALTER DATABASE CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci;",
+        || !schema.Contains(
+            "ALTER DATABASE CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci;",
             StringComparison.Ordinal))
     {
         throw new InvalidOperationException("The options did not supply the expected canonical model defaults.");

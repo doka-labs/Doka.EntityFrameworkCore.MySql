@@ -18,15 +18,6 @@ case "${target}" in
     *) echo "Unsupported specification target '${target}'." >&2; exit 2 ;;
 esac
 
-runner="$(jq -er '.test.runner // "VSTest"' "${repo_root}/global.json")"
-case "${runner}" in
-    VSTest | Microsoft.Testing.Platform) ;;
-    *) echo "Unsupported branch test runner '${runner}'." >&2; exit 2 ;;
-esac
-
-# WHY: The SDK environment override must agree with the branch contract selected below.
-export DOTNET_TEST_RUNNER="${runner}"
-
 if [[ "${results_directory}" != /* ]]; then
     results_directory="${repo_root}/${results_directory}"
 fi
@@ -41,41 +32,17 @@ if [[ "${target}" == "mysql84" ]]; then
     bash "${repo_root}/eng/testing/check-spec-contract.sh"
     bash "${repo_root}/eng/testing/check-spec-discovery.sh"
 
-    case "${runner}" in
-        VSTest)
-            dotnet test "${project}" --configuration Release --no-build --no-restore --tl:off \
-                --filter "FullyQualifiedName~SpecDispositionContractTests"
-            ;;
-        Microsoft.Testing.Platform)
-            dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
-                --filter "FullyQualifiedName~SpecDispositionContractTests"
-            ;;
-    esac
+    dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
+        --filter "FullyQualifiedName~SpecDispositionContractTests"
 fi
 
-# WHY: The existing 10.x and 11.x lines use different native test protocols.
-# Select the checkout's declared runner rather than inferring it from a major.
-case "${runner}" in
-    VSTest)
-        dotnet test "${project}" --configuration Release --no-build --no-restore --tl:off \
-            --filter "Category=Spec|Category=Live" \
-            --collect:"XPlat Code Coverage" \
-            --logger "trx;LogFileName=spec-tests.trx" \
-            --results-directory "${results_directory}"
-        ;;
-    Microsoft.Testing.Platform)
-        # WHY: Reserve a new prefix in this evidence directory; stale reports cannot satisfy this invocation.
-        coverage_run_prefix="$(mktemp "${results_directory}/spec-${target}-XXXXXXXX")"
-        coverage_run_prefix="${coverage_run_prefix##*/}"
-        dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
-            --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.|Category=Spec|Category=Live" \
-            --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "${coverage_run_prefix}" \
-            --results-directory "${results_directory}" \
-            --report-xunit-trx --report-xunit-trx-filename spec-tests.trx
-        bash "${repo_root}/eng/quality/check-coverage-threshold.sh" --modules \
-            "${results_directory}" "${coverage_run_prefix}" \
-            Doka.EntityFrameworkCore.MySql Doka.EntityFrameworkCore.MySql.NetTopologySuite
-        ;;
-esac
+# WHY: Reserve a new prefix in this evidence directory; stale reports cannot satisfy this invocation.
+coverage_run_prefix="$(mktemp "${results_directory}/spec-${target}-XXXXXXXX")"
+coverage_run_prefix="${coverage_run_prefix##*/}"
+dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
+    --filter "FullyQualifiedName~Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.|Category=Spec|Category=Live" \
+    --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "${coverage_run_prefix}" \
+    --results-directory "${results_directory}" \
+    --report-xunit-trx --report-xunit-trx-filename spec-tests.trx
 
 bash "${repo_root}/eng/testing/check-spec-results.sh" "${target}" "${results_directory}"

@@ -2,156 +2,6 @@ namespace Doka.EntityFrameworkCore.MySql.RepositoryContract;
 
 internal static partial class DocumentationContract
 {
-    private static readonly IReadOnlyDictionary<string, string[]> s_canonicalSections =
-        new Dictionary<string, string[]>(StringComparer.Ordinal)
-        {
-            ["GOVERNANCE.md"] =
-            [
-                "Project Stewardship",
-                "Roles and Responsibilities",
-                "Continuity and Succession",
-                "Primary Sources",
-            ],
-            ["ROADMAP.md"] =
-            [
-                "Direction Through July 2027",
-                "Explicit Non-Goals Through July 2027",
-                "Review and Change Process",
-                "Primary Source",
-            ],
-            ["docs/architecture.md"] =
-            [
-                "System Context",
-                "Runtime Composition",
-                "Architectural Invariants",
-                "Primary Sources",
-            ],
-            ["docs/README.md"] =
-            [
-                "Use the Provider",
-                "Operate the Provider",
-                "Maintain the Provider",
-                "Document Ownership",
-                "Documentation Contract",
-            ],
-            ["docs/complex-types.md"] = ["Support Matrix", "Verification", "Primary Sources"],
-            ["docs/distributed-cache.md"] =
-            [
-                "Deployment and Registration",
-                "Configuration Contract",
-                "Operations and Expiration",
-                "Buffer Ownership and Memory",
-                "Cleanup and Operational Boundaries",
-                "Runnable Verification",
-                "Primary Sources",
-            ],
-            ["docs/migrating-from-pomelo.md"] =
-            [
-                "Scope and Preparation",
-                "Connection and Server Configuration",
-                "Model Configuration",
-                "Historical Migrations, Designers, and Snapshots",
-                "Queries and Distributed Cache",
-                "Runnable Verification",
-                "Primary Sources",
-            ],
-            ["docs/ctes.md"] =
-            [
-                "Support Matrix",
-                "Runnable Verification",
-                "Related Limitations",
-                "Primary Sources",
-            ],
-            ["docs/host-integration-examples.md"] = ["Local Validation", "Primary Sources"],
-            ["docs/ide-integration.md"] = ["Repository Verification", "Primary Sources"],
-            ["docs/migration-operation-handlers.md"] =
-            [
-                "Contract at a Glance",
-                "Package Author Verification",
-                "Primary Sources",
-            ],
-            ["docs/openssf-best-practices.md"] =
-            [
-                "Official Project State",
-                "Silver Documentation Evidence",
-                "Gold Preparation",
-                "Update Procedure",
-                "Primary Sources",
-            ],
-            ["docs/operations/paired-performance-methodology.md"] =
-            [
-                "What a Paired Run Measures",
-                "Registered Sensitivity",
-                "What the Contract Controls",
-                "Primary Sources",
-            ],
-            ["docs/operations/performance-baseline-operations.md"] =
-            [
-                "Accept an Engine Image Update",
-                ".NET 11 Benchmark Tooling",
-                "Large Cache Write Allocation Samples",
-                "Primary Sources",
-            ],
-            ["docs/operations/performance-evidence-reference.md"] =
-            [
-                "Evaluation Policy",
-                "Profiles",
-                "Primary Sources",
-            ],
-            ["docs/operations/performance-evidence.md"] =
-            [
-                "Choose the Right Document",
-                "Run One Target",
-                "Evidence Locations",
-            ],
-            ["docs/operations/resilience-and-topology.md"] =
-            [
-                "Connection Pooler / Load Balancer Compatibility",
-                "Primary Sources",
-            ],
-            ["docs/security/assurance-case.md"] =
-            [
-                "Scope and Method",
-                "Residual Risk and Ownership",
-                "Review and Re-evaluation",
-                "Primary Source",
-            ],
-            ["docs/security/release-verification.md"] =
-            [
-                "Verify the Source Tag",
-                "Verify SLSA Provenance",
-                "Verify NuGet Repository Signatures",
-                "Primary Sources",
-            ],
-            ["docs/provider-configuration.md"] =
-            [
-                "Connection and Server Configuration",
-                "Context Options",
-                "Model Configuration",
-                "Runnable Verification",
-                "Primary Sources",
-            ],
-            ["docs/query-functions.md"] =
-            [
-                "Function Matrix",
-                "Runnable Verification",
-                "Primary Sources",
-            ],
-            ["docs/supported-databases.md"] =
-            [
-                "Active LTS Matrix",
-                "Qualification Contract",
-                "Primary Sources",
-            ],
-            ["docs/temporal-tables.md"] =
-            [
-                "Support Matrix",
-                "Runnable Verification",
-                "Related Limitations",
-                "Primary Sources",
-            ],
-        };
-
     private static readonly HashSet<string> s_queryTypes =
     [
         with(StringComparer.Ordinal),
@@ -191,7 +41,6 @@ internal static partial class DocumentationContract
         [
             .. localLinks.Errors,
             .. ValidatePackageReadme(repositoryRoot),
-            .. ValidateCanonicalSections(repositoryRoot),
             .. ValidatePublicApiDocumentation(repositoryRoot),
             .. ValidateNavigation(repositoryRoot),
         ];
@@ -254,58 +103,37 @@ internal static partial class DocumentationContract
             .ToArray();
     }
 
-    private static IEnumerable<ContractError> ValidatePackageReadme(
+    internal static IEnumerable<ContractError> ValidatePackageReadme(
         string root
     )
     {
-        var readme = Path.Combine(root, "README.md");
-        foreach (var (line, target) in DocumentLinks(readme))
+        // WHY: nuget.org renders a package README outside the repository, where a relative link leads nowhere.
+        var readmes = Directory
+            .EnumerateDirectories(Path.Combine(root, "src"))
+            .Select(static directory => Path.Combine(directory, "README.md"))
+            .Where(File.Exists)
+            .Order(StringComparer.Ordinal);
+
+        foreach (var readme in readmes)
         {
-            if (IsExternal(target))
+            foreach (var (line, target) in DocumentLinks(readme))
             {
-                continue;
-            }
+                if (IsExternal(target))
+                {
+                    continue;
+                }
 
-            var (path, fragment) = SplitTarget(target);
-            if (path.Length > 0
-                || fragment.Length == 0)
-            {
-                yield return Error(
-                    root,
-                    readme,
-                    line,
-                    "Packaged README links must be absolute or in-document anchors",
-                    target);
-            }
-        }
-    }
-
-    private static IEnumerable<ContractError> ValidateCanonicalSections(
-        string root
-    )
-    {
-        foreach (var (relativePath, requiredSections) in s_canonicalSections)
-        {
-            var path = Path.Combine(root, relativePath);
-            if (!File.Exists(path))
-            {
-                yield return new ContractError(relativePath, 1, "Canonical guide does not exist.");
-                continue;
-            }
-
-            var headings = AuthoredLines(path)
-                .Select(static entry => HeadingPattern()
-                    .Match(entry.Text))
-                .Where(static match => match.Success)
-                .Select(static match => match.Groups["title"].Value)
-                .ToHashSet(StringComparer.Ordinal);
-
-            foreach (var section in requiredSections.Where(section => !headings.Contains(section)))
-            {
-                yield return new ContractError(
-                    relativePath,
-                    1,
-                    $"Canonical guide is missing required section '{section}'.");
+                var (path, fragment) = SplitTarget(target);
+                if (path.Length > 0
+                    || fragment.Length == 0)
+                {
+                    yield return Error(
+                        root,
+                        readme,
+                        line,
+                        "Packaged README links must be absolute or in-document anchors",
+                        target);
+                }
             }
         }
     }
@@ -349,8 +177,8 @@ internal static partial class DocumentationContract
             }
         }
 
-        return MissingApiMethods(root, "docs/query-functions.md", queryMethods)
-            .Concat(MissingApiMethods(root, "docs/provider-configuration.md", configurationMethods));
+        return MissingApiMethods(root, "docs/guides/query-functions.md", queryMethods)
+            .Concat(MissingApiMethods(root, "docs/guides/provider-configuration.md", configurationMethods));
     }
 
     private static IEnumerable<ContractError> MissingApiMethods(

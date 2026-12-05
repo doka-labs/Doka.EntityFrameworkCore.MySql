@@ -1,0 +1,40 @@
+name: Release Lines
+
+# Starts the nightly audit and the weekly maintenance run on every active
+# release line other than main and verifies each run.
+
+on:
+  schedule:
+    - cron: "35 4 * * *"
+    - cron: "15 2 * * 4"
+  workflow_dispatch:
+    inputs:
+      workload:
+        description: Workload to start on the other release lines.
+        type: choice
+        options:
+          - audit
+          - maintenance
+        default: audit
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.event.schedule == '35 4 * * *' || inputs.workload == 'audit'
+    permissions:
+      contents: read
+      actions: write
+    uses: doka-labs/workflows/.github/workflows/release-lines-coordinator.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      workload: audit
+
+  maintenance:
+    if: github.event.schedule == '15 2 * * 4' || inputs.workload == 'maintenance'
+    permissions:
+      contents: read
+      actions: write
+    uses: doka-labs/workflows/.github/workflows/release-lines-coordinator.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      workload: maintenance

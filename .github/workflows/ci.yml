@@ -1,274 +1,128 @@
 name: CI
-run-name: ${{ inputs.maintenance && format('maintenance {0}', inputs.schedule_correlation) || github.event.head_commit.message || github.event.pull_request.title || 'CI' }}
-# release-line-schedule: {"schemaVersion":1,"producers":["migration-deployment","efcore-patch-matrix","mysqlconnector-patch-matrix"]}
 
+# Checks every pull request, and main once a week or on demand, with the shared
+# Doka Labs workflows and this repository's test matrix. A documentation-only
+# pull request skips the heavy jobs; the required gate judges all of them.
+
+# WHY: A merge lands only a tree that its pull request checked against the
+# current main, and every release run repeats all gates, so a run after each
+# merge would check the same tree again. The weekly run checks main against the
+# current runner and gives the status badge a run on the default branch.
 on:
   pull_request:
-  workflow_dispatch:
-    inputs:
-      maintenance:
-        description: Run this branch's scheduled maintenance workload only.
-        type: boolean
-        default: false
-      expected_commit:
-        description: Exact branch head resolved by the schedule coordinator.
-        type: string
-        default: ""
-      schedule_correlation:
-        description: Immutable coordinator run and attempt identity.
-        type: string
-        default: ""
   schedule:
     - cron: "15 1 * * 4"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# WHY: A new push to the same pull request or branch makes the running checks obsolete.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}-${{ inputs.maintenance && 'maintenance' || 'normal' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  schedule-identity:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - name: Normal CI remains nonpublishing and unrestricted
-        if: ${{ !inputs.maintenance }}
-        run: echo "Normal CI does not grant release authority."
-      - name: Checkout branch-native maintenance guard
-        if: inputs.maintenance
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Validate exact active maintenance producer
-        if: inputs.maintenance
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
-          SCHEDULE_CORRELATION: ${{ inputs.schedule_correlation }}
-        run: >-
-          python3 eng/release/schedules.py validate-child --workflow ci.yml
-          --expected-commit "${EXPECTED_COMMIT}" --correlation "${SCHEDULE_CORRELATION}"
+  scope:
+    uses: doka-labs/workflows/.github/workflows/change-scope.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
 
-  scheduled-release-lines:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 240
+  lint:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/workflow-lint.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+
+  policy:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/release-policy-check.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+
+  style:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/code-style.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      solution: Doka.EntityFrameworkCore.MySql.slnx
+
+  # WHY: Decision records are documentation, so the check runs for docs pull requests too and is not skippable.
+  decision-records:
+    uses: doka-labs/workflows/.github/workflows/decision-records.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+
+  # WHY: The document describes the code, so the check runs for docs pull requests too and is not skippable.
+  architecture-document:
+    uses: doka-labs/workflows/.github/workflows/architecture-document.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      solution: Doka.EntityFrameworkCore.MySql.slnx
+
+  repository:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-repository.yml
+
+  specification:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-specification.yml
+
+  integration:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-integration.yml
+
+  # WHY: The engine contracts cover what no test project measures: the migration bundle against a server, the
+  # trimmed application, and both ends of the EF Core and MySqlConnector package ranges.
+  engine:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-engine.yml
+
+  # WHY: The gate merges the reports of every test job of this run, so it waits for all of them.
+  coverage:
+    needs: [scope, repository, specification, integration]
+    if: needs.scope.outputs.scope == 'full'
     permissions:
       contents: read
-      actions: write
-    steps:
-      - name: Checkout schedule authority
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Dispatch and await each active branch-native producer
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 eng/release/schedules.py run --workflow ci.yml --output artifacts/release-lines/schedule-ci.json
-      - name: Upload exact scheduled child evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-line-schedule-ci
-          path: artifacts/release-lines/schedule-ci.json
-          if-no-files-found: warn
-
-  migration-deployment:
-    if: >-
-      github.event_name == 'schedule'
-      || (github.event_name == 'workflow_dispatch' && inputs.maintenance)
-    needs: schedule-identity
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Cache NuGet packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json', 'dotnet-tools.json') }}
-          restore-keys: |
-            nuget-${{ runner.os }}-
-
-      - name: Verify migration deployment lifecycle
-        run: bash eng/test-migration-deployment.sh
-
-      - name: Upload migration deployment evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: migration-deployment-evidence
-          path: artifacts/migration-deployment
-
-  efcore-patch-matrix:
-    if: >-
-      github.event_name == 'schedule'
-      || (github.event_name == 'workflow_dispatch' && inputs.maintenance)
-    needs: schedule-identity
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - ef-core-version: "11.0.0"
-            resolved-version-pattern: '^11[.]0[.]0$'
-            artifact-suffix: minimum-11-0-0
-            validation-scope: full
-          - ef-core-version: "11.0.*"
-            resolved-version-pattern: '^11[.]0[.][0-9]+$'
-            artifact-suffix: latest-11-0
-            validation-scope: upstream-probe
-
-    # WHY: D-009 tests floating patch resolution itself, so 11.0.* must remain
-    # uncached here. The shared candidate graph tests the reviewed exact patch;
-    # replacing this drift probe with that pin would miss a newly published patch.
-    env:
-      DokaEfCoreVersion: ${{ matrix.ef-core-version }}
-      CentralPackageFloatingVersionsEnabled: true
-      DOKA_EF_CORE_RESOLVED_PATTERN: ${{ matrix.resolved-version-pattern }}
-      DOKA_EF_CORE_ARTIFACT_SUFFIX: ${{ matrix.artifact-suffix }}
-      DOKA_EF_CORE_VALIDATION_SCOPE: ${{ matrix.validation-scope }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Run EF Core patch matrix row
-        run: bash ./eng/testing/test-efcore-matrix.sh
-
-      - name: Upload EF Core patch evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: efcore-patch-${{ matrix.artifact-suffix }}
-          path: artifacts/efcore-patch-matrix/${{ matrix.artifact-suffix }}
-
-  mysqlconnector-patch-matrix:
-    if: >-
-      github.event_name == 'schedule'
-      || (github.event_name == 'workflow_dispatch' && inputs.maintenance)
-    needs: schedule-identity
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - mysqlconnector-version: "2.6.1"
-            resolved-version-pattern: '^2[.]6[.]1$'
-            artifact-suffix: minimum-2-6-1
-          - mysqlconnector-version: "2.*"
-            resolved-version-pattern: '^2[.][0-9]+[.][0-9]+$'
-            artifact-suffix: latest-2-x
-          - mysqlconnector-version: "3.*"
-            resolved-version-pattern: '^3[.][0-9]+[.][0-9]+$'
-            artifact-suffix: latest-3-x
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Run MySqlConnector driver contract
-        env:
-          DOKA_MYSQLCONNECTOR_VERSION: ${{ matrix.mysqlconnector-version }}
-          DOKA_MYSQLCONNECTOR_RESOLVED_PATTERN: ${{ matrix.resolved-version-pattern }}
-          DOKA_MYSQLCONNECTOR_ARTIFACT_SUFFIX: ${{ matrix.artifact-suffix }}
-          DOKA_INTEGRATION_TARGETS: mysql84,mariadb118
-        run: bash ./eng/testing/test-mysqlconnector-matrix.sh
-
-      - name: Upload MySqlConnector patch evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mysqlconnector-${{ matrix.artifact-suffix }}
-          path: artifacts/mysqlconnector-patch-matrix/${{ matrix.artifact-suffix }}
-
-  # Specification conformance moved into the per-event lane when the repository
-  # became public and standard runners stopped consuming a minute allowance.
-  # It detects provider regressions on the change that introduces them, which
-  # the weekly cadence could only surface days later.
-  qualification:
-    if: github.event_name != 'schedule' && !inputs.maintenance
-    needs: schedule-identity
-    uses: $/.github/workflows/quality-gates.yml
-    permissions:
       actions: read
-      contents: read
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      reports-pattern: coverage-*
 
-  repository-qualification:
-    if: always() && github.event_name != 'schedule' && !inputs.maintenance
-    needs: [schedule-identity, qualification]
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
+  pack:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/pack.yml
 
+  # WHY: A package problem shows up in the pull request with the candidate's checks, not first in a release.
+  packages:
+    needs: [scope, pack]
+    if: needs.scope.outputs.scope == 'full'
     permissions:
       contents: read
+      actions: read
+    uses: doka-labs/workflows/.github/workflows/package-check.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      version: ${{ needs.pack.outputs.version }}
+      packages-artifact: packages
 
-    steps:
-      - name: Checkout the tested source and aggregate contract
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+  required:
+    needs: [scope, lint, policy, style, decision-records, architecture-document, repository, specification, integration,
+      engine, coverage, pack, packages]
+    if: always()
+    uses: doka-labs/workflows/.github/workflows/required-gate.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    with:
+      results: ${{ toJSON(needs) }}
+      scope: ${{ needs.scope.outputs.scope }}
+      skippable: '["lint", "policy", "style", "repository", "specification", "integration", "engine", "coverage",
+        "pack", "packages"]'
 
-      - name: Require every commit-exact gate to have succeeded
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: bash eng/quality/require-qualification.sh schedule-identity qualification
-
-      - name: Record tested pull-request merge tree
-        if: github.event_name == 'pull_request'
-        id: repository-qualification
-        env:
-          DOKA_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-          DOKA_QUALIFIED_REF: ${{ github.ref }}
-        run: |
-          set -euo pipefail
-
-          expected_ref="refs/pull/${DOKA_PULL_REQUEST_NUMBER}/merge"
-          qualified_commit="$(git rev-parse HEAD)"
-          qualified_tree="$(git rev-parse 'HEAD^{tree}')"
-
-          test "${DOKA_QUALIFIED_REF}" = "${expected_ref}"
-          test "${qualified_commit}" = "${GITHUB_SHA}"
-          echo "tree=${qualified_tree}" >> "${GITHUB_OUTPUT}"
-
-          mkdir -p artifacts/repository-qualification
-          printf '%s\n' "${qualified_tree}" \
-            > artifacts/repository-qualification/qualified-tree.txt
-
-      - name: Upload tested pull-request merge tree
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-stage-repository-qualification-${{ steps.repository-qualification.outputs.tree }}-attempt-${{ github.run_attempt }}
-          path: artifacts/repository-qualification/qualified-tree.txt
-          if-no-files-found: error
-          retention-days: 30
+  # WHY: The release qualification later accepts the tested merge tree of a pull request only with this
+  # attestation; it requires the gate job of this run to have succeeded. always() keeps a documentation-only
+  # pull request attested: without it, the skipped jobs before the gate would skip this job too.
+  attest:
+    needs: required
+    if: always() && github.event_name == 'pull_request' && needs.required.result == 'success'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-pr-attestation.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0

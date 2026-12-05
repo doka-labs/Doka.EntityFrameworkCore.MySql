@@ -1,4 +1,4 @@
-# Character Sets and Collations
+# Character sets and collations
 
 Demonstrates the application defaults introduced in Doka 10.7.0 on .NET 10 /
 EF Core 10 and carried forward to .NET 11 / EF Core 11, together with explicit
@@ -19,7 +19,7 @@ with `doka`. The assertions do not rely on the server's inherited default.
 
 These options configure model/schema fallbacks. They do not change connection
 encoding or convert existing text columns. See
-[application text defaults](../../docs/default-text-options.md) for migration
+[application text defaults](../../docs/guides/default-text-options.md) for migration
 and override boundaries.
 
 ```bash

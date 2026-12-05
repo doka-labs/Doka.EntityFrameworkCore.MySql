@@ -1,11 +1,11 @@
-# OpenSSF Best Practices Evidence
+# OpenSSF Best Practices evidence
 
 This document maps repository-owned evidence to the OpenSSF Best Practices
 Silver and Gold documentation criteria. The official criteria and the project
 entry remain the source of truth. This page must not mark a criterion met when
 the required operational or organizational property does not exist.
 
-## Official Project State
+## Official project state
 
 - [Project entry](https://www.bestpractices.dev/en/projects/13999)
 - Passing achieved: yes
@@ -19,33 +19,33 @@ form. They are not an automatic repository scan. A repository document may be
 ready while its form answer remains unknown, and a form answer must not claim
 an organizational property that documentation alone cannot create.
 
-## Silver Documentation Evidence
+## Silver documentation evidence
 
 | Criterion | Repository evidence | Current disposition |
 | --- | --- | --- |
 | Contribution requirements | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Ready |
 | DCO or equivalent legal mechanism | None | Not adopted; this is a `SHOULD` criterion and requires a recorded decision or implementation |
-| Governance model | [`GOVERNANCE.md`](../GOVERNANCE.md) | Ready |
-| Code of conduct | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | Ready |
-| Roles and responsibilities | [`GOVERNANCE.md`](../GOVERNANCE.md) | Ready |
-| Access continuity | [`GOVERNANCE.md`](../GOVERNANCE.md) | Blocked until a real and tested succession arrangement exists |
-| Bus factor of at least two | [`GOVERNANCE.md`](../GOVERNANCE.md) | Not met; Silver permits a justified `SHOULD` disposition |
+| Governance model | [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Ready |
+| Code of conduct | [Doka Labs code of conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md) | Ready |
+| Roles and responsibilities | [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Ready |
+| Access continuity | [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Blocked until a real and tested succession arrangement exists |
+| Bus factor of at least two | [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Not met; Silver permits a justified `SHOULD` disposition |
 | One-year roadmap with non-goals | [`ROADMAP.md`](../ROADMAP.md) | Ready |
-| High-level architecture | [Provider architecture](architecture.md) | Ready |
-| Security requirements | [`SECURITY.md`](../SECURITY.md) and the [threat model](security/threat-model.md) | Ready |
+| High-level architecture | [Architecture](architecture.md) | Ready |
+| Security requirements | [`SECURITY.md`](../SECURITY.md) and the [security design](security/security-design.md) | Ready |
 | Quick start | [`README.md`](../README.md#quick-start) | Ready |
-| Current documentation | [Documentation index](README.md) and the executable documentation contract | Ready, subject to every change keeping the gate green |
+| Current documentation | [Documentation index](README.md) and the link check of the repository contract | Ready, subject to every change keeping the gate green |
 | Achievement link | [`README.md`](../README.md) | Ready |
-| Vulnerability response | [`SECURITY.md`](../SECURITY.md) | Ready |
+| Vulnerability response | [`SECURITY.md`](../SECURITY.md) and the [Doka Labs security policy](https://github.com/doka-labs/.github/blob/main/SECURITY.md) | Ready |
 | Coding standards and enforcement | [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`.editorconfig`](../.editorconfig), and quality gates | Ready |
 | Signed release verification | [Release verification](security/release-verification.md) | Ready |
-| Security assurance case | [Security assurance case](security/assurance-case.md) | Ready |
+| Security assurance case | [Assurance cases](security/security-design.md#assurance-cases) | Ready |
 
 The table covers documentation-facing criteria. Silver also contains build,
 dependency, test, coverage, cryptography, input-validation, and analysis
 criteria that require executable or external evidence in the OpenSSF form.
 
-## Gold Preparation
+## Gold preparation
 
 Gold is not currently claimable because Silver, bus factor, independent
 contributors, and independent-review evidence are not satisfied. The
@@ -61,9 +61,9 @@ or history.
 | Small tasks for new contributors | Must be represented by current public issues, not an empty template | Open |
 | Required cryptographic 2FA | GitHub organization and repository settings | External evidence required |
 | Reproducible build | Requires a bit-for-bit independent rebuild result, not only deterministic build settings | Not claimed by this documentation |
-| 90 percent statement and 80 percent branch coverage | [`eng/coverage-policy.json`](../eng/coverage-policy.json) | Current enforced assembly floors do not satisfy Gold |
-| Human security review within five years | Threat model and assurance case define scope | Open until a dated review records reviewer, findings, and resolution |
-| Hardening | Threat model and assurance case | Evidence prepared; final disposition requires criterion-by-criterion review |
+| 90 percent statement and 80 percent branch coverage | [`.github/coverage-policy.json`](../.github/coverage-policy.json) | Current enforced assembly floors do not satisfy Gold |
+| Human security review within five years | The security design defines the scope | Open until a dated review records reviewer, findings, and resolution |
+| Hardening | Security design with its assurance cases | Evidence prepared; final disposition requires criterion-by-criterion review |
 | Dynamic analysis for major releases | Release qualification evidence | Final disposition requires confirmation that the invoked tools meet the OpenSSF definition |
 
 The eventual per-file header policy must cover every authored source language,
@@ -79,7 +79,7 @@ They must not be applied partially. A future header change needs one complete
 inventory, language-appropriate comment syntax, generated-file handling, and a
 gate that rejects newly unclassified source files.
 
-## Update Procedure
+## Update procedure
 
 1. Re-read the current official Silver and Gold criteria.
 2. Verify the repository evidence and any external organization settings.
@@ -91,7 +91,7 @@ gate that rejects newly unclassified source files.
 
 Unknown is preferable to a claim supported only by circular documentation.
 
-## Primary Sources
+## Primary sources
 
 - OpenSSF Best Practices, [Silver criteria](https://www.bestpractices.dev/en/criteria/1),
   retrieved 2026-08-21.

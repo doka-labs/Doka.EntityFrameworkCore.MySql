@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "evidenceMaxAgeSeconds": 21600,
+  "assemblies": [
+    {
+      "name": "Doka.Caching.MySql",
+      "minimumLinePercent": 90,
+      "minimumBranchPercent": 85
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.MySql",
+      "minimumLinePercent": 84,
+      "minimumBranchPercent": 70
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
+      "minimumLinePercent": 77,
+      "minimumBranchPercent": 58
+    }
+  ],
+  "criticalClasses": [
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlByteArrayMethodTranslator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlConvertMethodTranslator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 89
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlDatabaseModelFactory",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 78
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlDiagnosticScopeId",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": null
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlExecutionStrategy",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 73
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlGuidMethodTranslator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlJsonValueComparers",
+      "minimumLinePercent": 86,
+      "minimumBranchPercent": 85
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlMathMethodTranslator",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 64
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlMigrationsSqlGenerator",
+      "minimumLinePercent": 89,
+      "minimumBranchPercent": 72
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlQuerySqlGenerator",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 68
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlSequenceValueGenerator",
+      "minimumLinePercent": 89,
+      "minimumBranchPercent": 68
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlSqlTranslatingExpressionVisitor",
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 82
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlStringMethodTranslator",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 85
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlSqlTokenValidator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlTemporalMemberTranslator",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 80
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlTemporalMethodCallTranslator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlTransientExceptionDetector",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlUpdateSqlGenerator",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 93
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlNetTopologySuiteMethodCallTranslator",
+      "minimumLinePercent": 81,
+      "minimumBranchPercent": 73
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.MySql.NetTopologySuite",
+      "name": "Doka.EntityFrameworkCore.MySql.MySqlNetTopologySuiteTypeMappingSourcePlugin",
+      "minimumLinePercent": 74,
+      "minimumBranchPercent": 52
+    }
+  ],
+  "patch": null,
+  "regression": null
+}

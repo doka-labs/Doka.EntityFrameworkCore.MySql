@@ -1,4 +1,4 @@
-# CRUD Operations
+# CRUD operations
 
 Demonstrates a complete entity lifecycle with filtered reads, deterministic
 ordering, pagination, updates, and deletes.
