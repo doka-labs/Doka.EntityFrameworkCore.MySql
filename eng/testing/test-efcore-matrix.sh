@@ -1,26 +1,22 @@
 #!/usr/bin/env bash
 
-# This gate validates dependency resolution and provider behavior for one EF
-# Core patch matrix row. Environment inputs are explicit so scheduled CI and
-# release qualification can exercise reviewed versions while scheduled upstream
-# discovery reports a new patch without claiming it has passed qualification.
+# Restores the solution with one requested EF Core version and requires NuGet
+# to resolve the EF Core packages to one coherent patch. The scheduled upstream
+# probe also reports a published patch the specification baseline does not
+# record yet, without claiming a test result for it.
 
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 solution="${repo_root}/Doka.EntityFrameworkCore.MySql.slnx"
-integration_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj"
 requested_version="${DokaEfCoreVersion:?DokaEfCoreVersion is required}"
 resolved_pattern="${DOKA_EF_CORE_RESOLVED_PATTERN:?DOKA_EF_CORE_RESOLVED_PATTERN is required}"
 artifact_suffix="${DOKA_EF_CORE_ARTIFACT_SUFFIX:?DOKA_EF_CORE_ARTIFACT_SUFFIX is required}"
-spec_targets="${DOKA_EF_CORE_SPEC_TARGETS:-mysql84,mariadb118}"
-integration_targets="${DOKA_INTEGRATION_TARGETS:-mysql84,mariadb118}"
-validation_scope="${DOKA_EF_CORE_VALIDATION_SCOPE:-full}"
+validation_scope="${DOKA_EF_CORE_VALIDATION_SCOPE:-dependency-graph}"
 artifacts_root="${repo_root}/artifacts"
 evidence_root="${artifacts_root}/efcore-patch-matrix"
 evidence_dir="${evidence_root}/${artifact_suffix}"
 resolved_packages_file="${evidence_dir}/resolved-packages.json"
-integration_evidence_dir="${evidence_dir}/integration"
 
 # The three packages below are the EF Core surface this provider compiles and
 # tests against. They must resolve to one identical patch; a split graph would
@@ -35,7 +31,7 @@ command -v jq >/dev/null 2>&1 || {
 }
 
 case "${validation_scope}" in
-    dependency-graph | full | upstream-probe)
+    dependency-graph | upstream-probe)
         ;;
     *)
         echo "Unsupported EF Core validation scope: ${validation_scope}" >&2
@@ -144,37 +140,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
 
         exit 0
     fi
-
-    # Admitted patches retain the complete matrix, including strict preflight.
-    validation_scope="full"
 fi
 
-if [[ "${validation_scope}" == "dependency-graph" ]]; then
-    echo "EF Core ${resolved_version} dependency-floor graph passed."
-    exit 0
-fi
-
-bash "${repo_root}/eng/testing/test.sh"
-
-# Specification and live coverage runs per engine so a patch that changes
-# translation or materialization behavior is caught for both families rather
-# than only for whichever engine happens to be listed first.
-IFS=',' read -r -a spec_target_list <<< "${spec_targets}"
-for spec_target in "${spec_target_list[@]}"; do
-    target_dir="${evidence_dir}/${spec_target}"
-    mkdir -p "${target_dir}"
-    # WHY: Reuse the branch-owned runner so GA MTP and maintenance VSTest
-    # retain identical coverage, discovery and result reconciliation gates.
-    bash "${repo_root}/eng/testing/test-spec-target.sh" "${spec_target}" "${target_dir}"
-done
-
-dotnet restore "${integration_project}" --tl:off
-dotnet build "${integration_project}" --configuration Release --no-restore --tl:off
-
-IFS=',' read -r -a integration_target_list <<< "${integration_targets}"
-for integration_target in "${integration_target_list[@]}"; do
-    bash "${repo_root}/eng/testing/test-integration.sh" \
-        "${integration_target}" "${integration_evidence_dir}/${integration_target}"
-done
-
-echo "EF Core ${resolved_version} matrix row passed for ${spec_targets}."
+echo "EF Core ${resolved_version} resolves as one coherent graph."

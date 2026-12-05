@@ -97,7 +97,7 @@
       "id": "D-009",
       "title": "Support an EF Core patch range with a floor/latest matrix",
       "status": "implemented",
-      "date": "2026-11-19",
+      "date": "2026-12-06",
       "path": "docs/decisions/D-009-efcore-patch-coupling.md",
       "supersedes": [],
       "supersededBy": [],

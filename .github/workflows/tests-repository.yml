@@ -6,6 +6,13 @@ name: Repository tests
 
 on:
   workflow_call:
+    inputs:
+      ef-core-version:
+        description: >-
+          Exact EF Core version to restore instead of the committed lock files;
+          empty tests the committed graph.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -31,18 +38,28 @@ jobs:
       # WHY: The script restores, builds, checks the specification contract and discovery, and runs both test
       # projects with coverage. It writes unit.trx, functional.trx and one Cobertura report per project.
       - name: Run the unit and functional tests
+        env:
+          # WHY: Another EF Core patch resolves a graph the committed lock files do not record; its own lock root
+          # keeps the locked restore from rejecting it. Empty values leave the committed graph in place.
+          DokaEfCoreVersion: ${{ inputs.ef-core-version }}
+          DokaIsolatedNuGetLockRoot: ${{ inputs.ef-core-version != '' && format('{0}/ef-core-locks', runner.temp) || '' }}
         run: bash ./eng/testing/test.sh
 
       # WHY: The migration sample ships a model snapshot; a model change without a migration would let the
       # sample generate an unexpected migration.
       - name: Check the migration model of the sample
+        env:
+          # WHY: Another EF Core patch resolves a graph the committed lock files do not record; its own lock root
+          # keeps the locked restore from rejecting it. Empty values leave the committed graph in place.
+          DokaEfCoreVersion: ${{ inputs.ef-core-version }}
+          DokaIsolatedNuGetLockRoot: ${{ inputs.ef-core-version != '' && format('{0}/ef-core-locks', runner.temp) || '' }}
         run: bash ./eng/testing/check-migration-model.sh
 
       - name: Upload the TRX results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-repository
+          name: ${{ inputs.ef-core-version != '' && 'ef-core-' || '' }}test-results-repository
           path: artifacts/coverage/*.trx
           if-no-files-found: error
 
@@ -50,6 +67,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-repository
+          name: ${{ inputs.ef-core-version != '' && 'ef-core-' || '' }}coverage-repository
           path: artifacts/coverage/*.coverage.cobertura.*.xml
           if-no-files-found: error

@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: "15 1 * * 4"
   workflow_dispatch:
+    inputs:
+      ef-core-range:
+        description: Repeat the tests with the newest recorded EF Core patch regardless of what changed.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,6 +80,15 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     uses: $/.github/workflows/tests-engine.yml
 
+  # WHY: The other test jobs restore the lower bound of the EF Core range; this one repeats them with the newest
+  # patch the specification baseline records when a pull request changes the specification contracts.
+  ef-core:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-ef-core-range.yml
+    with:
+      force: ${{ inputs.ef-core-range || false }}
+
   # WHY: The gate merges the reports of every test job of this run, so it waits for all of them.
   coverage:
     needs: [scope, repository, specification, integration]
@@ -105,14 +119,14 @@ jobs:
 
   required:
     needs: [scope, lint, policy, style, decision-records, architecture-document, repository, specification, integration,
-      engine, coverage, pack, packages]
+      engine, ef-core, coverage, pack, packages]
     if: always()
     uses: doka-labs/workflows/.github/workflows/required-gate.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
     with:
       results: ${{ toJSON(needs) }}
       scope: ${{ needs.scope.outputs.scope }}
-      skippable: '["lint", "policy", "style", "repository", "specification", "integration", "engine", "coverage",
-        "pack", "packages"]'
+      skippable: '["lint", "policy", "style", "repository", "specification", "integration", "engine", "ef-core",
+        "coverage", "pack", "packages"]'
 
   # WHY: The release qualification later accepts the tested merge tree of a pull request only with this
   # attestation; it requires the gate job of this run to have succeeded. always() keeps a documentation-only

@@ -151,14 +151,16 @@ Build the functional-test assembly and contract tool in Release mode, then run:
 bash eng/testing/check-spec-contract.sh
 ```
 
-The repository tests of the qualification patch runner run this check for the
-version NuGet resolved. Scheduled floating detection uses the explicit
+The repository tests run this check for the version NuGet resolved, also when
+`tests-ef-core-range.yml` repeats them with the newest recorded patch: weekly,
+for a release candidate, and in a pull request that changes this directory.
+Scheduled floating detection uses the explicit
 `upstream-probe` scope: it reports an entirely unregistered newer patch as
 `not-qualified` in the Actions job summary. This report cannot qualify a release. No tests
 are claimed for that new patch until its contracts have been generated and
-reviewed. Known patches still execute the complete matrix. Missing known,
-partial or malformed contracts and real producer failures remain fatal; the
-default `full` and `dependency-graph` scopes never permit unregistered patches.
+reviewed. Missing known, partial or malformed contracts and real producer
+failures remain fatal; the default `dependency-graph` scope never permits an
+unregistered patch.
 
 After a live specification run, compare the number of its TRX results with the
 discovery contract and the number of skipped tests with the dispositions:

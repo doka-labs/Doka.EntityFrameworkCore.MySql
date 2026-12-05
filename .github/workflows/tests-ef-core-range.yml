@@ -1,0 +1,87 @@
+name: EF Core range tests
+
+# Repeats the repository, specification and integration tests with the newest
+# EF Core patch the specification baseline records. The other test jobs
+# restore the lower bound of the package range, so the repetition needs a
+# newer recorded patch. A pull request repeats them only when it changes the
+# specification contracts, which is where a patch is recorded; the weekly
+# maintenance run and the release candidate repeat them always. CI, the
+# maintenance run and the release candidate call it.
+
+on:
+  workflow_call:
+    inputs:
+      force:
+        description: Run the repetition regardless of the recorded patch and of the changed files.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs: one checkout and one jq call.
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      run: ${{ steps.plan.outputs.run }}
+
+    steps:
+      # WHY: The checkout of a pull request is its merge commit; with its first parent the changed files of the
+      # pull request can be read without a token.
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # WHY: 11.0.0 is the lower bound of the EF Core range in Directory.Packages.props, which the committed lock
+      # files resolve; every other test job already runs with it.
+      - name: Read the newest recorded EF Core patch
+        id: plan
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          baseline="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/SpecSuiteBaseline.json"
+          version="$(jq -er '[.efCoreVersions[] | select(test("^11[.]0[.][0-9]+$"))
+            | {version: ., components: (split(".") | map(tonumber))}] | max_by(.components) | .version' "$baseline")"
+          contracts="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/"
+          run=false
+          if [ "$FORCE" = "true" ]; then
+            run=true
+          elif [ "$version" != "11.0.0" ]; then
+            if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              run=true
+            elif git diff --name-only HEAD^1 HEAD -- "${contracts}*.json" | grep -q .; then
+              run=true
+            fi
+          fi
+          {
+            echo "version=$version"
+            echo "run=$run"
+          } >> "$GITHUB_OUTPUT"
+          echo "Newest recorded EF Core patch: $version; repetition runs: $run" >> "$GITHUB_STEP_SUMMARY"
+
+  repository:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    uses: $/.github/workflows/tests-repository.yml
+    with:
+      ef-core-version: ${{ needs.plan.outputs.version }}
+
+  specification:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    uses: $/.github/workflows/tests-specification.yml
+    with:
+      ef-core-version: ${{ needs.plan.outputs.version }}
+
+  integration:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    uses: $/.github/workflows/tests-integration.yml
+    with:
+      ef-core-version: ${{ needs.plan.outputs.version }}

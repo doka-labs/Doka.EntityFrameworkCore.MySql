@@ -1,7 +1,7 @@
 ---
 id: D-009
 status: implemented
-date: 2026-11-19
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -191,7 +191,7 @@ missing, swapped, widened, or non-exact row.
   floating versions remain disabled by default and are enabled only inside
   this matrix job, as documented by [NuGet error NU1011][nuget-nu1011].
 - Every matrix restore is followed by a machine-readable `dotnet package list` readback. The job fails unless Design, Relational, and Relational.Specification.Tests resolve to one version matching the matrix contract. The JSON readback is retained as an artifact.
-- Each admitted full entry runs `eng/testing/test.sh`, specification plus live functional tests against MySQL 8.4 and MariaDB 11.8, and the representative MySQL 8.4 plus MariaDB 11.8 integration matrix. Test-owned containers make the live paths identical locally and in CI.
+- When the specification baseline records a patch newer than the lower bound of the range, `tests-ef-core-range.yml` repeats the repository, specification and integration tests with that patch on all six engine lines, through the same workflows and scripts as the regular run. The repetition runs in the weekly maintenance run, in the release candidate, and in a pull request that changes the specification contracts.
 - `check-spec-contract.sh` requires an exact version-bound inventory,
   baseline membership for every entry, and a complete six-target discovery
   contract for the version the build resolved. In the scheduled `upstream-probe`, only a newer version
@@ -200,7 +200,7 @@ missing, swapped, widened, or non-exact row.
   Numeric patch ordering is required; missing older or partial registrations
   are errors. A new-version report has its own filename and no qualification
   receipt, build/test success or live targets. The job summary makes the
-  review requirement visible. Default `full` and `dependency-graph` remain
+  review requirement visible. The default `dependency-graph` scope remains
   strict, and release qualification never selects an unreviewed patch.
 - Release qualification records the floor with
   `validationScope=dependency-graph` and
@@ -267,6 +267,11 @@ missing, swapped, widened, or non-exact row.
   evidence requirements remain unchanged.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
+- 2026-12-06: Moved the tests with the newest recorded patch out of the range
+  job into a repetition of the regular test workflows on all six engine lines,
+  limited to the weekly run, the release candidate and pull requests that
+  change the specification contracts; the range job keeps the resolution
+  check and the upstream probe.
 
 ### Implementation References
 
@@ -274,6 +279,7 @@ missing, swapped, widened, or non-exact row.
 - `.github/workflows/ci.yml`
 - `eng/testing/check-spec-contract.sh`
 - `eng/testing/test-efcore-matrix.sh`
+- `.github/workflows/tests-ef-core-range.yml`
 
 ### Sources
 

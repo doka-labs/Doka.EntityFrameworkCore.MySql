@@ -89,9 +89,10 @@ jobs:
         with:
           global-json-file: global.json
 
-      # WHY: The minimum is the lower bound of the package range. The latest leg of a pull request or release
-      # runs the newest patch the specification baseline records, so its result depends only on the commit;
-      # the weekly run floats to the newest published patch and reports one the baseline does not know yet.
+      # WHY: Each leg restores one end of the package range and requires NuGet to resolve it coherently; the
+      # tests with the newest recorded patch run in tests-ef-core-range.yml. The latest leg of a pull request or
+      # release uses the newest patch the specification baseline records, so its result depends only on the
+      # commit; the weekly run floats to the newest published patch and reports one the baseline does not know.
       - name: Run the EF Core range leg
         env:
           LEG: ${{ matrix.leg }}
@@ -104,7 +105,7 @@ jobs:
             export DokaEfCoreVersion="11.0.0"
             export DOKA_EF_CORE_RESOLVED_PATTERN='^11[.]0[.]0$'
             export DOKA_EF_CORE_ARTIFACT_SUFFIX="minimum-11-0-0"
-            if [ "$FLOATING" = "true" ]; then scope="full"; else scope="dependency-graph"; fi
+            scope="dependency-graph"
           elif [ "$FLOATING" = "true" ]; then
             export DokaEfCoreVersion="11.0.*"
             export DOKA_EF_CORE_RESOLVED_PATTERN='^11[.]0[.][0-9]+$'
@@ -114,7 +115,7 @@ jobs:
             export DokaEfCoreVersion="$qualified"
             export DOKA_EF_CORE_RESOLVED_PATTERN="^${qualified//./[.]}\$"
             export DOKA_EF_CORE_ARTIFACT_SUFFIX="latest-11-0"
-            scope="full"
+            scope="dependency-graph"
           fi
           export DOKA_EF_CORE_VALIDATION_SCOPE="$scope"
           bash ./eng/testing/test-efcore-matrix.sh
