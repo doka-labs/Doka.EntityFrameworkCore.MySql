@@ -71,7 +71,8 @@ internal static class MySqlRecursiveTextCapacity
             // WHY: Keep the original comparison inside the cast as well as after it. Stripping
             // that operation would silently repair an invalid source-charset/collation pairing
             // by converting its charset before the database can validate the original expression.
-            anchorMap[member] = new MySqlRecursiveTextCastExpression(known,
+            anchorMap[member] = new MySqlRecursiveTextCastExpression(
+                known,
                 capacity,
                 charSet,
                 known.Collation,
@@ -121,9 +122,11 @@ internal static class MySqlRecursiveTextCapacity
     {
         // WHY: EF's SqlExpressionFactory.ApplyTypeMapping deliberately returns already mapped
         // expressions unchanged. These proved scalar forms need their actual widened result mapping.
-        CollateExpression collate => new CollateExpression(RebindMappedProjection(collate.Operand, mapping),
+        CollateExpression collate => new CollateExpression(
+            RebindMappedProjection(collate.Operand, mapping),
             collate.Collation),
-        SqlBinaryExpression binary => new SqlBinaryExpression(binary.OperatorType,
+        SqlBinaryExpression binary => new SqlBinaryExpression(
+            binary.OperatorType,
             binary.Left,
             binary.Right,
             binary.Type,
@@ -334,7 +337,8 @@ internal static class MySqlRecursiveTextCapacity
 
         return open >= 0
             && close > open
-            && int.TryParse(mapping.StoreType.AsSpan(open + 1, close - open - 1),
+            && int.TryParse(
+                mapping.StoreType.AsSpan(open + 1, close - open - 1),
                 NumberStyles.None,
                 CultureInfo.InvariantCulture,
                 out size)
@@ -387,7 +391,8 @@ internal static class MySqlRecursiveTextCapacity
                     when constant.TypeMapping?.Converter is null:
                     return (true, 0, CountCharacters(value));
 
-                case CollateExpression explicitCollation when string.Equals(explicitCollation.Collation,
+                case CollateExpression explicitCollation when string.Equals(
+                    explicitCollation.Collation,
                     collation,
                     StringComparison.OrdinalIgnoreCase):
                     expression = explicitCollation.Operand;
@@ -499,7 +504,7 @@ internal static class MySqlRecursiveTextCapacity
         private MySqlRecursiveCteReferenceExpression? _frontier;
 
         /// <summary>Initializes the immutable dependencies for this operation.</summary>
-        public FrontierFinder(
+        private FrontierFinder(
             int bindingId
         )
         {

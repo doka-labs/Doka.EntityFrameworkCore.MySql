@@ -17,9 +17,7 @@ internal sealed partial class MySqlIndexedSelectLowering
             if (definition == QueryableMethods.GroupByWithKeySelector)
             {
                 wrappers?.Reverse();
-                sequence = wrappers is null
-                    ? []
-                    : wrappers;
+                sequence = wrappers ?? [];
 
                 return call;
             }
@@ -76,7 +74,8 @@ internal sealed partial class MySqlIndexedSelectLowering
 
                 // WHY: A group key is a member of the closed IGrouping interface, so
                 // replacing only its parameter would retain incompatible original-row metadata.
-                var body = new GroupResultRewriter(selector.Parameters[0],
+                var body = new GroupResultRewriter(
+                    selector.Parameters[0],
                     newGroup,
                     projectedGroup,
                     new Dictionary<MethodCallExpression, Expression>(ReferenceEqualityComparer.Instance),

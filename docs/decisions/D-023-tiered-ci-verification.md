@@ -234,19 +234,10 @@ bypassed.
 ### Implementation References
 
 - `.github/workflows/ci.yml`
-- `.github/workflows/container-matrix.yml`
 - `.github/workflows/release-candidate.yml`
 - `.github/dependabot.yml`
-- `.githooks/commit-msg`
-- `.githooks/pre-commit`
-- `.githooks/pre-push`
 - `docs/release-governance.md`
-- `eng/install-git-hooks.sh`
-- `eng/quality/commit_message.py`
-- `eng/quality-gates.sh`
-- `eng/test-integration.sh`
-- `eng/release/evidence.py`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/AdrRepositoryValidatorTests.cs`
+- `eng/testing/test-integration.sh`
 
 ### Sources
 

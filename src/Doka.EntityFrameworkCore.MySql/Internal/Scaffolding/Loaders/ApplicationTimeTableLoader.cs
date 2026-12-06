@@ -163,6 +163,9 @@ internal static class ApplicationTimeTableLoader
     }
 
     private static void ApplyPeriod(
+
+        // WHY: The context only supplies the loaded columns the period boundaries are validated against.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         ScaffoldingPipelineContext context,
         DatabaseTable table,
         string periodName,

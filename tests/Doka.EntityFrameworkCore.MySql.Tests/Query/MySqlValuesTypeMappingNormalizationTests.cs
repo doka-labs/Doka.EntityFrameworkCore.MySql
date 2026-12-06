@@ -8,11 +8,7 @@ public sealed class MySqlValuesTypeMappingNormalizationTests : IDisposable
         .BuildServiceProvider();
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        _services.Dispose();
-        GC.SuppressFinalize(this);
-    }
+    public void Dispose() => _services.Dispose();
 
     /// <summary>Recognizes the fallback mapping and equivalent plain-string clones.</summary>
     [Theory]
@@ -155,7 +151,7 @@ public sealed class MySqlValuesTypeMappingNormalizationTests : IDisposable
         string scenario
     )
     {
-        var fallback = (RelationalTypeMapping)context
+        var fallback = context
             .GetService<IRelationalTypeMappingSource>()
             .FindMapping(typeof(string))!;
 
@@ -464,8 +460,8 @@ public sealed class MySqlValuesTypeMappingNormalizationTests : IDisposable
 
     private sealed class Item
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
     }
 }

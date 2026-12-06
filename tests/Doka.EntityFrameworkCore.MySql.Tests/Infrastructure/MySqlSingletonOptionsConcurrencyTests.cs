@@ -87,10 +87,11 @@ public sealed class MySqlSingletonOptionsConcurrencyTests
         var singletonOptions = new MySqlSingletonOptions();
         singletonOptions.Initialize(originalOptions);
         var mutatedOptions = BuildOptions(MySqlGuidFormat.Char36);
-        var act = () => singletonOptions.Validate(mutatedOptions);
+
+        void Act() => singletonOptions.Validate(mutatedOptions);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);

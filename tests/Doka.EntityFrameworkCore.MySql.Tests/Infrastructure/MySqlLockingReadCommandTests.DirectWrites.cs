@@ -43,7 +43,8 @@ public sealed partial class MySqlLockingReadCommandTests
         using var scope = new CommandScope(interceptor);
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             null,
             null,
             scope.Context,
@@ -55,6 +56,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await command.ExecuteNonQueryAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(parameters);
 
         // Assert
@@ -85,7 +89,8 @@ public sealed partial class MySqlLockingReadCommandTests
         scope.Database.CloseFailure = close;
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             null,
             null,
             scope.Context,
@@ -133,7 +138,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
         command.RecursiveWriteDepthParameters = new[] { "depth" };
-        var parameters = new RelationalCommandParameterObject(scope.Connection,
+        var parameters = new RelationalCommandParameterObject(
+            scope.Connection,
             new Dictionary<string, object?> { ["depth"] = depth },
             null,
             scope.Context,
@@ -175,6 +181,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteNonQuery(scope.Parameters));
 
         scope.Database.CloseFailure = null;
@@ -218,6 +227,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteNonQuery(scope.Parameters));
 
         scope.Database.CommandDisposeFailure = null;
@@ -259,6 +271,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteNonQuery(scope.Parameters));
 
         // Assert
@@ -276,7 +291,7 @@ public sealed partial class MySqlLockingReadCommandTests
         // Arrange
         using var scope = new CommandScope();
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
 
@@ -329,7 +344,7 @@ public sealed partial class MySqlLockingReadCommandTests
         // WHY: This test-owned connection performs no I/O; the synchronous setup pins
         // the same borrowed-reference state for both command entry points.
         // ReSharper disable once MethodHasAsyncOverload
-        using var transaction = scope.Context.Database.BeginTransaction();
+        await using var transaction = scope.Context.Database.BeginTransaction();
         var command = scope.Command(MySqlLockingReadMode.None);
         command.IsDirectWrite = true;
         using var cancellationSource = new CancellationTokenSource();
@@ -338,6 +353,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(scope.Parameters);
 
         // Assert
@@ -392,6 +410,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var actual = asynchronous
             ? await command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(scope.Parameters);
 
         // Assert

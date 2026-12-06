@@ -152,7 +152,10 @@ public sealed class MySqlNetTopologySuiteBootstrapTests
         Assert.Equal(expectedSql, actual);
     }
 
-    private sealed class SpatialLiteralContext(
-        DbContextOptions<SpatialLiteralContext> options
-    ) : DbContext(options);
+    private sealed class SpatialLiteralContext : DbContext
+    {
+        public SpatialLiteralContext(
+            DbContextOptions<SpatialLiteralContext> options
+        ) : base(options) { }
+    }
 }

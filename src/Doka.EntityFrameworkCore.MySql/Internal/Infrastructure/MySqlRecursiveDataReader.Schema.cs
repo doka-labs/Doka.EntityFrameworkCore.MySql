@@ -19,9 +19,10 @@ internal sealed partial class MySqlRecursiveDataReader
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        return _schemaTable ??= VisibleSchema(await _reader
-            .GetSchemaTableAsync(cancellationToken)
-            .ConfigureAwait(false));
+        return _schemaTable ??= VisibleSchema(
+            await _reader
+                .GetSchemaTableAsync(cancellationToken)
+                .ConfigureAwait(false));
     }
 
     /// <inheritdoc />
@@ -31,9 +32,10 @@ internal sealed partial class MySqlRecursiveDataReader
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        return _columnSchema ??= VisibleColumns(await _reader
-            .GetColumnSchemaAsync(cancellationToken)
-            .ConfigureAwait(false));
+        return _columnSchema ??= VisibleColumns(
+            await _reader
+                .GetColumnSchemaAsync(cancellationToken)
+                .ConfigureAwait(false));
     }
 
     private DataTable? VisibleSchema(

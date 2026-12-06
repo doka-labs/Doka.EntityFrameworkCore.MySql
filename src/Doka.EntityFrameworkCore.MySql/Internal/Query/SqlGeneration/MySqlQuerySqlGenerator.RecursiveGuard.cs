@@ -2,6 +2,9 @@ namespace Doka.EntityFrameworkCore.MySql;
 
 internal sealed partial class MySqlQuerySqlGenerator
 {
+    private const string RecursiveValuesAlias = "__doka_recursive_values";
+    private const string RecursionGuardAlias = "__doka_recursion_guard";
+
     private MySqlRecursiveQueryPolicy? _recursiveQueryPolicy;
     private long _recursiveTextCapacityBytes;
 
@@ -13,12 +16,7 @@ internal sealed partial class MySqlQuerySqlGenerator
         var shapes = _recursiveCteShapes
             ?? throw new InvalidOperationException("A recursive result requires its qualified definitions.");
 
-        var engine = Profile.Engine;
-        var ceiling = engine.Has(EngineCapability.RecursiveCteLimitUsesMaxRecursiveIterations)
-            ? "@@max_recursive_iterations"
-            : engine.Has(EngineCapability.RecursiveCteLimitUsesCteMaxRecursionDepth)
-                ? "@@cte_max_recursion_depth"
-                : throw new InvalidOperationException("The configured engine has no qualified recursive-depth guard.");
+        var ceiling = ResolveRecursionCeiling();
 
         var names = select
             .Projection
@@ -30,24 +28,7 @@ internal sealed partial class MySqlQuerySqlGenerator
                 .Frontier.MaximumDepth.TypeMapping
             ?? throw new InvalidOperationException("Recursive depth requires an integer type mapping.");
 
-        // WHY: A final EF SELECT can have empty or repeated labels, especially scalar
-        // calculations and two entity projections. Derived tables need distinct real names;
-        // preserve visible ordinal order while giving this private scope its own aliases.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (var index = 0; index < select.Projection.Count; index++)
-        {
-            projections.Add(new ProjectionExpression(select.Projection[index].Expression,
-                ReserveRecursiveName(names, "__doka_recursive_col_" + index.ToString(CultureInfo.InvariantCulture))));
-        }
-
-        if (projections.Count == 0)
-        {
-            // WHY: EF prints SELECT 1 for an empty projection. Keep that visible placeholder
-            // rather than changing its reader shape when the control columns are appended.
-            projections.Add(new ProjectionExpression(new SqlConstantExpression(1, integerMapping),
-                ReserveRecursiveName(names, "__doka_empty")));
-        }
+        AddRecursivePayloadProjections(select, projections, names, integerMapping);
 
         var payloadCount = projections.Count;
         var orderingNames = AddRecursiveOrderingProjections(select, projections, names);
@@ -55,7 +36,8 @@ internal sealed partial class MySqlQuerySqlGenerator
         var limitName = ReserveRecursiveName(names, "__doka_recursive_limit");
         projections.Add(new ProjectionExpression(new SqlConstantExpression(1, integerMapping), presenceName));
         var payload = select
-            .Update(select.Tables,
+            .Update(
+                select.Tables,
                 select.Predicate,
                 select.GroupBy,
                 select.Having,
@@ -63,19 +45,93 @@ internal sealed partial class MySqlQuerySqlGenerator
                 select.Orderings,
                 select.Offset,
                 select.Limit)
-            .WithAlias("__doka_recursive_values");
+            .WithAlias(RecursiveValuesAlias);
 
-        const string valuesAlias = "__doka_recursive_values";
-        const string guardAlias = "__doka_recursion_guard";
         Sql.Append("SELECT ");
+        AppendRecursiveOuterColumns(select, projections, payloadCount);
+        AppendRecursiveColumn(RecursiveValuesAlias, presenceName);
+        Sql.Append(", ");
+        AppendRecursiveColumn(RecursionGuardAlias, limitName);
+        Sql.AppendLine();
+        Sql.AppendLine("FROM (");
+        var parameters = AppendRecursionGuard(shapes, ceiling, limitName);
 
+        Sql
+            .Append(") AS ")
+            .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(RecursionGuardAlias))
+            .AppendLine();
+
+        Sql.Append("LEFT JOIN ");
+        Visit(payload);
+        Sql.Append(" ON ");
+        AppendRecursiveColumn(RecursionGuardAlias, limitName);
+        Sql.AppendLine(" = 0");
+
+        AppendRecursiveOrdering(select, orderingNames);
+
+        _recursiveQueryPolicy =
+            new MySqlRecursiveQueryPolicy(parameters.ToArray(), presenceName, limitName, payloadCount);
+    }
+
+    /// <summary>Names the server variable that bounds recursion on the configured engine.</summary>
+    private string ResolveRecursionCeiling()
+    {
+        var engine = Profile.Engine;
+        return engine.Has(EngineCapability.RecursiveCteLimitUsesMaxRecursiveIterations)
+            ? "@@max_recursive_iterations"
+            : engine.Has(EngineCapability.RecursiveCteLimitUsesCteMaxRecursionDepth)
+                ? "@@cte_max_recursion_depth"
+                : throw new InvalidOperationException("The configured engine has no qualified recursive-depth guard.");
+    }
+
+    /// <summary>Gives every visible projection a distinct private name, keeping ordinal order.</summary>
+    private static void AddRecursivePayloadProjections(
+        SelectExpression select,
+        List<ProjectionExpression> projections,
+        HashSet<string> names,
+        RelationalTypeMapping integerMapping
+    )
+    {
+        // WHY: A final EF SELECT can have empty or repeated labels, especially scalar
+        // calculations and two entity projections. Derived tables need distinct real names;
+        // preserve visible ordinal order while giving this private scope its own aliases.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < select.Projection.Count; index++)
+        {
+            projections.Add(
+                new ProjectionExpression(
+                    select.Projection[index].Expression,
+                    ReserveRecursiveName(
+                        names,
+                        "__doka_recursive_col_" + index.ToString(CultureInfo.InvariantCulture))));
+        }
+
+        if (projections.Count == 0)
+        {
+            // WHY: EF prints SELECT 1 for an empty projection. Keep that visible placeholder
+            // rather than changing its reader shape when the control columns are appended.
+            projections.Add(
+                new ProjectionExpression(
+                    new SqlConstantExpression(1, integerMapping),
+                    ReserveRecursiveName(names, "__doka_empty")));
+        }
+    }
+
+    /// <summary>Writes the visible columns of the outer SELECT under their original labels.</summary>
+    private void AppendRecursiveOuterColumns(
+        SelectExpression select,
+        List<ProjectionExpression> projections,
+        int payloadCount
+    )
+    {
         // WHY: Only original visible columns precede the two private controls. Ordering-only
         // projections stay inside the derived result and never alter EF's materializer ordinals.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < payloadCount; index++)
         {
-            AppendRecursiveColumn(valuesAlias, projections[index].Alias);
+            AppendRecursiveColumn(RecursiveValuesAlias, projections[index].Alias);
 
             if (index < select.Projection.Count
                 && select.Projection[index].Alias.Length != 0)
@@ -87,12 +143,15 @@ internal sealed partial class MySqlQuerySqlGenerator
 
             Sql.Append(", ");
         }
+    }
 
-        AppendRecursiveColumn(valuesAlias, presenceName);
-        Sql.Append(", ");
-        AppendRecursiveColumn(guardAlias, limitName);
-        Sql.AppendLine();
-        Sql.AppendLine("FROM (");
+    /// <summary>Writes the single-row guard that reports a reached depth or text limit and returns the depth parameters it read.</summary>
+    private HashSet<string> AppendRecursionGuard(
+        Dictionary<int, MySqlRecursiveCteShape> shapes,
+        string ceiling,
+        string limitName
+    )
+    {
         var parameters = new HashSet<string>(StringComparer.Ordinal);
 
         using (Sql.Indent())
@@ -142,17 +201,15 @@ internal sealed partial class MySqlQuerySqlGenerator
             Sql.AppendLine();
         }
 
-        Sql
-            .Append(") AS ")
-            .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(guardAlias))
-            .AppendLine();
+        return parameters;
+    }
 
-        Sql.Append("LEFT JOIN ");
-        Visit(payload);
-        Sql.Append(" ON ");
-        AppendRecursiveColumn(guardAlias, limitName);
-        Sql.AppendLine(" = 0");
-
+    /// <summary>Repeats the ordering on the outer result, where the server guarantees it.</summary>
+    private void AppendRecursiveOrdering(
+        SelectExpression select,
+        string[] orderingNames
+    )
+    {
         if (orderingNames.Length != 0)
         {
             Sql.Append("ORDER BY ");
@@ -167,7 +224,7 @@ internal sealed partial class MySqlQuerySqlGenerator
                     Sql.Append(", ");
                 }
 
-                AppendRecursiveColumn(valuesAlias, orderingNames[index]);
+                AppendRecursiveColumn(RecursiveValuesAlias, orderingNames[index]);
 
                 if (!select.Orderings[index].IsAscending)
                 {
@@ -175,9 +232,6 @@ internal sealed partial class MySqlQuerySqlGenerator
                 }
             }
         }
-
-        _recursiveQueryPolicy =
-            new MySqlRecursiveQueryPolicy(parameters.ToArray(), presenceName, limitName, payloadCount);
     }
 
     /// <summary>Carries sort keys without changing a DISTINCT result's visible equivalence classes.</summary>

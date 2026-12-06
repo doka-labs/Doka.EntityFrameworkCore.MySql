@@ -70,6 +70,9 @@ public sealed class MySqlBinaryByteArrayTypeMapping : ByteArrayTypeMapping
             byte[] bytes => bytes,
             Guid guid => guid.ToByteArray(bigEndian: true),
             _ => throw new InvalidOperationException(
+
+                // WHY: A data reader can return null despite its annotation; the message names that case.
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
                 $"The data reader returned unsupported type '{value?.GetType().FullName ?? "<null>"}' for a fixed binary column."),
         };
     }

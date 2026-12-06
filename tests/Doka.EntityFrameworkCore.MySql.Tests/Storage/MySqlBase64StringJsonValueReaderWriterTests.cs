@@ -43,10 +43,11 @@ public sealed class MySqlBase64StringJsonValueReaderWriterTests
     {
         // Arrange
         var readerWriter = MySqlBase64StringJsonValueReaderWriter.Instance;
-        Action act = () => readerWriter.FromJsonString("\"/w==\"");
+
+        void Act() => readerWriter.FromJsonString("\"/w==\"");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<DecoderFallbackException>(recordedException);

@@ -18,7 +18,7 @@ internal sealed class MySqlMigrationOperationHandlerRegistry
     {
         ArgumentNullException.ThrowIfNull(handlers);
 
-        var candidates = new List<Registration>();
+        List<Registration> candidates = [];
 
         foreach (var handler in handlers)
         {
@@ -54,6 +54,9 @@ internal sealed class MySqlMigrationOperationHandlerRegistry
                 throw CreateRegistrationException(
                     MySqlMigrationHandlerFailureCode.InvalidRegistration,
                     null,
+
+                    // WHY: A handler is caller-supplied code and can return null despite its annotation.
+                    // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
                     operationType ?? typeof(MigrationOperation));
             }
 
@@ -62,18 +65,21 @@ internal sealed class MySqlMigrationOperationHandlerRegistry
                 throw CreateRegistrationException(
                     MySqlMigrationHandlerFailureCode.InvalidRegistration,
                     handlerId,
+
+                    // WHY: A handler is caller-supplied code and can return null despite its annotation.
+                    // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
                     operationType ?? typeof(MigrationOperation));
             }
 
-            if (MySqlStandardMigrationOperations.Contains(operationType!))
+            if (MySqlStandardMigrationOperations.Contains(operationType))
             {
                 throw CreateRegistrationException(
                     MySqlMigrationHandlerFailureCode.ReservedOperationType,
                     handlerId,
-                    operationType!);
+                    operationType);
             }
 
-            candidates.Add(new Registration(handler, handlerId!, operationType!));
+            candidates.Add(new Registration(handler, handlerId, operationType));
         }
 
         // Canonical ordering makes conflict metadata independent of service

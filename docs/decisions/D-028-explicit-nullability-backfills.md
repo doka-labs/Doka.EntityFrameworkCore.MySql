@@ -150,12 +150,12 @@ generation. Invalid provider defaults fail before source generation.
 
 ### Confirmation
 
-- Run `./eng/test.sh` to prove explicit and missing backfill generation,
+- Run `./eng/testing/test.sh` to prove explicit and missing backfill generation,
   timestamp literal rejection, and decision-contract validation.
-- Run `./eng/test-integration.sh` to execute positive JSON, spatial,
+- Run `./eng/testing/test-integration.sh` to execute positive JSON, spatial,
   enumeration, constrained scalar, temporal, and timestamp-expression repairs
   plus staged GUID representation round trips on all six supported targets.
-- Run `./eng/test-migration-deployment.sh` to prove the explicit timestamp
+- Run `MigrationDeploymentTests` of the integration tests to prove the explicit timestamp
   expression through runtime migration, CLI, normal and idempotent scripts,
   and migration bundles.
 
@@ -218,14 +218,14 @@ for changing existing application data.
 
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Migrations/MySqlMigrationsSqlGenerator.Columns.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Migrations/MySqlMigrationsModelDiffer.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationDdlCoverageTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationBackfillContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlGuidMigrationTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Migrations/MySqlMigrationDslTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Migrations/MySqlColumnDefaultIntegrationTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Migrations/MySqlGuidMigrationIntegrationTests.cs`
-- `examples/MigrationsWorkflow/Migrations/20260820121000_UpdateTemporalDefaults.cs`
-- `docs/operations/migrations.md`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationDdlCoverageTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationBackfillContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlGuidMigrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Migrations/MySqlMigrationDslTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Migrations/MySqlColumnDefaultIntegrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Migrations/MySqlGuidMigrationIntegrationTests.cs`
+- `samples/MigrationsWorkflow/Migrations/20260820121000_UpdateTemporalDefaults.cs`
+- `docs/guides/migrations.md`
 
 ### Sources
 

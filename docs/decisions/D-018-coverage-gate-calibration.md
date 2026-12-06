@@ -1,7 +1,7 @@
 ---
 id: D-018
 status: implemented
-date: 2026-11-19
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Source coverage union, assembly floors, and risk-critical class floors"
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-023]
+amended-by: [D-023, D-033]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -265,17 +265,13 @@ The 2026-07-29 accepted union measured:
   without changing the policy, thresholds, or evidence contract.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
+- 2026-12-06: Amended by D-033: the verification stays decided, its
+  implementation moves to the shared workflows.
 
 ### Implementation References
 
-- `eng/coverage-policy.json`
-- `eng/quality/check-coverage-threshold.sh`
-- `eng/quality/merge-coverage.sh`
-- `eng/tools/Doka.EntityFrameworkCore.MySql.CoverageGate/`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/CoverageContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/EngineeringToolContractTests.cs`
+- `.github/coverage-policy.json`
 - `.github/workflows/ci.yml`
-- `eng/release-candidate.sh`
 
 ### Sources
 

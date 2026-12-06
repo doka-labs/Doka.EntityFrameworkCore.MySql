@@ -22,7 +22,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                         {
                             foreach (var negated in new[] { false, true })
                             {
-                                cases.Add(mariaDb,
+                                cases.Add(
+                                    mariaDb,
                                     root,
                                     nullPath,
                                     decoder,
@@ -48,27 +49,32 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             {
                 cases.Add(mariaDb, "static-path", "'$.items[*]'", true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "outer-index-path",
                     "`e`.`Index`",
                     true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "entity-root",
                     "JSON_TABLE(`e`.`Document`",
                     true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "wrapped-root",
                     "JSON_EXTRACT(@values, '$')",
                     true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "predicate",
                     "`j`.`value` IS NOT NULL",
                     true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "natural-order",
                     "SELECT COUNT(*)",
                     true);
@@ -77,19 +83,22 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
 
                 cases.Add(mariaDb, "offset", "`j`.`ordinal` > 1", true);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "distinct",
                     "SELECT DISTINCT",
                     false);
 
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "reverse-order",
                     "ORDER BY `j`.`ordinal` DESC",
                     false);
 
                 cases.Add(mariaDb, "group", "GROUP BY", false);
                 cases.Add(mariaDb, "having", "HAVING", false);
-                cases.Add(mariaDb,
+                cases.Add(
+                    mariaDb,
                     "predicate-limit",
                     "`__doka_isolated_subquery`",
                     false);
@@ -123,7 +132,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         var actual = Generate(context, query);
 
         // Assert
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? " NOT IN ("
                 : " IN (",
             actual,
@@ -193,7 +203,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         using var context = CreateContext(mariaDb);
 
         // WHY: The native wrapper also matches the independent fallback, so it pins the fast-path ordering.
-        var query = CreateMembership(context,
+        var query = CreateMembership(
+            context,
             root,
             false,
             wrapped

@@ -45,7 +45,8 @@ internal static partial class MySqlUpsertExecutor
             parameterFactory = connection.DbConnection.CreateCommand();
             var nextIndex = 0;
             MySqlUpsertCommandBuilder.BoundRow? pending = null;
-            var batch = shape.BindNextBatch(context,
+            var batch = shape.BindNextBatch(
+                context,
                 parameterFactory,
                 entities,
                 ref nextIndex,
@@ -108,7 +109,8 @@ internal static partial class MySqlUpsertExecutor
                     break;
                 }
 
-                batch = shape.BindNextBatch(context,
+                batch = shape.BindNextBatch(
+                    context,
                     parameterFactory,
                     entities,
                     ref nextIndex,

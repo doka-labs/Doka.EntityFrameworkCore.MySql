@@ -253,6 +253,7 @@ internal sealed class MySqlDistributedCache : IBufferDistributedCache, IDisposab
             .ConfigureAwait(false);
     }
 
+    // WHY: The result is returned as the ValueTask of IBufferDistributedCache.SetAsync without a wrapper.
     private async ValueTask SetSequenceMemoryAsync(
         string key,
         ReadOnlyMemory<byte> value,
@@ -268,6 +269,7 @@ internal sealed class MySqlDistributedCache : IBufferDistributedCache, IDisposab
             .ConfigureAwait(false);
     }
 
+    // WHY: The result is returned as the ValueTask of IBufferDistributedCache.SetAsync without a wrapper.
     private async ValueTask SetMultiSegmentAsync(
         string key,
         ReadOnlySequence<byte> value,
@@ -318,7 +320,7 @@ internal sealed class MySqlDistributedCache : IBufferDistributedCache, IDisposab
         }
     }
 
-    private async ValueTask DeleteExpiredItemsIfDueAsync(
+    private async Task DeleteExpiredItemsIfDueAsync(
         CancellationToken cancellationToken
     )
     {

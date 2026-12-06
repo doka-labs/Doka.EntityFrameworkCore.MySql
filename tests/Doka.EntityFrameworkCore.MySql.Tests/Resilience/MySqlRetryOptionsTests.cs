@@ -39,10 +39,10 @@ public sealed class MySqlRetryOptionsTests
     public void Create_with_zero_retry_count_throws()
     {
         // Arrange
-        Action act = () => MySqlRetryOptions.Create(0, TimeSpan.FromSeconds(5));
+        static void Act() => MySqlRetryOptions.Create(0, TimeSpan.FromSeconds(5));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -53,10 +53,10 @@ public sealed class MySqlRetryOptionsTests
     public void Create_with_negative_retry_count_throws()
     {
         // Arrange
-        Action act = () => MySqlRetryOptions.Create(-1, TimeSpan.FromSeconds(5));
+        static void Act() => MySqlRetryOptions.Create(-1, TimeSpan.FromSeconds(5));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -67,10 +67,10 @@ public sealed class MySqlRetryOptionsTests
     public void Create_with_zero_delay_throws()
     {
         // Arrange
-        Action act = () => MySqlRetryOptions.Create(3, TimeSpan.Zero);
+        static void Act() => MySqlRetryOptions.Create(3, TimeSpan.Zero);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);
@@ -81,10 +81,10 @@ public sealed class MySqlRetryOptionsTests
     public void Create_with_negative_delay_throws()
     {
         // Arrange
-        Action act = () => MySqlRetryOptions.Create(3, TimeSpan.FromSeconds(-1));
+        static void Act() => MySqlRetryOptions.Create(3, TimeSpan.FromSeconds(-1));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);

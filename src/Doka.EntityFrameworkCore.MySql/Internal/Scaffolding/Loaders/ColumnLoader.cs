@@ -58,66 +58,80 @@ internal static class ColumnLoader
             }
 
             var columnName = reader.GetString(1);
-            var storeType = reader.GetString(3);
-            var dataType = reader.GetString(4);
-            var extra = reader.IsDBNull(6)
-                ? null
-                : reader.GetString(6);
-
-            var computedColumnSql = reader.IsDBNull(7)
-                ? null
-                : reader.GetString(7);
-
-            var rawCollation = reader.IsDBNull(9)
-                ? null
-                : reader.GetString(9);
-
-            var collation = rawCollation;
-            var tableCollation = table.FindAnnotation(RelationalAnnotationNames.Collation)
-                ?.Value as string;
-
-            var comment = reader.IsDBNull(8)
-                ? null
-                : reader.GetString(8);
-
-            if (string.Equals(collation, tableCollation, StringComparison.OrdinalIgnoreCase))
-            {
-                collation = null;
-            }
-
-            if (string.IsNullOrEmpty(comment))
-            {
-                comment = null;
-            }
-
-            var column = new DatabaseColumn
-            {
-                Table = table,
-                Name = columnName,
-                StoreType = NormalizeStoreType(
-                    dataType,
-                    storeType,
-                    tableName,
-                    columnName,
-                    rawCollation,
-                    context.MariaDbJsonColumns),
-                IsNullable = string.Equals(reader.GetString(2), "YES", StringComparison.OrdinalIgnoreCase),
-                DefaultValueSql = reader.IsDBNull(5)
-                    ? null
-                    : reader.GetString(5),
-                ComputedColumnSql = string.IsNullOrWhiteSpace(computedColumnSql)
-                    ? null
-                    : computedColumnSql,
-                IsStored = ScaffoldingHelpers.ResolveIsStored(extra),
-                Comment = comment,
-                Collation = collation,
-                ValueGenerated = ScaffoldingHelpers.ResolveValueGenerated(extra),
-            };
+            var column = ReadColumn(context, reader, table, tableName, columnName);
 
             table.Columns.Add(column);
             context.Columns[(tableName, columnName)] = column;
             context.DatabaseColumns[(context.DatabaseName, tableName, columnName)] = column;
         }
+    }
+
+    /// <summary>Creates the column of the current row; a collation equal to the table default is not repeated.</summary>
+    private static DatabaseColumn ReadColumn(
+        ScaffoldingPipelineContext context,
+        DbDataReader reader,
+        DatabaseTable table,
+        string tableName,
+        string columnName
+    )
+    {
+        var storeType = reader.GetString(3);
+        var dataType = reader.GetString(4);
+        var extra = reader.IsDBNull(6)
+            ? null
+            : reader.GetString(6);
+
+        var computedColumnSql = reader.IsDBNull(7)
+            ? null
+            : reader.GetString(7);
+
+        var rawCollation = reader.IsDBNull(9)
+            ? null
+            : reader.GetString(9);
+
+        var collation = rawCollation;
+        var tableCollation = table.FindAnnotation(RelationalAnnotationNames.Collation)
+            ?.Value as string;
+
+        var comment = reader.IsDBNull(8)
+            ? null
+            : reader.GetString(8);
+
+        if (string.Equals(collation, tableCollation, StringComparison.OrdinalIgnoreCase))
+        {
+            collation = null;
+        }
+
+        if (string.IsNullOrEmpty(comment))
+        {
+            comment = null;
+        }
+
+        var column = new DatabaseColumn
+        {
+            Table = table,
+            Name = columnName,
+            StoreType = NormalizeStoreType(
+                dataType,
+                storeType,
+                tableName,
+                columnName,
+                rawCollation,
+                context.MariaDbJsonColumns),
+            IsNullable = string.Equals(reader.GetString(2), "YES", StringComparison.OrdinalIgnoreCase),
+            DefaultValueSql = reader.IsDBNull(5)
+                ? null
+                : reader.GetString(5),
+            ComputedColumnSql = string.IsNullOrWhiteSpace(computedColumnSql)
+                ? null
+                : computedColumnSql,
+            IsStored = ScaffoldingHelpers.ResolveIsStored(extra),
+            Comment = comment,
+            Collation = collation,
+            ValueGenerated = ScaffoldingHelpers.ResolveValueGenerated(extra),
+        };
+
+        return column;
     }
 
     private static string NormalizeStoreType(

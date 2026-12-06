@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <!-- WHY: Coverage is measured for the shipped assemblies only and without generated code, the same
+           definition as on the line that runs coverlet under Microsoft.Testing.Platform. The collector takes
+           these options from run settings only.
+           https://github.com/coverlet-coverage/coverlet/blob/v10.1.1/Documentation/VSTestIntegration.md -->
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[Doka.EntityFrameworkCore.MySql]*,[Doka.EntityFrameworkCore.MySql.NetTopologySuite]*,[Doka.Caching.MySql]*</Include>
+          <ExcludeByAttribute>ExcludeFromCodeCoverage,ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

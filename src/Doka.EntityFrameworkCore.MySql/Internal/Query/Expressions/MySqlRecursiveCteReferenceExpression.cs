@@ -58,7 +58,8 @@ internal sealed class MySqlRecursiveCteReferenceExpression : TableExpressionBase
     public override TableExpressionBase Clone(
         string? alias,
         ExpressionVisitor cloningExpressionVisitor
-    ) => new MySqlRecursiveCteReferenceExpression(alias ?? Alias!,
+    ) => new MySqlRecursiveCteReferenceExpression(
+        alias ?? Alias!,
         BindingId,
         (SqlExpression)cloningExpressionVisitor.Visit(MaximumDepth),
         Annotations);

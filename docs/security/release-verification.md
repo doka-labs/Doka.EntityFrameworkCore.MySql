@@ -1,262 +1,132 @@
-# Verifying a Release
-
-Every published provider release is bound through three complementary
-mechanisms:
-
-1. a signed annotated Git tag identifies the source commit;
-2. SLSA provenance binds release artifacts to the protected GitHub Actions
-   workflow and source commit; and
-3. NuGet.org repository signatures protect the packages distributed by
-   NuGet.org.
-
-These checks prove different properties. Passing one is not evidence that the
-others passed.
-
-The commands below describe the current three-package release contract,
-including `Doka.Caching.MySql`. For an older release predating that package,
-use the verification guide and manifest from its signed tag; do not require
-new package subjects that were not part of that historical release.
-
-## Source Line and Historical Authority
-
-Current main/10 releases use `release-candidate.yml` and
-`refs/heads/main` identities shown below. The same workflow is the single entry
-for other authorized lines, using the existing `nuget` environment and unchanged
-single-maintainer/admin-bypass arrangement. Line-aware releases additionally
-freeze the exact source role/ref, caller workflow, toolchain and authorization
-revision/digest. Verify those **recorded** identities; never substitute today's
-main major, a wildcard preview ref or a mutable current-policy snapshot for an
-older release's provenance. Explicit historical schema readers preserve the
-original release contract rather than requiring fields old releases could not
-have produced.
-
-Publication authority is rechecked separately against current protected-main
-policy. Historical verification does not authorize new writes: a complete
-immutable release remains verifiable after line deactivation or after another release
-becomes Latest. Do not demand it still be Latest or re-promote it to make
-verification pass. New maintenance/preview routes are initially inactive; see
-[Release Lines](../operations/release-lines.md) for approved activation and the
-exact public RC consumer fixture.
-
-For a line-aware release, take the expected source ref, source commit and caller
-workflow from independently authenticated release evidence and pin them in the
-attestation commands below. The selected ref must be exactly one authorized
-release source, not a feature branch or prefix. A frozen authorization snapshot
-documents qualification, not perpetual permission to publish from that ref.
-
-## Completion Authority Is Separate From Original Provenance
-
-The optional `finalize_run_id` path executes current protected-main controls
-under the existing `nuget` approval and publication lock. It authenticates the
-new control run separately from the original release run, retaining original
-producer attempts, archive IDs/digests, candidate and admission identity. It
-does not substitute today's workflow SHA or source ref into old provenance,
-or impersonate the original run through changed hosted identity variables.
-
-Original tag signatures are checked against current trusted signers; current
-active-line grants, source ancestry and the frozen original PR proof remain
-required. Completion repeats public package-content, repository-signature and
-exact Portable PDB verification. Its only possible release write targets the
-already verified positive numeric Release ID; it cannot create/upload/delete,
-rebuild packages, write tags or obtain NuGet publication credentials. A matching
-immutable release is verified without mutation.
-
-Missing or expired original proof, replaced release/artifact identities,
-conflicting public bytes and revoked or reassigned lines fail closed. The new
-completion receipt links both runs; the original failed run remains failed.
-This operational authority is stricter than read-only historical verification,
-which can still inspect a complete release after its line becomes inactive.
-See the [operator procedure](../operations/release-publication.md#complete-an-existing-publication-from-current-main).
+# Verify a release
 
 ## Prerequisites
 
-- Git with SSH signature verification support;
-- GitHub CLI with `gh attestation verify` support; and
-- .NET SDK 10 or another supported SDK for `dotnet nuget verify`;
-- `curl`; and
-- `jq`.
+- `git` 2.34 or later, for SSH signature verification, with OpenSSH 8.8 or
+  later.
+- `gh` 2.81.0 or later, for `gh attestation verify`, `gh release verify` and
+  `gh release verify-asset`.
+- `dotnet` 10, for `dotnet nuget verify`.
 
-Use the exact release tag and never substitute a branch name:
+Only public read access is needed; no account or token beyond an anonymous
+`gh` is required for a public repository.
 
-```bash
-set -euo pipefail
+The checks prove different properties: the signed tag proves who released the
+source, the provenance binds every artifact to the release workflow and the
+commit, and the repository signature protects the copies that nuget.org
+distributes. Passing one is not evidence for the others; a checksum alone
+shows that bytes are unchanged, not who authorized them.
 
-release_tag="v<release-version>"
-release_version="${release_tag#v}"
-repository="doka-labs/Doka.EntityFrameworkCore.MySql"
-release_root="artifacts/${release_tag}"
-nuget_root="${release_root}/nuget.org"
+This guide applies to the releases published after `v11.0.0` on the 11.x
+line and after `v10.7.0` on the 10.x line. `v11.0.0`, `v10.7.0` and earlier
+releases have another asset set; verify them with
+`docs/security/release-verification.md` of their signed tag. Releases before
+10.1.0 have two packages, without `Doka.Caching.MySql`. A complete release
+stays verifiable after its line ended or another release became Latest.
+
+## Verify the source identity
+
+The commands read the version from `VERSION`.
+
+```sh
+VERSION=10.7.1
+git clone https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql.git
+cd Doka.EntityFrameworkCore.MySql
+git fetch --tags origin
+git show "v$VERSION^{commit}:.github/allowed_signers" > allowed_signers
+git -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag "v$VERSION"
 ```
 
-## Verify the Source Tag
+Expected: `Good "git" signature for 54367198+kdominic89@users.noreply.github.com with ED25519 key SHA256:...`.
+A key that is not in the list prints `No principal matched.` and the command
+fails.
 
-Clone or fetch the repository, then configure Git to use the tracked release
-signer registry for this verification:
+## Download the release assets
 
-```bash
-git fetch origin "refs/tags/${release_tag}:refs/tags/${release_tag}"
-git -c gpg.ssh.allowedSignersFile=.github/allowed_signers \
-  verify-tag "${release_tag}"
-
-release_commit="$(git rev-list -n 1 "${release_tag}")"
-test -n "${release_commit}"
+```sh
+mkdir release && gh release download "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.MySql --dir release
 ```
 
-The command must report a valid signature from a principal and key present in
-`.github/allowed_signers`. A tag pointing at the expected commit but carrying
-an untrusted signature is not an accepted release identity.
+Expected: the three `.nupkg` and `.snupkg` files, their `.spdx.json` SBOMs,
+`release-notes.md`, `symbol-probes.json` and `candidate.json`.
 
-## Download the Immutable Release Assets
+## Verify build provenance
 
-Download the exact GitHub release into an empty directory:
+| Expectation | Value |
+| --- | --- |
+| Source repository | `doka-labs/Doka.EntityFrameworkCore.MySql` |
+| Workflow and builder identity | `doka-labs/workflows/.github/workflows/release-candidate.yml`, called by `.github/workflows/release-candidate.yml` |
+| Tag | `v$VERSION` |
+| Commit | the commit of the tag |
 
-```bash
-mkdir -p "${release_root}"
-gh release download "${release_tag}" \
-  --repo "${repository}" \
-  --dir "${release_root}"
-```
-
-The GitHub release must include:
-
-- three primary `.nupkg` packages: the provider, NetTopologySuite extension,
-  and `Doka.Caching.MySql`;
-- three matching `.snupkg` symbol packages;
-- `release-provenance.intoto.jsonl`;
-- the release-candidate manifest and detached checksum; and
-- the published SBOM and release evidence listed by the release manifest.
-
-Missing or duplicate identity assets are a verification failure. Do not choose
-one of two conflicting files by filename or timestamp.
-
-The package files attached to the GitHub release are the exact candidate bytes
-attested before publication. They intentionally do not contain the NuGet.org
-repository signature that is added to the separately distributed public copy.
-
-## Verify SLSA Provenance
-
-The portable bundle contains the attestations emitted by the exact
-`release-candidate.yml` workflow. Verify each downloaded package against that
-bundle and pin the repository, signer workflow, workflow commit, source ref,
-source commit, and hosted-runner requirement:
-
-```bash
-for artifact in "${release_root}/"*.nupkg "${release_root}/"*.snupkg; do
-  gh attestation verify "${artifact}" \
-    --bundle "${release_root}/release-provenance.intoto.jsonl" \
-    --repo "${repository}" \
-    --signer-workflow "${repository}/.github/workflows/release-candidate.yml" \
-    --signer-digest "${release_commit}" \
-    --source-ref "refs/heads/main" \
-    --source-digest "${release_commit}" \
-    --deny-self-hosted-runners
+```sh
+for asset in release/*.nupkg release/*.snupkg release/candidate.json; do
+  gh attestation verify "$asset" -R doka-labs/Doka.EntityFrameworkCore.MySql \
+    --signer-workflow doka-labs/workflows/.github/workflows/release-candidate.yml \
+    --source-digest "$(git rev-parse "v$VERSION^{commit}")"
+done
+for package in release/*.nupkg; do
+  gh attestation verify "$package" -R doka-labs/Doka.EntityFrameworkCore.MySql \
+    --signer-workflow doka-labs/workflows/.github/workflows/release-candidate.yml \
+    --predicate-type https://spdx.dev/Document/v2.2
 done
 ```
 
-`--repo` alone is intentionally insufficient: it would accept any authorized
-workflow in the repository. The signer and source constraints bind the
-attestation to the release workflow and the signed commit.
+Expected: `Verification succeeded!` for each asset.
 
-The command uses GitHub's trusted-root resolution. For offline verification,
-obtain and protect a trusted root separately with
-`gh attestation trusted-root`, then pass it through
-`--custom-trusted-root`. Keeping only the bundle is not enough to establish an
-offline trust root.
+## Verify the NuGet packages
 
-## Verify NuGet Repository Signatures
-
-Discover NuGet.org's package-content endpoint from its V3 service index, then
-download the three exact public package versions:
-
-```bash
-mkdir -p "${nuget_root}"
-
-package_base="$(
-  curl -fsSL https://api.nuget.org/v3/index.json |
-    jq -er '
-      [.resources[] | select(."@type" == "PackageBaseAddress/3.0.0") | ."@id"]
-      | if length == 1 then .[0] else error("ambiguous package base") end
-    '
-)"
-
-for package_id in \
-  Doka.EntityFrameworkCore.MySql \
-  Doka.EntityFrameworkCore.MySql.NetTopologySuite \
+```sh
+mkdir nuget
+for id in Doka.EntityFrameworkCore.MySql Doka.EntityFrameworkCore.MySql.NetTopologySuite \
   Doka.Caching.MySql; do
-  lower_id="$(printf '%s' "${package_id}" | tr '[:upper:]' '[:lower:]')"
-  package_file="${lower_id}.${release_version}.nupkg"
-
-  curl -fsSL \
-    "${package_base%/}/${lower_id}/${release_version}/${package_file}" \
-    -o "${nuget_root}/${package_file}"
+  curl --fail --location --output "nuget/$id.$VERSION.nupkg" \
+    "https://www.nuget.org/api/v2/package/$id/$VERSION"
+  dotnet nuget verify --all "nuget/$id.$VERSION.nupkg"
+  unzip -p "nuget/$id.$VERSION.nupkg" "$id.nuspec" | grep '<repository'
 done
 ```
 
-Release tags use the repository's canonical lowercase NuGet-version subset, so
-`release_version` is already the normalized lowercase value required by the
-package-content API.
+Expected: `Successfully verified package` for each package, and a repository
+element with `url="https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql"` and
+the commit of the tag as `commit`.
 
-Run signature verification against those NuGet.org copies, not against the
-unsigned candidate assets from GitHub:
+Run the signature check against the copies from nuget.org, not against the
+packages of the GitHub release: those are the candidate bytes that were
+attested before publication, and nuget.org adds its repository signature to
+its own copy. A missing or untrusted signing or timestamp chain is a failure
+to investigate, not a reason to turn the check off. The cache has its own
+package, symbols and signature; a verified provider or spatial package does
+not stand for it.
 
-```bash
-dotnet nuget verify "${nuget_root}/"*.nupkg --all
+## Verify the GitHub release
+
+```sh
+gh release verify "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.MySql
+gh release view "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.MySql --json isImmutable --jq .isImmutable
+for asset in release/*; do gh release verify-asset "v$VERSION" "$asset" --repo doka-labs/Doka.EntityFrameworkCore.MySql; done
 ```
 
-The command must identify a valid NuGet repository signature for each package.
-NuGet signatures use the platform or SDK certificate trust store; a missing or
-untrusted signing or timestamp chain is a failure to investigate, not a reason
-to disable verification.
+Expected: `Release v$VERSION verified!`, `true`, and a verified line for
+each asset.
 
-Repository signing changes the raw package archive. The release workflow binds
-the public package back to the candidate by comparing its canonical content
-without the repository signature, then retains the signed public bytes and
-signature verification as completion evidence.
+## Accept the release only when
 
-The `.snupkg` files are covered by SLSA provenance and exact release-asset
-readback. NuGet symbol-server indexing is asynchronous and is separately
-verified by the publication workflow.
+- the tag carries a good signature of a key in `.github/allowed_signers` of
+  its commit ([source identity](#verify-the-source-identity));
+- every asset was downloaded from the release
+  ([download](#download-the-release-assets));
+- every package, symbol package and the manifest has provenance from the
+  release workflow at the commit of the tag, and every package an SBOM
+  ([build provenance](#verify-build-provenance));
+- the packages on nuget.org carry a valid repository signature and name the
+  repository and commit of the tag ([NuGet packages](#verify-the-nuget-packages));
+- the release is immutable and holds exactly the verified assets
+  ([GitHub release](#verify-the-github-release)).
 
-The standalone cache's assembly and Portable PDB are separate symbol subjects,
-not part of the provider's symbol identity. A successful provider or spatial
-readback does not satisfy a missing cache package, signature, or PDB.
+## Primary sources
 
-## Interpreting the Result
-
-A release is verified only when all of these statements hold:
-
-- the tag signature is valid under the repository's signer registry;
-- the tag resolves to the same commit enforced by every package attestation;
-- every package and symbol file matches the SLSA subject digest;
-- the signer workflow is the protected release-candidate workflow at the exact
-  authenticated source ref/commit (currently `main` for main/10 releases);
-- the attestation was produced on a GitHub-hosted runner; and
-- every primary package carries a valid NuGet repository signature.
-
-Checksums detect accidental or malicious byte changes but do not identify who
-authorized the bytes. Signatures and provenance provide that identity layer.
-
-## Primary Sources
-
-- Git, [git-verify-tag](https://git-scm.com/docs/git-verify-tag), retrieved
-  2026-08-21. `git verify-tag` validates the cryptographic signature embedded
-  in a tag object.
-- Git, [gpg.ssh.allowedSignersFile](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgsshallowedSignersFile),
-  retrieved 2026-08-21. SSH signature trust is established through an allowed
-  signers file.
-- GitHub CLI, [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify),
-  retrieved 2026-08-21. The command documents local bundles, signer workflow,
-  source identity, and hosted-runner restrictions.
-- GitHub CLI, [gh attestation trusted-root](https://cli.github.com/manual/gh_attestation_trusted-root),
-  retrieved 2026-08-21. Offline verification requires an independently
-  supplied trusted root in addition to the bundle.
-- Microsoft, [dotnet nuget verify](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-verify),
-  retrieved 2026-08-21. The command verifies signed NuGet packages.
-- Microsoft, [NuGet V3 service index](https://learn.microsoft.com/en-us/nuget/api/service-index),
-  retrieved 2026-08-21. Package-source capabilities and endpoints are
-  discovered through the service index.
-- Microsoft, [NuGet package content](https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource),
-  retrieved 2026-08-21. Exact package bytes use the discovered
-  `PackageBaseAddress/3.0.0` resource and normalized lowercase IDs and versions.
-- OpenSSF Best Practices, [Silver signed-release criterion](https://www.bestpractices.dev/en/criteria/1),
-  retrieved 2026-08-21.
+- [GitHub CLI: gh attestation verify](https://cli.github.com/manual/gh_attestation_verify)
+- [GitHub CLI: gh release verify](https://cli.github.com/manual/gh_release_verify)
+- [NuGet: dotnet nuget verify](https://learn.microsoft.com/dotnet/core/tools/dotnet-nuget-verify)
+- [SLSA 1.2: Verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts)

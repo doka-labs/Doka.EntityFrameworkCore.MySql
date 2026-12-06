@@ -4,7 +4,10 @@
 [![NuGet MySQL / MariaDB](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.MySql.svg?label=NuGet%20MySQL%20%2F%20MariaDB)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.MySql)
 [![NuGet NetTopologySuite](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.MySql.NetTopologySuite.svg?label=NuGet%20NetTopologySuite)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.MySql.NetTopologySuite)
 [![NuGet Caching](https://img.shields.io/nuget/v/Doka.Caching.MySql.svg?label=NuGet%20Caching)](https://www.nuget.org/packages/Doka.Caching.MySql)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Line coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/line-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/coverage.html)
+[![Branch coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/branch-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/coverage.html)
+[![Quality gate](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/quality-gate.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/gates.html)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/doka-labs/Doka.EntityFrameworkCore.MySql/badge)](https://scorecard.dev/viewer/?uri=github.com/doka-labs/Doka.EntityFrameworkCore.MySql)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13999/badge)](https://www.bestpractices.dev/projects/13999)
 
@@ -14,7 +17,40 @@ MySQL and MariaDB, built on the asynchronous
 EF Core model across both database families while keeping engine differences
 explicit, testable, and observable.
 
-## When to Consider Doka
+- **Engine-aware migrations and scaffolding:** advisory-lock protection,
+  idempotent scripts, rename and sequence handling, generated and invisible
+  columns, physical index-key budgets, spatial indexes, JSON aliases, and
+  custom migration-operation handlers.
+- **Portable temporal modeling:** native MariaDB system, application, and
+  bitemporal tables plus provider-owned MySQL history-table emulation behind
+  one model and query API.
+- **MySQL-family query translation:** JSON functions, regular expressions,
+  full-text search, scalar `Like<T>`, CTE composition, statement-local
+  materialized sources, directed `StraightJoin` edges, bulk update/delete,
+  and engine-specific SQL selected from declared capabilities.
+- **Provider-owned type mappings:** JSON DOM types, `Binary16`, `Char36`, and
+  opt-in MariaDB-native `UUID` GUID storage, temporal CLR types, generated
+  defaults, complex types, and optional NetTopologySuite geometries.
+- **Production behavior:** transient-failure retries, savepoints, connection
+  pooling, shape-aware generated-value readback, structured diagnostics,
+  trimming analysis, compiled models, and precompiled query coverage.
+- **Standalone distributed caching:** standard .NET cache contracts,
+  database-UTC expiration, buffer-based reads, and bounded expired-row cleanup
+  without an EF Core dependency.
+
+## Contents
+
+- [When to consider](#when-to-consider)
+- [Release lines](#release-lines)
+- [Packages](#packages)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Documentation](#documentation)
+- [Community and support](#community-and-support)
+- [License](#license)
+
+## When to consider
 
 Consider Doka when an application needs these explicit MySQL and MariaDB
 contracts:
@@ -22,55 +58,60 @@ contracts:
 - **Qualified support boundaries:** Six named LTS lines are tested against
   exact, digest-pinned server images. Other lines are rejected by default;
   the explicit compatibility mode has no support guarantee and emits a
-  diagnostic. See [Supported Databases][supported-databases].
+  diagnostic. See [Platform matrix](docs/support-and-qualification.md#platform-matrix).
 - **Portable temporal modeling:** One model and query API uses MariaDB-native
   temporal tables or provider-owned MySQL history-table emulation, according
-  to the selected engine. See [Temporal Tables][temporal-tables].
+  to the selected engine. See [Temporal tables](docs/guides/temporal-tables.md).
 - **Extensible migrations:** Extension packages can handle their own custom
   migration operations through a public SPI without replacing the provider's
-  SQL generator. See [Migration Operation Handlers][migration-operation-handlers].
+  SQL generator. See [Migration operation handlers](docs/guides/migration-operation-handlers.md).
 - **Directed query composition:** `WithMaterializedSource` binds repeated
   references to one completed SQL source; `StraightJoin` directs one selected
   inner-join edge without changing ordinary joins or result ordering. Neither
   operator guarantees a faster query. See
-  [CTEs and query composition][common-table-expressions].
+  [CTEs and query composition](docs/guides/ctes.md).
 - **Physical index-key fidelity:** Implicit indexed lengths account for the
   complete key's byte budget while explicit lengths and prefixes remain
   application-owned. Known oversized definitions fail instead of silently
   changing index semantics. See
-  [Index key byte fidelity][index-key-byte-fidelity].
+  [Index key byte fidelity](docs/guides/provider-configuration.md#index-key-byte-fidelity).
 - **Shape-aware generated-value readback:** Eligible MySQL multi-row inserts
   with known physical keys use one insert and one ordinal-checked readback
   under transaction protection. Other shapes retain their fallbacks; this is
   not a blanket throughput guarantee. See
-  [Generated-value readback][generated-value-readback].
+  [Generated-value readback](docs/guides/provider-configuration.md#generated-value-readback).
 
 Doka is not a drop-in replacement for Pomelo-derived providers. Existing
 applications must review provider APIs, mappings, and migration history; start
-with [Migrating from Pomelo][migrating-from-pomelo]. Amazon Aurora MySQL and
-Azure Database for MySQL are not advertised compatibility targets; see
-[Compatibility Boundaries](#compatibility-boundaries).
+with [Migrating from Pomelo](docs/guides/migrating-from-pomelo.md).
 
-## Supported release lines
+Choose another provider or verify the target yourself when one of these
+boundaries matters:
 
-| Doka line | .NET / EF Core | Branch | Current status |
+- `MySqlConnector` is the only supported ADO.NET driver.
+- Azure Database for MySQL is not yet an advertised compatibility target.
+- Amazon Aurora MySQL is intentionally outside the supported scope.
+- Unsupported query translations fail instead of falling back to client
+  evaluation.
+- EF provider NativeAOT readiness remains blocked by upstream EF Core
+  precompiled-query constraints; trimming is continuously validated. The
+  standalone cache has no EF Core dependency and is verified separately.
+
+[Limitations](docs/limitations.md) is the canonical list of what the engines
+and EF Core do not offer. A gap the provider could close is a defect and does
+not belong in that list.
+
+## Release lines
+
+| Doka line | .NET / EF Core | Branch | Maintenance scope |
 | --- | --- | --- | --- |
-| 10.x | .NET 10 / EF Core 10 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/tree/main) | Supported stable line; 10.7.0 is published. The .NET 11 cutover has not happened. |
-| 10.x maintenance | .NET 10 / EF Core 10 | [`maintenance/10.x`](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/tree/maintenance/10.x) | Branch created for continued 10.x servicing; own-base qualification is in progress and maintenance publication is not yet activated. |
-| 11.x development | .NET 11 / EF Core 11 | [`feature/dotnet-11`](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/tree/feature/dotnet-11) | Upgrade in development; no supported Doka 11.x package has been published. |
+| 11.x | .NET 11 / EF Core 11 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/tree/main) | Primary development and release line. |
+| 10.x | .NET 10 / EF Core 10 | [`maintenance/10.x`](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/tree/maintenance/10.x) | Compatible bug fixes, security fixes and supported dependency servicing. |
 
 The EF Core version applies to the provider and spatial extension; the
-standalone cache has no EF Core dependency. A newer main line does not by
-itself end servicing of an older supported line.
-
-Doka servicing for each package major ends no later than the official end of
-support for its corresponding .NET major. There is no extended Doka support
-after that .NET version reaches end of support. Microsoft's current
-[.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
-lists **2028-11-14** for both .NET 10 (LTS) and .NET 11 (STS), verified on
-2026-11-19. Supported applications must use serviced .NET patches; see the
-[support policy][support] for maintenance scope and
-[release lines][release-lines] for qualification and activation.
+standalone cache has no EF Core dependency. Servicing of a line ends with the
+support of its .NET major, 2028-11-14 for both .NET 10 and .NET 11; see
+[Maintenance](docs/support-and-qualification.md#maintenance).
 
 ## Packages
 
@@ -80,118 +121,53 @@ lists **2028-11-14** for both .NET 10 (LTS) and .NET 11 (STS), verified on
 | [`Doka.EntityFrameworkCore.MySql.NetTopologySuite`](https://www.nuget.org/packages/Doka.EntityFrameworkCore.MySql.NetTopologySuite) | Optional NetTopologySuite mappings, spatial indexes, scaffolding, and spatial query translation |
 | [`Doka.Caching.MySql`](https://www.nuget.org/packages/Doka.Caching.MySql) | Standalone .NET 10 `IDistributedCache` and `IBufferDistributedCache` implementation; available from 10.1.0 |
 
-The cache package, connection-string detection, and scalar `Like<T>` are
-available from [10.1.0][changelog]. They are not present in the `10.0.0`
-packages.
+All three packages of a release carry the same version.
 
-## Requirements
+## Prerequisites
 
-- An application targeting .NET 10 or later
-- EF Core 10.0.x for the provider and spatial extension; the supported package
-  range is `>= 10.0.8` and `< 10.1.0`
-- MySqlConnector 2.x or 3.x; the package range in this checkout is `>= 2.6.1` and `< 4.0.0`
-  (2.6.1 fixes [GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8)).
+- An application targeting .NET 10
+- EF Core `>= 10.0.8` and `< 10.1.0` for the provider and spatial extension
+- MySqlConnector `>= 2.6.1` and `< 4.0.0`; review the
+  [driver compatibility notes](docs/guides/resilience-and-topology.md#mysqlconnector-3)
+  before selecting 3.x
 - A supported MySQL or MariaDB server from the matrix below
 
-From 10.6.7, optional 3.x support is available; earlier 10.6.6 packages
-retain their `< 3.0.0` boundary. The minimum and default resolution remain
-2.6.1. Applications can select 3.0.0 explicitly to obtain its binary GUID
-`NO_BACKSLASH_ESCAPES` fix. Review the
-[driver compatibility notes](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/resilience-and-topology.md#mysqlconnector-3)
-for transaction, reader, pooling and telemetry differences.
+### Supported engines
 
-Building the repository itself requires the exact .NET SDK declared in
-[`global.json`][global-json]. Docker is required only for live integration,
-example, benchmark, and release-qualification runs.
+| Engine | Supported line | JSON storage | Sequences | `RETURNING` | Temporal tables |
+| --- | --- | --- | --- | --- | --- |
+| MySQL | 8.4 LTS | native | emulated | unavailable in the engine | provider emulation |
+| MySQL | 9.7 LTS | native | emulated | unavailable in the engine | provider emulation |
+| MariaDB | 10.11 LTS | validated alias | native | native | native |
+| MariaDB | 11.4 LTS | validated alias | native | native | native |
+| MariaDB | 11.8 LTS | validated alias | native | native | native |
+| MariaDB | 12.3 LTS | validated alias | native | native | native |
 
-PRs and release candidates use the same complete, read-only qualification,
-including real package consumers and SBOM generation. Release authorization,
-signed tags and publication remain separate. See the
-[workflow overview][workflow-overview] for the shared checks
-and the meaning of a green PR.
+All six lines provide native CTE support. Unsupported server releases are
+rejected by default; the
+[platform matrix](docs/support-and-qualification.md#platform-matrix) lists the
+tested patches and describes the explicit compatibility mode.
 
-The same release workflow selects an authorized branch and canonical version;
-personal signed tags, single-maintainer approval and administrator bypass stay
-unchanged, using the existing `nuget` environment. Ordinary releases need
-no manual inventory or new configuration ceremony.
-See [release lines][release-lines] and the
-[support policy][support] for activation, exact RC consumption and lifecycle.
-
-### Provider Features in 10.7.0
-
-Version 10.7.0 adds six provider contracts on .NET 10 / EF Core 10, documented
-in the following guides. Existing applications opt into these APIs explicitly.
-
-| Feature | Contract and guide |
-| --- | --- |
-| [Application text defaults](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/default-text-options.md) | Configure charset/collation fallbacks once; explicit mappings and JSON contracts keep precedence. |
-| [Locking reads](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/locking-reads.md) | Typed update/share/NOWAIT/SKIP LOCKED policies with explicit transaction and query-shape boundaries. |
-| [Scoped CTEs](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/ctes.md) | Ordinary binding and bounded UNION ALL recursion; materialized-source sharing remains a separate choice. |
-| [Window functions](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/window-functions.md) | Fluent typed calculations, frames and qualified ordered indexed LINQ at explicit relational scopes. |
-| [INSERT SELECT](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/insert-select.md) | Typed assignments into a mapped physical target, without materializing source rows. |
-| [UPSERT](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/upsert.md) | Bounded native conflict writes with native affected counts and no readback or tracker synchronization. |
-
-## Install
-
-The following .NET 10 command installs the latest stable provider package and
-writes its resolved version to the project file:
+## Installation
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql
+dotnet package add Doka.EntityFrameworkCore.MySql --version 10.7.1
 ```
 
-Add the spatial extension only when the model uses NetTopologySuite types:
+Add the spatial extension only when the model uses NetTopologySuite types,
+and the cache only when the application needs a MySQL or MariaDB-backed
+`IDistributedCache`:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite
+dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.7.1
+dotnet package add Doka.Caching.MySql --version 10.7.1
 ```
 
-Install the standalone distributed cache only when the application needs a
-MySQL or MariaDB-backed `IDistributedCache`:
+Applications on .NET 11 use the 11.x versions of the same packages. The
+[changelog](CHANGELOG.md) lists the changes and upgrade notes of every
+version.
 
-```bash
-dotnet package add Doka.Caching.MySql
-```
-
-For reproducible installs, add `--version` followed by the exact version from
-the [GitHub release](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases)
-or NuGet.org package page.
-
-### Stable Release: 10.7.0
-
-`10.7.0` adds the six additive provider features above for all three
-coordinated packages. Existing applications retain their current defaults;
-using text fallbacks changes the canonical model through the normal migration
-route. Locking reads and direct writes have explicit transaction, query-shape
-and result contracts. See the linked guides and [changelog][changelog].
-
-The .NET 10 requirement, EF Core 10.0.8 minimum, MySqlConnector range
-`>= 2.6.1` and `< 4.0.0`, supported engines, GUID storage defaults, cache schema
-and multiple-parameter collection default remain unchanged. SDK 10.0.404 is
-required to build this repository, not to consume its packages. Coverage floors
-and allocation ceilings remain unchanged; hardware-dependent timings remain
-diagnostic.
-
-Version [10.7.0](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.7.0)
-is published. Pin the version explicitly when validating an application:
-
-```bash
-dotnet package add Doka.EntityFrameworkCore.MySql --version 10.7.0
-```
-
-Applications using the optional SafeMigrations MySQL adapter must verify that
-its published dependency range admits 10.7.0. When upgrading from a version
-before 10.6.4, regenerate existing compiled models to adopt the corrected
-[fixed binary byte-array reader][fixed-binary-byte-arrays]. Review the
-[driver compatibility notes](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/resilience-and-topology.md#mysqlconnector-3)
-before selecting MySqlConnector 3.x explicitly.
-
-See [Provider Configuration][provider-configuration] for collection transport,
-GUID representations and text defaults; [Limitations][external-limitations]
-for external boundaries; and [Migrating from Pomelo][migrating-from-pomelo]
-for provider migration guidance.
-
-## Quick Start
+## Quick start
 
 Configure the provider with the database family and server release line, then
 use the normal EF Core APIs:
@@ -224,50 +200,35 @@ var products = await context.Products
 `EnsureCreatedAsync()` keeps this first-use example small. Applications whose
 schema evolves should use [EF Core migrations](#migrations) instead.
 
+The examples use this context and entity; the complete runnable project is
+[samples/GettingStarted](samples/GettingStarted).
+
+```csharp
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Product> Products => Set<Product>();
+}
+
+public class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+}
+```
+
 MariaDB uses the same provider surface with a different version factory:
 
 ```csharp
 var serverVersion = MySqlServerVersion.MariaDb(new Version(11, 8, 0));
 ```
 
-The `context.Database.IsMariaDb()` extension reports the family configured by
-`UseMySql` without database I/O. It does not inspect the connected server.
-See [Provider Configuration][provider-configuration].
+[Provider configuration](docs/guides/provider-configuration.md) describes
+server-version detection and every option.
 
-When the exact server version is not known during configuration, detect it from
-an open connection:
-
-<!-- readme-autodetect-snippet begin -->
-
-```csharp
-using Doka.EntityFrameworkCore.MySql;
-using MySqlConnector;
-
-var connectionString =
-    "Server=localhost;Database=my_app;User ID=app;Password=secret;";
-
-await using var connection = new MySqlConnection(connectionString);
-await connection.OpenAsync();
-
-var serverVersion = MySqlServerVersion.AutoDetect(connection);
-```
-
-<!-- readme-autodetect-snippet end -->
-
-The new connection-string overload manages the temporary connection itself:
-
-```csharp
-var serverVersion = MySqlServerVersion.AutoDetect(connectionString);
-```
-
-It opens synchronously once and disposes the connection on success or failure.
-Reuse the descriptor for an unchanged server target instead of detecting it
-for every context. Both detection paths use `SupportedOnly` by default; see
-[Provider Configuration][provider-configuration].
-
-## Dependency Injection
-
-Register a context with a connection string:
+### Dependency injection
 
 ```csharp
 services.AddDbContext<AppDbContext>(options =>
@@ -276,81 +237,9 @@ services.AddDbContext<AppDbContext>(options =>
         MySqlServerVersion.MySql(new Version(8, 4, 0))));
 ```
 
-For centralized pooling and connector logging, register a
-`MySqlDataSource` instead:
-
-```csharp
-var dataSourceConnectionString = new MySqlConnectionStringBuilder(connectionString)
-{
-    GuidFormat = MySqlConnector.MySqlGuidFormat.Binary16,
-}.ConnectionString;
-
-var dataSource = new MySqlDataSourceBuilder(dataSourceConnectionString)
-    .UseLoggerFactory(loggerFactory)
-    .Build();
-
-services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(
-        dataSource,
-        MySqlServerVersion.MySql(new Version(8, 4, 0))));
-```
-
-The provider also accepts an existing `DbConnection`. See
-[Host Integration][host-integration] for connection ownership, pooling, retry,
-health-check, and telemetry guidance.
-
-Provider-owned connection strings are normalized to Doka's Binary16 connector
-transport. Caller-owned connections and data sources must already specify
-`GuidFormat=Binary16`; Doka validates them without mutation. Every connection
-path rejects `UseAffectedRows=true` because EF optimistic concurrency requires
-matched-row semantics.
-
-## Supported Engines
-
-| Engine | Supported line | JSON storage | Sequences | `RETURNING` | Temporal tables |
-| --- | --- | --- | --- | --- | --- |
-| MySQL | 8.4 LTS | native | emulated | unavailable in the engine | provider emulation |
-| MySQL | 9.7 LTS | native | emulated | unavailable in the engine | provider emulation |
-| MariaDB | 10.11 LTS | validated alias | native | native | native |
-| MariaDB | 11.4 LTS | validated alias | native | native | native |
-| MariaDB | 11.8 LTS | validated alias | native | native | native |
-| MariaDB | 12.3 LTS | validated alias | native | native | native |
-
-All six lines provide native CTE support. The exact qualified patch pins,
-lifecycle sources, live-test ownership, and unsupported-version policy are in
-[Supported Databases][supported-databases].
-
-Runtime capability diagnostics classify provider behavior as `Native`,
-`Emulated`, or `UnsupportedByEngine`. Unsupported server releases are rejected
-by default. `MySqlServerVersionCompatibilityMode.AllowUnsupported` is an
-explicit escape hatch without a support guarantee and emits
-`MySqlEventId.UnsupportedServerVersion`.
-
-## Feature Highlights
-
-- **Engine-aware migrations and scaffolding:** advisory-lock protection,
-  idempotent scripts, rename and sequence handling, generated and invisible
-  columns, physical index-key budgets, spatial indexes, JSON aliases, and
-  custom migration-operation handlers.
-- **Portable temporal modeling:** native MariaDB system, application, and
-  bitemporal tables plus provider-owned MySQL history-table emulation behind
-  one model and query API.
-- **MySQL-family query translation:** JSON functions, regular expressions,
-  full-text search, scalar `Like<T>`, CTE composition, statement-local materialized
-  sources, directed `StraightJoin` edges, bulk update/delete, and engine-specific
-  SQL selected from declared capabilities.
-- **Provider-owned type mappings:** JSON DOM types, `Binary16`, `Char36`, and
-  opt-in MariaDB-native `UUID` GUID storage, temporal CLR types, generated
-  defaults, complex types, and optional NetTopologySuite geometries.
-- **Production behavior:** transient-failure retries, savepoints, connection
-  pooling, shape-aware generated-value readback, structured diagnostics,
-  trimming analysis, compiled models, and precompiled query coverage.
-- **Standalone distributed caching:** standard .NET cache contracts,
-  database-UTC expiration, buffer-based reads, and bounded expired-row cleanup
-  without an EF Core dependency.
-
-The [documentation index][documentation-index] owns the complete behavioral
-contracts and limitations. The sections below show only the main entry points.
+The provider also accepts a `MySqlDataSource` or an existing `DbConnection`.
+See [Host integration](docs/guides/host-integration-examples.md) for
+connection ownership, pooling, retry, health-check, and telemetry guidance.
 
 ### Retry transient failures
 
@@ -358,22 +247,6 @@ contracts and limitations. The sections below show only the main entry points.
 options.UseMySql(connectionString, serverVersion, mysql =>
     mysql.EnableRetryOnFailure(maxRetryCount: 5));
 ```
-
-### Require server-side user variables
-
-Libraries or applications that use session-local `@name` variables can require
-the connector capability through provider configuration:
-
-```csharp
-options.UseMySql(connectionString, serverVersion, mysql =>
-    mysql.RequireUserVariables());
-```
-
-Doka adds `AllowUserVariables=true` when an owned connection string omits it.
-Borrowed connections and data sources must configure it explicitly because
-Doka never rebuilds caller-owned objects. See
-[Provider Configuration][provider-configuration] for runtime replacement and
-ownership rules.
 
 ### Choose GUID storage
 
@@ -388,54 +261,9 @@ modelBuilder.Entity<OrderWithGuid>()
         Doka.EntityFrameworkCore.MySql.MySqlGuidFormat.Binary16);
 ```
 
-On MariaDB 10.7 or later, use `MySqlGuidFormat.Uuid` as a context
-default or property override to store a `Guid` in the native `uuid` type.
-This is opt-in: existing `Binary16` and `Char36` mappings do not change.
-Native `uuid` uses 16-byte server storage but textual connector values;
-it is not byte-for-byte interchangeable with `binary(16)`. Stage and verify
-any conversion of existing columns rather than altering them in place. Native
-UUID ordering can also differ from `Char36` and `Binary16`; see
-[Supported Databases][supported-databases].
-
-Parameterized GUID collections retain the effective property mapping. Ordinary
-`keys.Contains(order.Id)` uses EF Core 10's multiple scalar parameters by
-default. `EF.Parameter(keys).Contains(order.Id)` opts into one JSON parameter
-and `JSON_TABLE` for a measured query; Doka decodes the configured `Binary16`,
-`Char36`, or MariaDB-native `UUID` representation in generated SQL.
-`EF.MultipleParameters(keys)` and `EF.Constant(keys)` remain available for
-deliberate per-query overrides.
-The JSON strategy can also be selected for an entire context:
-
-```csharp
-options.UseMySql(connectionString, serverVersion, mysql =>
-    mysql.UseParameterizedCollectionMode(
-        ParameterTranslationMode.Parameter));
-```
-
-The default exposes collection cardinality to the query planner. JSON can
-reduce command text, parameter collections, and connector allocations for
-large lists, but can produce a worse plan for other queries. Measure the
-complete workload before changing the context-wide policy. A [selective one-million-row
-comparison](docs/operations/performance-evidence-reference.md#selective-membership-check)
-and its measurement limits are documented separately.
-
-Composed parameter-collection queries extract strings, decimals, and temporal
-values through lossless intermediate mappings so property length, scale, or
-fractional-second facets cannot change a parameter before comparison. This
-includes application value converters and positive and negative `TimeSpan`
-values above 24 hours within MySQL's signed `TIME` range. Values outside
-`-838:59:59` through `838:59:59` fail before parameter-collection JSON
-transport instead of being silently saturated by a server cast. `ToJson()`
-documents retain EF Core's unrestricted JSON representation for `TimeSpan`.
-The same lossless extraction rule applies when querying scalar members of
-`ToJson()`-owned collections. String parameters and application values
-converted to strings use Base64-encoded UTF-8 inside the JSON transport so
-MariaDB's `NO_BACKSLASH_ESCAPES` mode cannot reinterpret quotes or backslashes;
-the property column remains authoritative for collation semantics.
-
-MySQL and MariaDB support fractional-seconds precision from zero through six.
-Doka rejects higher, negative, or malformed `datetime(...)`, `timestamp(...)`,
-and `time(...)` precision while the model is built, before database I/O.
+On MariaDB 10.7 or later, `MySqlGuidFormat.Uuid` stores a `Guid` in the native
+`uuid` type. See [Provider configuration](docs/guides/provider-configuration.md)
+for the formats and their conversion rules.
 
 ### Configure temporal tables
 
@@ -455,8 +283,8 @@ var history = await context.Employees
     .ToListAsync();
 ```
 
-See [Temporal Tables][temporal-tables] and
-[Common Table Expressions][common-table-expressions] for portability rules,
+See [Temporal tables](docs/guides/temporal-tables.md) and
+[Common table expressions](docs/guides/ctes.md) for portability rules,
 shared materialized sources, directed `StraightJoin` edges, and complete query
 examples.
 
@@ -479,7 +307,7 @@ modelBuilder.Entity<Place>()
     .IsSpatial();
 ```
 
-## Migrations
+### Migrations
 
 The provider uses the standard EF Core tooling:
 
@@ -488,39 +316,15 @@ dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
 
-Concurrent migrators are serialized with a dedicated advisory lock. Custom
-packages can add exact migration-operation handlers without replacing the
-provider SQL generator; see
-[Migration Operation Handlers][migration-operation-handlers].
+Concurrent migrators are serialized with a dedicated advisory lock; see
+[Migrations](docs/guides/migrations.md). Existing Pomelo applications start
+with [Migrating from Pomelo](docs/guides/migrating-from-pomelo.md).
 
-Existing Pomelo applications should start with
-[Migrating from Pomelo][migrating-from-pomelo]. It distinguishes API changes
-from schema changes and preserves deployed migration history.
-
-## Distributed Caching
+### Distributed caching
 
 `Doka.Caching.MySql` provides `IDistributedCache` and
-`IBufferDistributedCache` for MySQL and MariaDB. It is a standalone .NET 10
-package: neither the EF Core provider nor a `DbContext` is required.
-
-Install the package:
-
-```bash
-dotnet package add Doka.Caching.MySql
-```
-
-First, generate the cache table script for an existing database:
-
-```csharp
-using Doka.Caching.MySql;
-
-var script = MySqlCacheSchema.GetCreateScript("app_cache", "DistributedCache");
-Console.WriteLine(script);
-```
-
-Review and execute the script separately during deployment. Registration and
-cache operations never create or upgrade database objects. When replacing
-another cache implementation, provision a new Doka cache table.
+`IBufferDistributedCache` without the EF Core provider or a `DbContext`.
+The cache table is created by a script during deployment, never at run time.
 
 Register the cache with the application's connection string:
 
@@ -554,106 +358,51 @@ await cache.SetStringAsync(
 var greeting = await cache.GetStringAsync("greeting", cancellationToken);
 ```
 
-Both interfaces resolve the same singleton. Expiration uses database UTC;
-absolute deadlines cap sliding refreshes. For binary payloads,
-`IBufferDistributedCache` reads into caller-owned buffers without an extra
-value-sized result array. The application identity needs only `SELECT`,
-`INSERT`, `UPDATE`, and `DELETE` on the deployed table.
+See [Distributed cache](docs/guides/distributed-cache.md) for the table
+script, expiration, cleanup, and buffer usage.
 
-See [Distributed Cache][distributed-cache] for data-source ownership,
-concurrency, cleanup, schema deployment, and buffer usage.
+## Documentation
 
-## Compatibility Boundaries
+Six provider contracts were added in 10.7.0. Existing
+applications opt into these APIs explicitly.
 
-- `MySqlConnector` is the only supported ADO.NET driver.
-- Azure Database for MySQL is not yet an advertised compatibility target.
-- Amazon Aurora MySQL is intentionally outside the supported scope.
-- Unsupported query translations fail instead of falling back to client
-  evaluation.
-- EF provider NativeAOT readiness remains blocked by upstream EF Core
-  precompiled-query constraints; trimming is continuously validated. The
-  standalone cache has no EF Core dependency and is verified separately.
+| Feature | Contract and guide |
+| --- | --- |
+| [Application text defaults](docs/guides/default-text-options.md) | Configure charset/collation fallbacks once; explicit mappings and JSON contracts keep precedence. |
+| [Locking reads](docs/guides/locking-reads.md) | Typed update/share/NOWAIT/SKIP LOCKED policies with explicit transaction and query-shape boundaries. |
+| [Scoped CTEs](docs/guides/ctes.md) | Ordinary binding and bounded UNION ALL recursion; materialized-source sharing remains a separate choice. |
+| [Window functions](docs/guides/window-functions.md) | Fluent typed calculations, frames and qualified ordered indexed LINQ at explicit relational scopes. |
+| [INSERT SELECT](docs/guides/insert-select.md) | Typed assignments into a mapped physical target, without materializing source rows. |
+| [UPSERT](docs/guides/upsert.md) | Bounded native conflict writes with native affected counts and no readback or tracker synchronization. |
 
-See [External Limitations][external-limitations] for the canonical boundary
-ledger. Provider-owned gaps have a zero budget and do not belong in that ledger.
+- The [documentation index](docs/README.md) lists every guide, reference and
+  explanation.
+- The [API reference](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/)
+  describes every public type and member.
+- The [samples](samples/README.md) are runnable projects for the common
+  tasks.
+- The [changelog](CHANGELOG.md) lists the changes of every version.
 
-## Documentation and Support
-
-- [Documentation index][documentation-index]
-- [Provider architecture][provider-architecture]
-- [Runnable examples][runnable-examples]
-- [Complex types][complex-types]
-- [Temporal tables][temporal-tables]
-- [Common table expressions][common-table-expressions]
-- [Host integration][host-integration]
-- [IDE integration][ide-integration]
-- [Provider configuration][provider-configuration]
-- [Query functions][query-functions]
-- [Migrating from Pomelo][migrating-from-pomelo]
-- [Distributed cache][distributed-cache]
-- [Support and issue reporting][support]
-- [Security policy][security-policy]
-- [Security assurance case][security-assurance-case]
-- [Release verification][release-verification]
-- [Release lines][release-lines]
-- [Project governance][project-governance]
-- [Project roadmap][project-roadmap]
-- [OpenSSF Best Practices evidence][openssf-best-practices]
-- [Changelog][changelog]
+## Community and support
 
 Use [GitHub Issues](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/issues)
 for reproducible defects, feature requests, compatibility reports, and usage
 questions. Report suspected vulnerabilities privately through
-[SECURITY.md][security-policy].
+[SECURITY.md](SECURITY.md).
 
-## Contributing
-
-Repository setup, test tiers, coding conventions, public API governance, and
-pull-request requirements are documented in [CONTRIBUTING.md][contributing].
-Performance evidence is independent engineering feedback and does not block
-release publication; its measurement and triage contract lives in the
-[Performance Evidence runbook][performance-evidence].
+- [Support](SUPPORT.md) describes the channels and what is maintained.
+- [Contributing](CONTRIBUTING.md) documents repository setup, test tiers,
+  coding conventions, public API governance, and pull-request requirements.
+  Benchmarks are independent engineering feedback and never block a build, a
+  test run or a release; see
+  [Performance evidence](docs/performance/performance-evidence.md).
+- The [code of conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md)
+  applies to all project spaces.
+- The [governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md)
+  names the maintainer and how decisions are made.
 
 ## License
 
-The product is MIT-licensed. See [LICENSE][license]. The adapted
-[Code of Conduct][code-of-conduct] is separately licensed under
-[CC BY-SA 4.0][cc-by-sa].
-
-[changelog]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/CHANGELOG.md
-[cc-by-sa]: https://creativecommons.org/licenses/by-sa/4.0/
-[code-of-conduct]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/CODE_OF_CONDUCT.md#attribution
-[common-table-expressions]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/ctes.md
-[complex-types]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/complex-types.md
-[contributing]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/CONTRIBUTING.md
-[documentation-index]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/README.md
-[distributed-cache]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/distributed-cache.md
-[external-limitations]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/limitations.md
-[fixed-binary-byte-arrays]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/provider-configuration.md#fixed-binary-byte-arrays
-[generated-value-readback]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/provider-configuration.md#generated-value-readback
-[global-json]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/global.json
-[guid-sql-defaults]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/migrations.md#guid-sql-defaults
-[host-integration]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/host-integration-examples.md
-[ide-integration]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/ide-integration.md
-[index-key-byte-fidelity]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/provider-configuration.md#index-key-byte-fidelity
-[license]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/LICENSE
-[migration-operation-handlers]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/migration-operation-handlers.md
-[migrating-from-pomelo]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/migrating-from-pomelo.md
-[openssf-best-practices]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/openssf-best-practices.md
-[performance-evidence]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/performance-evidence.md
-[enumeration-performance]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/enumeration-performance.md
-[project-governance]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/GOVERNANCE.md
-[project-roadmap]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/ROADMAP.md
-[provider-architecture]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/architecture.md
-[provider-configuration]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/provider-configuration.md
-[query-functions]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/query-functions.md
-[release-verification]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/release-verification.md
-[dependency-security-upgrade]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/dependency-audits.md#mysqlconnector-security-floor
-[release-lines]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/release-lines.md
-[runnable-examples]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/examples/README.md
-[security-assurance-case]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/security/assurance-case.md
-[security-policy]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/SECURITY.md
-[support]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/SUPPORT.md
-[supported-databases]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/supported-databases.md
-[temporal-tables]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/temporal-tables.md
-[workflow-overview]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/docs/operations/workflow-overview.md
+The product is MIT-licensed. See [LICENSE](LICENSE). The code of conduct is
+separately licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

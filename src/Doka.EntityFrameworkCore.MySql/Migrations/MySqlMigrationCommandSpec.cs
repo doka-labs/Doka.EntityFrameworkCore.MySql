@@ -182,6 +182,8 @@ public sealed class MySqlMigrationCommandSpec
             // without limit before validation runs.
             snapshot = commands
                 .Take(maximumCount + 1)
+
+                // WHY: The bounded snapshot is materialized explicitly at the end of the pipeline.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray();
         }
@@ -224,12 +226,14 @@ public sealed class MySqlMigrationCommandSpec
     {
         var totalLength = (long)bodyCommand.Length;
 
+        // WHY: The loop adds each length to the running long total in place.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var command in setupCommands)
         {
             totalLength += command.Length;
         }
 
+        // WHY: The loop adds each length to the running long total in place.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var command in cleanupCommands)
         {

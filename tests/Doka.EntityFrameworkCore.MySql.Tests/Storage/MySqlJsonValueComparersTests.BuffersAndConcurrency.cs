@@ -91,6 +91,38 @@ public sealed partial class MySqlJsonValueComparersTests
     }
 
     /// <summary>
+    /// Verifies streams written on many threads at once return every rented buffer.
+    /// </summary>
+    [Fact]
+    public void Pooled_streams_written_in_parallel_return_every_rented_buffer()
+    {
+        // Arrange
+        const int streamCount = 2048;
+        var pool = new TrackingArrayPool();
+
+        // Act
+        Parallel.For(0, streamCount, WriteAndDispose);
+
+        // Assert
+        Assert.Equal(pool.RentCount, pool.ReturnCount);
+        Assert.True(
+            pool.RentCount >= streamCount,
+            $"Every stream rents at least once, but the pool counted {pool.RentCount}.");
+
+        Assert.Equal(0, pool.OutstandingCount);
+
+        return;
+
+        void WriteAndDispose(
+            int index
+        )
+        {
+            using var stream = new MySqlJsonValueComparers.PooledByteBufferStream(pool, initialCapacity: 32);
+            stream.Write(new byte[1024 + index % 8192]);
+        }
+    }
+
+    /// <summary>
     /// Verifies document comparison and hashing can share large inputs across concurrent readers.
     /// </summary>
     [Fact]
@@ -110,7 +142,16 @@ public sealed partial class MySqlJsonValueComparersTests
             index =>
             {
                 results[index] = (
+
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable AccessToDisposedClosure
                     MySqlJsonValueComparers.JsonElementComparer.Equals(first.RootElement, second.RootElement),
+
+                    // ReSharper restore AccessToDisposedClosure
+                    // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                    // captured resource ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     MySqlJsonValueComparers.JsonElementComparer.GetHashCode(second.RootElement));
             });
 
@@ -172,36 +213,69 @@ public sealed partial class MySqlJsonValueComparersTests
     private sealed class TrackingArrayPool : ArrayPool<byte>
     {
         private readonly List<byte[]> _available = [];
+        private readonly Lock _gate = new();
         private readonly List<byte[]> _outstanding = [];
+        private int _rentCount;
+        private int _returnCount;
 
         /// <summary>Gets the number of rented buffers.</summary>
-        public int RentCount { get; private set; }
+        public int RentCount
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return _rentCount;
+                }
+            }
+        }
 
         /// <summary>Gets the number of returned buffers.</summary>
-        public int ReturnCount { get; private set; }
+        public int ReturnCount
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return _returnCount;
+                }
+            }
+        }
 
         /// <summary>Gets the number of buffers still owned by callers.</summary>
-        public int OutstandingCount => _outstanding.Count;
+        public int OutstandingCount
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return _outstanding.Count;
+                }
+            }
+        }
 
         /// <inheritdoc />
         public override byte[] Rent(
             int minimumLength
         )
         {
-            var availableIndex = _available.FindIndex(buffer => buffer.Length >= minimumLength);
-            var buffer = availableIndex < 0
-                ? new byte[Math.Max(minimumLength, 1)]
-                : _available[availableIndex];
-
-            if (availableIndex >= 0)
+            lock (_gate)
             {
-                _available.RemoveAt(availableIndex);
+                var availableIndex = _available.FindIndex(buffer => buffer.Length >= minimumLength);
+                var buffer = availableIndex < 0
+                    ? new byte[Math.Max(minimumLength, 1)]
+                    : _available[availableIndex];
+
+                if (availableIndex >= 0)
+                {
+                    _available.RemoveAt(availableIndex);
+                }
+
+                _outstanding.Add(buffer);
+                _rentCount++;
+
+                return buffer;
             }
-
-            _outstanding.Add(buffer);
-            RentCount++;
-
-            return buffer;
         }
 
         /// <inheritdoc />
@@ -210,12 +284,15 @@ public sealed partial class MySqlJsonValueComparersTests
             bool clearArray = false
         )
         {
-            var index = _outstanding.FindIndex(candidate => ReferenceEquals(candidate, array));
+            lock (_gate)
+            {
+                var index = _outstanding.FindIndex(candidate => ReferenceEquals(candidate, array));
 
-            Assert.True(index >= 0, "A buffer was returned more than once or did not originate from this pool.");
-            _outstanding.RemoveAt(index);
-            _available.Add(array);
-            ReturnCount++;
+                Assert.True(index >= 0, "A buffer was returned more than once or did not originate from this pool.");
+                _outstanding.RemoveAt(index);
+                _available.Add(array);
+                _returnCount++;
+            }
         }
     }
 }

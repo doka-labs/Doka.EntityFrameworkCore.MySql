@@ -199,14 +199,14 @@ public sealed partial class MySqlUpdateSqlGeneratorTests
                 laterModifications),
         ];
 
-        Action act = () => generator.AppendBulkInsertOperation(
+        void Act() => generator.AppendBulkInsertOperation(
             builder,
             commands,
             commandPosition: 0,
             out _);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -272,14 +272,14 @@ public sealed partial class MySqlUpdateSqlGeneratorTests
             CreateReadWriteCommand("Rows", "p1_value"),
         ];
 
-        Action act = () => generator.AppendBulkInsertOperation(
+        void Act() => generator.AppendBulkInsertOperation(
             builder,
             commands,
             commandPosition: 0,
             out _);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

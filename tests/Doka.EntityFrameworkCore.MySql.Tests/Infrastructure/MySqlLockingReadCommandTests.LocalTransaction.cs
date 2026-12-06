@@ -13,7 +13,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -24,11 +24,14 @@ public sealed partial class MySqlLockingReadCommandTests
         }
         else
         {
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             MySqlLocalTransactionGuard.Validate(scope.Connection);
         }
 
         // Assert
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("ROLLBACK TO", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
@@ -47,7 +50,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -57,7 +60,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.StartsWith("__doka_tx_", marker, StringComparison.Ordinal);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.Contains(marker, sql, StringComparison.Ordinal),
             sql => Assert.Contains(marker, sql, StringComparison.Ordinal));
 
@@ -99,7 +103,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         var failure = new IOException("savepoint-create-canary");
         scope.Database.LocalControlFailure = sql => sql.StartsWith("SAVEPOINT", StringComparison.Ordinal)
             ? failure
@@ -112,11 +116,15 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlLocalTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlLocalTransactionGuard.Validate(scope.Connection));
 
         // Assert
         Assert.Same(failure, exception);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
 
@@ -143,6 +151,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlLocalTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlLocalTransactionGuard.Validate(scope.Connection));
 
         // Assert
@@ -164,7 +175,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         var nativeFailure = new InvalidOperationException("server-savepoint-missing-canary");
         scope.Database.LocalControlFailure = sql => sql.StartsWith("ROLLBACK TO", StringComparison.Ordinal)
             ? nativeFailure
@@ -177,6 +188,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -201,7 +215,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         var primary = new IOException("rollback-to-canary");
         var cleanup = new IOException("marker-release-canary");
         scope.Database.LocalControlFailure = sql => sql.StartsWith("ROLLBACK TO", StringComparison.Ordinal)
@@ -217,6 +231,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlLocalTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlLocalTransactionGuard.Validate(scope.Connection));
 
         // Assert
@@ -239,9 +256,9 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var exception = await Record.ExceptionAsync(()
@@ -260,12 +277,14 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         using var cancellation = new CancellationTokenSource();
         scope.Database.BeforeLocalControl = sql =>
         {
             if (sql.StartsWith("SAVEPOINT", StringComparison.Ordinal))
             {
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
             }
         };
@@ -278,7 +297,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.IsAssignableFrom<OperationCanceledException>(exception);
-        Assert.Collection(scope.Database.LocalControlSql,
+        Assert.Collection(
+            scope.Database.LocalControlSql,
             sql => Assert.StartsWith("SAVEPOINT", sql, StringComparison.Ordinal),
             sql => Assert.StartsWith("RELEASE SAVEPOINT", sql, StringComparison.Ordinal));
 

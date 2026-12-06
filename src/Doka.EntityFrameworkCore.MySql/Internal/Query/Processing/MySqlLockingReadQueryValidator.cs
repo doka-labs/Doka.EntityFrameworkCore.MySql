@@ -119,13 +119,15 @@ internal static class MySqlLockingReadQueryValidator
                 "Locking reads require direct keyed physical tables; derived, temporal, raw SQL and bound sources are unsupported.");
         }
 
-        ValidateStorageEngine(table.FindAnnotation(MySqlAnnotationNames.StorageEngine)
-            ?.Value as string);
+        ValidateStorageEngine(
+            table.FindAnnotation(MySqlAnnotationNames.StorageEngine)
+                ?.Value as string);
 
         foreach (var mapping in table.EntityTypeMappings)
         {
-            ValidateStorageEngine(mapping.TypeBase.FindAnnotation(MySqlAnnotationNames.StorageEngine)
-                ?.Value as string);
+            ValidateStorageEngine(
+                mapping.TypeBase.FindAnnotation(MySqlAnnotationNames.StorageEngine)
+                    ?.Value as string);
         }
     }
 

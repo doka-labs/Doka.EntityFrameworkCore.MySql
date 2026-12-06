@@ -6,6 +6,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// </summary>
 public sealed class MySqlMigrationOperationContext
 {
+    // WHY: Rendering waits and pulses on this monitor, which System.Threading.Lock does not offer.
     private readonly object _renderStateLock = new();
     private readonly Func<MigrationOperation, IReadOnlyList<MySqlMigrationCommandSpec>> _standardRenderer;
     private bool _active = true;

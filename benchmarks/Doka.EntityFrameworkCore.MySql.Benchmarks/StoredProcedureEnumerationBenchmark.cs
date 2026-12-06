@@ -38,11 +38,28 @@ public class StoredProcedureEnumerationBenchmark : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _reader?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _table?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _generatedReader?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _generatedTable?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _generatedContext?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _context?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -239,7 +256,7 @@ public class StoredProcedureEnumerationBenchmark : IDisposable
     )
     {
         var table = new DataTable("Outputs") { Locale = CultureInfo.InvariantCulture };
-        var values = new List<object>();
+        List<object> values = [];
 
         foreach (var modification in command.ColumnModifications)
         {

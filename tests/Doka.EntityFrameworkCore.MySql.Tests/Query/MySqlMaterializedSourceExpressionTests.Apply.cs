@@ -13,7 +13,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         using var context = CreateContext();
         var source = CreateRecursiveApplySource(recursive, hasLimit: false);
-        var visitor = new MySqlApplyRewritingExpressionVisitor(context.GetService<ISqlExpressionFactory>(),
+        var visitor = new MySqlApplyRewritingExpressionVisitor(
+            context.GetService<ISqlExpressionFactory>(),
             flattenJsonTablesOnly: true);
 
         // Act
@@ -25,9 +26,11 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
             var join = Assert.IsType<InnerJoinExpression>(rewritten.Tables[1]);
             Assert.Equal("physical", join.Table.Alias);
             Assert.IsType<MySqlRecursiveCteReferenceExpression>(rewritten.Tables[0]);
-            Assert.Equal("physical",
-                Assert.IsType<ColumnExpression>(Assert.Single(rewritten.Projection)
-                        .Expression)
+            Assert.Equal(
+                "physical",
+                Assert.IsType<ColumnExpression>(
+                        Assert.Single(rewritten.Projection)
+                            .Expression)
                     .TableAlias);
         }
         else
@@ -44,7 +47,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         using var context = CreateContext();
         var source = CreateRecursiveApplySource(recursive: true, hasLimit: true);
-        var visitor = new MySqlApplyRewritingExpressionVisitor(context.GetService<ISqlExpressionFactory>(),
+        var visitor = new MySqlApplyRewritingExpressionVisitor(
+            context.GetService<ISqlExpressionFactory>(),
             flattenJsonTablesOnly: true);
 
         // Act
@@ -53,7 +57,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Assert
         var apply = Assert.IsType<CrossApplyExpression>(rewritten.Tables[1]);
         var inner = Assert.IsType<SelectExpression>(apply.Table);
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.IsType<SqlConstantExpression>(inner.Limit)
                 .Value);
 
@@ -67,14 +72,16 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     )
     {
         TableExpressionBase frontier = recursive
-            ? new MySqlRecursiveCteReferenceExpression("frontier",
+            ? new MySqlRecursiveCteReferenceExpression(
+                "frontier",
                 91,
                 new SqlConstantExpression(2, IntTypeMapping.Default))
             : CreateWideReference("frontier", 91);
 
         var physical = CreateWideReference("physical", 92);
         var inner = CreateSource("inner", [physical], [WideProjection("physical", "Column01")]);
-        var predicate = new SqlBinaryExpression(ExpressionType.Equal,
+        var predicate = new SqlBinaryExpression(
+            ExpressionType.Equal,
             WideProjection("physical", "Column01")
                 .Expression,
             WideProjection("frontier", "Column01")
@@ -82,7 +89,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
             typeof(bool),
             BoolTypeMapping.Default);
 
-        inner = inner.Update(inner.Tables,
+        inner = inner.Update(
+            inner.Tables,
             predicate,
             inner.GroupBy,
             inner.Having,
@@ -93,7 +101,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
                 ? new SqlConstantExpression(1, IntTypeMapping.Default)
                 : null);
 
-        return CreateSource("outer",
+        return CreateSource(
+            "outer",
             [frontier, new CrossApplyExpression(inner)],
             [WideProjection("inner", "Column01")]);
     }

@@ -125,7 +125,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
             && (columnInfos is null || ColumnInfos is null || !columnInfos.SequenceEqual(ColumnInfos));
 
         return jsonChanged || pathChanged || columnsChanged
-            ? new MySqlJsonTableExpression(Alias!, jsonExpression, path, columnInfos)
+            ? new MySqlJsonTableExpression(Alias, jsonExpression, path, columnInfos)
             : this;
     }
 
@@ -135,7 +135,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
     )
     {
         var jsonExpression = (SqlExpression)cloningExpressionVisitor.Visit(JsonExpression);
-        var clone = new MySqlJsonTableExpression(alias ?? Alias!, jsonExpression, Path, ColumnInfos);
+        var clone = new MySqlJsonTableExpression(alias ?? Alias, jsonExpression, Path, ColumnInfos);
 
         foreach (var annotation in GetAnnotations())
         {
@@ -151,7 +151,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
 
     protected override TableValuedFunctionExpression WithAnnotations(
         IReadOnlyDictionary<string, IAnnotation> annotations
-    ) => new MySqlJsonTableExpression(Alias!, JsonExpression, Path, ColumnInfos, annotations);
+    ) => new MySqlJsonTableExpression(Alias, JsonExpression, Path, ColumnInfos, annotations);
 
     /// <summary>
     /// Reconstructs the complete <c>JSON_TABLE</c> node for EF Core's precompiled-query
@@ -181,7 +181,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
             : ListInit(
                 New(typeof(List<ColumnInfo>)),
                 ColumnInfos.Select(column => ElementInit(
-                    s_columnInfoAddMethod ??= typeof(List<ColumnInfo>).GetMethod(nameof(List<ColumnInfo>.Add))!,
+                    s_columnInfoAddMethod ??= typeof(List<ColumnInfo>).GetMethod(nameof(List<>.Add))!,
                     New(
                         s_columnInfoQuotingConstructor ??= typeof(ColumnInfo).GetConstructor(
                         [
@@ -210,7 +210,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
     ) => ListInit(
         New(typeof(List<PathSegment>)),
         path.Select(segment => ElementInit(
-            s_pathSegmentAddMethod ??= typeof(List<PathSegment>).GetMethod(nameof(List<PathSegment>.Add))!,
+            s_pathSegmentAddMethod ??= typeof(List<PathSegment>).GetMethod(nameof(List<>.Add))!,
             segment.Quote())));
 
     protected override void Print(
@@ -267,7 +267,7 @@ internal sealed class MySqlJsonTableExpression : TableValuedFunctionExpression
 
         expressionPrinter
             .Append(") AS ")
-            .Append(Alias ?? string.Empty);
+            .Append(Alias);
     }
 
     private static void AppendPath(

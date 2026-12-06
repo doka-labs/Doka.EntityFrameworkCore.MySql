@@ -123,6 +123,7 @@ internal static class PerformanceJsonSpatialWorkloads
                 cancellationToken => MaterializeJsonAsync(rowCount, useAsync, cancellationToken)));
     }
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     private static async ValueTask<long> MaterializeJsonAsync(
         int rowCount,
         bool useAsync,
@@ -131,6 +132,8 @@ internal static class PerformanceJsonSpatialWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = BenchmarkEnvironment.CreateContext();
             var payloads = context
                 .BasicEntities
@@ -180,6 +183,7 @@ internal static class PerformanceJsonSpatialWorkloads
                 cancellationToken => MaterializeSpatialAsync(rowCount, useAsync, cancellationToken)));
     }
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     private static async ValueTask<long> MaterializeSpatialAsync(
         int rowCount,
         bool useAsync,
@@ -188,6 +192,8 @@ internal static class PerformanceJsonSpatialWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = BenchmarkEnvironment.CreateContext();
             var rows = context
                 .SpatialEntities

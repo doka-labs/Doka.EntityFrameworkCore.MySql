@@ -86,7 +86,9 @@ internal sealed class MySqlLoggingExecutionStrategy : IExecutionStrategy
 
         try
         {
-            return await _innerStrategy.ExecuteAsync(state, operation, verifySucceeded, cancellationToken);
+            return await _innerStrategy
+                .ExecuteAsync(state, operation, verifySucceeded, cancellationToken)
+                .ConfigureAwait(false);
         }
         catch (Exception exception) when (LogCancellation(exception, diagnostic))
         {

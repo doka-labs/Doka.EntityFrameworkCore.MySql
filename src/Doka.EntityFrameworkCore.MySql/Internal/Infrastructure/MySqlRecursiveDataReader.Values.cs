@@ -13,7 +13,8 @@ internal sealed partial class MySqlRecursiveDataReader
     ] => GetValue(GetOrdinal(name));
 
     /// <inheritdoc />
-    [SuppressMessage("Usage",
+    [SuppressMessage(
+        "Usage",
         "CA2201:Do not raise reserved exception types",
         Justification =
             "DbDataReader.GetOrdinal requires IndexOutOfRangeException for names outside the visible result.")]
@@ -45,7 +46,8 @@ internal sealed partial class MySqlRecursiveDataReader
 
     /// <inheritdoc />
     [return:
-        DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties
+        DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicProperties
             | DynamicallyAccessedMemberTypes.PublicFields)]
     public override Type GetFieldType(
         int ordinal
@@ -53,7 +55,8 @@ internal sealed partial class MySqlRecursiveDataReader
 
     /// <inheritdoc />
     [return:
-        DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties
+        DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicProperties
             | DynamicallyAccessedMemberTypes.PublicFields)]
     public override Type GetProviderSpecificFieldType(
         int ordinal

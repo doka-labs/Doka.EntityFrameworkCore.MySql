@@ -13,7 +13,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         var anchor = NormalizeSourceShaper(TranslateIndependentSource(recursive.Anchor));
         var first = TranslateRecursiveStep(anchor, recursive, maximumDepth);
         var step = first.Step;
-        var widened = MySqlRecursiveTextCapacity.WidenAnchor(anchor,
+        var widened = MySqlRecursiveTextCapacity.WidenAnchor(
+            anchor,
             step,
             first.Frontier,
             maximumDepth,
@@ -50,7 +51,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
     )
     {
         var compilation = (MySqlQueryCompilationContext)_queryCompilationContext;
-        var frontier = BindCompletedSource(CloneSourceShape(anchor),
+        var frontier = BindCompletedSource(
+            CloneSourceShape(anchor),
             recursive.BindingId,
             MySqlSourceBindingKind.Recursive,
             maximumDepth);

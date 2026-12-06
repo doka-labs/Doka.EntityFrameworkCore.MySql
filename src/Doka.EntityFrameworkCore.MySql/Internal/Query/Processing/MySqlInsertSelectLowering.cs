@@ -30,25 +30,7 @@ internal static class MySqlInsertSelectLowering
 
         MySqlInsertQuerySourceGuard.Validate(call.Arguments[0], model, evaluatableFilter);
         var callback = UnwrapLambda(call.Arguments[2]);
-        var setters = new List<MethodCallExpression>();
-        var current = callback.Body;
-
-        while (current is MethodCallExpression { Method.DeclaringType: { IsGenericType: true } owner } setter
-            && owner.GetGenericTypeDefinition() == typeof(MySqlInsertSettersBuilder<,>)
-            && setter.Method.Name == nameof(MySqlInsertSettersBuilder<object, object>.SetProperty))
-        {
-            setters.Add(setter);
-            current = setter.Object!;
-        }
-
-        if (!ReferenceEquals(current, callback.Parameters[0])
-            || setters.Count == 0)
-        {
-            throw new InvalidOperationException(
-                "A compiled INSERT SELECT requires an expression-bodied fluent SetProperty chain, without client callbacks.");
-        }
-
-        setters.Reverse();
+        var setters = CollectSetters(callback);
         var sourceType = call
             .Method
             .GetGenericArguments()[0];
@@ -87,7 +69,8 @@ internal static class MySqlInsertSelectLowering
             MySqlInsertValueValidator.Validate(valueSelector, model, evaluatableFilter);
             properties[index] = property;
             var value = ReplacingExpressionVisitor.Replace(valueSelector.Parameters[0], source, valueSelector.Body);
-            values[index] = Expression.Convert(Expression.Call(CloseValueMarker(valueSelector.ReturnType), value),
+            values[index] = Expression.Convert(
+                Expression.Call(CloseValueMarker(valueSelector.ReturnType), value),
                 typeof(object));
         }
 
@@ -106,11 +89,40 @@ internal static class MySqlInsertSelectLowering
         var projectedSource = Expression.Call(selectMethod, call.Arguments[0], Expression.Quote(projection));
         var tokenParameter = GetTokenParameter(call.Arguments[3]);
 
-        return new MySqlInsertSelectQueryExpression(projectedSource,
+        return new MySqlInsertSelectQueryExpression(
+            projectedSource,
             target.EntityType,
             properties,
             tokenParameter,
             target);
+    }
+
+    /// <summary>Reads the fluent SetProperty chain of the callback in declaration order.</summary>
+    private static List<MethodCallExpression> CollectSetters(
+        LambdaExpression callback
+    )
+    {
+        List<MethodCallExpression> setters = [];
+        var current = callback.Body;
+
+        while (current is MethodCallExpression { Method.DeclaringType: { IsGenericType: true } owner } setter
+            && owner.GetGenericTypeDefinition() == typeof(MySqlInsertSettersBuilder<,>)
+            && setter.Method.Name == nameof(MySqlInsertSettersBuilder<object, object>.SetProperty))
+        {
+            setters.Add(setter);
+            current = setter.Object!;
+        }
+
+        if (!ReferenceEquals(current, callback.Parameters[0])
+            || setters.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "A compiled INSERT SELECT requires an expression-bodied fluent SetProperty chain, without client callbacks.");
+        }
+
+        setters.Reverse();
+
+        return setters;
     }
 
     /// <summary>Unwraps only an actual expression lambda, never a compiled delegate or arbitrary constant.</summary>
@@ -143,11 +155,13 @@ internal static class MySqlInsertSelectLowering
     };
 
     /// <summary>Closes the one statically preserved unconstrained scalar marker during runtime query compilation.</summary>
-    [UnconditionalSuppressMessage("Trimming",
+    [UnconditionalSuppressMessage(
+        "Trimming",
         "IL2060",
         Justification =
             "Only the known unconstrained Value<T> marker is closed; it has no generic member-preservation requirements.")]
-    [UnconditionalSuppressMessage("AOT",
+    [UnconditionalSuppressMessage(
+        "AOT",
         "IL3050",
         Justification =
             "This path compiles runtime EF queries. Pregenerated INSERT execution is explicitly rejected; no new NativeAOT execution guarantee is made.")]
@@ -156,11 +170,13 @@ internal static class MySqlInsertSelectLowering
     ) => s_valueMarker.MakeGenericMethod(valueType);
 
     /// <summary>Closes only EF's known unary Select operator with the statically rooted object[] projection.</summary>
-    [UnconditionalSuppressMessage("Trimming",
+    [UnconditionalSuppressMessage(
+        "Trimming",
         "IL2060",
         Justification =
             "Only the known unconstrained Queryable.Select<TSource,object[]> operator is closed; neither type parameter requires member preservation.")]
-    [UnconditionalSuppressMessage("AOT",
+    [UnconditionalSuppressMessage(
+        "AOT",
         "IL3050",
         Justification =
             "This is runtime query compilation, separate from the explicitly guarded pregenerated INSERT contract.")]

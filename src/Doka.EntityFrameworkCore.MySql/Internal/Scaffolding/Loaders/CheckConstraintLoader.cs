@@ -104,8 +104,3 @@ internal static class CheckConstraintLoader
         WHERE checks.CONSTRAINT_SCHEMA = DATABASE()
         """);
 }
-
-internal sealed record MySqlScaffoldedCheckConstraint(
-    string Name,
-    string Sql
-);

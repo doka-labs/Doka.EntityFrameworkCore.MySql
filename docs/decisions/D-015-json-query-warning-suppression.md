@@ -167,7 +167,7 @@ The trigger is mechanically verifiable via the meta-test pattern (not yet implem
 
 ### Implementation References
 
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Query/JsonQueryMySqlTest.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Query/JsonQueryMySqlTest.cs`
 
 ### Sources
 

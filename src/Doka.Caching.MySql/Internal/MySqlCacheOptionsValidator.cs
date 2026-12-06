@@ -11,7 +11,7 @@ internal sealed class MySqlCacheOptionsValidator : IValidateOptions<MySqlCacheOp
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var failures = new List<string>();
+        List<string> failures = [];
 
         if (options.DataSource is not null)
         {

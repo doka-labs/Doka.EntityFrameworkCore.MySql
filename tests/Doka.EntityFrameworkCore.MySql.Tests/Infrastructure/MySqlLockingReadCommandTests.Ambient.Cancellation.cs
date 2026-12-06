@@ -11,7 +11,7 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, ambient);
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var exception = await Record.ExceptionAsync(()
@@ -44,6 +44,9 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             if (sql.StartsWith("SAVEPOINT", StringComparison.Ordinal))
             {
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
             }
         };
@@ -54,7 +57,8 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.Same(nativeCancellation, exception);
-        Assert.Collection(scope.Database.ControlCommands,
+        Assert.Collection(
+            scope.Database.ControlCommands,
             control => AssertAmbientBatch(control.Sql),
             control => Assert.StartsWith("RELEASE SAVEPOINT __doka_ambient_", control.Sql, StringComparison.Ordinal));
 
@@ -75,6 +79,10 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, ambient);
         using var cancellation = new CancellationTokenSource();
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         scope.Database.BeforeLocalControl = _ => cancellation.Cancel();
 
         // Act
@@ -83,8 +91,9 @@ public sealed partial class MySqlLockingReadCommandTests
 
         // Assert
         Assert.IsAssignableFrom<OperationCanceledException>(exception);
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(1, scope.Database.CommandDisposeCount);
         Assert.Equal(0, scope.Database.ReaderCount);

@@ -1,7 +1,7 @@
 ---
 id: D-022
 status: implemented
-date: 2026-11-19
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Repository architecture decision governance"
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [D-033]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -111,13 +111,13 @@ MADR remains the structural basis rather than a locally forked replacement.
 - 2026-07-27: D-001 through D-021 migrated and deterministic validation enabled.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
+- 2026-12-06: Amended by D-033: the verification stays decided, its
+  implementation moves to the shared workflows.
 
 ### Implementation References
 
 - `docs/decisions/MADR-PROFILE.md`
 - `docs/decisions/adr-template.md`
-- `eng/tools/Doka.EntityFrameworkCore.MySql.AdrValidator/`
-- `eng/validate-adrs.sh`
 
 ### Sources
 

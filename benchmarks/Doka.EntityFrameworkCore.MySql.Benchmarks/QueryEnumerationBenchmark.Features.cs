@@ -26,7 +26,8 @@ public partial class QueryEnumerationBenchmark
                 Name = row.Name,
             })
             .WithCte(rows => rows
-                .Join(rows,
+                .Join(
+                    rows,
                     left => left.Id,
                     right => right.Id,
                     (left, right) => new
@@ -35,7 +36,8 @@ public partial class QueryEnumerationBenchmark
                         left.Name,
                         OtherName = right.Name,
                     })
-                .Join(rows,
+                .Join(
+                    rows,
                     pair => pair.Id,
                     third => third.Id,
                     (pair, third) => new
@@ -77,7 +79,8 @@ public partial class QueryEnumerationBenchmark
                                                 fifth
                                                     .Select(value => value + 1)
                                                     .WithCte(sixth =>
-                                                        first.Join(sixth,
+                                                        first.Join(
+                                                            sixth,
                                                             left => left,
                                                             right => right,
                                                             (left, right) => left + right)))))));
@@ -98,7 +101,8 @@ public partial class QueryEnumerationBenchmark
             .FeatureWideRows
             .AsNoTracking()
             .WithCte(rows =>
-                rows.Join(rows,
+                rows.Join(
+                    rows,
                     first => first.Id,
                     second => second.ParentId ?? 0,
                     (first, second) => new
@@ -111,7 +115,8 @@ public partial class QueryEnumerationBenchmark
         RequireOrdinaryCteDefinitions(1);
         RequireOccurrences("FROM `EnumerationFeatureWideRows`", 1);
         var sql = CompiledFeatureSql();
-        var header = Regex.Match(sql,
+        var header = Regex.Match(
+            sql,
             @"`__doka_cte_\d+(?:_\d+)?` \((?<columns>[^)]+)\) AS \(");
 
         var fields = header
@@ -163,7 +168,8 @@ public partial class QueryEnumerationBenchmark
             .PlainRows
             .Where(row => row.Id == 1)
             .Select(row => row.Id)
-            .WithRecursiveCte(frontier => frontier.Select(value => value + 1),
+            .WithRecursiveCte(
+                frontier => frontier.Select(value => value + 1),
                 rows => rows.OrderBy(value => value),
                 32);
 
@@ -206,7 +212,8 @@ public partial class QueryEnumerationBenchmark
         });
 
         var operation = Compile(query);
-        RequireCompiledSql("ROW_NUMBER()",
+        RequireCompiledSql(
+            "ROW_NUMBER()",
             "SUM(",
             "LAG(",
             "PARTITION BY",
@@ -280,7 +287,8 @@ public partial class QueryEnumerationBenchmark
     {
         RequireCompiledSql("__doka_cte_");
         var sql = CompiledFeatureSql();
-        var definitions = Regex.Matches(sql,
+        var definitions = Regex.Matches(
+            sql,
             @"`__doka_cte_\d+(?:_\d+)?` \(");
 
         if (definitions.Count != expected

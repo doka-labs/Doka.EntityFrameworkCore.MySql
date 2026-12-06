@@ -35,12 +35,14 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     {
         // Arrange
         var pair = CreateMismatchedCteMappings(mismatch);
-        var anchor = CreateCompletedCteSelect(null,
+        var anchor = CreateCompletedCteSelect(
+            null,
             [],
             [new ProjectionExpression(new SqlConstantExpression(null, pair.Left.ClrType, pair.Left), "Value")]);
 
         var frontier =
-            new MySqlRecursiveCteReferenceExpression("frontier",
+            new MySqlRecursiveCteReferenceExpression(
+                "frontier",
                 73,
                 new SqlConstantExpression(2, IntTypeMapping.Default));
 
@@ -51,13 +53,16 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
 
         if (mismatch == "arity")
         {
-            stepProjections.Add(new ProjectionExpression(new SqlConstantExpression(2, IntTypeMapping.Default),
-                "Extra"));
+            stepProjections.Add(
+                new ProjectionExpression(
+                    new SqlConstantExpression(2, IntTypeMapping.Default),
+                    "Extra"));
         }
 
         var step = CreateCompletedCteSelect(null, [frontier], stepProjections);
         var union = new UnionExpression("union_source", anchor, step, distinct: false);
-        var definition = CreateCompletedCteSelect("definition_seed",
+        var definition = CreateCompletedCteSelect(
+            "definition_seed",
             [union],
             [
                 new ProjectionExpression(
@@ -65,7 +70,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
                     "Value"),
             ]);
 
-        var reference = new MySqlMaterializedSourceExpression("rows",
+        var reference = new MySqlMaterializedSourceExpression(
+            "rows",
             73,
             new MySqlMaterializedSourceDefinition(definition, MySqlSourceBindingKind.Recursive),
             null);
@@ -74,7 +80,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var failure = Record.Exception(() => MySqlRecursiveCteShape.Create(reference));
 
         // Assert
-        Assert.Contains(mismatch == "arity"
+        Assert.Contains(
+            mismatch == "arity"
                 ? "same visible column schema"
                 : "compatible physical types and converters",
             Assert.IsType<InvalidOperationException>(failure)
@@ -125,17 +132,21 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     {
         // Arrange
         using var context = CreateContext();
-        var tables = new List<TableExpressionBase>();
-        var first = new MySqlMaterializedSourceExpression("first",
+        List<TableExpressionBase> tables = [];
+        var first = new MySqlMaterializedSourceExpression(
+            "first",
             41,
-            new MySqlMaterializedSourceDefinition(CreateSource("first_seed", tables, []),
+            new MySqlMaterializedSourceDefinition(
+                CreateSource("first_seed", tables, []),
                 MySqlSourceBindingKind.Ordinary),
             null);
 
         var dependency = mutual
-            ? new MySqlMaterializedSourceExpression("second",
+            ? new MySqlMaterializedSourceExpression(
+                "second",
                 42,
-                new MySqlMaterializedSourceDefinition(CreateSource("second_seed", [first], []),
+                new MySqlMaterializedSourceDefinition(
+                    CreateSource("second_seed", [first], []),
                     MySqlSourceBindingKind.Ordinary),
                 null)
             : first;
@@ -149,6 +160,9 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
             _ = consumer switch
             {
                 "prune" => (object)PruneCteRoot(root),
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 "sql" => context
                     .GetService<IQuerySqlGeneratorFactory>()
                     .Create()
@@ -159,7 +173,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         });
 
         // Assert
-        Assert.Contains("acyclic",
+        Assert.Contains(
+            "acyclic",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -199,7 +214,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
 
         // Assert
         Assert.Equal(expected, actual);
-        Assert.Equal(recursive
+        Assert.Equal(
+            recursive
                 ? MySqlSourceBindingKind.Recursive
                 : MySqlSourceBindingKind.Ordinary,
             Assert.IsType<MySqlMaterializedSourceExpression>(Assert.Single(reconstructed.Tables))
@@ -244,7 +260,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         bool recursive
     )
     {
-        var seed = CreateCompletedCteSelect(null,
+        var seed = CreateCompletedCteSelect(
+            null,
             [],
             [new ProjectionExpression(new SqlConstantExpression(1, IntTypeMapping.Default), "Value")]);
 
@@ -252,11 +269,13 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
 
         if (recursive)
         {
-            var frontier = new MySqlRecursiveCteReferenceExpression("frontier",
+            var frontier = new MySqlRecursiveCteReferenceExpression(
+                "frontier",
                 73,
                 new SqlConstantExpression(2, IntTypeMapping.Default));
 
-            var stepValue = new SqlBinaryExpression(ExpressionType.Add,
+            var stepValue = new SqlBinaryExpression(
+                ExpressionType.Add,
                 new ColumnExpression("Value", "frontier", typeof(int), IntTypeMapping.Default, nullable: true),
                 new SqlConstantExpression(1, IntTypeMapping.Default),
                 typeof(int),
@@ -264,10 +283,13 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
 
             var step = CreateCompletedCteSelect(null, [frontier], [new ProjectionExpression(stepValue, "Value")]);
             var union = new UnionExpression("union_source", seed, step, distinct: false);
-            definition = CreateCompletedCteSelect("definition_seed",
+            definition = CreateCompletedCteSelect(
+                "definition_seed",
                 [union],
                 [
-                    new ProjectionExpression(new ColumnExpression("Value",
+                    new ProjectionExpression(
+                        new ColumnExpression(
+                            "Value",
                             union.Alias,
                             typeof(int),
                             IntTypeMapping.Default,
@@ -277,23 +299,29 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         }
         else
         {
-            definition = CreateSource("definition_seed",
+            definition = CreateSource(
+                "definition_seed",
                 [],
                 [new ProjectionExpression(new SqlConstantExpression(1, IntTypeMapping.Default), "Value")]);
         }
 
-        var reference = new MySqlMaterializedSourceExpression("rows",
+        var reference = new MySqlMaterializedSourceExpression(
+            "rows",
             73,
-            new MySqlMaterializedSourceDefinition(definition,
+            new MySqlMaterializedSourceDefinition(
+                definition,
                 recursive
                     ? MySqlSourceBindingKind.Recursive
                     : MySqlSourceBindingKind.Ordinary),
             null);
 
-        return CreateCompletedCteSelect(null,
+        return CreateCompletedCteSelect(
+            null,
             [reference],
             [
-                new ProjectionExpression(new ColumnExpression("Value",
+                new ProjectionExpression(
+                    new ColumnExpression(
+                        "Value",
                         reference.Alias!,
                         typeof(int),
                         IntTypeMapping.Default,
@@ -310,7 +338,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     )
     {
 #pragma warning disable EF1001 // Exact immutable root construction, qualified by the existing supported-EF matrix.
-        return new SelectExpression(alias,
+        return new SelectExpression(
+            alias,
             tables,
             null,
             [],
@@ -340,7 +369,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         var helper = new CSharpHelper(context.GetService<ITypeMappingSource>());
         var code = helper.Expression(Expression.Constant(command), namespaces, accessors, null, null);
 #pragma warning restore EF1001
-        var source = string.Join(Environment.NewLine,
+        var source = string.Join(
+                Environment.NewLine,
                 namespaces
                     .Order(StringComparer.Ordinal)
                     .Select(name => "using " + name + ";"))
@@ -352,22 +382,25 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
             + "\n}";
 
         var trusted =
-            ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))?.Split(Path.PathSeparator,
+            ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))?.Split(
+                Path.PathSeparator,
                 StringSplitOptions.RemoveEmptyEntries)
             ?? [];
 
         var references = trusted
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(path => MetadataReference.CreateFromFile(path));
 
         // WHY: Provider SQL nodes are intentionally internal. Reuse the existing test-friend
         // identity only for this in-memory proof; do not widen shipping API visibility.
-        var compilation = CSharpCompilation.Create(typeof(MySqlMaterializedSourceExpressionTests).Assembly.GetName()
+        var compilation = CSharpCompilation.Create(
+            typeof(MySqlMaterializedSourceExpressionTests).Assembly.GetName()
                 .Name
             ?? throw new InvalidOperationException("The test-friend assembly must have a name."),
             [CSharpSyntaxTree.ParseText(source)],
@@ -376,8 +409,10 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
 
         using var output = new MemoryStream();
         var emitted = compilation.Emit(output);
-        Assert.True(emitted.Success,
-            string.Join(Environment.NewLine,
+        Assert.True(
+            emitted.Success,
+            string.Join(
+                Environment.NewLine,
                 emitted.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error)));
 
         var generated = Assembly.Load(output.ToArray());

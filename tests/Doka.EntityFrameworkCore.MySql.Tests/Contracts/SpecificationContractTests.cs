@@ -1,22 +1,22 @@
+using System.Xml.Linq;
 using Doka.EntityFrameworkCore.MySql.SpecificationContract;
 
 namespace Doka.EntityFrameworkCore.MySql.Tests;
 
 /// <summary>
 /// Exercises the failure modes that protect the EF Core specification inventory,
-/// monotonic provider-debt baseline, exact discovery set, and TRX reconciliation.
+/// monotonic provider-debt baseline, exact discovery set, and TRX count comparison.
 /// </summary>
-public class SpecificationContractTests
+public sealed class SpecificationContractTests
 {
     private const string EfCoreVersion = "10.0.8";
     private const string UpstreamBaseId = "Specification.Tests:ExampleTestBase";
 
     private const string Fixture =
-        "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.ExampleMySqlTest";
+        "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.ExampleMySqlTest";
 
     private const string PassedTestId = Fixture + ".Passes";
     private const string SkippedTestId = Fixture + ".Skipped(async: False)";
-    private const string MissingTestId = Fixture + ".Missing";
     private const string UnexpectedTestId = Fixture + ".Unexpected";
 
     private static readonly string[] s_testTargets = ["mysql84"];
@@ -171,9 +171,6 @@ public class SpecificationContractTests
         Assert.Contains(errors, error => error.Contains("no longer has a provider mapping", StringComparison.Ordinal));
     }
 
-    /// <summary>
-    /// Verifies publication gate rejects nonzero provider debt.
-    /// </summary>
     [Fact]
     public void Publication_gate_rejects_nonzero_provider_debt()
     {
@@ -305,7 +302,7 @@ public class SpecificationContractTests
             [
                 PassedTestId,
                 SkippedTestId,
-                "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.DifferentMySqlTest.Unexpected",
+                "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.DifferentMySqlTest.Unexpected",
             ],
             _ => throw new ArgumentOutOfRangeException(nameof(violation), violation, "Unknown discovery violation."),
         };
@@ -332,7 +329,7 @@ public class SpecificationContractTests
         [
             PassedTestId,
             PassedTestId,
-            "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.Query.DifferentMySqlTest.Unexpected",
+            "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query.DifferentMySqlTest.Unexpected",
         ];
 
         // Act
@@ -348,9 +345,6 @@ public class SpecificationContractTests
         Assert.Contains(errors, error => error.Contains("fixture set changed", StringComparison.Ordinal));
     }
 
-    /// <summary>
-    /// Verifies contract json escapes non ascii characters without changing the value.
-    /// </summary>
     [Fact]
     public void Contract_json_escapes_non_ascii_characters_without_changing_the_value()
     {
@@ -370,15 +364,13 @@ public class SpecificationContractTests
 
         // Assert
         Assert.DoesNotContain(unicodeValue, serialized, StringComparison.Ordinal);
-        Assert.All(serialized, character => Assert.InRange(character, '\0', '\u007f'));
+        Assert.All(serialized, character => Assert.InRange(character, '\0', (char)0x007F));
         Assert.Equal(unicodeValue, roundTripped);
     }
 
-    /// <summary>
-    /// Verifies trx accepts only exact results and declared not executed ids.
-    /// </summary>
+    /// <summary>Verifies that matching result and skip counts are accepted.</summary>
     [Fact]
-    public void Trx_accepts_only_exact_results_and_declared_not_executed_ids()
+    public void Trx_accepts_matching_result_and_skip_counts()
     {
         // Arrange
         var directory = Directory.CreateTempSubdirectory("doka-spec-contract-");
@@ -410,42 +402,78 @@ public class SpecificationContractTests
     }
 
     /// <summary>
-    /// Verifies trx normalizes only escaped utf16 surrogate pairs.
+    /// Verifies that the way a reporter writes special characters in a test name does not change the result.
     /// </summary>
-    [Fact]
-    public void Trx_normalizes_only_escaped_utf16_surrogate_pairs()
+    /// <param name="reportedSuffix">The name suffix as the reporter wrote it.</param>
+    [Theory]
+    [InlineData(".Quote(\"alpha\")")]
+    [InlineData(".Quote(\\\"alpha\\\")")]
+    [InlineData(@".Path(C:\\temp\\leaf)")]
+    public void Trx_accepts_any_reporter_encoding_of_a_test_name(
+        string reportedSuffix
+    )
     {
         // Arrange
         var directory = Directory.CreateTempSubdirectory("doka-spec-contract-");
 
         try
         {
-            var trxPath = Path.Combine(directory.FullName, "unicode.trx");
+            var trxPath = Path.Combine(directory.FullName, "encoded.trx");
             var dispositionPath = Path.Combine(directory.FullName, "dispositions.json");
-            var supplementaryCharacterId = Fixture + ".Unicode(\U0001F44D)";
-            var escapedSurrogatePairId = Fixture + ".Unicode(\\ud83d\\udc4d)";
-            var literalBmpEscapeId = Fixture + ".Json(\\u2764)";
-
-            File.WriteAllText(
-                trxPath,
-                Trx(
-                    (escapedSurrogatePairId, "Passed"),
-                    (literalBmpEscapeId, "Passed")));
+            new XElement(
+                    "TestRun",
+                    new XElement(
+                        "Results",
+                        new XElement(
+                            "UnitTestResult",
+                            new XAttribute("testName", Fixture + reportedSuffix),
+                            new XAttribute("outcome", "Passed"))))
+                .Save(trxPath);
 
             File.WriteAllText(dispositionPath, EmptyDispositions());
 
             // Act
-            // WHY: Mixed identities prove supplementary escapes normalize while
-            // literal BMP escapes remain unchanged in the same reconciled report.
             var report = TrxContract.Validate(
-                Discovery(supplementaryCharacterId, literalBmpEscapeId),
+                Discovery(Fixture + ".Quote(\"alpha\")"),
                 "mysql84",
                 [trxPath],
                 dispositionPath);
 
             // Assert
             Assert.True(report.IsValid, string.Join(Environment.NewLine, report.Errors));
-            Assert.Equal(2, report.Passed);
+            Assert.Equal(1, report.Passed);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Verifies that live tests outside the specification namespaces are not counted.</summary>
+    [Fact]
+    public void Trx_ignores_results_outside_the_specification()
+    {
+        // Arrange
+        var directory = Directory.CreateTempSubdirectory("doka-spec-contract-");
+
+        try
+        {
+            var trxPath = Path.Combine(directory.FullName, "live.trx");
+            var dispositionPath = Path.Combine(directory.FullName, "dispositions.json");
+            File.WriteAllText(
+                trxPath,
+                Trx(
+                    (PassedTestId, "Passed"),
+                    ("Doka.EntityFrameworkCore.MySql.Functional.Tests.LiveTests.Runs", "Failed")));
+
+            File.WriteAllText(dispositionPath, EmptyDispositions());
+
+            // Act
+            var report = TrxContract.Validate(Discovery(PassedTestId), "mysql84", [trxPath], dispositionPath);
+
+            // Assert
+            Assert.True(report.IsValid, string.Join(Environment.NewLine, report.Errors));
+            Assert.Equal(1, report.Total);
         }
         finally
         {
@@ -470,33 +498,32 @@ public class SpecificationContractTests
                 trxPath,
                 Trx(
                     (PassedTestId, "Failed"),
-                    (PassedTestId, "Passed"),
                     (SkippedTestId, "NotExecuted"),
                     (UnexpectedTestId, "Passed")));
 
-            File.WriteAllText(dispositionPath, Dispositions());
+            File.WriteAllText(dispositionPath, EmptyDispositions());
 
             // Act
-            // WHY: This single reconciliation must collect all diagnostics, even
-            // when an earlier result has already violated another invariant.
+            // WHY: This single comparison must collect all diagnostics, even
+            // when an earlier count has already violated another invariant.
             var report = TrxContract.Validate(
-                Discovery(PassedTestId, SkippedTestId, MissingTestId),
+                Discovery(PassedTestId, SkippedTestId),
                 "mysql84",
                 [trxPath],
                 dispositionPath);
 
             // Assert
-            Assert.Contains(report.Errors, error => error.Contains("2 outcomes", StringComparison.Ordinal));
             Assert.Contains(
                 report.Errors,
-                error => error.Contains("missing expected test ID", StringComparison.Ordinal));
+                error => error.Contains("3 specification results", StringComparison.Ordinal));
 
             Assert.Contains(
                 report.Errors,
-                error => error.Contains("unexpected specification test ID", StringComparison.Ordinal));
+                error => error.Contains("neither passed nor were skipped", StringComparison.Ordinal));
 
-            Assert.Contains(report.Errors, error => error.Contains("outcome", StringComparison.Ordinal));
-            Assert.Contains(report.Errors, error => error.Contains("undeclared NotExecuted", StringComparison.Ordinal));
+            Assert.Contains(
+                report.Errors,
+                error => error.Contains("1 skipped specification tests", StringComparison.Ordinal));
         }
         finally
         {
@@ -526,7 +553,8 @@ public class SpecificationContractTests
             // Assert
             Assert.Contains(
                 report.Errors,
-                error => error.Contains("passed and must be re-evaluated", StringComparison.Ordinal));
+                error => error.Contains("0 skipped specification tests", StringComparison.Ordinal)
+                    && error.Contains("declare 1", StringComparison.Ordinal));
         }
         finally
         {
@@ -534,15 +562,14 @@ public class SpecificationContractTests
         }
     }
 
-    /// <summary>Verifies one independently reported TRX reconciliation failure.</summary>
+    /// <summary>Verifies one independently reported TRX comparison failure.</summary>
     /// <param name="violation">The invalid result shape exercised by this case.</param>
     /// <param name="expectedError">The diagnostic required for that result shape.</param>
     [Theory]
-    [InlineData("duplicate", "2 outcomes")]
-    [InlineData("missing", "missing expected test ID")]
-    [InlineData("unexpected", "unexpected specification test ID")]
-    [InlineData("failed", "outcome")]
-    [InlineData("undeclared-not-executed", "undeclared NotExecuted")]
+    [InlineData("missing", "0 specification results")]
+    [InlineData("unexpected", "2 specification results")]
+    [InlineData("failed", "neither passed nor were skipped")]
+    [InlineData("undeclared-not-executed", "1 skipped specification tests")]
     public void Trx_rejects_independent_contract_violation(
         string violation,
         string expectedError
@@ -561,7 +588,6 @@ public class SpecificationContractTests
 
             (string TestId, string Outcome)[] results = violation switch
             {
-                "duplicate" => [(PassedTestId, "Passed"), (PassedTestId, "Passed")],
                 "missing" => [],
                 "unexpected" => [(PassedTestId, "Passed"), (UnexpectedTestId, "Passed")],
                 "failed" => [(PassedTestId, "Failed")],
@@ -589,7 +615,7 @@ public class SpecificationContractTests
         IReadOnlyDictionary<string, IReadOnlyList<string>>? actualMappings = null
     )
     {
-        var errors = new List<string>();
+        List<string> errors = [];
         SpecificationContractValidator.ValidateBaseline(
             Inventory(),
             baseline,

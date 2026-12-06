@@ -16,11 +16,18 @@ public sealed partial class MySqlLockingReadCommandTests
         using var original = new CommittableTransaction();
         using var replacement = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, original);
-        var callback = typeof(MySqlRelationalConnection).GetMethod("ConnectionEnlistTransaction",
+        var callback = typeof(MySqlRelationalConnection).GetMethod(
+            "ConnectionEnlistTransaction",
             BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
         Assert.NotNull(callback);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable AccessToDisposedClosure
         scope.Database.BeforeLocalControl = _ => callback.Invoke(scope.Connection, [replacement]);
+
+        // ReSharper restore AccessToDisposedClosure
         var command = scope.Command(MySqlLockingReadMode.Update);
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
@@ -28,16 +35,21 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
-        Assert.Contains("transaction changed",
+        Assert.Contains(
+            "transaction changed",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
 
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(0, scope.Database.ReaderCount);
         Assert.Same(replacement, scope.Database.Enlisted);
@@ -60,11 +72,18 @@ public sealed partial class MySqlLockingReadCommandTests
         using var original = new CommittableTransaction();
         using var replacement = new CommittableTransaction();
         EnlistEmulatedAmbient(scope, original);
-        var callback = typeof(MySqlRelationalConnection).GetMethod("ConnectionEnlistTransaction",
+        var callback = typeof(MySqlRelationalConnection).GetMethod(
+            "ConnectionEnlistTransaction",
             BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
         Assert.NotNull(callback);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable AccessToDisposedClosure
         scope.Database.AfterCommandDispose = _ => callback.Invoke(scope.Connection, [replacement]);
+
+        // ReSharper restore AccessToDisposedClosure
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -72,16 +91,21 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert
-        Assert.Contains("transaction changed",
+        Assert.Contains(
+            "transaction changed",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
 
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(1, scope.Database.CommandDisposeCount);
         Assert.Same(replacement, scope.Database.Enlisted);
@@ -147,7 +171,12 @@ public sealed partial class MySqlLockingReadCommandTests
         }
         else
         {
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             MySqlAmbientTransactionGuard.Validate(scope.Connection);
+
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             MySqlAmbientTransactionGuard.Validate(scope.Connection);
         }
 
@@ -179,6 +208,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var affected = asynchronous
             ? await command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(scope.Parameters);
 
         // Assert

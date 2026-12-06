@@ -56,7 +56,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Context.Database.BeginTransaction();
+        await using var transaction = await scope.Context.Database.BeginTransactionAsync(CancellationToken.None);
         var nativeFailure = CreateNativeFailure(errorNumber);
         var failure = wrapped
             ? new InvalidOperationException("wrapper-canary", nativeFailure)
@@ -72,15 +72,17 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
         Assert.NotNull(exception);
         Assert.Same(failure, exception);
         Assert.Equal(expectedMarked, MySqlLockingReadMetadata.IsNoWaitConflict(nativeFailure));
-        Assert.Equal(expectedMarked
-                ? false
-                : originalRetryDecision,
+        Assert.Equal(
+            !expectedMarked && originalRetryDecision,
             detector.ShouldRetryOn(exception));
 
         Assert.Equal(1, scope.Database.ReaderCount);
@@ -115,6 +117,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.NoWait);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -129,7 +133,8 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // WHY: MySqlConnector does not expose a public error-number constructor;
         // match the established detector tests without manufacturing a server failure.
-        var constructor = typeof(MySqlException).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance,
+        var constructor = typeof(MySqlException).GetConstructor(
+            BindingFlags.NonPublic | BindingFlags.Instance,
             binder: null,
             types: [typeof(MySqlErrorCode), typeof(string), typeof(Exception)],
             modifiers: null);

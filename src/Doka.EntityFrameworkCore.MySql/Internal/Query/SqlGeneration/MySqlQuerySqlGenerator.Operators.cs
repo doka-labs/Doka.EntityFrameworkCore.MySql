@@ -30,7 +30,7 @@ internal sealed partial class MySqlQuerySqlGenerator
     /// </summary>
     /// <remarks>
     /// Floating-point to decimal query casts use the engines' common <c>DECIMAL(65,30)</c>
-    /// maximum instead of the schema-column default. Sources retrieved 2026-07-28:
+    /// maximum instead of the schema-column default. Sources:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/precision-math-decimal-characteristics.html">
     /// MySQL 8.4 DECIMAL characteristics</see> and
     /// <see href="https://mariadb.com/docs/server/reference/data-types/numeric-data-types/decimal">
@@ -99,7 +99,7 @@ internal sealed partial class MySqlQuerySqlGenerator
     /// (<c>'1'</c> becomes 1), whereas the CLR conversion yields numeric value 49.
     /// Converting the character to UTF-32, reading those bytes as hexadecimal, and
     /// converting base 16 to base 10 preserves the value of database-representable
-    /// CLR characters on every supported engine. Sources retrieved 2026-07-29:
+    /// CLR characters on every supported engine. Sources:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/cast-functions.html">MySQL cast functions</see>,
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/string-functions.html#function_hex">MySQL HEX</see>,
     /// <see href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/convert">
@@ -190,7 +190,7 @@ internal sealed partial class MySqlQuerySqlGenerator
     /// LONGTEXT-backed JSON documents before applying the relational operator.
     /// </summary>
     /// <remarks>
-    /// Sources retrieved 2026-07-29:
+    /// Sources:
     /// <see href="https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html">
     /// MySQL JSON search functions</see> and
     /// <see

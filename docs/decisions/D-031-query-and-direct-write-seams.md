@@ -367,7 +367,7 @@ checks against rebuilt binaries; a test rename must preserve this mapping.
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Query/Expressions/MySqlQuotableRowNumberExpression.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Query/SqlGeneration/MySqlQuerySqlGenerator.Json.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Query/MySqlIndependentCollectionMembershipSqlTests.ScalarProjections.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Query/MySqlJsonMembershipFunctionIdentityIntegrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Query/MySqlJsonMembershipFunctionIdentityIntegrationTests.cs`
 
 The EF10 XML contract names
 `CoreStrings.NotParameterizedAttributeWithNonConstantNotSupportedInPrecompiledQueries`.

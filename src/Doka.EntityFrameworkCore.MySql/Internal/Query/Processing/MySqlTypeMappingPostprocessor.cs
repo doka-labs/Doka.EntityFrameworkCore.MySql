@@ -108,10 +108,15 @@ internal sealed class MySqlTypeMappingPostprocessor : RelationalTypeMappingPostp
                 usesBase64StringTransport);
         }
 
-        var columns = new List<MySqlJsonTableExpression.ColumnInfo>((jsonTable.ColumnInfos?.Count ?? 0) + 1)
-        {
-            new(Name: "value", TypeMapping: extractionTypeMapping, Path: [], AsJson: false, ForOrdinality: false),
-        };
+        List<MySqlJsonTableExpression.ColumnInfo> columns = [];
+        columns.EnsureCapacity((jsonTable.ColumnInfos?.Count ?? 0) + 1);
+        columns.Add(
+            new MySqlJsonTableExpression.ColumnInfo(
+                Name: "value",
+                TypeMapping: extractionTypeMapping,
+                Path: [],
+                AsJson: false,
+                ForOrdinality: false));
 
         if (jsonTable.ColumnInfos is not null)
         {
@@ -129,15 +134,30 @@ internal sealed class MySqlTypeMappingPostprocessor : RelationalTypeMappingPostp
     );
 
     private readonly record struct JsonTableColumn(
+
+        // WHY: The record is a dictionary key; its members take part in equality and are never read individually.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         string TableAlias,
+
+        // WHY: See TableAlias.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         string ColumnName
     );
 
-    private sealed class DeferredValueDecodingExpressionVisitor(
-        IReadOnlyDictionary<JsonTableColumn, DeferredValueMapping> mappings,
-        ISqlExpressionFactory sqlExpressionFactory
-    ) : ExpressionVisitor
+    private sealed class DeferredValueDecodingExpressionVisitor : ExpressionVisitor
     {
+        private readonly IReadOnlyDictionary<JsonTableColumn, DeferredValueMapping> _mappings;
+        private readonly ISqlExpressionFactory _sqlExpressionFactory;
+
+        public DeferredValueDecodingExpressionVisitor(
+            IReadOnlyDictionary<JsonTableColumn, DeferredValueMapping> mappings,
+            ISqlExpressionFactory sqlExpressionFactory
+        )
+        {
+            _mappings = mappings;
+            _sqlExpressionFactory = sqlExpressionFactory;
+        }
+
         protected override Expression VisitExtension(
             Expression node
         )
@@ -148,7 +168,7 @@ internal sealed class MySqlTypeMappingPostprocessor : RelationalTypeMappingPostp
             }
 
             if (node is not ColumnExpression column
-                || !mappings.TryGetValue(new JsonTableColumn(column.TableAlias, column.Name), out var mapping))
+                || !_mappings.TryGetValue(new JsonTableColumn(column.TableAlias, column.Name), out var mapping))
             {
                 return base.VisitExtension(node);
             }
@@ -159,7 +179,7 @@ internal sealed class MySqlTypeMappingPostprocessor : RelationalTypeMappingPostp
                 extractionColumn,
                 mapping.ElementType,
                 mapping.ElementTypeMapping,
-                sqlExpressionFactory,
+                _sqlExpressionFactory,
                 mapping.UsesBase64StringTransport);
         }
     }

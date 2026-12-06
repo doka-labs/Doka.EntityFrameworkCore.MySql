@@ -26,7 +26,6 @@ internal sealed class MySqlRelationalTransaction : RelationalTransaction
         // here prevents the first context from defining logging for later contexts.
         _resilienceLogger = connection
             .Context
-            ?
             .GetService<ILoggerFactory>()
             .CreateLogger(MySqlLoggerCategory.Resilience);
     }

@@ -5,7 +5,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader
     /// <inheritdoc />
 
     // WHY: EF Core 10.0.8 requires RelationalDataReader but hides ownership fields; base.Dispose would double-close or use uninitialized state.
-    [SuppressMessage("Usage",
+    [SuppressMessage(
+        "Usage",
         "CA2215:Dispose methods should call base class dispose",
         Justification =
             "EF Core 10.0.8 return-type adapter owns separate state; base cleanup is unsafe. See D-024 and the recursive reader disposal regression.")]
@@ -86,7 +87,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader
     /// <inheritdoc />
 
     // WHY: EF Core 10.0.8 base.DisposeAsync owns inaccessible private fields; calling it would duplicate this owner's reference release.
-    [SuppressMessage("Usage",
+    [SuppressMessage(
+        "Usage",
         "CA2215:Dispose methods should call base class dispose",
         Justification =
             "EF Core 10.0.8 imposes this base return type; actual baseline proof skips command/connection after reader failure. See D-024.")]
@@ -179,7 +181,8 @@ internal sealed partial class MySqlRecursiveRelationalDataReader
         {
             if (_logger?.ShouldLogDataReaderDispose(DateTimeOffset.UtcNow) == true)
             {
-                return _logger.DataReaderDisposing(RelationalConnection,
+                return _logger.DataReaderDisposing(
+                        RelationalConnection,
                         DbCommand,
                         DbDataReader,
                         _commandId,

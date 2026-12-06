@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.Benchmarks</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.Benchmarks</RootNamespace>
   </PropertyGroup>
@@ -17,8 +17,10 @@
   <PropertyGroup>
     <DokaBenchmarkUsesPackagedProvider
       Condition="'$(DokaBenchmarkProviderVersion)' != ''">true</DokaBenchmarkUsesPackagedProvider>
+
     <DokaBenchmarkUsesPackagedProvider
       Condition="'$(DokaBenchmarkUsesPackagedProvider)' == ''">false</DokaBenchmarkUsesPackagedProvider>
+
     <DokaBenchmarkCrossVersionDriver
       Condition="'$(DokaBenchmarkCrossVersionDriver)' == ''">false</DokaBenchmarkCrossVersionDriver>
   </PropertyGroup>
@@ -50,16 +52,15 @@
     <Compile Update="WritePathEnumerationBenchmark.*.cs">
       <DependentUpon>WritePathEnumerationBenchmark.cs</DependentUpon>
     </Compile>
+
     <Compile Update="QueryEnumerationBenchmark.*.cs">
       <DependentUpon>QueryEnumerationBenchmark.cs</DependentUpon>
     </Compile>
+
     <Compile Update="DirectWriteBenchmark.*.cs">
       <DependentUpon>DirectWriteBenchmark.cs</DependentUpon>
     </Compile>
-  </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(DokaBenchmarkUsesPackagedProvider)' == 'false'">
@@ -79,6 +80,7 @@
     <PackageReference
       Include="Doka.EntityFrameworkCore.MySql"
       VersionOverride="$(DokaBenchmarkProviderVersion)" />
+
     <PackageReference
       Include="Doka.EntityFrameworkCore.MySql.NetTopologySuite"
       VersionOverride="$(DokaBenchmarkProviderVersion)" />
@@ -86,9 +88,6 @@
 
   <ItemGroup>
     <None Include="../corpora/*.json" Link="corpora/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None
-      Include="../performance-contract.json"
-      Link="performance-contract.json"
-      CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
 </Project>

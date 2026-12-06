@@ -80,7 +80,7 @@ public sealed class MySqlLoggerMessagesTests
         Assert.Equal("MySQL", state[0].Value);
         Assert.Equal("ServerVersion", state[1].Key);
         Assert.Equal("SupportStatus", state[2].Key);
-        Assert.Equal(MySqlServerVersionSupportStatus.Supported.ToString(), state[2].Value);
+        Assert.Equal(nameof(MySqlServerVersionSupportStatus.Supported), state[2].Value);
         Assert.Equal("CompatibilityMode", state[3].Key);
         Assert.Equal(
             Enum.GetNames<ProviderCapability>(),
@@ -127,7 +127,7 @@ public sealed class MySqlLoggerMessagesTests
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Warning, entry.Level);
         Assert.Equal(MySqlEventId.UnsupportedServerVersion, entry.EventId);
-        Assert.Contains(MySqlServerVersionSupportStatus.Legacy.ToString(), entry.RenderedMessage);
+        Assert.Contains(nameof(MySqlServerVersionSupportStatus.Legacy), entry.RenderedMessage);
         Assert.Contains(ServerVersionSupportPolicy.SupportedMatrix, entry.RenderedMessage);
     }
 
@@ -252,8 +252,10 @@ public sealed class MySqlLoggerMessagesTests
     {
         // Arrange
         var logger = new CapturingLogger();
-        var exception = new InvalidOperationException("password=secret;SELECT private_data");
-        exception.Data["private-context"] = "tenant=private_tenant";
+        var exception = new InvalidOperationException("password=secret;SELECT private_data")
+        {
+            Data = { ["private-context"] = "tenant=private_tenant" },
+        };
 
         // Act
         MySqlLoggerMessages.MigrationOperationHandlerFailed(

@@ -82,12 +82,15 @@ public sealed partial class MySqlRuntimeBaselineTests
 
         var originalConnection = context.Database.GetDbConnection();
         var originalConnectionString = originalConnection.ConnectionString;
-        var act = () =>
-            context.Database.SetConnectionString(
-                $"Server=replacement;Database=runtime;Password=secret-canary;{incompatibleOption};");
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => context.Database.SetConnectionString(
+            $"Server=replacement;Database=runtime;Password=secret-canary;{incompatibleOption};");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -152,12 +155,15 @@ public sealed partial class MySqlRuntimeBaselineTests
 
         using var replacement = new RecordingDbConnection();
         context.Database.SetDbConnection(replacement, contextOwnsConnection: false);
-        var act = () =>
-            context.Database.SetConnectionString(
-                "Server=second;Database=runtime;GuidFormat=Binary16;");
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => context.Database.SetConnectionString(
+            "Server=second;Database=runtime;GuidFormat=Binary16;");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -198,11 +204,15 @@ public sealed partial class MySqlRuntimeBaselineTests
         // WHY: Establish disposal ownership before applying the connection settings.
         replacement.ConnectionString = $"Server=replacement;Database=doka;Password=secret-canary;{options}";
 
-        var act = () =>
-            context.Database.SetDbConnection(replacement, contextOwnsConnection: false);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable AccessToDisposedClosure
+        void Act() => context.Database.SetDbConnection(replacement, contextOwnsConnection: false);
+
+        // ReSharper restore AccessToDisposedClosure
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -242,11 +252,16 @@ public sealed partial class MySqlRuntimeBaselineTests
 
         var originalConnectionString = replacement.ConnectionString;
         var originalConnection = context.Database.GetDbConnection();
-        var act = () =>
-            context.Database.SetDbConnection(replacement, contextOwnsConnection);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable AccessToDisposedClosure
+        void Act() => context.Database.SetDbConnection(replacement, contextOwnsConnection);
+
+        // ReSharper restore AccessToDisposedClosure
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -272,12 +287,15 @@ public sealed partial class MySqlRuntimeBaselineTests
         using var connection = new RecordingDbConnection();
         var originalConnectionString = connection.ConnectionString;
         using var context = new RuntimeBaselineContext(CreateOptions(connection));
-        var act = () =>
-            context.Database.SetConnectionString(
-                "Server=replacement;Database=runtime;GuidFormat=Binary16;");
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => context.Database.SetConnectionString(
+            "Server=replacement;Database=runtime;GuidFormat=Binary16;");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -308,12 +326,15 @@ public sealed partial class MySqlRuntimeBaselineTests
 
         using var context = new RuntimeBaselineContext(builder.Options);
         var originalConnection = context.Database.GetDbConnection();
-        var act = () =>
-            context.Database.SetConnectionString(
-                "Server=replacement;Database=runtime;GuidFormat=Binary16;");
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => context.Database.SetConnectionString(
+            "Server=replacement;Database=runtime;GuidFormat=Binary16;");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);

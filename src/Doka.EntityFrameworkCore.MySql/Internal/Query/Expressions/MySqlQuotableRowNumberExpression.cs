@@ -17,10 +17,10 @@ internal sealed class MySqlQuotableRowNumberExpression : RowNumberExpression
         typeof(List<OrderingExpression>).GetConstructor(Type.EmptyTypes)!;
 
     private static readonly MethodInfo s_sqlListAdd =
-        typeof(List<SqlExpression>).GetMethod(nameof(List<SqlExpression>.Add))!;
+        typeof(List<SqlExpression>).GetMethod(nameof(List<>.Add))!;
 
     private static readonly MethodInfo s_orderingListAdd =
-        typeof(List<OrderingExpression>).GetMethod(nameof(List<OrderingExpression>.Add))!;
+        typeof(List<OrderingExpression>).GetMethod(nameof(List<>.Add))!;
 
     /// <summary>Creates a native ordinal with the same partition, ordering, and mapping contracts as EF.</summary>
     public MySqlQuotableRowNumberExpression(
@@ -48,10 +48,13 @@ internal sealed class MySqlQuotableRowNumberExpression : RowNumberExpression
     {
         // WHY: EF10 omits partitions and supplies only two arguments to a three-argument
         // constructor. Reconstruct the public EF node so generated C# needs no internal Doka types.
-        return New(s_constructor,
-            ListInit(New(s_sqlListConstructor),
+        return New(
+            s_constructor,
+            ListInit(
+                New(s_sqlListConstructor),
                 Partitions.Select(partition => ElementInit(s_sqlListAdd, partition.Quote()))),
-            ListInit(New(s_orderingListConstructor),
+            ListInit(
+                New(s_orderingListConstructor),
                 Orderings.Select(ordering => ElementInit(s_orderingListAdd, ordering.Quote()))),
             RelationalExpressionQuotingUtilities.QuoteTypeMapping(TypeMapping));
     }

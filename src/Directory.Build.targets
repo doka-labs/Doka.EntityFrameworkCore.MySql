@@ -1,0 +1,18 @@
+<Project>
+
+  <Target Name="PinProviderPrivateAbiDependency"
+          AfterTargets="_GetProjectReferenceVersions"
+          Condition="'$(IsPackable)' == 'true'">
+    <!-- WHY: The provider exposes internals to Doka.EntityFrameworkCore.MySql.NetTopologySuite through
+         InternalsVisibleTo, so that package works only with the provider of the same release. Pin the
+         SDK's actual referenced package version only at pack time; changing ProjectReference metadata
+         would also change the separately reviewed restore-lock representation. -->
+    <ItemGroup>
+      <_ProjectReferencesWithVersions
+        Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'Doka.EntityFrameworkCore.MySql'">
+        <ProjectVersion>[%(_ProjectReferencesWithVersions.ProjectVersion)]</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -66,7 +66,8 @@ internal sealed class MySqlRecursiveQueryPolicy
                 || value is not int depth
                 || depth < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(values),
+                throw new ArgumentOutOfRangeException(
+                    nameof(values),
                     "Recursive depth parameters must contain non-negative Int32 values.");
             }
         }

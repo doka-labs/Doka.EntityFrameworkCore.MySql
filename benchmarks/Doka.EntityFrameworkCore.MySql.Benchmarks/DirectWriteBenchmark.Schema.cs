@@ -27,7 +27,8 @@ public partial class DirectWriteBenchmark
         // WHY: The unique name belongs to this fixture even if CREATE's response is lost;
         // cleanup may safely attempt DROP IF EXISTS without touching the shared benchmark database.
         _ownsDatabase = true;
-        await ExecuteNativeAsync(Observer,
+        await ExecuteNativeAsync(
+                Observer,
                 "CREATE DATABASE `" + _database + "` CHARACTER SET utf8mb4;",
                 cancellationToken)
             .ConfigureAwait(false);
@@ -71,6 +72,7 @@ public partial class DirectWriteBenchmark
                     Value1 = checked(id * 100 + 1),
                     Value2 = checked(id * 100 + 2),
                 })
+
                 // WHY: Keep this benchmark's explicit eager materialization and allocation path.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray();
@@ -80,6 +82,7 @@ public partial class DirectWriteBenchmark
             _wideInput = Enumerable
                 .Range(1, _rowCount)
                 .Select(NewWideInput)
+
                 // WHY: Keep this benchmark's explicit eager materialization and allocation path.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray();
@@ -92,7 +95,8 @@ public partial class DirectWriteBenchmark
     )
     {
         var builder = new DbContextOptionsBuilder<DirectWriteContext>()
-            .UseInternalServiceProvider(_services
+            .UseInternalServiceProvider(
+                _services
                 ?? throw new InvalidOperationException("The owned provider graph was not prepared."))
             .UseMySql(_connectionString, BenchmarkEnvironment.ServerVersionValue);
 
@@ -119,7 +123,8 @@ public partial class DirectWriteBenchmark
             .ToArray();
 
         var columns = string.Join(", ", fields.Select(name => "`" + name + "`"));
-        var values = string.Join(", ",
+        var values = string.Join(
+            ", ",
             Enumerable
                 .Range(0, _width)
                 .Select(index => index == 0
@@ -200,6 +205,9 @@ public partial class DirectWriteBenchmark
     }
 
     /// <summary>Attempts every fixture-owned cleanup stage without discarding an earlier failure.</summary>
+
+    // WHY: Every cleanup stage awaits and records its own failure; a split would move awaits into further
+    // asynchronous methods without separating any synchronous logic.
     private async Task CleanupAsync()
     {
         // WHY: BenchmarkDotNet cleanup has no request token, and a failed workload must
@@ -267,7 +275,8 @@ public partial class DirectWriteBenchmark
                     .OpenAsync(CancellationToken.None)
                     .ConfigureAwait(false);
 
-                await ExecuteNativeAsync(connection,
+                await ExecuteNativeAsync(
+                        connection,
                         "DROP DATABASE IF EXISTS `" + _database + "`;",
                         CancellationToken.None)
                     .ConfigureAwait(false);

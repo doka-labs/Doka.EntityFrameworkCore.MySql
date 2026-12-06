@@ -32,13 +32,15 @@ internal sealed partial class MySqlQuerySqlGenerator
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < projections.Length; index++)
         {
-            projections[index] = new ProjectionExpression(select.Projection[index].Expression,
+            projections[index] = new ProjectionExpression(
+                select.Projection[index].Expression,
                 "__doka_write_col_" + index.ToString(CultureInfo.InvariantCulture));
         }
 
         const string alias = "__doka_recursive_insert";
         var payload = select
-            .Update(select.Tables,
+            .Update(
+                select.Tables,
                 select.Predicate,
                 select.GroupBy,
                 select.Having,

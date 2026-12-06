@@ -53,6 +53,10 @@ internal sealed partial class MySqlMigrationsSqlGenerator : MigrationsSqlGenerat
         ?? throw new InvalidOperationException(
             "The provider profile must be initialized before migration SQL generation.");
 
+    private MySqlServerVersion ServerVersion => _mySqlSingletonOptions.ServerVersion
+        ?? throw new InvalidOperationException(
+            "The server version must be initialized before migration SQL generation.");
+
     private static MigrationsSqlGeneratorDependencies CreateMigrationDependencies(
         MigrationsSqlGeneratorDependencies dependencies
     )

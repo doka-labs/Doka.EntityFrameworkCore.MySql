@@ -19,7 +19,7 @@ public sealed partial class MySqlLockingReadCommandTests
         var failure = new IOException("transaction-interceptor-canary");
         var interceptor = new SavepointFailureInterceptor(creating, failure);
         using var scope = new CommandScope(interceptor);
-        using var transaction = scope.Connection.BeginTransaction();
+        await using var transaction = await scope.Connection.BeginTransactionAsync(CancellationToken.None);
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -27,11 +27,15 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlLocalTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlLocalTransactionGuard.Validate(scope.Connection));
 
         // Assert
         Assert.Same(failure, exception);
-        Assert.Equal(creating
+        Assert.Equal(
+            creating
                 ? 1
                 : 2,
             scope.Database.LocalControlSql.Count);

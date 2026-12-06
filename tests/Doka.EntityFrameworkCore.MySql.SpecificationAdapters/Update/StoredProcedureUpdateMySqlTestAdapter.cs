@@ -784,6 +784,8 @@ public abstract class StoredProcedureUpdateMySqlTestAdapter : StoredProcedureUpd
         {
             // WHY: The false theory row intentionally exercises the synchronous update pipeline.
             // ReSharper disable once MethodHasAsyncOverload
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             context.SaveChanges();
         }
     }

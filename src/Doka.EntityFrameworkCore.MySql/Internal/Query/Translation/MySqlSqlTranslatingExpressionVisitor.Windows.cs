@@ -21,7 +21,8 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
                 "A window definition must end in a supported scalar window calculation.");
         }
 
-        var definition = ParseWindowDefinition(terminal.Object
+        var definition = ParseWindowDefinition(
+            terminal.Object
             ?? throw new InvalidOperationException("A window calculation requires its expression-only definition."));
 
         if (definition.Orderings.Count == 0
@@ -30,6 +31,47 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
             throw new InvalidOperationException("This window calculation requires an explicit window ordering.");
         }
 
+        var arguments = TranslateWindowArguments(terminal, function);
+        var resultType = Nullable.GetUnderlyingType(terminal.Type) ?? terminal.Type;
+        var mapping = ResolveWindowMapping(function, arguments, resultType);
+        AlignWindowArguments(function, arguments, resultType, mapping);
+
+        var nullable = function is not (MySqlWindowFunction.Count
+            or MySqlWindowFunction.LongCount
+            or MySqlWindowFunction.RowNumber
+            or MySqlWindowFunction.Rank
+            or MySqlWindowFunction.DenseRank
+            or MySqlWindowFunction.Ntile
+            or MySqlWindowFunction.PercentRank
+            or MySqlWindowFunction.CumeDist);
+
+        var window = new MySqlWindowExpression(
+            function,
+            arguments,
+            definition.Partitions,
+            definition.Orderings,
+            definition.Frame,
+            resultType,
+            mapping,
+            nullable);
+
+        translation = function == MySqlWindowFunction.Sum
+            ? _sqlExpressionFactory.Coalesce(
+                window,
+                _sqlExpressionFactory.Constant(
+                    Convert.ChangeType(0, resultType, CultureInfo.InvariantCulture),
+                    mapping))
+            : window;
+
+        return true;
+    }
+
+    /// <summary>Translates the arguments in evaluation order and supplies the implicit LAG/LEAD offset.</summary>
+    private List<SqlExpression> TranslateWindowArguments(
+        MethodCallExpression terminal,
+        MySqlWindowFunction function
+    )
+    {
         var arguments = new List<SqlExpression>(terminal.Arguments.Count);
 
         // WHY: Translate arguments directly into the pre-sized list in their original evaluation order.
@@ -46,7 +88,16 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
             arguments.Add(_sqlExpressionFactory.Constant(1L, _typeMappingSource.FindMapping(typeof(long))));
         }
 
-        var resultType = Nullable.GetUnderlyingType(terminal.Type) ?? terminal.Type;
+        return arguments;
+    }
+
+    /// <summary>Selects the result mapping: the argument mapping where the function returns its input type, else the mapping of the result type.</summary>
+    private RelationalTypeMapping ResolveWindowMapping(
+        MySqlWindowFunction function,
+        List<SqlExpression> arguments,
+        Type resultType
+    )
+    {
         var argumentMapping = arguments.Count == 0
             ? null
             : arguments[0].TypeMapping;
@@ -72,6 +123,17 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
             throw new InvalidOperationException("The window result has no qualified relational type mapping.");
         }
 
+        return mapping;
+    }
+
+    /// <summary>Converts an integer AVG input and maps a LAG/LEAD default to the result mapping.</summary>
+    private void AlignWindowArguments(
+        MySqlWindowFunction function,
+        List<SqlExpression> arguments,
+        Type resultType,
+        RelationalTypeMapping mapping
+    )
+    {
         if (function == MySqlWindowFunction.Average
             && arguments[0].Type != resultType)
         {
@@ -91,33 +153,6 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
                     "A window default must use a compatible mapped representation."),
             };
         }
-
-        var nullable = function is not (MySqlWindowFunction.Count
-            or MySqlWindowFunction.LongCount
-            or MySqlWindowFunction.RowNumber
-            or MySqlWindowFunction.Rank
-            or MySqlWindowFunction.DenseRank
-            or MySqlWindowFunction.Ntile
-            or MySqlWindowFunction.PercentRank
-            or MySqlWindowFunction.CumeDist);
-
-        var window = new MySqlWindowExpression(
-            function,
-            arguments,
-            definition.Partitions,
-            definition.Orderings,
-            definition.Frame,
-            resultType,
-            mapping,
-            nullable);
-
-        translation = function == MySqlWindowFunction.Sum
-            ? _sqlExpressionFactory.Coalesce(window,
-                _sqlExpressionFactory.Constant(Convert.ChangeType(0, resultType, CultureInfo.InvariantCulture),
-                    mapping))
-            : window;
-
-        return true;
     }
 
     /// <summary>Retains the fluent chain as compilation-local SQL children, never as executed descriptor objects.</summary>
@@ -158,9 +193,10 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
                 case nameof(MySqlWindowDefinition.OrderBy):
                 case nameof(MySqlWindowDefinition.OrderByDescending):
                     definition.Orderings.Clear();
-                    definition.Orderings.Add(new OrderingExpression(
-                        TranslateWindowLeaf(call.Arguments[0]),
-                        call.Method.Name == nameof(MySqlWindowDefinition.OrderBy)));
+                    definition.Orderings.Add(
+                        new OrderingExpression(
+                            TranslateWindowLeaf(call.Arguments[0]),
+                            call.Method.Name == nameof(MySqlWindowDefinition.OrderBy)));
 
                     break;
 
@@ -171,9 +207,10 @@ internal sealed partial class MySqlSqlTranslatingExpressionVisitor
                         throw new InvalidOperationException("ThenBy requires an earlier window OrderBy.");
                     }
 
-                    definition.Orderings.Add(new OrderingExpression(
-                        TranslateWindowLeaf(call.Arguments[0]),
-                        call.Method.Name == nameof(MySqlWindowDefinition.ThenBy)));
+                    definition.Orderings.Add(
+                        new OrderingExpression(
+                            TranslateWindowLeaf(call.Arguments[0]),
+                            call.Method.Name == nameof(MySqlWindowDefinition.ThenBy)));
 
                     break;
 

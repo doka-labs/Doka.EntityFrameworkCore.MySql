@@ -1,13 +1,13 @@
 ---
 id: D-019
-status: implemented
-date: 2026-11-19
+status: superseded
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Named performance workloads, raw BenchmarkDotNet evidence, budgets, and soak gates"
 supersedes: []
-superseded-by: []
+superseded-by: [D-032]
 amends: []
 amended-by: [D-026]
 madr-version: "4.0.0"
@@ -28,7 +28,7 @@ Standalone soak execution follows the same boundary while preserving the raw
 threshold-based success flags for evidence consistency checks. Actual execution
 failures, missing/non-finite observations, allocation regressions and explicit
 resource-ownership failures remain rejecting. The
-[performance runbook](../operations/performance-evidence.md) defines invocation
+[performance runbook](../performance/performance-evidence.md) defines invocation
 and interpretation. Earlier descriptions of local full-mode rejection below
 remain historical; this amendment supersedes that enforcement policy.
 
@@ -56,7 +56,7 @@ Historical baseline and paired-comparison sections below are retained as
 decision history and are not current implementation where they conflict with
 this amendment.
 
-The [sliding-cache ratio calibration](../operations/performance-evidence-reference.md#sliding-cache-ratio-calibration)
+The [sliding-cache ratio calibration](../performance/performance-evidence-reference.md#sliding-cache-ratio-calibration)
 records the eighteen-run local evidence, target ceilings, measurement limits,
 and manual re-evaluation and tightening triggers. These reviewed contract
 values do not restore historical baseline machinery or automatic budget updates.
@@ -683,23 +683,14 @@ A baseline update requires:
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
 - 2026-11-19: Applied the common local/hosted diagnostic-only hardware policy while preserving evidence and resource checks.
+- 2026-12-06: Status changed from implemented to superseded.
 
 ### Implementation References
 
-- `benchmarks/performance-contract.json`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceGate.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceEvaluationPolicy.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceSoakRunner.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceMeasurement.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/ProviderWorkloadBenchmarks.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Program.cs`
-- `eng/benchmark.sh`
-- `eng/performance/benchmark.sh`
-- `eng/performance/check-benchmark-ratios.sh`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Performance/PerformanceGateTests.cs`
-- `.github/workflows/benchmark.yml`
-- `docs/operations/performance-evidence.md`
-- `docs/operations/performance-evidence-reference.md`
+- `docs/performance/performance-evidence.md`
+- `docs/performance/performance-evidence-reference.md`
 
 ### Sources
 

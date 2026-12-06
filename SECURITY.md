@@ -1,120 +1,95 @@
-# Security Policy
+# Security policy
 
-## Repository Security Contract
+Reporting channels, response targets, and disclosure follow the [Doka Labs security policy](https://github.com/doka-labs/.github/blob/main/SECURITY.md). This file adds what applies to Doka.EntityFrameworkCore.MySql only.
 
-This policy applies to the entire repository and all three shipped packages:
-`Doka.EntityFrameworkCore.MySql`,
-`Doka.EntityFrameworkCore.MySql.NetTopologySuite`, and the standalone
-`Doka.Caching.MySql` package. The cache does not depend on EF Core.
+## System and scope
 
-Security-sensitive changes must preserve these properties:
+The policy covers the three shipped packages:
+`Doka.EntityFrameworkCore.MySql`, an Entity Framework Core provider for
+MySQL and MariaDB; `Doka.EntityFrameworkCore.MySql.NetTopologySuite`, its
+spatial extension; and `Doka.Caching.MySql`, a distributed cache on MySQL
+and MariaDB that does not depend on EF Core. They are libraries inside the
+process of an application, not a hosted service; authentication,
+authorization, tenant isolation and network policy belong to the application.
 
-- Ordinary query and entity values remain parameterized.
-- Identifiers and literals use their context-specific provider encoders.
-- Non-parameterizable SQL grammar tokens pass bounded validation before SQL
-  emission.
-- Hostile database metadata cannot become executable SQL or generated source.
-- Provider-owned telemetry excludes credentials, SQL, raw database and object
-  names, exception messages, stack traces, and exception objects.
-- Cache telemetry excludes cache keys, values and connection strings; cache
-  operations preserve expiration, cancellation and buffer-ownership boundaries.
-- Retry, cancellation, connection, transaction, and migration-lock behavior
-  cannot silently duplicate unsafe operations or leak invalid state.
-- CI and release evidence remains bound to the source revision it represents.
+## Threat model and trust boundaries
 
-The maintained [threat model](docs/security/threat-model.md) defines the assets,
-trust boundaries, attacker stories, assumptions, and re-evaluation triggers for
-these properties.
+- [Application and EF Core to provider](docs/security/security-design.md#application-and-ef-core-to-provider)
+- [Provider and connector to database server](docs/security/security-design.md#provider-and-connector-to-database-server)
+- [Reverse engineering to generated source](docs/security/security-design.md#reverse-engineering-to-generated-source)
+- [Provider to telemetry exporters](docs/security/security-design.md#provider-to-telemetry-exporters)
+- [Repository to build and release workflows](docs/security/security-design.md#repository-to-build-and-release-workflows)
 
-The [security assurance case](docs/security/assurance-case.md) maps each
-published requirement to its design argument, implementation controls, common
-weaknesses, and executable evidence. Users can independently verify release
-identity through the [release verification procedure](docs/security/release-verification.md).
+## Security invariants
 
-## Supported Versions
+1. Ordinary query and entity values remain parameterized
+   ([assurance case](docs/security/security-design.md#values-stay-parameters)).
+2. Identifiers and literals use the encoder of their syntactic context
+   ([assurance case](docs/security/security-design.md#identifiers-and-literals-use-their-own-encoders)).
+3. SQL grammar tokens that cannot be parameters pass bounded validation
+   before SQL is emitted
+   ([assurance case](docs/security/security-design.md#grammar-tokens-are-validated)).
+4. Hostile database metadata cannot become executable SQL or generated source
+   ([assurance case](docs/security/security-design.md#database-metadata-does-not-become-executable-source)).
+5. Provider telemetry excludes credentials, SQL, raw database and object
+   names, exception messages, stack traces and exception objects
+   ([assurance case](docs/security/security-design.md#provider-telemetry-carries-no-sensitive-payload)).
+6. Cache telemetry excludes cache keys, values and connection strings, and
+   cache operations keep their expiration, cancellation and buffer-ownership
+   boundaries
+   ([assurance case](docs/security/security-design.md#cache-telemetry-and-boundaries-hold)).
+7. Retry, cancellation, connection, transaction and migration-lock behavior
+   cannot silently duplicate unsafe operations or leak invalid state
+   ([assurance case](docs/security/security-design.md#failures-do-not-repeat-or-leak-work)).
+8. CI and release evidence remains bound to the source revision it represents
+   ([assurance case](docs/security/security-design.md#release-evidence-belongs-to-the-released-bytes)).
 
-| Version | Supported | Notes |
-|---|---|---|
-| Doka 10.x | Yes | Maintained .NET 10 package line; upgrade to its latest serviced release for security fixes. |
-| Other package majors | No | No published supported line is declared here; a development branch is not a support grant. |
+## Reportable findings and severity context
 
-Doka package versions and EF Core versions are separate identities. The Doka
-10.x provider and spatial extension accept EF Core `>= 10.0.8` and `< 10.1.0`;
-this is not a restriction to Doka package version 10.0.x. The standalone cache
-has no EF Core requirement. All three packages require MySqlConnector
-`>= 2.6.1` and `< 3.0.0`.
+Severity uses the qualitative scale of the
+[CVSS specification](https://www.first.org/cvss/specification-document).
 
-Maintained majors are serviced independently under the
-[support policy](SUPPORT.md#framework-lines-and-servicing), including after a
-later framework line becomes main. Publication still requires current active
-release-line authority; preparing `maintenance/10.x` does not activate it, and
-.NET 11 development does not declare a published Doka 11.x line. EF Core minor
-or major upgrades require a deliberate provider response per
-[D-009](docs/decisions/D-009-efcore-patch-coupling.md).
+| Finding | Severity | Reason |
+| --- | --- | --- |
+| Code execution in an application or a build from ordinary runtime input or database metadata without a separate trusted decision | Critical | the library would execute what it must treat as data |
+| A release channel compromise that can replace packages or attestations | Critical | every application that updates would receive the replacement |
+| SQL injection from ordinary parameterized query or entity values | High | data of the application principal can be read or changed |
+| A grammar token, identifier, literal or path that leaves its syntactic context from ordinary application data | High | the same effect as SQL injection through another syntax |
+| Provider or cache telemetry that exposes credentials or key material | High | exporters have wider access than the database |
+| Retry or lock behavior that repeats destructive operations under normal failure handling | High | data or schema is changed twice without an error |
+| Injection through developer-controlled metadata that bypasses the review of migrations or generated code | Medium | a trusted author is needed, but the review boundary fails |
+| Telemetry that exposes SQL, database names, cache keys or customer identifiers without credentials | Medium | access to data widens to the recipients of telemetry |
+| Unbounded parsing, allocation, recursion or retry from ordinary application data or database results | Medium | availability of the application |
+| A hardening gap limited to local tooling, test fixtures or unusual operator configuration | Low | no effect under the default configuration |
 
-## Reporting a Vulnerability
+## Exclusions and ownership
 
-Please do not report security vulnerabilities through public GitHub issues,
-pull requests, or discussions.
+| Not a vulnerability of this repository | Owner |
+| --- | --- |
+| SQL that the application passes to a raw SQL API | the application |
+| Authentication, authorization and tenant isolation errors | the application |
+| Plaintext transport, over-privileged database accounts and network policy | the operator |
+| Protection of credentials, certificates, database servers and telemetry backends | the operator |
+| Reverse-engineered code or migrations that run without review | the developer |
+| Sensitive-data logging of EF Core and diagnostics of MySqlConnector that the application enables | the application |
+| Vulnerabilities in `Microsoft.EntityFrameworkCore.*` | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
+| Vulnerabilities in MySqlConnector | the [MySqlConnector project](https://github.com/mysql-net/MySqlConnector/security/advisories) |
+| Vulnerabilities in NetTopologySuite | the [NetTopologySuite project](https://github.com/NetTopologySuite/NetTopologySuite/security/advisories) |
+| Vulnerabilities in the MySQL or MariaDB server | the vendor of the server |
+| Browser threats such as XSS and CSRF that provider output does not create | the application |
 
-Two private channels are available:
+## Limitations and compensating controls
 
-1. [GitHub Security Advisories](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/security/advisories/new)
-   is preferred for technical disclosures with a reproducer.
-2. Email `doka-labs@tuta.com` when GHSA is not available to the reporter, such as
-   for an external researcher without a GitHub account.
+- The provider cannot check raw SQL; the analyzer warning `EF1002` of EF Core
+  marks interpolated raw SQL in the code of the application.
+- An unknown commit outcome cannot be resolved by the library; it ends the
+  operation, and the application decides with its own idempotency rule.
+- Generated source of a hostile database is syntactically safe, not
+  trustworthy; the review of the developer is the control.
+- A single maintainer releases; the signed tag, the environment approval and
+  the attestations make every step verifiable afterwards.
 
-Include as much of the following as possible:
+## Supported versions
 
-- A description of the vulnerability and its potential impact.
-- Steps to reproduce or a proof-of-concept repository or Gist.
-- Affected provider versions and engines, including the specific MySQL or
-  MariaDB server version and any Galera, MaxScale, or pooler topology.
-- Any known mitigations a consumer can apply before a fix lands.
-- Whether you intend to publish the finding and on what schedule.
-
-### PGP and encrypted reporting
-
-A pre-published long-lived PGP key is not currently maintained for this
-project. If a disclosure requires PGP-encrypted transport, open the initial
-contact through GHSA or send a short clear-text email signalling the intent to
-encrypt. The maintainer responds with a freshly minted public-key fingerprint
-on the disclosure thread. All subsequent attachments and follow-ups remain
-encrypted.
-
-This bilateral key-exchange path keeps key material scoped to the active
-disclosure, avoids stale long-lived fingerprints, and remains available to
-reporters regardless of whether they already use PGP day to day.
-
-## Coordinated Disclosure Timeline
-
-| Stage | Target SLA | Notes |
-|---|---|---|
-| Acknowledgement | 5 business days | The maintainer confirms receipt and opens the GHSA or email thread. |
-| Triage outcome | 10 business days | Vendor-confirmed, vendor-rejected, or needs more information with a follow-up question. |
-| Fix availability | 90 days from confirmed triage | Earlier when feasible; extensions are coordinated with the reporter. |
-| Public advisory and release | Aligned with the fix release | The reporter is credited unless they request otherwise. |
-
-The embargo applies from confirmed triage through the public advisory.
-Reporters are asked to honor it. The maintainer likewise does not disclose
-early, leak the reporter's identity, or use the report outside the fix path.
-
-If the maintainer materially misses an SLA stage, including no response within
-10 business days after the acknowledgement window, the reporter may escalate
-publicly without objection from the project.
-
-## Out of Scope
-
-- Vulnerabilities in `Microsoft.EntityFrameworkCore.*` core packages. Report
-  those through the [MSRC Researcher Portal](https://msrc.microsoft.com/report).
-- Vulnerabilities in `MySqlConnector`. Report those to the
-  [MySqlConnector project](https://github.com/mysql-net/MySqlConnector/security/advisories).
-- Vulnerabilities in `NetTopologySuite`. Report those to the
-  [NetTopologySuite project](https://github.com/NetTopologySuite/NetTopologySuite/security/advisories).
-- Vulnerabilities in the MySQL or MariaDB server itself. Report those to the
-  upstream vendor.
-- Issues in third-party hosting that are not caused by this provider.
-
-Reports that are in scope of a sibling project after triage are forwarded to
-the appropriate channel with the reporter copied. Credit travels with the
-report.
+Which versions receive security fixes is stated in
+[Support and qualification](docs/support-and-qualification.md#maintenance).

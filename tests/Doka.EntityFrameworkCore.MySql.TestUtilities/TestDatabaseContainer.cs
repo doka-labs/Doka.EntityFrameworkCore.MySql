@@ -7,6 +7,7 @@ using Testcontainers.MySql;
 
 namespace Doka.EntityFrameworkCore.MySql.TestUtilities;
 
+// WHY: Disposal runs database or container cleanup over asynchronous I/O; a synchronous Dispose would block on it.
 internal sealed class TestDatabaseContainer : IAsyncDisposable
 {
     private const string DatabaseName = "doka_provider";

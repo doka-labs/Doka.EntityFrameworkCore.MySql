@@ -68,14 +68,14 @@ public sealed partial class MySqlMigrationOperationContractTests
     )
     {
         // Arrange
-        Func<object?> act = () => consumed
+        object? Act() => consumed
             ? MySqlMigrationOperationResult.Consumed(outcomeCode!)
             : MySqlMigrationOperationResult.Generated(
                 [MySqlMigrationCommandSpec.Create("SELECT 1;")],
                 outcomeCode!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsAssignableFrom<ArgumentException>(recordedException);
@@ -88,10 +88,10 @@ public sealed partial class MySqlMigrationOperationContractTests
     public void Empty_results_are_rejected()
     {
         // Arrange
-        Action act = () => MySqlMigrationOperationResult.Generated([], "generated");
+        static void Act() => MySqlMigrationOperationResult.Generated([], "generated");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -117,10 +117,11 @@ public sealed partial class MySqlMigrationOperationContractTests
         };
 
         commands[nullIndex] = null!;
-        Action act = () => MySqlMigrationOperationResult.Generated(commands, "generated");
+
+        void Act() => MySqlMigrationOperationResult.Generated(commands, "generated");
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);

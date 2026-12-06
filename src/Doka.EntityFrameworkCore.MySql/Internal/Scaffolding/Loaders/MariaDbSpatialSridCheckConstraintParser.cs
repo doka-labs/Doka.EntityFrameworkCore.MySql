@@ -29,7 +29,7 @@ internal static partial class MariaDbSpatialSridCheckConstraintParser
                 out spatialReferenceSystemId))
         {
             columnName = null;
-            spatialReferenceSystemId = default;
+            spatialReferenceSystemId = 0;
             return false;
         }
 

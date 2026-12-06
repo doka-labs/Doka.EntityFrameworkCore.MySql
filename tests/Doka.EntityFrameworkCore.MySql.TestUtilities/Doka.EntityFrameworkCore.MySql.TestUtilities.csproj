@@ -1,14 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Testcontainers.MariaDb" />
     <PackageReference Include="Testcontainers.MySql" />
+  </ItemGroup>
+
+  <ItemGroup Label="Pinned database images">
+    <!-- WHY: Fixtures read the image pins from the one file that names them. -->
+    <EmbeddedResource Include="../../docker/compose.yml"
+                      LogicalName="Doka.EntityFrameworkCore.MySql.DatabaseImages"
+                      Link="Infrastructure/compose.yml" />
   </ItemGroup>
 
 </Project>

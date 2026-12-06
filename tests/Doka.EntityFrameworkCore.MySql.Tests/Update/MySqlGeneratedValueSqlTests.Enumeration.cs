@@ -377,8 +377,12 @@ public sealed partial class MySqlGeneratedValueSqlTests
     }
 
     /// <summary>Owns the fixed set of narrow and wide schemas used by the real-command cases.</summary>
-    private sealed class EnumerationContext(DbContextOptions<EnumerationContext> options) : DbContext(options)
+    private sealed class EnumerationContext : DbContext
     {
+        public EnumerationContext(
+            DbContextOptions<EnumerationContext> options
+        ) : base(options) { }
+
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder

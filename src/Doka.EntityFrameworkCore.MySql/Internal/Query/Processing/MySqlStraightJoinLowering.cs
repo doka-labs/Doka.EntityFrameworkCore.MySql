@@ -80,6 +80,8 @@ internal sealed class MySqlStraightJoinLowering : ExpressionVisitor
     // WHY: EF's navigation expansion passes this marker through only for the exact
     // static unary IQueryable<T> -> IQueryable<T> shape with one generic type argument.
     private static IQueryable<T> MarkInner<T>(
+
+        // WHY: Translation reads the argument from the expression tree; the body never runs.
         // ReSharper disable once UnusedParameter.Local
         IQueryable<T> source
     ) => throw new InvalidOperationException("A StraightJoin input marker is only valid during Doka SQL translation.");

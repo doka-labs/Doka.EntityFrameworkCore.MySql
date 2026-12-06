@@ -3,15 +3,15 @@
 # This gate validates both dependency resolution and runtime behavior for one
 # MySqlConnector matrix row. Environment inputs are explicit so CI can exercise
 # the supported floor and the latest compatible 2.x/3.x versions with identical
-# contracts and independently retained evidence.
+# contracts.
 
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 unit_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Tests/"
 unit_project+="Doka.EntityFrameworkCore.MySql.Tests.csproj"
-integration_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/"
-integration_project+="Doka.EntityFrameworkCore.MySql.IntegrationTests.csproj"
+integration_project="${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/"
+integration_project+="Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj"
 requested_version="${DOKA_MYSQLCONNECTOR_VERSION:?DOKA_MYSQLCONNECTOR_VERSION is required}"
 resolved_pattern="${DOKA_MYSQLCONNECTOR_RESOLVED_PATTERN:?DOKA_MYSQLCONNECTOR_RESOLVED_PATTERN is required}"
 artifact_suffix="${DOKA_MYSQLCONNECTOR_ARTIFACT_SUFFIX:?DOKA_MYSQLCONNECTOR_ARTIFACT_SUFFIX is required}"
@@ -21,7 +21,6 @@ evidence_root="${artifacts_root}/mysqlconnector-patch-matrix"
 evidence_dir="${evidence_root}/${artifact_suffix}"
 resolved_packages_file="${evidence_dir}/resolved-packages.json"
 database_evidence_file="${evidence_dir}/test-database-evidence.json"
-summary_file="${evidence_dir}/driver-contract-evidence.json"
 
 command -v jq >/dev/null 2>&1 || {
     echo "jq is required to verify MySqlConnector matrix evidence." >&2
@@ -52,7 +51,6 @@ rm -rf -- "${evidence_dir}"
 mkdir -p "${evidence_dir}/unit" "${evidence_dir}/live" "${DokaIsolatedNuGetLockRoot}"
 cd "${repo_root}"
 
-"${repo_root}/eng/common/verify-dotnet.sh"
 dotnet restore "${unit_project}" --tl:off
 dotnet restore "${integration_project}" --tl:off
 
@@ -105,38 +103,5 @@ jq -e \
     '.lifecycleState == "cleanup-completed"
       and ([.targets[].targetId] | sort) == $expectedTargets' \
     "${database_evidence_file}" > /dev/null
-
-# Keep the contract list machine-readable so release review can distinguish a
-# complete driver row from an arbitrary filtered test run.
-jq -n \
-    --arg generatedUtc "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
-    --arg requestedVersion "${requested_version}" \
-    --arg resolvedVersion "${resolved_version}" \
-    --arg targets "${targets}" \
-    '{
-      schemaVersion: 1,
-      generatedUtc: $generatedUtc,
-      requestedVersion: $requestedVersion,
-      resolvedVersion: $resolvedVersion,
-      targets: ($targets | split(",") | sort),
-      contracts: [
-        "pooling-and-recovery",
-        "cancellation",
-        "command-timeout",
-        "commit-unknown-reconciliation",
-        "cross-layer-observability",
-        "network-fault-recovery",
-        "transaction-and-savepoint",
-        "retry-and-transient-classification",
-        "server-version-detection",
-        "telemetry-privacy-and-cardinality"
-      ],
-      results: {
-        unit: "unit/driver-contract-unit.trx",
-        live: "live/driver-contract-live.trx",
-        database: "test-database-evidence.json",
-        dependencies: "resolved-packages.json"
-      }
-    }' > "${summary_file}"
 
 echo "MySqlConnector ${resolved_version} driver contract passed for ${targets}."

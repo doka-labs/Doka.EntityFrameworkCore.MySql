@@ -29,7 +29,7 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
         ArgumentNullException.ThrowIfNull(expression);
         ArgumentNullException.ThrowIfNull(typeMappingSource);
 
-        var defaultStringMapping = (RelationalTypeMapping?)typeMappingSource.FindMapping(typeof(string))
+        var defaultStringMapping = typeMappingSource.FindMapping(typeof(string))
             ?? throw new InvalidOperationException("The provider must define a default string type mapping.");
 
         var aliasFinder = new ValuesAliasFindingVisitor(defaultStringMapping);
@@ -96,18 +96,27 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
     }
 
     /// <summary>Tracks only converter-free string inference for one untyped parameter rowset.</summary>
-    private sealed class JsonParameterMapping(RelationalTypeMapping fallbackMapping)
+    private sealed class JsonParameterMapping
     {
+        private readonly RelationalTypeMapping _fallbackMapping;
+
         private RelationalTypeMapping? _contextMapping;
         private RelationalTypeMapping? _existingMapping;
         private bool _hasConflict;
         private bool _hasFallback;
 
+        public JsonParameterMapping(
+            RelationalTypeMapping fallbackMapping
+        )
+        {
+            _fallbackMapping = fallbackMapping;
+        }
+
         /// <summary>Whether every observation agrees with one converter-free consumer mapping.</summary>
         public bool CanNormalize => _hasFallback
             && !_hasConflict
             && _contextMapping is not null
-            && !Equivalent(_contextMapping, fallbackMapping)
+            && !Equivalent(_contextMapping, _fallbackMapping)
             && (_existingMapping is null || Equivalent(_existingMapping, _contextMapping));
 
         /// <summary>Recognizes the unmodified fallback contract, including equivalent plain clones.</summary>
@@ -116,7 +125,7 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
         ) => mapping.ClrType == typeof(string)
             && mapping.Converter is null
             && mapping.ElementTypeMapping is null
-            && Equivalent(mapping, fallbackMapping);
+            && Equivalent(mapping, _fallbackMapping);
 
         /// <summary>Keeps a rejected typed operand from being overridden by another valid context.</summary>
         public void RejectContext() => _hasConflict = true;
@@ -236,10 +245,18 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
         }
     }
 
-    private sealed class ValuesAliasFindingVisitor(RelationalTypeMapping fallbackMapping)
+    private sealed class ValuesAliasFindingVisitor
         : ShapedQueryTraversingExpressionVisitor
     {
         private readonly HashSet<string> _aliases = new(StringComparer.Ordinal);
+        private readonly RelationalTypeMapping _fallbackMapping;
+
+        public ValuesAliasFindingVisitor(
+            RelationalTypeMapping fallbackMapping
+        )
+        {
+            _fallbackMapping = fallbackMapping;
+        }
 
         public Dictionary<string, JsonParameterMapping>? JsonParameters { get; private set; }
 
@@ -273,7 +290,7 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
                 // WHY: Only deferred parameter sources can acquire a fallback while
                 // composing. Typed documents and row-dependent paths own their mappings.
                 JsonParameters ??= new Dictionary<string, JsonParameterMapping>(StringComparer.Ordinal);
-                JsonParameters.TryAdd(jsonTable.Alias, new JsonParameterMapping(fallbackMapping));
+                JsonParameters.TryAdd(jsonTable.Alias, new JsonParameterMapping(_fallbackMapping));
             }
 
             return base.VisitExtension(node);
@@ -485,10 +502,19 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
     }
 
     /// <summary>Checks one scalar operand without substituting nodes or inferring projection lineage.</summary>
-    private sealed class ConsumerExpressionEligibilityVisitor(IReadOnlySet<string>? consumerAliases)
+    private sealed class ConsumerExpressionEligibilityVisitor
         : ExpressionVisitor
     {
+        private readonly IReadOnlySet<string>? _consumerAliases;
+
         private bool _eligible;
+
+        public ConsumerExpressionEligibilityVisitor(
+            IReadOnlySet<string>? consumerAliases
+        )
+        {
+            _consumerAliases = consumerAliases;
+        }
 
         /// <summary>Rejects hidden string conversions and unowned local-rowset references.</summary>
         public bool IsEligible(
@@ -522,7 +548,7 @@ internal static class MySqlValuesTypeMappingNormalizingExpressionVisitor
             }
 
             if (node is ColumnExpression column
-                && (column.TypeMapping is null || consumerAliases?.Contains(column.TableAlias) != true))
+                && (column.TypeMapping is null || _consumerAliases?.Contains(column.TableAlias) != true))
             {
                 _eligible = false;
 

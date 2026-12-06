@@ -25,13 +25,13 @@ public sealed class MySqlScaffoldingClrTypeTests
     };
 
     /// <summary>Provides scalar types outside the scaffolding mapping's closed set.</summary>
-    public static TheoryData<Type> UnsupportedValueTypes => new()
-    {
+    public static TheoryData<Type> UnsupportedValueTypes =>
+    [
         typeof(DateTimeOffset),
         typeof(TimeSpan),
         typeof(UnsupportedEnum),
         typeof(UnsupportedValue),
-    };
+    ];
 
     /// <summary>Includes unsupported value types because required columns never request nullable construction.</summary>
     public static IEnumerable<object[]> RequiredValueTypes()
@@ -76,8 +76,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type expectedType
     )
     {
-        // Arrange: The theory supplies the scalar and expected nullable type.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable: true);
 
@@ -93,8 +91,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type clrType
     )
     {
-        // Arrange: The theory supplies the required value type.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable: false);
 
@@ -112,8 +108,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         bool isNullable
     )
     {
-        // Arrange: The theory supplies an existing wrapper and column nullability.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable);
 
@@ -136,8 +130,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         bool isNullable
     )
     {
-        // Arrange: The theory supplies the reference type and column nullability.
-
         // Act
         var actual = MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, isNullable);
 
@@ -153,8 +145,6 @@ public sealed class MySqlScaffoldingClrTypeTests
         Type clrType
     )
     {
-        // Arrange: The theory supplies the unsupported value type.
-
         // Act
         var exception = Record.Exception(() => MySqlScaffoldingModelFactory.GetPropertyClrType(clrType, true));
 
@@ -165,8 +155,10 @@ public sealed class MySqlScaffoldingClrTypeTests
     }
 
     /// <summary>Represents an enum not produced by store-type resolution.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private enum UnsupportedEnum { Value }
 
     /// <summary>Represents an application value type outside the closed scalar mapping.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private readonly record struct UnsupportedValue(int Value);
 }

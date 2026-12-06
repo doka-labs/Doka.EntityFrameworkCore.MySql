@@ -22,10 +22,10 @@ internal sealed class MySqlWindowExpression : SqlExpression
         typeof(List<OrderingExpression>).GetConstructor(Type.EmptyTypes)!;
 
     private static readonly MethodInfo s_sqlListAdd =
-        typeof(List<SqlExpression>).GetMethod(nameof(List<SqlExpression>.Add))!;
+        typeof(List<SqlExpression>).GetMethod(nameof(List<>.Add))!;
 
     private static readonly MethodInfo s_orderingListAdd =
-        typeof(List<OrderingExpression>).GetMethod(nameof(List<OrderingExpression>.Add))!;
+        typeof(List<OrderingExpression>).GetMethod(nameof(List<>.Add))!;
 
     /// <summary>Creates a complete typed calculation and takes snapshots of its child lists.</summary>
     public MySqlWindowExpression(
@@ -50,9 +50,11 @@ internal sealed class MySqlWindowExpression : SqlExpression
         // ReSharper disable once UseCollectionExpression
         Arguments = Array.AsReadOnly(arguments.ToArray());
 
+        // WHY: The expression owns this snapshot, as it owns the arguments.
         // ReSharper disable once UseCollectionExpression
         Partitions = Array.AsReadOnly(partitions.ToArray());
 
+        // WHY: The expression owns this snapshot, as it owns the arguments.
         // ReSharper disable once UseCollectionExpression
         Orderings = Array.AsReadOnly(orderings.ToArray());
 
@@ -81,7 +83,8 @@ internal sealed class MySqlWindowExpression : SqlExpression
     /// <inheritdoc />
     protected override Expression VisitChildren(
         ExpressionVisitor visitor
-    ) => Update(VisitItems(Arguments, visitor),
+    ) => Update(
+        VisitItems(Arguments, visitor),
         VisitItems(Partitions, visitor),
         VisitItems(Orderings, visitor),
         Frame?.Visit(visitor));
@@ -97,7 +100,8 @@ internal sealed class MySqlWindowExpression : SqlExpression
         && partitions.SequenceEqual(Partitions)
         && orderings.SequenceEqual(Orderings)
             ? this
-            : new MySqlWindowExpression(Function,
+            : new MySqlWindowExpression(
+                Function,
                 arguments,
                 partitions,
                 orderings,
@@ -113,7 +117,8 @@ internal sealed class MySqlWindowExpression : SqlExpression
         Constant(Function),
         QuoteSqlList(Arguments),
         QuoteSqlList(Partitions),
-        ListInit(New(s_orderingListConstructor),
+        ListInit(
+            New(s_orderingListConstructor),
             Orderings.Select(ordering => ElementInit(s_orderingListAdd, ordering.Quote()))),
         Frame?.Quote() ?? Constant(null, typeof(MySqlWindowFrame)),
         Constant(Type, typeof(Type)),
@@ -128,7 +133,8 @@ internal sealed class MySqlWindowExpression : SqlExpression
     {
         // WHY: NewArrayInit requires dynamic code even though these element types are known.
         // Concrete closed lists and their known Add methods reconstruct the same IReadOnlyList contract.
-        return ListInit(New(s_sqlListConstructor),
+        return ListInit(
+            New(s_sqlListConstructor),
             expressions.Select(expression => ElementInit(s_sqlListAdd, expression.Quote())));
     }
 
@@ -218,72 +224,4 @@ internal sealed class MySqlWindowExpression : SqlExpression
             hash.Add(items[index]);
         }
     }
-}
-
-/// <summary>Enumerates supported scalar calculations rather than accepting SQL function strings.</summary>
-internal enum MySqlWindowFunction
-{
-    Count,
-    LongCount,
-    Sum,
-    Average,
-    Min,
-    Max,
-    RowNumber,
-    Rank,
-    DenseRank,
-    Ntile,
-    PercentRank,
-    CumeDist,
-    Lag,
-    Lead,
-    FirstValue,
-    LastValue,
-    NthValue,
-}
-
-/// <summary>Preserves an exact ROWS or numeric RANGE frame in the SQL tree and quotation.</summary>
-internal sealed record MySqlWindowFrame(
-    bool Rows,
-    MySqlWindowBoundKind StartKind,
-    SqlExpression? StartOffset,
-    MySqlWindowBoundKind EndKind,
-    SqlExpression? EndOffset
-)
-{
-    private static readonly ConstructorInfo s_constructor = typeof(MySqlWindowFrame).GetConstructor(
-    [
-        typeof(bool),
-        typeof(MySqlWindowBoundKind),
-        typeof(SqlExpression),
-        typeof(MySqlWindowBoundKind),
-        typeof(SqlExpression),
-    ])!;
-
-    /// <summary>Visits actual parameterized offsets without evaluating or capturing them.</summary>
-    public MySqlWindowFrame Visit(
-        ExpressionVisitor visitor
-    )
-    {
-        var start = (SqlExpression?)visitor.Visit(StartOffset);
-        var end = (SqlExpression?)visitor.Visit(EndOffset);
-
-        return ReferenceEquals(start, StartOffset) && ReferenceEquals(end, EndOffset)
-            ? this
-            : this with
-            {
-                StartOffset = start,
-                EndOffset = end,
-            };
-    }
-
-    /// <summary>Reconstructs all frame facets without embedding an opaque runtime descriptor constant.</summary>
-    [Experimental("EF9100")]
-    public Expression Quote() => Expression.New(
-        s_constructor,
-        Expression.Constant(Rows),
-        Expression.Constant(StartKind),
-        StartOffset?.Quote() ?? Expression.Constant(null, typeof(SqlExpression)),
-        Expression.Constant(EndKind),
-        EndOffset?.Quote() ?? Expression.Constant(null, typeof(SqlExpression)));
 }

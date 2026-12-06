@@ -1,0 +1,12 @@
+namespace Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.Query;
+
+[Trait("Category", "Spec")]
+[Collection(FunctionalDatabaseTestGroup.Name)]
+public sealed class AdHocComplexTypeQueryMySqlTest : AdHocComplexTypeQueryRelationalTestBase
+{
+    public AdHocComplexTypeQueryMySqlTest(
+        NonSharedFixture fixture
+    ) : base(fixture) { }
+
+    protected override ITestStoreFactory TestStoreFactory => MySqlTestStoreFactory.Instance;
+}

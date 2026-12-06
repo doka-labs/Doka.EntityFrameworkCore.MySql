@@ -33,7 +33,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         var command = scope.Command(Policy(["depth"]));
         var template = provider
             ? scope.Command(null)
-            : new RelationalCommand(scope.Context.GetService<RelationalCommandBuilderDependencies>(),
+            : new RelationalCommand(
+                scope.Context.GetService<RelationalCommandBuilderDependencies>(),
                 "SELECT ordinary",
                 "SELECT ordinary",
                 []);
@@ -78,7 +79,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         command.RecursiveWriteDepthParameters = new[] { "depth" };
         var template = provider
             ? scope.Command(null)
-            : new RelationalCommand(scope.Context.GetService<RelationalCommandBuilderDependencies>(),
+            : new RelationalCommand(
+                scope.Context.GetService<RelationalCommandBuilderDependencies>(),
                 "SELECT ordinary",
                 "SELECT ordinary",
                 []);
@@ -103,7 +105,10 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var scope = new CommandScope();
         var command = scope.Command(Policy(["depth"]));
         var values = new Dictionary<string, object?> { ["depth"] = 1 };
-        using (command.ExecuteReader(scope.Parameters(values, null))) { }
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
+        await using (command.ExecuteReader(scope.Parameters(values, null))) { }
 
         values["depth"] = -1;
         var opened = scope.Database.OpenCalls;
@@ -145,6 +150,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(parameters);
 
         // Assert
@@ -186,6 +194,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(parameters);
 
         // Assert
@@ -193,8 +204,12 @@ public sealed partial class MySqlRecursiveDataReaderTests
         Assert.True(scope.Database.LastReader.IsClosed);
         Assert.Equal(1, reader.DbDataReader.FieldCount);
         Assert.IsNotType<MySqlRecursiveDataReader>(reader.DbDataReader);
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
         Assert.Equal(!empty, reader.Read());
-        Assert.Equal(empty
+        Assert.Equal(
+            empty
                 ? 0
                 : 2,
             scope.Database.LastReader.PayloadReads);
@@ -257,7 +272,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         };
 
         var command = scope.Command(Policy([]));
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);
@@ -283,7 +299,7 @@ public sealed partial class MySqlRecursiveDataReaderTests
         Assert.Equal(ConnectionState.Closed, scope.Database.State);
     }
 
-    // WHY: EF Core 10 marks the actual retry-buffer column constructor experimental;
+    // WHY: EF Core 11.0.0 marks the actual retry-buffer column constructor experimental;
     // exercising that same framework buffer is the regression contract, not an application API dependency.
 #pragma warning disable EF9100
     private static ReaderColumn?[] IntColumns() =>

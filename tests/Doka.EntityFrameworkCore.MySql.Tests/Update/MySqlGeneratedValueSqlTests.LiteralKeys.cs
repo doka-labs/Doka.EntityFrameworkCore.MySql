@@ -53,21 +53,19 @@ public sealed partial class MySqlGeneratedValueSqlTests
                 bulk
                     ? 2
                     : 1)
-            .Select(row =>
-            {
-                // The read key has no current value; only its configured literal can complete the predicate.
-                return (IReadOnlyModificationCommand)new TestCommand(
-                    table,
-                    [
-                        CreateModification(table.FindColumn("Id")!, row + 101, $"known{row}", read: false, write: true),
-                        CreateModification(
-                            table.FindColumn("LiteralKey")!,
-                            null,
-                            $"literal{row}",
-                            read: true,
-                            write: false),
-                    ]);
-            })
+
+            // The read key has no current value; only its configured literal can complete the predicate.
+            .Select(row => (IReadOnlyModificationCommand)new TestCommand(
+                table,
+                [
+                    CreateModification(table.FindColumn("Id")!, row + 101, $"known{row}", read: false, write: true),
+                    CreateModification(
+                        table.FindColumn("LiteralKey")!,
+                        null,
+                        $"literal{row}",
+                        read: true,
+                        write: false),
+                ]))
             .ToArray();
 
         var generator = (MySqlUpdateSqlGenerator)context.GetService<IUpdateSqlGenerator>();
@@ -312,22 +310,22 @@ public sealed partial class MySqlGeneratedValueSqlTests
     private sealed class LiteralSharedPrincipal
     {
         /// <summary>Gets or sets the written key component.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the default-bearing shared key component.</summary>
-        public int LiteralKey { get; set; }
+        public int LiteralKey { get; init; }
     }
 
     /// <summary>Maps the shared key without configuring its own literal default.</summary>
     private sealed class LiteralSharedDependent
     {
         /// <summary>Gets or sets the written key component.</summary>
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the key component whose default belongs to the principal.</summary>
-        public int LiteralKey { get; set; }
+        public int LiteralKey { get; init; }
 
         /// <summary>Gets or sets the dependent's table-split payload.</summary>
-        public int Detail { get; set; }
+        public int Detail { get; init; }
     }
 }

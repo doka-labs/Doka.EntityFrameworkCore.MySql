@@ -10,7 +10,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// Oracle verified the issue and documents its fix for MySQL 9.0. This rewrite
 /// only substitutes a column after the LATERAL predicate proves equality with
 /// an inner column, so query cardinality and correlation remain unchanged.
-/// Sources retrieved 2026-07-28:
+/// Sources:
 /// <see href="https://bugs.mysql.com/bug.php?id=113887">MySQL Bug #113887</see>
 /// and
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/lateral-derived-tables.html">

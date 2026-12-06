@@ -27,7 +27,8 @@ internal sealed class MySqlWindowParameterConstraints
 
         foreach (var frame in _frames)
         {
-            ValidateFrame(frame.Rows,
+            ValidateFrame(
+                frame.Rows,
                 frame.StartKind,
                 frame.Start.Resolve(parameterValues),
                 frame.EndKind,
@@ -129,11 +130,13 @@ internal sealed class MySqlWindowParameterConstraints
         else
         {
             // WHY: Store primitive names and bounds, never the SQL tree, model or a captured context.
-            (builder ??= new Builder()).Add(new FrameConstraint(frame.Rows,
-                frame.StartKind,
-                start,
-                frame.EndKind,
-                end));
+            (builder ??= new Builder()).Add(
+                new FrameConstraint(
+                    frame.Rows,
+                    frame.StartKind,
+                    start,
+                    frame.EndKind,
+                    end));
         }
     }
 
@@ -201,7 +204,8 @@ internal sealed class MySqlWindowParameterConstraints
             || value > long.MaxValue
             || decimal.Truncate(value) != value)
         {
-            throw new ArgumentOutOfRangeException(nameof(value),
+            throw new ArgumentOutOfRangeException(
+                nameof(value),
                 "A window position must be a non-NULL representable integer in the permitted range.");
         }
     }
@@ -226,7 +230,8 @@ internal sealed class MySqlWindowParameterConstraints
 
         if (startKind == MySqlWindowBoundKind.UnboundedFollowing)
         {
-            throw new ArgumentOutOfRangeException(nameof(startKind),
+            throw new ArgumentOutOfRangeException(
+                nameof(startKind),
                 "A window frame cannot begin at UNBOUNDED FOLLOWING.");
         }
 
@@ -341,7 +346,8 @@ internal sealed class MySqlWindowParameterConstraints
             decimal number => number,
 
             // WHY: NULL and arbitrary IConvertible objects must not acquire native engine-specific coercion semantics.
-            _ => throw new ArgumentOutOfRangeException(nameof(value),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(value),
                 "Window positions and offsets require a non-NULL numeric value."),
         };
     }

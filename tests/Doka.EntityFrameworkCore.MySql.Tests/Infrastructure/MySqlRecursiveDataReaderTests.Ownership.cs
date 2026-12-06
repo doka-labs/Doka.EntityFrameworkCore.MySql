@@ -62,6 +62,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var scope = new CommandScope();
         scope.Connection.Open();
         var command = scope.Command(Policy([]));
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
         var reader = command.ExecuteReader(scope.Parameters(null, null));
         if (asynchronous)
         {
@@ -69,6 +72,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         }
         else
         {
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverload
             reader.Dispose();
         }
 
@@ -79,6 +84,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         }
         else
         {
+            // WHY: The synchronous call is the behavior under test.
+            // ReSharper disable once MethodHasAsyncOverload
             reader.Dispose();
         }
 
@@ -100,6 +107,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
     {
         // Arrange
         using var scope = new CommandScope();
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
         var reader = scope
             .Command(Policy([]))
             .ExecuteReader(scope.Parameters(null, null));
@@ -223,6 +233,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
     {
         // Arrange
         using var scope = new CommandScope();
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
         var reader = scope
             .Command(Policy([]))
             .ExecuteReader(scope.Parameters(null, null));

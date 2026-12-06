@@ -39,17 +39,20 @@ public sealed partial class MySqlUpsertTests
         var second =
             shape.BindNextBatch(context, parameterFactory, rows, ref next, ref pending, CancellationToken.None);
 
-        var firstCommand = shape.BuildCommand(first,
+        var firstCommand = shape.BuildCommand(
+            first,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var secondCommand = shape.BuildCommand(second,
+        var secondCommand = shape.BuildCommand(
+            second,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 
         // Assert
         var parametersPerRow = first.Rows[0].ParameterCount;
-        Assert.True(parametersPerRow
+        Assert.True(
+            parametersPerRow
             > MySqlUpsertCommandBuilder.MaximumParameters / MySqlUpsertCommandBuilder.MaximumRows);
 
         Assert.Equal(MySqlUpsertCommandBuilder.MaximumParameters / parametersPerRow, first.Rows.Count);
@@ -73,7 +76,8 @@ public sealed partial class MySqlUpsertTests
             Name = "counted",
         };
 
-        var shape = MySqlUpsertCommandBuilder.Create(context.Model.FindEntityType(typeof(CountingRow))!,
+        var shape = MySqlUpsertCommandBuilder.Create(
+            context.Model.FindEntityType(typeof(CountingRow))!,
             new[] { nameof(CountingRow.Name) },
             context
                 .GetService<IDbContextOptions>()
@@ -85,7 +89,8 @@ public sealed partial class MySqlUpsertTests
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
 
         // Act
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             new[] { input },
             ref next,
@@ -94,7 +99,8 @@ public sealed partial class MySqlUpsertTests
 
         // Assert
         Assert.Equal(1, input.ReadCount);
-        Assert.Contains(Assert.Single(batch.Rows)
+        Assert.Contains(
+            Assert.Single(batch.Rows)
                 .Parameters,
             parameter => Equals(parameter?.Value, "counted"));
     }
@@ -122,14 +128,16 @@ public sealed partial class MySqlUpsertTests
 
         // Act
         var first = shape.BindNextBatch(context, parameterFactory, rows, ref next, ref pending, CancellationToken.None);
-        var firstCommand = shape.BuildCommand(first,
+        var firstCommand = shape.BuildCommand(
+            first,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 
         var second =
             shape.BindNextBatch(context, parameterFactory, rows, ref next, ref pending, CancellationToken.None);
 
-        var secondCommand = shape.BuildCommand(second,
+        var secondCommand = shape.BuildCommand(
+            second,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 
@@ -140,21 +148,24 @@ public sealed partial class MySqlUpsertTests
         var secondRow = Assert.Single(second.Rows);
         Assert.False(second.HasMore);
         Assert.Null(pending);
-        Assert.Equal(first.ParameterCount,
+        Assert.Equal(
+            first.ParameterCount,
             firstCommand
                 .Parameters
                 .Select(parameter => parameter.InvariantName)
                 .Distinct(StringComparer.Ordinal)
                 .Count());
 
-        Assert.Equal(second.ParameterCount,
+        Assert.Equal(
+            second.ParameterCount,
             secondCommand
                 .Parameters
                 .Select(parameter => parameter.InvariantName)
                 .Distinct(StringComparer.Ordinal)
                 .Count());
 
-        Assert.Contains(secondRow
+        Assert.Contains(
+            secondRow
                 .Parameters,
             parameter => parameter?.ParameterName == "p0");
     }
@@ -215,10 +226,17 @@ public sealed partial class MySqlUpsertTests
 
         // Act
         var error = Record.Exception(()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable AccessToDisposedClosure
             => shape.BindNextBatch(context, parameterFactory, rows, ref next, ref pending, CancellationToken.None));
 
+        // ReSharper restore AccessToDisposedClosure
+
         // Assert
-        Assert.Contains("One UPSERT candidate exceeds",
+        Assert.Contains(
+            "One UPSERT candidate exceeds",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -260,7 +278,8 @@ public sealed partial class MySqlUpsertTests
 
         // Assert
         var row = Assert.Single(batch.Rows);
-        var serverTextIndex = Array.FindIndex(context.Model.FindEntityType(typeof(Row))!
+        var serverTextIndex = Array.FindIndex(
+            context.Model.FindEntityType(typeof(Row))!
                 .GetProperties()
                 .Where(property => property.Name != nameof(Row.Computed))
                 .ToArray(),
@@ -270,7 +289,8 @@ public sealed partial class MySqlUpsertTests
 
         if (!usesDefault)
         {
-            Assert.Equal(value is null
+            Assert.Equal(
+                value is null
                     ? DBNull.Value
                     : value,
                 row.Parameters[serverTextIndex]!.Value);
@@ -288,7 +308,8 @@ public sealed partial class MySqlUpsertTests
         var error = Record.Exception(() => MySqlUpsertCommandBuilder.EstimateParameterBytes(value));
 
         // Assert
-        Assert.Contains("mapped provider parameter representation",
+        Assert.Contains(
+            "mapped provider parameter representation",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);

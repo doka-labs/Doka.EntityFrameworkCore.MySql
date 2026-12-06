@@ -211,7 +211,6 @@ pins move independently after successful qualification.
 - `src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj`
 - `src/Doka.EntityFrameworkCore.MySql/MySqlServerVersion.cs`
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Capabilities/ServerVersionSupportPolicy.cs`
-- `.github/workflows/container-matrix.yml`
 
 ### Sources
 

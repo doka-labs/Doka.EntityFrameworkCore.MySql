@@ -7,7 +7,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// MySQL and MariaDB accept constants and parameters in <c>LIMIT</c>/<c>OFFSET</c>,
 /// but not a column from an outer query. The equivalent row-number predicate
 /// keeps the index dynamic without evaluating the query on the client.
-/// Sources retrieved 2026-07-29:
+/// Sources:
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/select.html">
 /// MySQL 8.4 SELECT</see> and
 /// <see href="https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/limit">
@@ -27,7 +27,7 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
     {
         _sqlExpressionFactory = sqlExpressionFactory ?? throw new ArgumentNullException(nameof(sqlExpressionFactory));
         _sqlAliasManager = sqlAliasManager ?? throw new ArgumentNullException(nameof(sqlAliasManager));
-        _longTypeMapping = typeMappingSource?.FindMapping(typeof(long))
+        _longTypeMapping = typeMappingSource.FindMapping(typeof(long))
             ?? throw new ArgumentNullException(nameof(typeMappingSource));
     }
 
@@ -84,6 +84,35 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
 
         var rankedAlias = _sqlAliasManager.GenerateTableAlias("ranked");
         var projectionAliases = CreateProjectionAliases(selectExpression.Projection);
+        var ranked = CreateRankedSelect(selectExpression, split, rankedAlias, projectionAliases);
+        var outerProjections = CreateOuterProjections(selectExpression, projectionAliases, rankedAlias);
+        var predicate = CreateRequestedRowPredicate(split, rankedAlias, selectExpression.Offset);
+
+#pragma warning disable EF1001 // The window rewrite must construct EF Core's internal SelectExpression shape.
+        return new SelectExpression(
+            selectExpression.Alias,
+            [ranked],
+            predicate,
+            groupBy: [],
+            having: null,
+            outerProjections,
+            distinct: false,
+            orderings: [],
+            offset: null,
+            limit,
+            _sqlAliasManager,
+            tags: selectExpression.Tags.ToHashSet(StringComparer.Ordinal));
+#pragma warning restore EF1001
+    }
+
+    /// <summary>Builds the inner select that numbers the rows of each correlation partition.</summary>
+    private SelectExpression CreateRankedSelect(
+        SelectExpression selectExpression,
+        PredicateSplit split,
+        string rankedAlias,
+        string[] projectionAliases
+    )
+    {
         var rankedProjections = new List<ProjectionExpression>(
             selectExpression.Projection.Count + split.Correlations.Count + 1);
 
@@ -116,7 +145,7 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
                 "__row"));
 
 #pragma warning disable EF1001 // The window rewrite must construct EF Core's internal SelectExpression shape.
-        var ranked = new SelectExpression(
+        return new SelectExpression(
             rankedAlias,
             selectExpression.Tables,
             split.LocalPredicate,
@@ -129,7 +158,15 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
             limit: null,
             _sqlAliasManager);
 #pragma warning restore EF1001
+    }
 
+    /// <summary>Projects the ranked columns under the labels of the original select.</summary>
+    private static List<ProjectionExpression> CreateOuterProjections(
+        SelectExpression selectExpression,
+        string[] projectionAliases,
+        string rankedAlias
+    )
+    {
         var outerProjections = new List<ProjectionExpression>(selectExpression.Projection.Count);
 
         for (var index = 0; index < selectExpression.Projection.Count; index++)
@@ -141,6 +178,16 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
                     selectExpression.Projection[index].Alias));
         }
 
+        return outerProjections;
+    }
+
+    /// <summary>Joins the outer row to its partition and selects the row at the requested offset.</summary>
+    private SqlExpression CreateRequestedRowPredicate(
+        PredicateSplit split,
+        string rankedAlias,
+        SqlExpression requestedOffset
+    )
+    {
         var predicate = split.OuterPredicate;
 
         for (var index = 0; index < split.Correlations.Count; index++)
@@ -156,7 +203,7 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
         }
 
         var rowNumber = new ColumnExpression("__row", rankedAlias, typeof(long), _longTypeMapping, nullable: false);
-        var offset = _sqlExpressionFactory.Convert(selectExpression.Offset, typeof(long), _longTypeMapping);
+        var offset = _sqlExpressionFactory.Convert(requestedOffset, typeof(long), _longTypeMapping);
         var requestedRow = _sqlExpressionFactory.Add(
             offset,
             _sqlExpressionFactory.Constant(1L, _longTypeMapping),
@@ -164,21 +211,7 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
 
         predicate = AndAlso(predicate, _sqlExpressionFactory.Equal(rowNumber, requestedRow));
 
-#pragma warning disable EF1001 // The window rewrite must construct EF Core's internal SelectExpression shape.
-        return new SelectExpression(
-            selectExpression.Alias,
-            [ranked],
-            predicate,
-            groupBy: [],
-            having: null,
-            outerProjections,
-            distinct: false,
-            orderings: [],
-            offset: null,
-            limit,
-            _sqlAliasManager,
-            tags: selectExpression.Tags.ToHashSet(StringComparer.Ordinal));
-#pragma warning restore EF1001
+        return predicate;
     }
 
     private PredicateSplit? SplitPredicate(
@@ -186,9 +219,9 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
         HashSet<string> innerAliases
     )
     {
-        var local = new List<SqlExpression>();
-        var outer = new List<SqlExpression>();
-        var correlations = new List<Correlation>();
+        List<SqlExpression> local = [];
+        List<SqlExpression> outer = [];
+        List<Correlation> correlations = [];
 
         foreach (var clause in SplitConjunction(predicate))
         {
@@ -256,7 +289,7 @@ internal sealed class MySqlDynamicOffsetRewritingExpressionVisitor : MySqlShaped
             return [];
         }
 
-        var clauses = new List<SqlExpression>();
+        List<SqlExpression> clauses = [];
         AddClauses(expression, clauses);
         return clauses;
 

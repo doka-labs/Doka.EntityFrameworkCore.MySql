@@ -180,8 +180,9 @@ public sealed record MySqlServerVersion
     /// <paramref name="connectionString" /> is empty or whitespace.
     /// </exception>
     /// <remarks>
-    /// This method performs one synchronous database connection. Cache the
-    /// returned descriptor instead of calling this method for every context.
+    /// This method performs one synchronous database connection and disposes
+    /// it whether detection succeeds or fails. Cache the returned descriptor
+    /// instead of calling this method for every context.
     /// The temporary connection does not enlist in ambient transactions,
     /// even if the supplied connection string enables automatic enlistment.
     /// </remarks>

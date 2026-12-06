@@ -145,7 +145,7 @@ public sealed class MySqlBinaryByteArrayTypeMappingTests
             .Compile();
 
         // Act
-        var exception = Record.Exception(() => adapter());
+        var exception = Record.Exception(adapter);
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

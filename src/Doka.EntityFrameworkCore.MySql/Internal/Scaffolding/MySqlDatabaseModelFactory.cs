@@ -67,36 +67,13 @@ internal sealed class MySqlDatabaseModelFactory : IDatabaseModelFactory
 
             var databaseName = ScaffoldingHelpers.ExecuteScalarString(connection, "SELECT DATABASE();");
             initialDatabaseName = databaseName;
-            var requestedDatabaseNames = options
-                .Schemas
-                .Where(schema => !string.IsNullOrWhiteSpace(schema))
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
+            var requestedDatabaseNames = GetRequestedDatabaseNames(options);
 
             var databaseNames = requestedDatabaseNames.Length == 0
                 ? [databaseName]
                 : requestedDatabaseNames;
 
-            var databaseCollation = ScaffoldingHelpers.ExecuteScalarString(
-                connection,
-                """
-                SELECT DEFAULT_COLLATION_NAME
-                FROM information_schema.SCHEMATA
-                WHERE SCHEMA_NAME = DATABASE();
-                """);
-
-            var databaseModel = new DatabaseModel
-            {
-                DatabaseName = databaseName,
-                Collation = databaseCollation,
-            };
-
-            var databaseCharSet = ScaffoldingHelpers.DeriveCharSetFromCollation(databaseCollation);
-
-            if (!string.IsNullOrWhiteSpace(databaseCharSet))
-            {
-                databaseModel.SetAnnotation(MySqlAnnotationNames.CharSet, databaseCharSet);
-            }
+            var databaseModel = CreateDatabaseModel(connection, databaseName);
 
             var tableFilter = TableFilter.For(options.Tables);
             var databaseTables =
@@ -129,16 +106,7 @@ internal sealed class MySqlDatabaseModelFactory : IDatabaseModelFactory
                     databaseColumns,
                     temporalHistoryTables);
 
-                TableLoader.Load(pipelineContext);
-                ColumnLoader.Load(pipelineContext);
-                TemporalTableLoader.Load(pipelineContext);
-                SequenceLoader.Load(pipelineContext);
-                PrimaryKeyLoader.Load(pipelineContext);
-                UniqueConstraintLoader.Load(pipelineContext);
-                IndexLoader.Load(pipelineContext);
-                ApplicationTimeTableLoader.Load(pipelineContext);
-                SpatialColumnLoader.Load(pipelineContext);
-                CheckConstraintLoader.Load(pipelineContext);
+                LoadSchemaObjects(pipelineContext);
                 pipelineContexts.Add(pipelineContext);
             }
 
@@ -165,6 +133,62 @@ internal sealed class MySqlDatabaseModelFactory : IDatabaseModelFactory
                 connection.Close();
             }
         }
+    }
+
+    /// <summary>Returns the distinct database names the options select; none means the connected database.</summary>
+    private static string[] GetRequestedDatabaseNames(
+        DatabaseModelFactoryOptions options
+    ) => options
+        .Schemas
+        .Where(schema => !string.IsNullOrWhiteSpace(schema))
+        .Distinct(StringComparer.Ordinal)
+        .ToArray();
+
+    /// <summary>Creates the model with the default collation and character set of the connected database.</summary>
+    private static DatabaseModel CreateDatabaseModel(
+        DbConnection connection,
+        string databaseName
+    )
+    {
+        var databaseCollation = ScaffoldingHelpers.ExecuteScalarString(
+            connection,
+            """
+            SELECT DEFAULT_COLLATION_NAME
+            FROM information_schema.SCHEMATA
+            WHERE SCHEMA_NAME = DATABASE();
+            """);
+
+        var databaseModel = new DatabaseModel
+        {
+            DatabaseName = databaseName,
+            Collation = databaseCollation,
+        };
+
+        var databaseCharSet = ScaffoldingHelpers.DeriveCharSetFromCollation(databaseCollation);
+
+        if (!string.IsNullOrWhiteSpace(databaseCharSet))
+        {
+            databaseModel.SetAnnotation(MySqlAnnotationNames.CharSet, databaseCharSet);
+        }
+
+        return databaseModel;
+    }
+
+    /// <summary>Loads every object of one database except foreign keys, in dependency order.</summary>
+    private static void LoadSchemaObjects(
+        ScaffoldingPipelineContext pipelineContext
+    )
+    {
+        TableLoader.Load(pipelineContext);
+        ColumnLoader.Load(pipelineContext);
+        TemporalTableLoader.Load(pipelineContext);
+        SequenceLoader.Load(pipelineContext);
+        PrimaryKeyLoader.Load(pipelineContext);
+        UniqueConstraintLoader.Load(pipelineContext);
+        IndexLoader.Load(pipelineContext);
+        ApplicationTimeTableLoader.Load(pipelineContext);
+        SpatialColumnLoader.Load(pipelineContext);
+        CheckConstraintLoader.Load(pipelineContext);
     }
 
     private static void ChangeDatabase(

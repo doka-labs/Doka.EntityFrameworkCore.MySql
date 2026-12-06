@@ -1,10 +1,24 @@
 <Project>
-  <!-- Import the repository-root Directory.Build.props so benchmarks inherit shared settings. -->
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; benchmarks must still inherit the root settings.
+       Packing and XML documentation stay disabled by the root defaults. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
-    <!-- Benchmark projects are never packed and do not ship XML doc artifacts. -->
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  <PropertyGroup Label="Benchmark project defaults">
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+
+    <!-- WHY: Benchmarks use the centrally reviewed versions for transitive packages as well. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+
+  <ItemGroup Label="Benchmark tooling">
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <ItemGroup Label="IDE annotations">
+    <!-- WHY: The attributes are conditionally compiled; the package is a build-only reference. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

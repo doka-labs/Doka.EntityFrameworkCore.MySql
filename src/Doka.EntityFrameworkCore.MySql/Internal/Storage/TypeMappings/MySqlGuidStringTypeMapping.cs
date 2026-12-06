@@ -113,6 +113,9 @@ public sealed class MySqlGuidStringTypeMapping : StringTypeMapping
             string text => text,
             Guid guid => guid.ToString("D", CultureInfo.InvariantCulture),
             _ => throw new InvalidOperationException(
+
+                // WHY: A data reader can return null despite its annotation; the message names that case.
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
                 $"The data reader returned unsupported type '{value?.GetType().FullName ?? "<null>"}' for a Guid text column."),
         };
     }

@@ -126,16 +126,19 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7, 8, 9);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7, 8, 9);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
         await reader.PrimeAsync(cancellationToken);
-        var values = new List<int>();
+        List<int> values = [];
 
         // Act
         while (asynchronous
             ? await reader.ReadAsync(cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : reader.Read())
         {
             values.Add(reader.GetInt32(0));
@@ -156,14 +159,17 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = GuardRow(typeof(int), DBNull.Value, DBNull.Value, 0L);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = GuardRow(typeof(int), DBNull.Value, DBNull.Value, 0L);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
         // Act
         var actual = asynchronous
             ? await reader.ReadAsync(cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : reader.Read();
 
         // Assert
@@ -200,8 +206,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = GuardRow(typeof(int), DBNull.Value, DBNull.Value, 1L);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = GuardRow(typeof(int), DBNull.Value, DBNull.Value, 1L);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -246,10 +252,10 @@ public sealed partial class MySqlRecursiveDataReaderTests
     public async Task Cancelled_prime_does_not_read_the_driver()
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var exception = await Record.ExceptionAsync(() => reader.PrimeAsync(cancellation.Token));
@@ -296,11 +302,11 @@ public sealed partial class MySqlRecursiveDataReaderTests
     public async Task Cancellation_after_prime_does_not_replay_the_first_row()
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         reader.Prime();
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
 
         // Act
         var exception = await Record.ExceptionAsync(() => reader.ReadAsync(cancellation.Token));

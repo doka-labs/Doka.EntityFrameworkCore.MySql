@@ -223,8 +223,6 @@ public sealed class MySqlTransientExceptionDetectorTests
         MySqlErrorCode code
     )
     {
-        // Arrange: The theory supplies code.
-
         // Act
         var actual = _detector.ShouldRetryOn(CreateMySqlException(code));
 
@@ -241,8 +239,6 @@ public sealed class MySqlTransientExceptionDetectorTests
         MySqlErrorCode code
     )
     {
-        // Arrange: The theory supplies code.
-
         // Act
         var actual = _detector.ShouldRetryOn(CreateMySqlException(code));
 

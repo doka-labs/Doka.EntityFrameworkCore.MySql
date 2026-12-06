@@ -66,7 +66,7 @@ internal sealed partial class MySqlQuerySqlGenerator
         SelectExpression selectExpression
     )
     {
-        if (!selectExpression.Tables.Any(table => MySqlTableExpressionHelper.GetApplySelect(table) is not null))
+        if (selectExpression.Tables.All(table => MySqlTableExpressionHelper.GetApplySelect(table) is null))
         {
             return selectExpression;
         }

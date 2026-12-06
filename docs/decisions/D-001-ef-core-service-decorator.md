@@ -143,7 +143,7 @@ migration.
 
 ### Confirmation
 
-- Run `eng/test.sh` and the design-time scaffolding integration tests.
+- Run `eng/testing/test.sh` and the design-time scaffolding integration tests.
 - Build against the floor and latest supported EF Core patch matrix.
 
 ## Pros and Cons of the Options

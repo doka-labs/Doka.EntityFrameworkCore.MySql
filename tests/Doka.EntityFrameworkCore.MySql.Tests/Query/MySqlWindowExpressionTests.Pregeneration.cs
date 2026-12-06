@@ -13,11 +13,13 @@ public sealed partial class MySqlWindowExpressionTests
     )
     {
         // Arrange
-        using var context = new WindowPregenerationContext(new DbContextOptionsBuilder<WindowPregenerationContext>()
-            .UseInternalServiceProvider(_services)
-            .UseMySql("Server=127.0.0.1;Port=1;Database=window_pregeneration;User ID=unused;Pooling=false;",
-                MySqlServerVersion.MySql(new Version(8, 4)))
-            .Options);
+        using var context = new WindowPregenerationContext(
+            new DbContextOptionsBuilder<WindowPregenerationContext>()
+                .UseInternalServiceProvider(_services)
+                .UseMySql(
+                    "Server=127.0.0.1;Port=1;Database=window_pregeneration;User ID=unused;Pooling=false;",
+                    MySqlServerVersion.MySql(new Version(8, 4)))
+                .Options);
 
         var buckets = 2L;
         var query = form switch
@@ -39,7 +41,10 @@ public sealed partial class MySqlWindowExpressionTests
         // Act
         // WHY: The real compiler must extract parameters before generation; calling the
         // translation visitor alone could fail for an unrelated unextracted closure instead.
-#pragma warning disable EF1001 // This exact EF10 compiler boundary is the subject of the regression, not a replacement query pipeline.
+#pragma warning disable EF1001 // This exact EF11 compiler boundary is the subject of the regression, not a replacement query pipeline.
+
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => context
             .GetService<IQueryCompiler>()
             .PrecompileQuery<IEnumerable<long>>(query.Expression, async: false));
@@ -52,28 +57,31 @@ public sealed partial class MySqlWindowExpressionTests
         }
         else
         {
-            // WHY: EF10 rejects the nonconstant structural receiver before SQL generation.
+            // WHY: EF11 rejects the nonconstant structural receiver before SQL generation.
             // This records the actual framework boundary, not a new blanket provider restriction.
-            Assert.Equal(CoreStrings.NotParameterizedAttributeWithNonConstantNotSupportedInPrecompiledQueries(
+            Assert.Equal(
+                CoreStrings.NotParameterizedAttributeWithNonConstantNotSupportedInPrecompiledQueries(
                     "functions",
                     nameof(MySqlDbFunctionsExtensions.Window)),
                 Assert.IsType<InvalidOperationException>(error)
                     .Message);
         }
 
-        Assert.True(context
-            .GetService<IQueryCompilationContextFactory>()
-            .Create(async: false)
-            .SupportsPrecompiledQuery);
+        Assert.True(
+            context
+                .GetService<IQueryCompilationContextFactory>()
+                .Create(async: false)
+                .SupportsPrecompiledQuery);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
 
     private sealed class WindowPregenerationRow
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class WindowPregenerationContext

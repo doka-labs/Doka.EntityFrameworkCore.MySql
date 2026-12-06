@@ -136,9 +136,16 @@ public sealed class MySqlMigrationOperationHandlerAllocationTests
 
         _ = fixture.Generate(opaqueOperations);
         _ = fixture.Generate(scopedOperations);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var opaqueAllocation = MeasureMedianAllocation(() => fixture.Generate(opaqueOperations));
 
         // Act
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var scopedAllocation = MeasureMedianAllocation(() => fixture.Generate(scopedOperations));
 
         // Assert
@@ -186,9 +193,16 @@ public sealed class MySqlMigrationOperationHandlerAllocationTests
 
         _ = fixture.Generate(opaqueOperations);
         _ = fixture.Generate(scopedOperations);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var opaqueAllocation = MeasureMedianAllocation(() => fixture.Generate(opaqueOperations));
 
         // Act
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var scopedAllocation = MeasureMedianAllocation(() => fixture.Generate(scopedOperations));
 
         // Assert
@@ -220,9 +234,16 @@ public sealed class MySqlMigrationOperationHandlerAllocationTests
         var scopedOperations = CreateProviderScopeOperations(commentLength, scopeCount, scoped: true);
         _ = fixture.Generate(ordinaryOperations);
         _ = fixture.Generate(scopedOperations);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var ordinaryAllocation = MeasureMedianAllocation(() => fixture.Generate(ordinaryOperations));
 
         // Act
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var scopedAllocation = MeasureMedianAllocation(() => fixture.Generate(scopedOperations));
 
         // Assert
@@ -249,7 +270,15 @@ public sealed class MySqlMigrationOperationHandlerAllocationTests
         var scopedOperations = CreateProviderScopeOperations(commentLength, scopeCount, scoped: true);
         _ = fixture.Generate(ordinaryOperations);
         _ = fixture.Generate(scopedOperations);
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var ordinaryAllocation = MeasureMedianAllocation(() => fixture.Generate(ordinaryOperations));
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         var scopedAllocation = MeasureMedianAllocation(() => fixture.Generate(scopedOperations));
 
         // Act

@@ -16,46 +16,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
         if (UsesNativeSequences())
         {
-            builder
-                .Append("CREATE SEQUENCE ")
-                .Append(DelimitMigrationIdentifier(operation.Name));
-
-            if (Profile.Engine.Version.CompareTo(new Version(11, 5, 0)) >= 0)
-            {
-                builder
-                    .Append(" AS ")
-                    .Append(
-                        GetSequenceTypeInfo(operation.ClrType)
-                            .StoreType);
-            }
-
-            builder
-                .Append(" START WITH ")
-                .Append(operation.StartValue.ToString(CultureInfo.InvariantCulture))
-                .Append(" INCREMENT BY ")
-                .Append(operation.IncrementBy.ToString(CultureInfo.InvariantCulture));
-
-            if (operation.MinValue.HasValue)
-            {
-                builder
-                    .Append(" MINVALUE ")
-                    .Append(operation.MinValue.Value.ToString(CultureInfo.InvariantCulture));
-            }
-
-            if (operation.MaxValue.HasValue)
-            {
-                builder
-                    .Append(" MAXVALUE ")
-                    .Append(operation.MaxValue.Value.ToString(CultureInfo.InvariantCulture));
-            }
-
-            builder.Append(
-                operation.IsCyclic
-                    ? " CYCLE"
-                    : " NOCYCLE");
-
-            builder.AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
-            builder.EndCommand();
+            GenerateNativeSequence(operation, builder);
             return;
         }
 
@@ -71,6 +32,65 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         var tableName = MySqlSequenceNaming.EmulationTableName(operation.Name);
         var delimitedTableName = Dependencies.SqlGenerationHelper.DelimitIdentifier(tableName);
 
+        GenerateSequenceTable(delimitedTableName, typeInfo.StoreType, builder);
+        GenerateSequenceSeedRow(operation, delimitedTableName, minimumValue, maximumValue, builder);
+    }
+
+    /// <summary>Writes CREATE SEQUENCE with the options the engine version accepts.</summary>
+    private void GenerateNativeSequence(
+        CreateSequenceOperation operation,
+        MigrationCommandListBuilder builder
+    )
+    {
+        builder
+            .Append("CREATE SEQUENCE ")
+            .Append(DelimitMigrationIdentifier(operation.Name));
+
+        if (Profile.Engine.Version.CompareTo(new Version(11, 5, 0)) >= 0)
+        {
+            builder
+                .Append(" AS ")
+                .Append(
+                    GetSequenceTypeInfo(operation.ClrType)
+                        .StoreType);
+        }
+
+        builder
+            .Append(" START WITH ")
+            .Append(operation.StartValue.ToString(CultureInfo.InvariantCulture))
+            .Append(" INCREMENT BY ")
+            .Append(operation.IncrementBy.ToString(CultureInfo.InvariantCulture));
+
+        if (operation.MinValue.HasValue)
+        {
+            builder
+                .Append(" MINVALUE ")
+                .Append(operation.MinValue.Value.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (operation.MaxValue.HasValue)
+        {
+            builder
+                .Append(" MAXVALUE ")
+                .Append(operation.MaxValue.Value.ToString(CultureInfo.InvariantCulture));
+        }
+
+        builder.Append(
+            operation.IsCyclic
+                ? " CYCLE"
+                : " NOCYCLE");
+
+        builder.AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
+        builder.EndCommand();
+    }
+
+    /// <summary>Writes the single-row table that emulates a sequence.</summary>
+    private void GenerateSequenceTable(
+        string delimitedTableName,
+        string storeType,
+        MigrationCommandListBuilder builder
+    )
+    {
         builder
             .Append("CREATE TABLE ")
             .Append(delimitedTableName)
@@ -81,12 +101,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("value"))
             .Append(" ")
-            .Append(typeInfo.StoreType)
+            .Append(storeType)
             .AppendLine(" NOT NULL,")
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("start_value"))
             .Append(" ")
-            .Append(typeInfo.StoreType)
+            .Append(storeType)
             .AppendLine(" NOT NULL,")
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("increment_by"))
@@ -94,12 +114,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("min_value"))
             .Append(" ")
-            .Append(typeInfo.StoreType)
+            .Append(storeType)
             .AppendLine(" NOT NULL,")
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("max_value"))
             .Append(" ")
-            .Append(typeInfo.StoreType)
+            .Append(storeType)
             .AppendLine(" NOT NULL,")
             .Append("    ")
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("is_cyclic"))
@@ -117,7 +137,17 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             .AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
 
         builder.EndCommand();
+    }
 
+    /// <summary>Writes the row that holds the state of an emulated sequence.</summary>
+    private void GenerateSequenceSeedRow(
+        CreateSequenceOperation operation,
+        string delimitedTableName,
+        long minimumValue,
+        long maximumValue,
+        MigrationCommandListBuilder builder
+    )
+    {
         builder
             .Append("INSERT INTO ")
             .Append(delimitedTableName)

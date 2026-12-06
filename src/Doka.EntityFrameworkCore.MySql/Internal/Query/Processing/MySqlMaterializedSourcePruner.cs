@@ -25,9 +25,10 @@ internal sealed class MySqlMaterializedSourcePruner
     /// <inheritdoc />
     public override Expression Prune(
         Expression expression
-    ) => base.Prune(_pruneStatementColumns
-        ? MySqlCteColumnPruner.Prune(expression)
-        : expression);
+    ) => base.Prune(
+        _pruneStatementColumns
+            ? MySqlCteColumnPruner.Prune(expression)
+            : expression);
 
     /// <inheritdoc />
     protected override Expression VisitExtension(

@@ -51,6 +51,7 @@ internal static class PerformanceWriteWorkloads
                     BenchmarkEnvironment.ResetSaveChangesTableAsync(cancellationToken))));
     }
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     private static async ValueTask<long> SaveChangesAsync(
         DbContextOptions<BenchmarkContext> options,
         int rowCount,
@@ -60,11 +61,13 @@ internal static class PerformanceWriteWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = new BenchmarkContext(options);
 
             AddEntities(context, rowCount);
 
-            // This workload intentionally measures EF Core's synchronous write path.
+            // WHY: This workload intentionally measures EF Core's synchronous write path.
             // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             return context.SaveChanges();
         }
@@ -119,6 +122,8 @@ internal static class PerformanceWriteWorkloads
                             .ConfigureAwait(false);
                     }
 
+                    // WHY: This branch measures the synchronous path.
+                    // ReSharper disable once MethodHasAsyncOverload
                     return database.Insert(contextCount, rowCount, cancellationToken);
                 },
                 async cancellationToken =>
@@ -132,6 +137,8 @@ internal static class PerformanceWriteWorkloads
                         return;
                     }
 
+                    // WHY: This branch measures the synchronous path.
+                    // ReSharper disable once MethodHasAsyncOverload
                     database.Reset(cancellationToken);
                 }));
     }

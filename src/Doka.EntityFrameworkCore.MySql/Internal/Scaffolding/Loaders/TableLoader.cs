@@ -50,78 +50,90 @@ internal static class TableLoader
                 continue;
             }
 
-            var tableType = reader.IsDBNull(4)
-                ? "BASE TABLE"
-                : reader.GetString(4);
-
-            var isView = string.Equals(tableType, "VIEW", StringComparison.OrdinalIgnoreCase);
-            var isSystemVersioned = string.Equals(
-                tableType,
-                "SYSTEM VERSIONED",
-                StringComparison.OrdinalIgnoreCase);
-
-            var comment = reader.IsDBNull(2)
-                ? null
-                : reader.GetString(2);
-
-            if (string.IsNullOrEmpty(comment))
-            {
-                comment = null;
-            }
-
-            var table = isView
-                ? new DatabaseView
-                {
-                    Database = context.DatabaseModel,
-                    Name = tableName,
-                    Schema = context.QualifyNamesWithSchema
-                        ? context.DatabaseName
-                        : null,
-                    Comment = comment,
-                }
-                : new DatabaseTable
-                {
-                    Database = context.DatabaseModel,
-                    Name = tableName,
-                    Schema = context.QualifyNamesWithSchema
-                        ? context.DatabaseName
-                        : null,
-                    Comment = comment,
-                };
-
-            var tableCollation = reader.IsDBNull(1)
-                ? null
-                : reader.GetString(1);
-
-            var storageEngine = reader.IsDBNull(3)
-                ? null
-                : reader.GetString(3);
-
-            if (!string.IsNullOrWhiteSpace(storageEngine))
-            {
-                table.SetAnnotation(MySqlAnnotationNames.StorageEngine, storageEngine);
-            }
-
-            if (isSystemVersioned)
-            {
-                table.SetAnnotation(MySqlAnnotationNames.TemporalSourceIsTemporal, true);
-            }
-
-            if (!string.IsNullOrWhiteSpace(tableCollation))
-            {
-                table.SetAnnotation(RelationalAnnotationNames.Collation, tableCollation);
-
-                var charSet = ScaffoldingHelpers.DeriveCharSetFromCollation(tableCollation);
-
-                if (!string.IsNullOrWhiteSpace(charSet))
-                {
-                    table.SetAnnotation(MySqlAnnotationNames.CharSet, charSet);
-                }
-            }
+            var table = ReadTable(context, reader, tableName);
 
             context.DatabaseModel.Tables.Add(table);
             context.TableLookup[tableName] = table;
             context.DatabaseTables[(context.DatabaseName, tableName)] = table;
         }
+    }
+
+    /// <summary>Creates the table or view of the current row with its comment, engine, collation and character set.</summary>
+    private static DatabaseTable ReadTable(
+        ScaffoldingPipelineContext context,
+        DbDataReader reader,
+        string tableName
+    )
+    {
+        var tableType = reader.IsDBNull(4)
+            ? "BASE TABLE"
+            : reader.GetString(4);
+
+        var isView = string.Equals(tableType, "VIEW", StringComparison.OrdinalIgnoreCase);
+        var isSystemVersioned = string.Equals(
+            tableType,
+            "SYSTEM VERSIONED",
+            StringComparison.OrdinalIgnoreCase);
+
+        var comment = reader.IsDBNull(2)
+            ? null
+            : reader.GetString(2);
+
+        if (string.IsNullOrEmpty(comment))
+        {
+            comment = null;
+        }
+
+        var table = isView
+            ? new DatabaseView
+            {
+                Database = context.DatabaseModel,
+                Name = tableName,
+                Schema = context.QualifyNamesWithSchema
+                    ? context.DatabaseName
+                    : null,
+                Comment = comment,
+            }
+            : new DatabaseTable
+            {
+                Database = context.DatabaseModel,
+                Name = tableName,
+                Schema = context.QualifyNamesWithSchema
+                    ? context.DatabaseName
+                    : null,
+                Comment = comment,
+            };
+
+        var tableCollation = reader.IsDBNull(1)
+            ? null
+            : reader.GetString(1);
+
+        var storageEngine = reader.IsDBNull(3)
+            ? null
+            : reader.GetString(3);
+
+        if (!string.IsNullOrWhiteSpace(storageEngine))
+        {
+            table.SetAnnotation(MySqlAnnotationNames.StorageEngine, storageEngine);
+        }
+
+        if (isSystemVersioned)
+        {
+            table.SetAnnotation(MySqlAnnotationNames.TemporalSourceIsTemporal, true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(tableCollation))
+        {
+            table.SetAnnotation(RelationalAnnotationNames.Collation, tableCollation);
+
+            var charSet = ScaffoldingHelpers.DeriveCharSetFromCollation(tableCollation);
+
+            if (!string.IsNullOrWhiteSpace(charSet))
+            {
+                table.SetAnnotation(MySqlAnnotationNames.CharSet, charSet);
+            }
+        }
+
+        return table;
     }
 }

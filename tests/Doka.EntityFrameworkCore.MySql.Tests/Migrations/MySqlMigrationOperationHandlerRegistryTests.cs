@@ -6,14 +6,14 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 /// </summary>
 public sealed class MySqlMigrationOperationHandlerRegistryTests
 {
-    public static TheoryData<Type> InvalidOperationTypes => new()
-    {
+    public static TheoryData<Type> InvalidOperationTypes =>
+    [
         null!,
         typeof(string),
         typeof(MigrationOperation),
         typeof(AbstractOperation),
         typeof(OpenGenericOperation<>),
-    };
+    ];
 
     /// <summary>
     /// Verifies registry snapshots handler metadata once.
@@ -78,11 +78,11 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
     )
     {
         // Arrange
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([new CountingHandler(handlerId!, typeof(FirstOperation))]);
+        object? Act()
+            => new MySqlMigrationOperationHandlerRegistry([new CountingHandler(handlerId!, typeof(FirstOperation))]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -98,11 +98,12 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
     {
         // Arrange
         var handlerId = $"sample.{new string('a', 194)}";
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([new CountingHandler(handlerId, typeof(FirstOperation))]);
+
+        object? Act()
+            => new MySqlMigrationOperationHandlerRegistry([new CountingHandler(handlerId, typeof(FirstOperation))]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -131,11 +132,10 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
             Array.Reverse(handlers);
         }
 
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry(handlers);
+        object? Act() => new MySqlMigrationOperationHandlerRegistry(handlers);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -166,11 +166,10 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
             Array.Reverse(handlers);
         }
 
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry(handlers);
+        object? Act() => new MySqlMigrationOperationHandlerRegistry(handlers);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -187,11 +186,11 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
     {
         // Arrange
         var handler = new CountingHandler("sample.first", typeof(FirstOperation));
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([handler, handler]);
+
+        object? Act() => new MySqlMigrationOperationHandlerRegistry([handler, handler]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -209,11 +208,10 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
     public void Null_handler_fails_registration()
     {
         // Arrange
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([null!]);
+        static object Act() => new MySqlMigrationOperationHandlerRegistry([null!]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -230,11 +228,11 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
     )
     {
         // Arrange
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([new CountingHandler("sample.invalid", operationType)]);
+        object? Act()
+            => new MySqlMigrationOperationHandlerRegistry([new CountingHandler("sample.invalid", operationType)]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -306,11 +304,11 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
         var secret = "server=private;password=do-not-log";
         var source = new InvalidOperationException(secret);
         var handler = new ThrowingMetadataHandler(source);
-        Func<object?> act = () =>
-            new MySqlMigrationOperationHandlerRegistry([handler]);
+
+        object? Act() => new MySqlMigrationOperationHandlerRegistry([handler]);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -331,16 +329,13 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
 
     private sealed class CountingHandler : IMySqlMigrationOperationHandler
     {
-        private readonly string _handlerId;
-        private readonly Type _operationType;
-
         public CountingHandler(
             string handlerId,
             Type operationType
         )
         {
-            _handlerId = handlerId;
-            _operationType = operationType;
+            HandlerId = handlerId;
+            OperationType = operationType;
         }
 
         public int HandlerIdReadCount { get; private set; }
@@ -353,7 +348,7 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
             {
                 HandlerIdReadCount++;
 
-                return _handlerId;
+                return field;
             }
         }
 
@@ -363,7 +358,7 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
             {
                 OperationTypeReadCount++;
 
-                return _operationType;
+                return field;
             }
         }
 
@@ -398,5 +393,9 @@ public sealed class MySqlMigrationOperationHandlerRegistryTests
 
     private abstract class AbstractOperation : MigrationOperation;
 
+    // WHY: The registry must reject open generic operation types; the parameter makes this type one.
+    // ReSharper disable UnusedTypeParameter
     private sealed class OpenGenericOperation<T> : MigrationOperation;
+
+    // ReSharper restore UnusedTypeParameter
 }

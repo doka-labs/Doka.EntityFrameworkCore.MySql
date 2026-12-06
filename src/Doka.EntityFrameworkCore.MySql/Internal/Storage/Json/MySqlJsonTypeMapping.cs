@@ -85,7 +85,7 @@ internal sealed class MySqlJsonTypeMapping : RelationalTypeMapping, IMySqlProvid
                     v => v != null
                         ? v.ToJsonString()
                         : "null",
-                    v => JsonNode.Parse(v, default)),
+                    v => JsonNode.Parse(v, null)),
                 MySqlJsonValueComparers.JsonNodeComparer),
             "json",
             StoreTypePostfix.None,
@@ -111,7 +111,7 @@ internal sealed class MySqlJsonTypeMapping : RelationalTypeMapping, IMySqlProvid
                     v => v != null
                         ? v.ToJsonString()
                         : "null",
-                    v => (JsonObject?)JsonNode.Parse(v, default)),
+                    v => (JsonObject?)JsonNode.Parse(v, null)),
                 MySqlJsonValueComparers.JsonNodeComparer),
             "json",
             StoreTypePostfix.None,
@@ -137,7 +137,7 @@ internal sealed class MySqlJsonTypeMapping : RelationalTypeMapping, IMySqlProvid
                     v => v != null
                         ? v.ToJsonString()
                         : "null",
-                    v => (JsonArray?)JsonNode.Parse(v, default)),
+                    v => (JsonArray?)JsonNode.Parse(v, null)),
                 MySqlJsonValueComparers.JsonNodeComparer),
             "json",
             StoreTypePostfix.None,
