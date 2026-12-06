@@ -216,7 +216,7 @@ strategy cannot retry an already committed but ambiguously reported DDL body.
   and cleanup order, synchronous and asynchronous failure, cancellation,
   prepared-statement deallocation, caller-owned and provider-owned connection
   behavior, pool reuse, and combined body/cleanup failure reporting.
-- Run `./eng/testing/test-migration-deployment.sh` to prove the same options-owned
+- Run `MigrationDeploymentTests` of the integration tests to prove the same options-owned
   handler through design-time normal and idempotent scripts, runtime migration,
   bundle generation, rollback, and reapply on all six active LTS targets.
 - Run the release-candidate package stage to restore an isolated consumer from

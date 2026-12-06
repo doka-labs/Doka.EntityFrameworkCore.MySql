@@ -39,7 +39,7 @@ validated ADR metadata. Manual edits are rejected by the governance gate.
 | [D-030](D-030-release-lines-and-monotonic-publication.md) | implemented | 2026-11-19 | Separate release-line qualification from current publication authority | amends D-013, D-025, D-026 |
 | [D-031](D-031-query-and-direct-write-seams.md) | accepted | 2026-11-19 | Keep query and direct-write execution behind bounded EF adapters | amends D-024 |
 | [D-032](D-032-benchmarks-without-a-gate.md) | proposed | 2026-12-04 | Run benchmarks directly and gate nothing on their results | - |
-| [D-033](D-033-shared-workflows-replace-repository-tooling.md) | proposed | 2026-12-05 | Run verification and releases through the shared workflows | - |
+| [D-033](D-033-shared-workflows-replace-repository-tooling.md) | proposed | 2026-12-06 | Run verification and releases through the shared workflows | - |
 
 ## Relationship Graph
 

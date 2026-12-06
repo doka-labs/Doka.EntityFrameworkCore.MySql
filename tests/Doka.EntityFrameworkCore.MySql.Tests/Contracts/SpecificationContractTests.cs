@@ -574,7 +574,10 @@ public sealed class SpecificationContractTests
                 dispositionPath);
 
             // Assert
-            Assert.Contains(report.Errors, error => error.Contains("3 specification results", StringComparison.Ordinal));
+            Assert.Contains(
+                report.Errors,
+                error => error.Contains("3 specification results", StringComparison.Ordinal));
+
             Assert.Contains(
                 report.Errors,
                 error => error.Contains("neither passed nor were skipped", StringComparison.Ordinal));

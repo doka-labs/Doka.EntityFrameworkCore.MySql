@@ -445,7 +445,7 @@ version control. They are documented in
 - `.github/workflows/ci.yml`
 - `.github/workflows/dependency-review.yml`
 - `.github/workflows/scorecard.yml`
-- `eng/testing/test-runtime-posture.sh`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Runtime/RuntimePostureTests.cs`
 
 ### Sources
 

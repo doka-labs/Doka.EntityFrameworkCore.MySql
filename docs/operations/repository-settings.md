@@ -17,7 +17,7 @@
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| CodeQL | default setup for `actions`, `csharp` and `python`, query suite `default`, weekly and on pull requests | finds vulnerable code in the library, the workflows and the specification matrix helper |
+| CodeQL | default setup for `actions` and `csharp`, query suite `default`, weekly and on pull requests | finds vulnerable code in the library and the workflows |
 | Secret scanning | on, with push protection | a pushed credential is blocked or reported |
 | Private vulnerability reporting | on | the private channel of the [security policy](../../SECURITY.md) |
 | Dependabot alerts and security updates | on | vulnerable dependencies are reported and updated |
@@ -175,7 +175,7 @@ gh api repos/doka-labs/Doka.EntityFrameworkCore.MySql/code-scanning/default-setu
 ```
 
 Expected: `enabled` three times, `true`, and `"state":"configured"` with
-`actions`, `csharp` and `python`.
+`actions` and `csharp`.
 
 ```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.MySql/actions/permissions/workflow --jq .default_workflow_permissions

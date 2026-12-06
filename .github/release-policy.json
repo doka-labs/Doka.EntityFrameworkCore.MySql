@@ -87,8 +87,6 @@
       "id": "maintenance",
       "workflow": ".github/workflows/maintenance.yml",
       "requiredJobs": [
-        "engine / Migration deployment",
-        "engine / Runtime posture",
         "engine / EF Core range",
         "engine / MySqlConnector range",
         "integration / Integration tests"

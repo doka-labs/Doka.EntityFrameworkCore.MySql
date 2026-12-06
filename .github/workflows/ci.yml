@@ -73,8 +73,7 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     uses: $/.github/workflows/tests-integration.yml
 
-  # WHY: The engine contracts cover what no test project measures: the migration bundle against a server, the
-  # trimmed application, and both ends of the EF Core and MySqlConnector package ranges.
+  # WHY: Both ends of the EF Core and MySqlConnector package ranges; the committed lock files resolve only one.
   engine:
     needs: scope
     if: needs.scope.outputs.scope == 'full'

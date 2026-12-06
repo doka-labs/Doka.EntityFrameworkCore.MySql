@@ -60,6 +60,13 @@ internal static class IntegrationTestEnvironment
         .GetEndpoint(GetTargetId(target))
         .ConnectionString;
 
+    /// <summary>Returns the endpoint of one engine, including its container when the run owns it.</summary>
+    /// <param name="target">The engine provisioned for this run.</param>
+    internal static TestDatabaseEndpoint GetEndpoint(
+        IntegrationDatabaseTarget target
+    ) => GetSession()
+        .GetEndpoint(GetTargetId(target));
+
     /// <summary>
     /// Returns the provider version that exactly matches an integration target.
     /// </summary>

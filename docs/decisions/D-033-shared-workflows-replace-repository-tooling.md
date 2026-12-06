@@ -1,7 +1,7 @@
 ---
 id: D-033
 status: proposed
-date: 2026-12-05
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -59,17 +59,20 @@ runs", because the shared workflows cover the common checks and the release
 path, and the removed parts decided nothing about the packages.
 
 The repository keeps the test projects, the scripts under `eng/testing/` that
-run them against the engine lines, the specification contract tool, the
-runtime smoke applications, the migration model check and
+run them against one engine line or check a dependency range, the
+specification contract tool, the runtime smoke applications and
 `eng/pre-tag-check.sh`, which fetches the shared tools at the pinned commit.
+The samples, the migration deployment and the trimmed applications run as
+tests of the integration test project, with the containers that project
+starts.
 `.github/release-policy.json` and `.github/coverage-policy.json` hold the
 repository's values for the shared tools.
 
 Removed are the repository-owned release, evidence, coverage, decision-record
 and repository-contract tools with their tests, the local quality gate, the
 Git hooks, the record files the test scripts wrote, the tests that ran the
-scripts against stand-ins, and the Compose start path of the integration
-tests. Checks of commit messages, local links, links in package READMEs,
+scripts against stand-ins, and the scripts that started Compose for the
+samples, the migration deployment and the runtime posture. Checks of commit messages, local links, links in package READMEs,
 image pins and script references are not performed until the shared
 workflows provide them.
 
@@ -139,6 +142,8 @@ the shared workflows. D-023 is already superseded by D-025.
 ### Decision History
 
 - 2026-12-05: Decision recorded with status proposed.
+- 2026-12-06: Samples, migration deployment and runtime posture run as tests
+  of the integration test project; their Compose scripts are removed.
 
 ### Implementation References
 

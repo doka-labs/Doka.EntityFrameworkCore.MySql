@@ -44,9 +44,8 @@ Applicability:
 
 - `./eng/testing/test.sh`: source, test, build, engineering-tool, or workflow changes.
 - `./eng/testing/test-integration.sh`: database-visible behavior, engine differences,
-  containers, migrations, scaffolding, networking, or integration fixtures.
-- `./eng/testing/test-runtime-posture.sh`: runtime posture, trimming,
-  deployment, packaging, or runtime dependency changes.
+  containers, migrations and their deployment, scaffolding, networking, samples,
+  trimming, packaging, runtime dependencies, or integration fixtures.
 - Local commands below: record applicable targeted verification; the shared
   workflow supplies the complete automated qualification result.
 
@@ -55,7 +54,6 @@ Applicability:
 | `ci.yml` via `required / Required` |  |  |
 | `./eng/testing/test.sh` |  |  |
 | `./eng/testing/test-integration.sh <target> <results>` |  |  |
-| `./eng/testing/test-runtime-posture.sh` |  |  |
 | Other targeted checks |  |  |
 
 Release-only source/version binding, candidate assembly and attestation,

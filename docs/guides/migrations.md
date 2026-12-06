@@ -468,37 +468,32 @@ database.
 
 ### Repository gates
 
-Run the model-drift gate whenever the model or migration assembly changes:
+`MigrationDeploymentTests` of the integration tests holds both gates and runs
+on each of the six active LTS targets with a test-owned container:
 
 ```bash
-./eng/testing/check-migration-model.sh
+dotnet build tests/Doka.EntityFrameworkCore.MySql.Integration.Tests --configuration Release
+DOKA_INTEGRATION_TEST_FILTER="FullyQualifiedName~MigrationDeploymentTests" \
+  ./eng/testing/test-integration.sh mysql84 artifacts/integration/mysql84
 ```
 
-The gate builds the executable migration example and runs
-`dotnet ef migrations has-pending-model-changes`. A non-zero result means the
-model snapshot and runtime model differ; release work stops until a deliberate
-migration is added or the unintended model change is reverted.
+The model-drift case runs `dotnet ef migrations has-pending-model-changes`
+on the executable migration example. A failure means the model snapshot and
+the runtime model differ; release work stops until a deliberate migration is
+added or the unintended model change is reverted.
 
-Run the deployment lifecycle before a release candidate:
+The deployment cases, each on a database of its own:
 
-```bash
-./eng/testing/test-migration-deployment.sh
-```
+1. apply and reapply through `Database.MigrateAsync()`, then roll back
+2. apply and reapply through `IMigrator.MigrateAsync()`, then roll back
+3. apply, reapply, and roll back through `dotnet ef database update`
+4. generate the normal and the idempotent SQL script and run each in the
+   server's own command-line client, the idempotent one twice
+5. require that client to stop a script at a failed statement
+6. build an EF Core migration bundle, apply and reapply it, roll it back to
+   migration `0`, and apply it again
+7. read back the latest or the absent application schema after each path
 
-This gate uses isolated, dynamically published containers for all six active
-LTS targets. For each target it:
-
-1. applies and reapplies through `Database.MigrateAsync()`
-2. applies and reapplies through `IMigrator.MigrateAsync()`
-3. applies, reapplies, and rolls back through `dotnet ef database update`
-4. generates and executes normal and idempotent SQL scripts
-5. generates an EF Core migration bundle
-6. applies, reapplies, and rolls every path back to migration `0`
-7. independently reads back both the latest and absent application schema
-8. reapplies the bundle and verifies the latest schema and seed data
-
-The generated scripts and the bundle are written to
-`artifacts/migration-deployment/<run-id>/`.
 The regular integration suite separately kills a real migrator process while
 the provider owns the advisory lock, then proves lock release and recovery.
 

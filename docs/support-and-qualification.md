@@ -125,7 +125,9 @@ version of the SDK or of EF Core. Support is given without a response time.
 | Relational specification suites of EF Core against a server | `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests`, tests of the `Specification` namespace and of the categories `Spec` and `Live` | `tests-specification.yml`, once per engine line |
 | Provider, spatial extension and cache against a server; scaffolding round trips; pool and failover behavior | `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests` | `tests-integration.yml`, on every engine line |
 | Samples | `samples/` through `SampleExecutionTests` of the integration tests | `tests-integration.yml`, on every engine line |
-| Migration bundle deployment, trimmed application, EF Core range, MySqlConnector range | scripts under `eng/testing/` | `tests-engine.yml` |
+| Migration deployment through the application, the EF Core tools, SQL scripts and a bundle | `MigrationDeploymentTests` of the integration tests | `tests-integration.yml`, on every engine line |
+| Trimmed and NativeAOT applications | `RuntimePostureTests` of the integration tests, with the applications under `eng/runtime-smoke/` | `tests-integration.yml`, on MySQL 8.4 |
+| EF Core range, MySqlConnector range | scripts under `eng/testing/` | `tests-engine.yml` |
 
 ## Required behavioral coverage
 
@@ -163,7 +165,7 @@ run and read them.
 | --- | --- | --- |
 | Repository tests | `./eng/testing/test.sh` | unit and functional tests without a server, the specification contract and discovery |
 | One engine line | `./eng/testing/test-spec-target.sh mysql84 artifacts/spec-tests/mysql84` and `./eng/testing/test-integration.sh mysql84 artifacts/integration/mysql84` | specification and integration tests of one line |
-| Full run | `./eng/testing/test-spec-target.sh` and `./eng/testing/test-integration.sh` for each of the six targets, `./eng/testing/test-migration-deployment.sh` and `./eng/testing/test-runtime-posture.sh` | everything the CI runs except the two dependency ranges |
+| Full run | `./eng/testing/test-spec-target.sh` and `./eng/testing/test-integration.sh` for each of the six targets | everything the CI runs except the two dependency ranges |
 
 ## Evidence boundaries
 

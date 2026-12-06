@@ -106,8 +106,8 @@ public sealed partial class RepositoryConformanceTests
                         && line.StartsWith("static ", StringComparison.Ordinal));
 
                 if (queryMethods
-                        ? s_queryTypes.Contains(type)
-                        : isConfiguration)
+                    ? s_queryTypes.Contains(type)
+                    : isConfiguration)
                 {
                     methods.Add(match.Groups["method"].Value);
                 }

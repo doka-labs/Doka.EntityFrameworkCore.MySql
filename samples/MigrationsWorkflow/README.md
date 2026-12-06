@@ -15,5 +15,5 @@ Show the supported commands:
 dotnet run --project samples/MigrationsWorkflow/MigrationsWorkflow.csproj -- --help
 ```
 
-The workflow is also exercised by `eng/testing/test-migration-deployment.sh` across the
-supported engine matrix before a release candidate can complete.
+The integration tests (`MigrationDeploymentTests`) also run the workflow on
+every supported engine line.

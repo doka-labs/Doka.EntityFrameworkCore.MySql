@@ -155,7 +155,7 @@ generation. Invalid provider defaults fail before source generation.
 - Run `./eng/testing/test-integration.sh` to execute positive JSON, spatial,
   enumeration, constrained scalar, temporal, and timestamp-expression repairs
   plus staged GUID representation round trips on all six supported targets.
-- Run `./eng/testing/test-migration-deployment.sh` to prove the explicit timestamp
+- Run `MigrationDeploymentTests` of the integration tests to prove the explicit timestamp
   expression through runtime migration, CLI, normal and idempotent scripts,
   and migration bundles.
 

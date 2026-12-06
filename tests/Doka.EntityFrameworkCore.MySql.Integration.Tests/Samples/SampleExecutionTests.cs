@@ -82,7 +82,10 @@ public sealed class SampleExecutionTests
             CancellationToken.None);
 
         // Assert
-        Assert.True(exitCode == 0, $"{sample} exited with code {exitCode} on {targetName}:{Environment.NewLine}{output}");
+        Assert.True(
+            exitCode == 0,
+            $"{sample} exited with code {exitCode} on {targetName}:{Environment.NewLine}{output}");
+
         await using var command = connection.CreateCommand();
         command.CommandText = $"SELECT COUNT(*) FROM `{SentinelDatabase}`.Sentinel WHERE Id = 1;";
         Assert.Equal(1L, await command.ExecuteScalarAsync(CancellationToken.None));
@@ -124,28 +127,19 @@ public sealed class SampleExecutionTests
             throw new FileNotFoundException("The sample was not built with the integration tests.", executablePath);
         }
 
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet",
-            WorkingDirectory = repositoryRoot,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
+        var result = await TestProcess.RunAsync(
+            Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet",
+            [executablePath],
+            repositoryRoot,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["DOKA_EXAMPLE_DATABASE_TARGET"] = target,
+                ["DOKA_EXAMPLE_CONNECTION_STRING"] = connectionString,
+            },
+            standardInput: null,
+            cancellationToken);
 
-        startInfo.ArgumentList.Add(executablePath);
-        startInfo.Environment["DOKA_EXAMPLE_DATABASE_TARGET"] = target;
-        startInfo.Environment["DOKA_EXAMPLE_CONNECTION_STRING"] = connectionString;
-
-        using var process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException($"The sample {sample} could not be started.");
-
-        // WHY: Both pipes drain while the process runs; a full pipe would block the sample.
-        var standardOutput = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        var standardError = process.StandardError.ReadToEndAsync(cancellationToken);
-        await process.WaitForExitAsync(cancellationToken);
-
-        return (process.ExitCode, await standardOutput + await standardError);
+        return (result.ExitCode, result.Output);
     }
 
     private static string FindRepositoryRoot()

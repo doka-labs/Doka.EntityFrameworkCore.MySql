@@ -86,6 +86,10 @@
       <DependentUpon>MySql84CrudBaselineTests.cs</DependentUpon>
     </Compile>
 
+    <Compile Update="Migrations/MigrationDeploymentTests.*.cs">
+      <DependentUpon>MigrationDeploymentTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="Migrations/MySqlColumnDefaultIntegrationTests.*.cs">
       <DependentUpon>MySqlColumnDefaultIntegrationTests.cs</DependentUpon>
     </Compile>

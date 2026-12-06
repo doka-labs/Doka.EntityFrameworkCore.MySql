@@ -190,7 +190,7 @@ signal.
 ### Trimming and deployment
 
 All three packages enable the trim and AOT analyzers.
-`./eng/testing/test-runtime-posture.sh` publishes and runs a trimmed
+`RuntimePostureTests` of the integration tests publishes and runs a trimmed
 consumer of the provider and the spatial extension and a trimmed and a
 NativeAOT consumer of the cache against the pinned MySQL 8.4 image; NativeAOT
 for the provider is deferred under

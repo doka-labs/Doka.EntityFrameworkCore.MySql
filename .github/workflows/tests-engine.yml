@@ -1,9 +1,7 @@
-name: Engine contract tests
+name: Dependency range tests
 
-# Runs the four engine contracts: the migration deployment lifecycle, the
-# trimmed runtime posture, the EF Core dependency range and the MySqlConnector
-# dependency range. CI, the release candidate and the weekly maintenance run
-# call it.
+# Checks both ends of the EF Core and of the MySqlConnector dependency range.
+# CI, the release candidate and the weekly maintenance run call it.
 
 on:
   workflow_call:
@@ -19,54 +17,6 @@ permissions:
   contents: read
 
 jobs:
-  migration-deployment:
-    name: Migration deployment
-    runs-on: ubuntu-26.04
-    # WHY: A bound against hangs; the limit of the earlier scheduled job.
-    timeout-minutes: 15
-
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up the .NET SDK of global.json
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Verify the migration deployment lifecycle
-        run: bash ./eng/testing/test-migration-deployment.sh
-
-      - name: Upload the generated scripts and the bundle
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: evidence-migration-deployment
-          path: artifacts/migration-deployment
-          if-no-files-found: warn
-
-  runtime-posture:
-    name: Runtime posture
-    runs-on: ubuntu-26.04
-    # WHY: A bound against hangs; the limit of the earlier qualification stage.
-    timeout-minutes: 40
-
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up the .NET SDK of global.json
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Publish the trimmed application and run it against its database
-        run: bash ./eng/testing/test-runtime-posture.sh
-
   ef-core-range:
     name: EF Core range (${{ matrix.leg }})
     runs-on: ubuntu-26.04

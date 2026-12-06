@@ -167,15 +167,17 @@ risk-critical provider and spatial classes; the job `coverage` of the CI
 judges the merged reports of a run.
 
 **Runtime-posture smoke** executes provider/spatial ordinary and full-trim
-builds, and standalone-cache ordinary, full-trim, and NativeAOT builds:
+builds, and standalone-cache ordinary, full-trim, and NativeAOT builds. It is
+the class `RuntimePostureTests` of the integration tests and runs with the
+target `mysql84`:
 
 ```bash
-./eng/testing/test-runtime-posture.sh
+DOKA_INTEGRATION_TEST_FILTER="FullyQualifiedName~RuntimePostureTests" \
+  ./eng/testing/test-integration.sh mysql84 artifacts/integration/mysql84
 ```
 
 The cache's native publish requires the host platform's NativeAOT toolchain.
-Every published smoke binary is executed against MySQL 8.4 before runtime
-evidence is accepted. Provider NativeAOT remains deferred under
+Every published smoke binary is executed against MySQL 8.4. Provider NativeAOT remains deferred under
 [D-017](docs/decisions/D-017-nativeaot-smoke-deferred.md); the EF-free cache's
 separate success does not establish provider NativeAOT support.
 
@@ -238,7 +240,7 @@ The commands reproduce them locally from the repository root.
 | Repository tests | `./eng/testing/test.sh` |
 | Specification tests | `./eng/testing/test-spec-target.sh <target> artifacts/spec-tests/<target>` for each of the six targets |
 | Integration tests and samples | `./eng/testing/test-integration.sh <target> artifacts/integration/<target>` for each of the six targets, after building the integration tests in Release |
-| Engine contracts | `./eng/testing/test-migration-deployment.sh`, `./eng/testing/test-runtime-posture.sh`, and `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
+| Dependency ranges | `./eng/testing/test-efcore-matrix.sh` and `./eng/testing/test-mysqlconnector-matrix.sh` with the environment of a row of `.github/workflows/tests-engine.yml` |
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.MySql/artifacts --policy /path/to/Doka.EntityFrameworkCore.MySql/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.MySql/.github/release-policy.json` |
 | Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
 | Architecture document | after the restore under [Build](#build): `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |

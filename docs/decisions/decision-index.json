@@ -401,7 +401,7 @@
       "id": "D-033",
       "title": "Run verification and releases through the shared workflows",
       "status": "proposed",
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "path": "docs/decisions/D-033-shared-workflows-replace-repository-tooling.md",
       "supersedes": [],
       "supersededBy": [],

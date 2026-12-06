@@ -40,7 +40,7 @@ The deeper issue is ecosystem-wide, not provider-specific.
 
 Chosen option: "Gate JIT and trimming now, trigger NativeAOT later", because strict supported-path gates plus a trigger are more honest than a knowingly impossible green gate.
 
-Skip the NativeAOT publish + smoke run in `eng/testing/test-runtime-posture.sh`. The matrix continues to exercise:
+Skip the NativeAOT publish + smoke run of the provider in the runtime posture run (`RuntimePostureTests`). The matrix continues to exercise:
 
 - **JIT pass**: `dotnet run --configuration Release` against the smoke harness.
 - **PublishTrimmed pass**: `dotnet publish -p:PublishTrimmed=true -p:TrimMode=full --self-contained true` plus a smoke run of the trimmed executable. Trim analysis errors still surface here (IL2026 / IL3050 are honored as build failures).
@@ -80,7 +80,7 @@ The PublishAot pass is not invoked; the script carries a comment that points rea
 
 ### Confirmation
 
-- Run `eng/testing/test-runtime-posture.sh` for JIT and PublishTrimmed.
+- Run `RuntimePostureTests` of the integration tests for JIT and PublishTrimmed.
 - Re-probe the official EF Core NativeAOT workflow when its support status
   changes.
 
@@ -155,7 +155,7 @@ No mainstream EF Core provider ships a Design-assembly split today; the structur
 
 ### Implementation References
 
-- `eng/testing/test-runtime-posture.sh`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Runtime/RuntimePostureTests.cs`
 - `eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/`
 
 ### Sources
