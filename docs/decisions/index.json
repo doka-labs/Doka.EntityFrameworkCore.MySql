@@ -220,24 +220,25 @@
       "id": "D-018",
       "title": "Enforce coverage by shipped assembly and risk-critical class",
       "status": "implemented",
-      "date": "2026-11-19",
+      "date": "2026-12-06",
       "path": "D-018-coverage-gate-calibration.md",
       "supersedes": [],
       "superseded_by": null,
       "amends": [],
       "amended_by": [
-        "D-023"
+        "D-023",
+        "D-033"
       ],
       "depends_on": []
     },
     {
       "id": "D-019",
       "title": "Gate performance from direct BenchmarkDotNet evidence",
-      "status": "implemented",
-      "date": "2026-11-19",
+      "status": "superseded",
+      "date": "2026-12-06",
       "path": "D-019-performance-gate-architecture.md",
       "supersedes": [],
-      "superseded_by": null,
+      "superseded_by": "D-032",
       "amends": [],
       "amended_by": [
         "D-026"
@@ -274,12 +275,14 @@
       "id": "D-022",
       "title": "Adopt MADR 4.0.0 with the Doka enterprise profile",
       "status": "implemented",
-      "date": "2026-11-19",
+      "date": "2026-12-06",
       "path": "D-022-madr-enterprise-profile.md",
       "supersedes": [],
       "superseded_by": null,
       "amends": [],
-      "amended_by": [],
+      "amended_by": [
+        "D-033"
+      ],
       "depends_on": []
     },
     {
@@ -317,7 +320,7 @@
       "id": "D-025",
       "title": "Qualify pull-request changes once and harden public workflows",
       "status": "accepted",
-      "date": "2026-11-19",
+      "date": "2026-12-06",
       "path": "D-025-public-repository-verification-model.md",
       "supersedes": [
         "D-023"
@@ -326,18 +329,19 @@
       "amends": [],
       "amended_by": [
         "D-026",
-        "D-030"
+        "D-030",
+        "D-033"
       ],
       "depends_on": []
     },
     {
       "id": "D-026",
       "title": "Qualify releases from PR-bound, tree-exact evidence",
-      "status": "implemented",
-      "date": "2026-11-19",
+      "status": "superseded",
+      "date": "2026-12-06",
       "path": "D-026-release-qualification-and-paired-performance.md",
       "supersedes": [],
-      "superseded_by": null,
+      "superseded_by": "D-033",
       "amends": [
         "D-019",
         "D-025"
@@ -387,7 +391,7 @@
       "id": "D-030",
       "title": "Separate release-line qualification from current publication authority",
       "status": "implemented",
-      "date": "2026-11-19",
+      "date": "2026-12-06",
       "path": "D-030-release-lines-and-monotonic-publication.md",
       "supersedes": [],
       "superseded_by": null,
@@ -396,7 +400,9 @@
         "D-025",
         "D-026"
       ],
-      "amended_by": [],
+      "amended_by": [
+        "D-033"
+      ],
       "depends_on": []
     },
     {
@@ -416,10 +422,12 @@
     {
       "id": "D-032",
       "title": "Run benchmarks directly and gate nothing on their results",
-      "status": "proposed",
-      "date": "2026-12-04",
+      "status": "implemented",
+      "date": "2026-12-06",
       "path": "D-032-benchmarks-without-a-gate.md",
-      "supersedes": [],
+      "supersedes": [
+        "D-019"
+      ],
       "superseded_by": null,
       "amends": [],
       "amended_by": [],
@@ -428,12 +436,19 @@
     {
       "id": "D-033",
       "title": "Run verification and releases through the shared workflows",
-      "status": "proposed",
+      "status": "implemented",
       "date": "2026-12-06",
       "path": "D-033-shared-workflows-replace-repository-tooling.md",
-      "supersedes": [],
+      "supersedes": [
+        "D-026"
+      ],
       "superseded_by": null,
-      "amends": [],
+      "amends": [
+        "D-018",
+        "D-022",
+        "D-025",
+        "D-030"
+      ],
       "amended_by": [],
       "depends_on": []
     }

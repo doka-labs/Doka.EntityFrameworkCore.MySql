@@ -1,14 +1,14 @@
 ---
 id: D-033
-status: proposed
+status: implemented
 date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Where the checks of a pull request, the release qualification, the publication, and the local repository tooling live"
-supersedes: []
+supersedes: [D-026]
 superseded-by: []
-amends: []
+amends: [D-018, D-022, D-025, D-030]
 amended-by: []
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
@@ -127,9 +127,9 @@ workflows provide them.
 
 ## More Information
 
-On acceptance this decision supersedes D-026 and amends D-018, D-022, D-025
-and D-030: what they verify stays decided, where it is implemented moves to
-the shared workflows. D-023 is already superseded by D-025.
+This decision supersedes D-026 and amends D-018, D-022, D-025 and D-030: what
+they verify stays decided, where it is implemented moves to the shared
+workflows. D-023 is already superseded by D-025.
 
 ### Re-evaluation Triggers
 
@@ -144,6 +144,8 @@ the shared workflows. D-023 is already superseded by D-025.
 - 2026-12-05: Decision recorded with status proposed.
 - 2026-12-06: Samples, migration deployment and runtime posture run as tests
   of the integration test project; their Compose scripts are removed.
+- 2026-12-06: Status changed from proposed to accepted.
+- 2026-12-06: Status changed from accepted to implemented.
 
 ### Implementation References
 
