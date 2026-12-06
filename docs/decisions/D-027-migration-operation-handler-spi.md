@@ -330,7 +330,7 @@ contract.
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/MigrationOperationHandlerGenerationBenchmark.cs`
 - `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/MigrationOperationHandlerDispatchBenchmark.cs`
 - `docs/guides/migration-operation-handlers.md`
-- `docs/operations/observability-contract.json`
+- `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json`
 
 ### Sources
 

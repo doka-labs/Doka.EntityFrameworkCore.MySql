@@ -450,7 +450,7 @@ public partial class JsonQueryMySqlTest : JsonQueryRelationalTestBase<JsonQueryM
         /// <c>ApplyNotSupported</c> earlier error.
         /// </para>
         /// <para>
-        /// See ADR D-015 (<c>docs/decisions/D-015-json-query-warning-suppression.md</c>) for
+        /// See the decision record D-015 on JSON query warning suppression for
         /// the full empirical record, the cross-provider table, and the trigger predicate
         /// for re-evaluation when <c>dotnet/efcore</c> issue
         /// <see href="https://github.com/dotnet/efcore/issues/29665">#29665</see> closes.

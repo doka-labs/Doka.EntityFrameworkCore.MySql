@@ -1,412 +1,441 @@
 {
-  "schemaVersion": 1,
-  "madrVersion": "4.0.0",
-  "dokaProfileVersion": "1.0",
+  "schema_version": 1,
   "decisions": [
     {
       "id": "D-001",
       "title": "Centralize EF Core service decoration",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-001-ef-core-service-decorator.md",
+      "path": "D-001-ef-core-service-decorator.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-002",
       "title": "Scope migration advisory locks by database",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-002-database-scoped-advisory-lock.md",
+      "path": "D-002-database-scoped-advisory-lock.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-003",
       "title": "Bound and isolate shared HiLo state",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-003-hilo-state-cache-lifetime.md",
+      "path": "D-003-hilo-state-cache-lifetime.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-004",
       "title": "Route engine behavior through EngineProfile",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-004-engineprofile-modell.md",
+      "path": "D-004-engineprofile-modell.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-024"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-005",
       "title": "Split reverse engineering into aspect loaders",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-005-scaffolding-loader-hierarchy.md",
+      "path": "D-005-scaffolding-loader-hierarchy.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-006",
       "title": "Use decimal(18,2) as the default mapping",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-006-default-decimal-breaking-change.md",
+      "path": "D-006-default-decimal-breaking-change.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-007",
       "title": "Use shape-aware multi-row INSERT and generated-value readback",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-007-multirow-insert-returning.md",
+      "path": "D-007-multirow-insert-returning.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-008",
       "title": "Gate the public API with PublicApiAnalyzers",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-008-public-api-vertrag.md",
+      "path": "D-008-public-api-vertrag.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-009",
       "title": "Support an EF Core patch range with a floor/latest matrix",
       "status": "implemented",
       "date": "2026-12-06",
-      "path": "docs/decisions/D-009-efcore-patch-coupling.md",
+      "path": "D-009-efcore-patch-coupling.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-013",
         "D-023"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-010",
       "title": "Emit a diagnostic triple for significant operations",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-010-activity-meter-surface.md",
+      "path": "D-010-activity-meter-surface.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-011",
       "title": "Adopt the official EF Core relational specification corpus",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-011-spec-test-subklassen-strategie.md",
+      "path": "D-011-spec-test-subklassen-strategie.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-021"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-012",
       "title": "Adapt spatial materialization per engine",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-012-spatial-engine-detail.md",
+      "path": "D-012-spatial-engine-detail.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-013",
       "title": "Open EF Core 11 as an isolated major line",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-013-ef-core-11-upgrade.md",
+      "path": "D-013-ef-core-11-upgrade.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-009"
       ],
-      "amendedBy": [
+      "amended_by": [
         "D-030"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-014",
       "title": "Exclude MySQL 8.0 from the supported release matrix",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-014-mysql-8.0-support.md",
+      "path": "D-014-mysql-8.0-support.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-015",
       "title": "Scope JSON query warning behavior to its fixture",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-015-json-query-warning-suppression.md",
+      "path": "D-015-json-query-warning-suppression.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-016",
       "title": "Keep scalar boolean parsing aligned with the BCL",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-016-scalar-convert-to-boolean-vocabulary.md",
+      "path": "D-016-scalar-convert-to-boolean-vocabulary.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-017",
       "title": "Defer NativeAOT until the EF Core path is supportable",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-017-nativeaot-smoke-deferred.md",
+      "path": "D-017-nativeaot-smoke-deferred.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-018",
       "title": "Enforce coverage by shipped assembly and risk-critical class",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-018-coverage-gate-calibration.md",
+      "path": "D-018-coverage-gate-calibration.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-023"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-019",
       "title": "Gate performance from direct BenchmarkDotNet evidence",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-019-performance-gate-architecture.md",
+      "path": "D-019-performance-gate-architecture.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-026"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-020",
       "title": "Make live tests own their database lifecycle",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-020-test-owned-database-lifecycle.md",
+      "path": "D-020-test-owned-database-lifecycle.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-021",
       "title": "Enforce a zero provider-gap specification ledger",
       "status": "implemented",
       "date": "2026-12-05",
-      "path": "docs/decisions/D-021-provider-completeness-and-spec-dispositions.md",
+      "path": "D-021-provider-completeness-and-spec-dispositions.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-011"
       ],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-022",
       "title": "Adopt MADR 4.0.0 with the Doka enterprise profile",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-022-madr-enterprise-profile.md",
+      "path": "D-022-madr-enterprise-profile.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-023",
       "title": "Use tiered CI verification under a fixed runner budget",
       "status": "superseded",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-023-tiered-ci-verification.md",
+      "path": "D-023-tiered-ci-verification.md",
       "supersedes": [],
-      "supersededBy": [
-        "D-025"
-      ],
+      "superseded_by": "D-025",
       "amends": [
         "D-009",
         "D-018"
       ],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-024",
       "title": "Support native CTEs, directed joins, and portable temporal tables",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-024-cte-and-temporal-table-contract.md",
+      "path": "D-024-cte-and-temporal-table-contract.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-004"
       ],
-      "amendedBy": [
+      "amended_by": [
         "D-031"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-025",
       "title": "Qualify pull-request changes once and harden public workflows",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-025-public-repository-verification-model.md",
+      "path": "D-025-public-repository-verification-model.md",
       "supersedes": [
         "D-023"
       ],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": [
+      "amended_by": [
         "D-026",
         "D-030"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-026",
       "title": "Qualify releases from PR-bound, tree-exact evidence",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-026-release-qualification-and-paired-performance.md",
+      "path": "D-026-release-qualification-and-paired-performance.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-019",
         "D-025"
       ],
-      "amendedBy": [
+      "amended_by": [
         "D-030"
-      ]
+      ],
+      "depends_on": []
     },
     {
       "id": "D-027",
       "title": "Expose exact-type migration operation handlers",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-027-migration-operation-handler-spi.md",
+      "path": "D-027-migration-operation-handler-spi.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-028",
       "title": "Require explicit migration data transformations",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-028-explicit-nullability-backfills.md",
+      "path": "D-028-explicit-nullability-backfills.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-029",
       "title": "Centralize ownership-aware connection invariants",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-029-ownership-aware-connection-invariants.md",
+      "path": "D-029-ownership-aware-connection-invariants.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-030",
       "title": "Separate release-line qualification from current publication authority",
       "status": "implemented",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-030-release-lines-and-monotonic-publication.md",
+      "path": "D-030-release-lines-and-monotonic-publication.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-013",
         "D-025",
         "D-026"
       ],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-031",
       "title": "Keep query and direct-write execution behind bounded EF adapters",
       "status": "accepted",
       "date": "2026-11-19",
-      "path": "docs/decisions/D-031-query-and-direct-write-seams.md",
+      "path": "D-031-query-and-direct-write-seams.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [
         "D-024"
       ],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-032",
       "title": "Run benchmarks directly and gate nothing on their results",
       "status": "proposed",
       "date": "2026-12-04",
-      "path": "docs/decisions/D-032-benchmarks-without-a-gate.md",
+      "path": "D-032-benchmarks-without-a-gate.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     },
     {
       "id": "D-033",
       "title": "Run verification and releases through the shared workflows",
       "status": "proposed",
       "date": "2026-12-06",
-      "path": "docs/decisions/D-033-shared-workflows-replace-repository-tooling.md",
+      "path": "D-033-shared-workflows-replace-repository-tooling.md",
       "supersedes": [],
-      "supersededBy": [],
+      "superseded_by": null,
       "amends": [],
-      "amendedBy": []
+      "amended_by": [],
+      "depends_on": []
     }
   ]
 }

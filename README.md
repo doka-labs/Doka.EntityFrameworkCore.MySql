@@ -5,6 +5,9 @@
 [![NuGet NetTopologySuite](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.MySql.NetTopologySuite.svg?label=NuGet%20NetTopologySuite)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.MySql.NetTopologySuite)
 [![NuGet Caching](https://img.shields.io/nuget/v/Doka.Caching.MySql.svg?label=NuGet%20Caching)](https://www.nuget.org/packages/Doka.Caching.MySql)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Line coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/line-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/coverage.html)
+[![Branch coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/branch-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/coverage.html)
+[![Quality gate](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/badges/quality-gate.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/quality/gates.html)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/doka-labs/Doka.EntityFrameworkCore.MySql/badge)](https://scorecard.dev/viewer/?uri=github.com/doka-labs/Doka.EntityFrameworkCore.MySql)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13999/badge)](https://www.bestpractices.dev/projects/13999)
 

@@ -18,32 +18,17 @@ options.UseMySql(
     mysql => mysql.UseNetTopologySuite());
 ```
 
-## Function matrix
+## Functions
 
-| Function | SQL translation | Result contract |
-| --- | --- | --- |
-| `Window()` | Typed function terminals with an explicit `OVER (...)` definition | Ranking, aggregates, navigation and value functions retain their partition, ordering and frame scope; see [window functions](window-functions.md). |
-| `Like<T>(value, pattern)` | `value LIKE pattern`, with canonical text conversion for `Binary16` GUIDs | Pattern match for supported numeric, `DateTime`, and `Guid` values, including nullable values. |
-| `Like<T>(value, pattern, escapeCharacter)` | `value LIKE pattern ESCAPE escapeCharacter` | Same match with an explicit escape expression. |
-| `JsonArray(values)` | `JSON_ARRAY(values...)` | Constructs a JSON array. |
-| `JsonContains(target, candidate)` | `JSON_CONTAINS(target, candidate)` | Tests JSON containment without a path argument. |
-| `JsonDepth(json)` | `JSON_DEPTH(json)` | Returns the maximum JSON depth. |
-| `JsonKeys(json)` | `JSON_KEYS(json)` | Returns the top-level object keys as a JSON array. |
-| `JsonLength(json)` | `JSON_LENGTH(json)` | Returns the top-level array length or object member count. |
-| `JsonObject(keyValuePairs)` | `JSON_OBJECT(key, value, ...)` | Constructs a JSON object from alternating keys and values. |
-| `JsonRemove(json, path)` | `JSON_REMOVE(json, path)` | Removes the selected value when the path exists. |
-| `JsonReplace(json, path, value)` | `JSON_REPLACE(json, path, value)` | Replaces an existing path and ignores a missing path. |
-| `JsonSet(json, path, value)` | `JSON_SET(json, path, value)` | Replaces an existing path or inserts a missing path. |
-| `JsonType(json)` | `JSON_TYPE(json)` | Returns the outer JSON value type. |
-| `Match(column, searchTerm)` | `MATCH(column) AGAINST(searchTerm)` | Applies natural-language full-text search. |
-| `MatchInBooleanMode(column, searchTerm)` | `MATCH(column) AGAINST(searchTerm IN BOOLEAN MODE)` | Applies MySQL-family boolean full-text syntax. |
-| `Regexp(input, pattern)` | MySQL `REGEXP_LIKE(input, pattern)`; MariaDB `input REGEXP pattern` | Applies the engine regular-expression predicate. |
-| `DistanceSphere(left, right)` | `ST_Distance_Sphere(left, right)` | Returns spherical point distance in meters. |
-| `MbrContains(left, right)` | `MBRContains(left, right)` | Tests whether the first bounding rectangle contains the second. |
-| `MbrDisjoint(left, right)` | `MBRDisjoint(left, right)` | Tests whether the bounding rectangles are disjoint. |
-| `MbrIntersects(left, right)` | `MBRIntersects(left, right)` | Tests whether the bounding rectangles intersect. |
-| `MbrOverlaps(left, right)` | `MBROverlaps(left, right)` | Tests whether the bounding rectangles overlap. |
-| `MbrWithin(left, right)` | `MBRWithin(left, right)` | Tests whether the first bounding rectangle is within the second. |
+The functions are extension methods of `EF.Functions`. The
+[API reference](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/) describes each one with
+its SQL translation and result:
+
+- `MySqlDbFunctionsExtensions` holds `Like`, `Regexp`, `Match`,
+  `MatchInBooleanMode`, the JSON functions and `Window()`; see
+  [window functions](window-functions.md) for the window definitions.
+- `MySqlNetTopologySuiteDbFunctionsExtensions` holds `DistanceSphere` and the
+  MBR predicates of the NetTopologySuite package.
 
 The MBR functions compare bounding rectangles, not exact geometry shapes. Use
 the NetTopologySuite instance predicates such as `Contains`, `Intersects`, and

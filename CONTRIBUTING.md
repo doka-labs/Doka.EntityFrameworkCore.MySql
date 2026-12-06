@@ -234,6 +234,11 @@ The required check `required / Required` judges these jobs of
 `.github/workflows/ci.yml`; `dependency-review / Review` is required as well.
 The commands reproduce them locally from the repository root.
 
+A pull request that changes only documents listed in
+`.github/change-scope.json` skips the test, coverage and package jobs. Tests
+check the packages, not the documents: no test may read a file under `docs/`
+or one of the listed root documents.
+
 | Gate | Local command |
 | --- | --- |
 | Code style | `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --severity warn --verify-no-changes --no-restore` and `dotnet format Doka.EntityFrameworkCore.MySql.slnx style --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore` |
@@ -277,7 +282,8 @@ The commands reproduce them locally from the repository root.
 - `Doka.Caching.MySql` stays free of EF Core and of the provider.
 - A database image is pinned only in `docker/compose.yml`.
 - A new log event, activity, metric or tag is added to
-  `docs/operations/observability-contract.json` in the same pull request.
+  `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json`
+  in the same pull request.
 - A change of the code that changes a block `as-built` owns in
   `docs/architecture.md` updates the document with `as-built write` in the
   same pull request.

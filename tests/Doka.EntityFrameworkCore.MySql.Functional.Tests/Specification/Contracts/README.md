@@ -30,7 +30,7 @@ amend an ADR.
 
 The active contract is EF Core 11.0.0, retrieved on 2026-11-15 from the restored
 GA assemblies: 329 compliance bases, 9,318 unique definitions, 19,682 effective
-assignments and zero provider debt. Actual native MTP discovery records 30,473
+assignments and zero provider debt. Actual native MTP discovery records 30,472
 IDs for each of all six targets. These establish expected coverage; complete
 live executions are separate qualification evidence.
 

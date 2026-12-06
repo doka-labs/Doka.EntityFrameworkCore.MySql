@@ -78,12 +78,9 @@ annotations. Import `Doka.EntityFrameworkCore.MySql` to use the extension;
 contexts without Doka provider options or a configured server version fail
 instead of silently assuming MySQL.
 
-Detection has two ownership contracts:
-
-| Entry point | I/O and lifetime |
-| --- | --- |
-| `AutoDetect(string connectionString)` | Creates one temporary `MySqlConnection`, opens it synchronously once, reads the version, and disposes it on success or failure. |
-| `AutoDetect(DbConnection)` | Reads the supplied connection's `ServerVersion`; does not open or dispose the caller-owned connection. Open it before detection. |
+Detection has two ownership contracts: `AutoDetect(string)` opens and disposes
+a temporary connection of its own, and `AutoDetect(DbConnection)` reads from a
+connection the caller opened and keeps owning.
 
 The connection-string overload is available from
 [10.1.0](../../CHANGELOG.md#1010---2026-08-27), not the `10.0.0` package:
@@ -112,21 +109,10 @@ not a support promise. See [Supported Databases](../support-and-qualification.md
 
 ## Context options
 
-The callback passed to `UseMySql(...)` exposes:
-
-| Option | Contract |
-| --- | --- |
-| `CommandTimeout(seconds)` | Positive timeout applied to provider commands, including migrations and advisory-lock acquisition. |
-| `DefaultGuidFormat(format)` | Default `Binary16`, `Char36`, or native `Uuid` mapping for GUID properties. |
-| `DefaultCharSet(charSet)` | Supplies a missing compatible model character-set default; explicit model/table/column and provider type contracts take precedence. Null removes only this fallback. |
-| `DefaultCollation(collation)` | Supplies a missing compatible model collation default through canonical schema metadata. Null removes only this fallback. |
-| `EnableRetryOnFailure(count, delay)` | Opts into the provider execution strategy for classified transient failures. |
-| `MaxBatchSize(count)` | Caps statements in one modification batch; packet and parameter ceilings can split it further. |
-| `MinBatchSize(count)` | Sets the minimum accumulated statement count for batched modification execution. |
-| `MigrationsHistoryTable(name, schema)` | Selects the history table. A non-empty schema is rejected because MySQL-family databases do not implement EF Core schema semantics. |
-| `RequireUserVariables()` | Requires MySqlConnector to pass `@name` tokens through as server-side user variables. Doka enables an omitted option for owned strings and validates borrowed inputs. |
-| `UseQuerySplittingBehavior(behavior)` | Selects EF Core single- or split-query behavior for collection includes. |
-| `UseNetTopologySuite()` | Activates services from the optional NetTopologySuite provider package. |
+The callback passed to `UseMySql(...)` receives a
+`MySqlDbContextOptionsBuilder`. The [API reference](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/)
+describes each of its options; `UseNetTopologySuite()` comes from the
+NetTopologySuite package.
 
 `DefaultCharSet(...)` and `DefaultCollation(...)` are independently optional.
 They participate in model and service-provider identity; design time and runtime
@@ -264,22 +250,18 @@ and alternatives.
 
 ## Model configuration
 
-| Scope | API | Contract |
-| --- | --- | --- |
-| Model | `HasCharSet(charSet)` | Sets the model default character set. |
-| Model | `UseCollation(collation)` | Sets the canonical EF Core database collation. |
-| Entity | `HasCharSet(charSet)` | Overrides the table character set. |
-| Entity | `UseStorageEngine(engine)` | Selects the table storage engine. |
-| Index | `HasPrefixLength(lengths)` | Supplies one non-negative prefix length per indexed property; zero selects the complete value. |
-| Index | `IsFullText()` | Marks the index as full text. |
-| Property or complex scalar property | `HasMySqlGuidFormat(format)` | Overrides GUID storage for one property. |
-| Property | `HasMySqlValueGenerationStrategy(strategy)` | Selects `None`, `AutoIncrement`, `ClientGuid`, or `HiLo`. |
-| Property | `UseMySqlAutoIncrementColumn()` | Selects auto-increment value generation. |
-| Property | `UseMySqlClientGuidValueGeneration()` | Selects explicit client-side GUID generation. |
-| Property | `UseHiLo(name, schema)` | Selects provider HiLo generation; MySQL emulates sequences and MariaDB uses native sequences. |
-| Property | `IsInvisible()` | Marks a supported engine column `INVISIBLE`. |
-| Spatial property | `HasSrid(srid)` | Registers the non-negative SRID expected by the spatial mapping. |
-| Spatial index | `IsSpatial()` | Marks an explicit single-column spatial index. |
+The model is configured through extension methods on the EF Core builders. The
+[API reference](https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/) describes each one:
+
+- `MySqlModelBuilderExtensions` and `MySqlEntityTypeBuilderExtensions` set
+  character sets and the storage engine; the database collation uses EF
+  Core's `UseCollation`.
+- `MySqlIndexBuilderExtensions` sets prefix lengths and full-text indexes.
+- `MySqlPropertyBuilderExtensions` sets GUID storage, value generation, HiLo
+  and invisible columns.
+- `MySqlNetTopologySuitePropertyBuilderExtensions` and
+  `MySqlNetTopologySuiteIndexBuilderExtensions` set the SRID and spatial
+  indexes.
 
 Database character set and collation are independent model facets. The
 complete migration-preservation contract described here is available from

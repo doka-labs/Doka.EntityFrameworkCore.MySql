@@ -8,7 +8,7 @@ The public API of Doka.EntityFrameworkCore.MySql is:
   `src/`, with the behavior its XML documentation describes;
 - the event identifiers in `MySqlEventId` and the event of the cache;
 - the names of activities and metrics and their tags, as
-  `docs/operations/observability-contract.json` lists them;
+  `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json` lists them;
 - the SQL data types and schema objects that the provider maps a model to,
   the format of the migration lock, and the table that the script of
   `MySqlCacheSchema` creates.

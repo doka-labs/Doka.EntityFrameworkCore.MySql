@@ -86,8 +86,9 @@ intentionally absent from provider telemetry.
 ## Observability and alert response
 
 The machine-readable contract is
-`docs/operations/observability-contract.json`. Dashboard and alert automation
-must consume its stable event, span, metric, tag-domain, and runbook mappings.
+`tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json`.
+Dashboard and alert automation must consume its stable event, span, metric,
+tag-domain, and runbook mappings.
 The provider source is `Doka.EntityFrameworkCore.MySql`; EF Core diagnostic
 events use `Microsoft.EntityFrameworkCore`; driver spans and metrics use
 `MySqlConnector`. A single root activity must correlate all three layers.

@@ -42,7 +42,7 @@ input of the provider and is not checked.
 | Unsupported query translations fail | they do not fall back to client evaluation; see [Limitations](../limitations.md) |
 | Unsupported server versions are rejected by default | `MySqlServerVersionCompatibilityMode`; see [Support and qualification](../support-and-qualification.md#platform-matrix) |
 | Fixed bounds of process-wide caches and of spatial parsing depth | [Secure deployment requirements](security-design.md#secure-deployment-requirements) |
-| Telemetry without payloads | [`observability-contract.json`](../operations/observability-contract.json), bound by tests |
+| Telemetry without payloads | [`observability-contract.json`](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json), bound by tests |
 
 ## Static analysis and dependency review
 

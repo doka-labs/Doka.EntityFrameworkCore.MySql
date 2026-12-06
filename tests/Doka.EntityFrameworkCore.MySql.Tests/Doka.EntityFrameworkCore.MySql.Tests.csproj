@@ -63,6 +63,10 @@
       <DependentUpon>MySqlObservabilityContractTests.cs</DependentUpon>
     </Compile>
 
+    <None Update="Diagnostics/observability-contract.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+
     <Compile Update="Infrastructure/MySqlDatabaseFacadeExtensionsTests.*.cs">
       <DependentUpon>MySqlDatabaseFacadeExtensionsTests.cs</DependentUpon>
     </Compile>

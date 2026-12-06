@@ -14,6 +14,8 @@ All notable changes to this project are documented in this file. The format foll
 - Each package shows its own README on nuget.org.
 - The supported MariaDB lines are tested against 10.11.20, 11.4.14, 11.8.10
   and 12.3.4.
+- The API documentation of the spatial query functions names the SQL function
+  each one translates to.
 
 ### Fixed
 

@@ -170,7 +170,7 @@ contracts are prepared for qualification as one graph.
 
 Actual GA reflection yields 329 compliance bases, 9,318 test definitions,
 19,682 assignments and zero provider debt. Each supported target discovers
-30,473 IDs. These define coverage; complete live GA executions and publication
+30,472 IDs. These define coverage; complete live GA executions and publication
 remain separate evidence requirements.
 
 ### Re-evaluation Triggers

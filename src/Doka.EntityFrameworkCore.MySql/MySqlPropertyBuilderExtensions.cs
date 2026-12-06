@@ -125,6 +125,7 @@ public static class MySqlPropertyBuilderExtensions
 
     /// <summary>
     /// Configures an integer property to use Hi/Lo value generation backed by a sequence.
+    /// MariaDB uses a native sequence; MySQL has none, so the provider emulates it.
     /// </summary>
     /// <param name="propertyBuilder">The property builder.</param>
     /// <param name="name">The sequence name (defaults to a convention-based name if <c>null</c>).</param>
@@ -162,6 +163,7 @@ public static class MySqlPropertyBuilderExtensions
 
     /// <summary>
     /// Configures an integer property to use Hi/Lo value generation backed by a sequence.
+    /// MariaDB uses a native sequence; MySQL has none, so the provider emulates it.
     /// </summary>
     /// <typeparam name="TProperty">The property CLR type.</typeparam>
     /// <param name="propertyBuilder">The property builder.</param>

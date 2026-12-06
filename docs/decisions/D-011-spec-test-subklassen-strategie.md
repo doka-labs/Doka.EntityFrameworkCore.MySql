@@ -153,7 +153,7 @@ probes, and re-evaluation triggers.
 - The active EF Core `11.0.0` inventory contains 329 official
   compliance bases, 9,318 unique test definitions, and 19,682 effective
   assignments. Provider debt is `0/0`, and every supported target discovers
-  exactly 30,473 tests.
+  exactly 30,472 tests.
 - The 11.x release matrix selects the provider `Specification` namespace plus
   provider adapters marked `Category=Spec`. Exact discovery includes the one
   runtime-migration adapter that must reside in EF Core's namespace.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "documentation": [
+    "docs/**",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "ROADMAP.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "VERSIONING.md"
+  ]
+}

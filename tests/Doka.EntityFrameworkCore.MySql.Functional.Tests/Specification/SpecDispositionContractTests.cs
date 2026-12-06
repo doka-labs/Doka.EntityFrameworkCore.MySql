@@ -40,17 +40,6 @@ public partial class SpecDispositionContractTests
         "github.com",
     ];
 
-    private static readonly string[] s_publicBoundaryHeadings =
-    [
-        "General LINQ window-function API",
-        "`StringComparison` overloads in translated queries",
-        "Database-local relational schemas",
-        "MariaDB CTE data modification",
-        "Compiled-query wrappers for raw SQL and temporal roots",
-        "MariaDB temporal structural migrations",
-        "MySQL emulated-temporal cascade actions",
-    ];
-
     /// <summary>
     /// Keeps the runner-independent discovery default aligned with local execution.
     /// </summary>

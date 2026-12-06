@@ -254,7 +254,7 @@ Both sources were retrieved on 2026-07-30.
 
 The active EF Core `11.0.0` contract contains 329 compliance
 bases, 9,318 unique test definitions, 19,682 effective assignments, and zero
-provider debt. Exact discovery regenerated on 2026-11-15 contains 30,473 test
+provider debt. Exact discovery regenerated on 2026-12-06 contains 30,472 test
 IDs for each of the six supported targets. These files establish the expected
 GA inventory and discovery set; they do not claim that the complete live
 matrix has executed.

@@ -67,7 +67,7 @@ cross a design-time boundary into C# identifiers and string literals.
 
 Logs, traces and metrics cross to exporters the application selects, which
 can have wider access and longer retention than the database.
-[`observability-contract.json`](../operations/observability-contract.json)
+[`observability-contract.json`](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json)
 lists every field.
 
 ### Repository to build and release workflows
@@ -307,7 +307,7 @@ the
 the
 [observability contract tests](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/MySqlObservabilityContractTests.cs)
 bind the implementation to
-[`observability-contract.json`](../operations/observability-contract.json).
+[`observability-contract.json`](../../tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json).
 
 **Assumptions.** The application leaves sensitive-data logging of EF Core
 off where the exporters must not see values.

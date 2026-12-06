@@ -15,8 +15,10 @@ public static partial class MySqlDbFunctionsExtensions
     /// <returns><c>true</c> if the value matches the pattern.</returns>
     /// <remarks>
     /// Supported types are strings, numeric CLR types, <see cref="DateTime" />,
-    /// <see cref="Guid" />, and their nullable value-type forms. This method has
-    /// no in-memory implementation and may only be used in EF Core queries.
+    /// <see cref="Guid" />, and their nullable value-type forms. A
+    /// <see cref="Guid" /> stored as <c>binary(16)</c> is converted to its
+    /// canonical lowercase, hyphenated text before the comparison. This method
+    /// has no in-memory implementation and may only be used in EF Core queries.
     /// </remarks>
 
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
@@ -39,8 +41,10 @@ public static partial class MySqlDbFunctionsExtensions
     /// <returns><c>true</c> if the value matches the pattern.</returns>
     /// <remarks>
     /// Supported types are strings, numeric CLR types, <see cref="DateTime" />,
-    /// <see cref="Guid" />, and their nullable value-type forms. This method has
-    /// no in-memory implementation and may only be used in EF Core queries.
+    /// <see cref="Guid" />, and their nullable value-type forms. A
+    /// <see cref="Guid" /> stored as <c>binary(16)</c> is converted to its
+    /// canonical lowercase, hyphenated text before the comparison. This method
+    /// has no in-memory implementation and may only be used in EF Core queries.
     /// </remarks>
     public static bool Like<T>(
         this DbFunctions functions,
@@ -64,7 +68,7 @@ public static partial class MySqlDbFunctionsExtensions
     ) => throw new InvalidOperationException("This method is for use with EF Core LINQ queries only.");
 
     /// <summary>
-    /// Translates to MySQL <c>MATCH(columns) AGAINST('term')</c> for full-text search.
+    /// Translates to MySQL <c>MATCH(columns) AGAINST('term')</c> for natural-language full-text search.
     /// </summary>
     /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
     /// <param name="column">The column to search.</param>
@@ -183,7 +187,8 @@ public static partial class MySqlDbFunctionsExtensions
 
     /// <summary>
     /// Translates to MySQL <c>JSON_CONTAINS(target, candidate)</c>.
-    /// Returns whether <paramref name="candidate" /> is contained within <paramref name="target" />.
+    /// Returns whether <paramref name="candidate" /> is contained within <paramref name="target" />;
+    /// the call passes no path argument.
     /// </summary>
     public static bool JsonContains(
         this DbFunctions functions,
