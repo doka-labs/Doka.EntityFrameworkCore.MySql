@@ -11,9 +11,17 @@ flowchart LR
   pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite["Doka.EntityFrameworkCore.MySql.NetTopologySuite"]
   reg_Microsoft_EntityFrameworkCore_Design(["Microsoft.EntityFrameworkCore.Design"])
   reg_Microsoft_EntityFrameworkCore_Relational(["Microsoft.EntityFrameworkCore.Relational"])
+  reg_Microsoft_Extensions_Caching_Abstractions(["Microsoft.Extensions.Caching.Abstractions"])
+  reg_Microsoft_Extensions_DependencyInjection_Abstractions(["Microsoft.Extensions.DependencyInjection.Abstractions"])
+  reg_Microsoft_Extensions_Logging_Abstractions(["Microsoft.Extensions.Logging.Abstractions"])
+  reg_Microsoft_Extensions_Options(["Microsoft.Extensions.Options"])
   reg_MySqlConnector(["MySqlConnector"])
   reg_NetTopologySuite(["NetTopologySuite"])
   reg_System_IO_Hashing(["System.IO.Hashing"])
+  pkg_Doka_Caching_MySql --> reg_Microsoft_Extensions_Caching_Abstractions
+  pkg_Doka_Caching_MySql --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
+  pkg_Doka_Caching_MySql --> reg_Microsoft_Extensions_Logging_Abstractions
+  pkg_Doka_Caching_MySql --> reg_Microsoft_Extensions_Options
   pkg_Doka_Caching_MySql --> reg_MySqlConnector
   pkg_Doka_EntityFrameworkCore_MySql --> reg_Microsoft_EntityFrameworkCore_Design
   pkg_Doka_EntityFrameworkCore_MySql --> reg_Microsoft_EntityFrameworkCore_Relational
