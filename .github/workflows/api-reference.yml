@@ -18,12 +18,14 @@ permissions:
 jobs:
   api-reference:
     # WHY: attestations read lets the site build verify the evidence of each release against its attested
-    # candidate manifest; pages write and id-token write deploy the site.
+    # candidate manifest; actions read lets it read the result files of a release run; pages write and
+    # id-token write deploy the site.
     permissions:
       contents: read
       attestations: read
+      actions: read
       pages: write
       id-token: write
-    uses: doka-labs/workflows/.github/workflows/api-reference.yml@93d32a7801d00774207d5b66771e0beda39c05da # v0.8.4
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
     with:
       tag: ${{ inputs.tag }}
