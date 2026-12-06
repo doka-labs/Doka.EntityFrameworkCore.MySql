@@ -14,4 +14,4 @@ concurrency:
 
 jobs:
   dependency-review:
-    uses: doka-labs/workflows/.github/workflows/dependency-review.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/dependency-review.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1

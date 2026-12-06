@@ -69,6 +69,12 @@ updates:
           - minor
           - patch
     ignore:
+      # WHY: Each line owns its reviewed EF Core range under ADR D-009. The EF Core range tests admit a
+      # patch; a new range needs a deliberate provider qualification, not an automatic rewrite.
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
       # WHY: The minimum remains 2.6.1 even though 3.x is already qualified. Suppress floor-bump
       # proposals within that admitted line, not a future 4.x. The NuGet updater requires
       # comparisons, not package-range brackets.

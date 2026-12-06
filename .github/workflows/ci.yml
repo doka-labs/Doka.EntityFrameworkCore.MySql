@@ -29,32 +29,32 @@ concurrency:
 
 jobs:
   scope:
-    uses: doka-labs/workflows/.github/workflows/change-scope.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/change-scope.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
 
   lint:
     needs: scope
     if: needs.scope.outputs.scope == 'full'
-    uses: doka-labs/workflows/.github/workflows/workflow-lint.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/workflow-lint.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
 
   policy:
     needs: scope
     if: needs.scope.outputs.scope == 'full'
-    uses: doka-labs/workflows/.github/workflows/release-policy-check.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/release-policy-check.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
 
   style:
     needs: scope
     if: needs.scope.outputs.scope == 'full'
-    uses: doka-labs/workflows/.github/workflows/code-style.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/code-style.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
     with:
       solution: Doka.EntityFrameworkCore.MySql.slnx
 
   # WHY: Decision records are documentation, so the check runs for docs pull requests too and is not skippable.
   decision-records:
-    uses: doka-labs/workflows/.github/workflows/decision-records.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/decision-records.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
 
   # WHY: The document describes the code, so the check runs for docs pull requests too and is not skippable.
   architecture-document:
-    uses: doka-labs/workflows/.github/workflows/architecture-document.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/architecture-document.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
     with:
       solution: Doka.EntityFrameworkCore.MySql.slnx
 
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
     with:
       reports-pattern: coverage-*
 
@@ -112,7 +112,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: doka-labs/workflows/.github/workflows/package-check.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/package-check.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
     with:
       version: ${{ needs.pack.outputs.version }}
       packages-artifact: packages
@@ -121,7 +121,7 @@ jobs:
     needs: [scope, lint, policy, style, decision-records, architecture-document, repository, specification, integration,
       engine, ef-core, coverage, pack, packages]
     if: always()
-    uses: doka-labs/workflows/.github/workflows/required-gate.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/required-gate.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
     with:
       results: ${{ toJSON(needs) }}
       scope: ${{ needs.scope.outputs.scope }}
@@ -139,4 +139,4 @@ jobs:
       actions: read
       id-token: write
       attestations: write
-    uses: doka-labs/workflows/.github/workflows/release-pr-attestation.yml@ab3bdb325da766364c60a53f60b1fef35bdcef50 # v0.8.0
+    uses: doka-labs/workflows/.github/workflows/release-pr-attestation.yml@c02b024ba4beb668b82632d3852df9e8ae8f7f48 # v0.8.1
