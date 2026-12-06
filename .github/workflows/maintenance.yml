@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   guard:
-    uses: doka-labs/workflows/.github/workflows/release-line-guard.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    uses: doka-labs/workflows/.github/workflows/release-line-guard.yml@735bf4b55b480acecf6a7e48fbe826ba8f22f3f7 # v0.8.3
     with:
       maintenance: ${{ inputs.maintenance || false }}
       schedule-correlation: ${{ inputs.schedule-correlation || '' }}
