@@ -16,8 +16,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -25,12 +25,19 @@ public sealed partial class MySqlRecursiveDataReaderTests
         var names = columnSchema
             ? (asynchronous
                 ? await reader.GetColumnSchemaAsync(cancellationToken)
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 : reader.GetColumnSchema())
             .Select(column => column.ColumnName)
             .ToArray()
-            : SchemaNames(asynchronous
-                ? await reader.GetSchemaTableAsync(cancellationToken)
-                : reader.GetSchemaTable());
+            : SchemaNames(
+                asynchronous
+                    ? await reader.GetSchemaTableAsync(cancellationToken)
+
+                    // WHY: The synchronous branch of this case exercises the synchronous API.
+                    // ReSharper disable once MethodHasAsyncOverloadWithCancellation
+                    : reader.GetSchemaTable());
 
         // Assert
         Assert.Equal(["payload"], names);
@@ -80,6 +87,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var raw = new ReaderProbe(table);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => new MySqlRecursiveDataReader(raw, Policy([])));
 
         // Assert
@@ -97,9 +106,12 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = Rows(typeof(int), 7);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = Rows(typeof(int), 7);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         reader.Prime();
+
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
         reader.Close();
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
@@ -107,6 +119,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
         // Act
         var exception = asynchronous
             ? await Record.ExceptionAsync(() => reader.ReadAsync(cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => reader.Read());
 
         // Assert

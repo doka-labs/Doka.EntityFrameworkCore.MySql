@@ -189,10 +189,11 @@ public sealed class MySqlOptionsExtensionCloningTests
     {
         // Arrange
         var extension = new MySqlOptionsExtension();
-        Action act = () => extension.WithDefaultGuidFormat((MySqlGuidFormat)42);
+
+        void Act() => extension.WithDefaultGuidFormat((MySqlGuidFormat)42);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);

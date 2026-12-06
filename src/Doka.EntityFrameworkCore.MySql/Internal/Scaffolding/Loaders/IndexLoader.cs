@@ -105,6 +105,15 @@ internal static class IndexLoader
             }
         }
 
+        ApplyIndexParts(indexes, indexParts);
+    }
+
+    /// <summary>Records expression parts and prefix lengths once every part of an index is known.</summary>
+    private static void ApplyIndexParts(
+        Dictionary<(string TableName, string IndexName), DatabaseIndex> indexes,
+        Dictionary<(string TableName, string IndexName), List<MySqlScaffoldedIndexPart>> indexParts
+    )
+    {
         foreach (var ((tableName, indexName), parts) in indexParts)
         {
             var index = indexes[(tableName, indexName)];
@@ -171,10 +180,3 @@ internal static class IndexLoader
               AND INDEX_NAME <> 'PRIMARY'
             """);
 }
-
-internal sealed record MySqlScaffoldedIndexPart(
-    string? ColumnName,
-    string? Expression,
-    bool IsDescending,
-    int? PrefixLength
-);

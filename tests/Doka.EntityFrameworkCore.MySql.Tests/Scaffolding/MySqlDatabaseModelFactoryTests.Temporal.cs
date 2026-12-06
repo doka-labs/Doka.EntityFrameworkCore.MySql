@@ -97,7 +97,7 @@ public sealed partial class MySqlDatabaseModelFactoryTests
 
         var tables = databaseModel
             .Tables
-            .OrderBy(table => table.Name)
+            .OrderBy(table => table.Name, StringComparer.Ordinal)
             .ToArray();
 
         // Assert

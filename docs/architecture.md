@@ -1,94 +1,42 @@
-# Provider Architecture
+# Architecture
 
-This document describes the high-level design of
-`Doka.EntityFrameworkCore.MySql`. Architecture Decision Records explain why
-individual choices were made; this document shows how the resulting system
-fits together.
-
-## System Context
-
-The provider is a library loaded into an application process. It sits between
-Entity Framework Core and MySqlConnector. It does not host a service, own an
-application identity, or replace database access control.
+## System context
 
 ```mermaid
-flowchart TD
-    APP["Application model and LINQ"] --> EF["Entity Framework Core contracts"]
-    EF --> DOKA["Doka.EntityFrameworkCore.MySql<br/>Configuration and metadata<br/>Capabilities and engine policy<br/>Query and update SQL generation<br/>Migrations and reverse engineering<br/>Storage and value generation<br/>Diagnostics and resilience"]
-    NTS["Optional NetTopologySuite plugin"] -.-> DOKA
-    DOKA --> CONNECTOR["MySqlConnector"]
-    CONNECTOR --> SERVER["Supported MySQL or MariaDB server"]
+flowchart LR
+  accTitle: System context
+  accDescr: The shipped packages and the registry packages each takes directly.
+  pkg_Doka_Caching_MySql["Doka.Caching.MySql"]
+  pkg_Doka_EntityFrameworkCore_MySql["Doka.EntityFrameworkCore.MySql"]
+  pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite["Doka.EntityFrameworkCore.MySql.NetTopologySuite"]
+  reg_Microsoft_EntityFrameworkCore_Design(["Microsoft.EntityFrameworkCore.Design"])
+  reg_Microsoft_EntityFrameworkCore_Relational(["Microsoft.EntityFrameworkCore.Relational"])
+  reg_MySqlConnector(["MySqlConnector"])
+  reg_NetTopologySuite(["NetTopologySuite"])
+  reg_System_IO_Hashing(["System.IO.Hashing"])
+  pkg_Doka_Caching_MySql --> reg_MySqlConnector
+  pkg_Doka_EntityFrameworkCore_MySql --> reg_Microsoft_EntityFrameworkCore_Design
+  pkg_Doka_EntityFrameworkCore_MySql --> reg_Microsoft_EntityFrameworkCore_Relational
+  pkg_Doka_EntityFrameworkCore_MySql --> reg_MySqlConnector
+  pkg_Doka_EntityFrameworkCore_MySql --> reg_System_IO_Hashing
+  pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite --> reg_NetTopologySuite
 ```
 
-EF Core owns change tracking, LINQ pipeline orchestration, model conventions,
-migration operation production, and the public provider-service contracts.
-The provider owns MySQL-family mapping and SQL semantics. MySqlConnector owns
-the wire protocol, authentication, TLS, pooling, and command transport.
+The packages are libraries inside the process of an application. EF Core owns
+change tracking, the LINQ pipeline, model conventions and the production of
+migration operations; the provider owns the mapping and the SQL semantics of
+MySQL and MariaDB; MySqlConnector owns the wire protocol, authentication,
+TLS, pooling and command transport.
 
-## Shipped Packages
+## Shipped packages
 
-The release package set contains the core provider, its optional spatial
-extension, and the independent cache. The cache is available from
-[10.1.0](../CHANGELOG.md#1010---2026-08-27); earlier releases contain
-only the two EF Core packages.
-
-### Core provider
-
-`src/Doka.EntityFrameworkCore.MySql` contains the runtime and design-time
-provider. Its public surface configures a context, model annotations, query
-functions, temporal behavior, GUID formats, value generation, reverse
-engineering, and the additive migration-operation handler SPI.
-
-The implementation is divided by EF Core responsibility:
-
-| Area | Responsibility |
+| Package | Responsibility |
 | --- | --- |
-| `Internal/Capabilities` | Resolve engine facts and provider support from the declared server family and version |
-| `Internal/Infrastructure` | Bind options, service registration, and EF Core provider identity |
-| `Internal/Metadata` | Apply and validate model conventions and provider annotations |
-| `Internal/Query` | Translate LINQ members and methods and generate MySQL-family query SQL |
-| `Internal/Update` | Generate modification commands, batching, and result propagation |
-| `Internal/Storage` | Select relational type mappings, literals, comparers, and value generators |
-| `Internal/Migrations` | Generate engine-aware DDL, advisory locks, and custom-operation commands |
-| `Internal/Scaffolding` | Read database metadata and generate a provider model and source annotations |
-| `Internal/Resilience` | Classify transient failures and coordinate retry semantics |
-| `Internal/Diagnostics` | Emit bounded logs, metrics, activities, and stable event identifiers |
+| `Doka.EntityFrameworkCore.MySql` | The runtime and design-time provider: context configuration, model annotations, query functions, temporal behavior, GUID formats, value generation, migrations, reverse engineering and the interface for migration-operation handlers. |
+| `Doka.EntityFrameworkCore.MySql.NetTopologySuite` | The optional spatial extension: `UseNetTopologySuite()` adds spatial type mappings, member and method translation, scaffolding, spatial-index DDL and guarded geometry parsing. |
+| `Doka.Caching.MySql` | The distributed cache: `IDistributedCache` and `IBufferDistributedCache` through one singleton and a MySqlConnector data source, registered with `AddDistributedMySqlCache(...)`; its table is created by a deployment, never at run time. |
 
-The opt-in query and direct-write paths reuse EF's extraction, cache, diagnostics
-and connection ownership. Typed policies carry locking, bounded recursive-reader
-and direct-write behavior through the specific execution seam that consumes it.
-Ordinary queries retain the base pipeline; direct writes do not silently adopt
-retry or tracked-entity synchronization. See
-[D-031](decisions/D-031-query-and-direct-write-seams.md) for the bounded adapters,
-ownership controls and EF-version requalification triggers, and the
-[feature guides](README.md#use-the-provider) for their public contracts.
-
-### Spatial extension
-
-`src/Doka.EntityFrameworkCore.MySql.NetTopologySuite` is optional. Activating
-`UseNetTopologySuite()` contributes spatial type mappings, member and method
-translation, scaffolding, spatial-index DDL, and guarded geometry parsing. It
-depends on the core provider; the core provider does not depend on it.
-
-This one-way dependency keeps spatial allocations and public dependencies out
-of applications that do not use spatial data.
-
-### Standalone cache
-
-`src/Doka.Caching.MySql` implements the .NET 10 `IDistributedCache` and
-`IBufferDistributedCache` contracts through one singleton and a MySqlConnector
-data source. A connection string creates a cache-owned source; an explicitly
-supplied source remains caller-owned. Neither the cache nor the EF Core provider depends
-on the other. The cache's runtime dependencies are MySqlConnector and
-Microsoft.Extensions packages; it does not depend on EF Core.
-
-Cache registration uses `AddDistributedMySqlCache(...)` and
-`MySqlCacheOptions`, not EF Core services. Deployment explicitly creates its
-versioned table; runtime operations perform no DDL. The
-[Distributed Cache guide](distributed-cache.md) owns expiration, concurrency,
-buffer ownership, and bounded-cleanup details.
-
-## Runtime Composition
+## Runtime composition
 
 `UseMySql(...)` adds an immutable options extension to EF Core's context
 options. The extension registers provider services in EF Core's internal
@@ -104,6 +52,8 @@ boundary before EF accepts the new configuration.
 
 ```mermaid
 flowchart LR
+    accTitle: Connection ownership
+    accDescr: UseMySql resolves the ownership of its input once. A provider-owned connection string is resolved, validated and normalized; a borrowed connection or data source is validated and kept as the same object. Both paths end at MySqlConnector.
     A[UseMySql input] --> B{Ownership}
     B -- Provider string --> C[EF resolves Name token]
     C --> D[Validate matched rows and explicit intent]
@@ -135,10 +85,17 @@ Query, migration, scaffolding, and diagnostic code consume that shared answer.
 They do not scatter independent engine-name and version comparisons across the
 provider.
 
-## Query and Update Flow
+A cache created from a connection string owns its data source; a data source
+that the application supplies stays owned by the application. The
+[distributed cache guide](guides/distributed-cache.md) describes expiration,
+concurrency, buffer ownership and cleanup.
+
+## Query and update flow
 
 ```mermaid
 flowchart LR
+    accTitle: Query and update flow
+    accDescr: A LINQ expression passes EF Core preprocessing and translation, the provider translators and the provider SQL generator, runs as a parameterized command through MySqlConnector, and its results are materialized through the provider type mappings.
     LINQ["LINQ expression"] --> EF["EF Core query preprocessing and translation"]
     EF --> TRANSLATE["Provider translators and SQL expression visitors"]
     TRANSLATE --> SQL["Provider query SQL generator"]
@@ -157,7 +114,12 @@ generator. Result propagation, generated values, batching, `RETURNING`, and
 engine fallbacks remain explicit. Retry policy does not classify cancellation
 or commit-unknown outcomes as safe by default.
 
-## Model and Storage Flow
+The opt-in locking reads, recursive readers and direct writes reuse the
+extraction, cache, diagnostics and connection ownership of EF Core through
+typed policies at the execution point that consumes them
+([D-031](decisions/D-031-query-and-direct-write-seams.md)).
+
+## Model and storage flow
 
 Public model-builder extensions write provider annotations. Conventions fill
 safe defaults and propagate relational shape; the model validator rejects
@@ -169,10 +131,12 @@ generated-column, and optional spatial behavior therefore remain consistent
 across model validation, migrations, queries, updates, scaffolding, and
 compiled models.
 
-## Migration Flow
+## Migration flow
 
 ```mermaid
 flowchart LR
+    accTitle: Migration flow
+    accDescr: The model difference of EF Core becomes a sequence of migration operations, the provider generator renders each with its built-in renderer or the exact custom handler, and the validated commands run under the advisory lock through MySqlConnector.
     MODEL["EF Core model difference"] --> OPERATIONS["MigrationOperation sequence"]
     OPERATIONS --> GENERATOR["Provider migrations SQL generator"]
     GENERATOR --> RENDER["Built-in renderer or exact custom-handler dispatch"]
@@ -191,7 +155,7 @@ Migration execution uses a dedicated advisory-lock lifecycle to serialize
 schema changes. MySQL emulation and MariaDB-native behavior share the public
 model but remain separate implementation paths where engine semantics differ.
 
-## Reverse-Engineering Flow
+## Reverse-engineering flow
 
 The database model factory reads supported catalogs and bounded
 `SHOW CREATE TABLE` fallbacks through parameterized filters. Database metadata
@@ -204,88 +168,248 @@ that a specific command-line host has already registered the inner service.
 The same provider contract therefore serves `dotnet ef`, programmatic
 scaffolding, migration bundles, and compiled-model generation.
 
-## Cross-Cutting Boundaries
+## Cross-cutting boundaries
 
 ### Security and privacy
 
 The provider validates grammar tokens that cannot be parameters, centralizes
 identifier and literal escaping, and treats server metadata and result
-payloads as untrusted. Provider telemetry excludes SQL, credentials, raw
-object names, exception messages, and unbounded plugin payloads. The complete
-claims and evidence are in the security assurance case.
+payloads as untrusted; its telemetry excludes SQL, credentials, raw object
+names and exception messages. The
+[security design](security/security-design.md) holds the threats, controls
+and assurance cases.
 
 ### Diagnostics
 
 Diagnostics use stable `MySqlEventId` values, bounded reason vocabularies,
-OpenTelemetry activities, and metrics. Diagnostics report engine capability
-decisions without exposing connection or database payloads.
+activities and metrics, and report engine capability decisions without
+connection or database payloads. The
+[diagnostics guide](guides/diagnostics-and-observability.md) lists every
+signal.
 
 ### Trimming and deployment
 
-All three packages enable trim and AOT analyzers. The existing
-`./eng/test-runtime-posture.sh --up-test-down` command exercises separate
-consumers against the pinned MySQL 8.4 target:
+All three packages enable the trim and AOT analyzers.
+`RuntimePostureTests` of the integration tests publishes and runs a trimmed
+consumer of the provider and the spatial extension and a trimmed and a
+NativeAOT consumer of the cache against the pinned MySQL 8.4 image; NativeAOT
+for the provider is deferred under
+[D-017](decisions/D-017-nativeaot-smoke-deferred.md).
 
 | Consumer | Ordinary execution | Full-trim publish and execution | NativeAOT publish and execution |
 | --- | --- | --- | --- |
-| EF Core provider and spatial extension | Required | Required | Deferred under [D-017](decisions/D-017-nativeaot-smoke-deferred.md) |
+| EF Core provider and spatial extension | Required | Required | Deferred under D-017 |
 | Standalone cache, without EF Core | Required | Required | Required |
 
-The runtime receipt records the host RID, target image, source identity, and
-published executable hashes. A successful publish without executing the
-resulting binary is insufficient. Cache NativeAOT execution does not change
-the provider's deferred upstream EF Core boundary.
+The run requires a clean source tree in the CI. A successful publish without
+running the resulting binary is not enough.
 
-Before publication, isolated package-only consumers separately exercise the
-provider/spatial pair and `Doka.Caching.MySql`. The cache consumer's resolved
-graph must remain independent of EF Core and the provider packages; a
-project-reference build alone cannot establish this package boundary.
+## Verification architecture
 
-## Verification Architecture
-
-The repository separates evidence by responsibility:
-
-- unit tests cover bounded algorithms and SQL fragments;
-- functional tests exercise EF Core service, model, query, migration, and
-  scaffolding pipelines without requiring every test to own a database;
-- specification tests adapt the published EF Core relational contracts;
-- integration tests execute supported behavior against every advertised LTS
-  target;
-- runtime-posture and package-consumer tests exercise built and packed output;
-- examples prove public usage paths; and
-- release qualification binds packages, SBOMs, checksums, attestations, and
-  public readback to one source commit.
-
-Benchmarks are independent engineering evidence. They do not authorize or
-block package publication.
+Unit tests cover bounded algorithms and SQL fragments; functional tests run
+the EF Core service, model, query, migration and scaffolding pipelines
+without a server; specification tests adapt the relational specification
+suites of EF Core; integration tests run supported behavior against every
+engine line; the engine contracts run built and published output; the
+samples prove public usage paths. Benchmarks are evidence and never block a
+release. [Test ownership](support-and-qualification.md#test-ownership) lists
+the projects.
 
 ### Source responsibilities
 
-Provider services retain EF Core's service boundaries. Feature partials keep
-the implementation navigable without adding factories, virtual calls, service
-registrations, or per-operation allocations:
+#### Doka.EntityFrameworkCore.MySql
+
+```mermaid
+flowchart LR
+  accTitle: Areas of Doka.EntityFrameworkCore.MySql
+  accDescr: The areas of Doka.EntityFrameworkCore.MySql and which area depends on which.
+  area__root_["(root)"]
+  area_Extensions["Extensions"]
+  area_Internal["Internal"]
+  area_Migrations["Migrations"]
+  area_Properties["Properties"]
+  area__root_ --> area_Extensions
+  area__root_ --> area_Internal
+  area_Extensions --> area__root_
+  area_Extensions --> area_Internal
+  area_Internal --> area__root_
+  area_Internal --> area_Extensions
+  area_Internal --> area_Migrations
+  area_Migrations --> area__root_
+  area_Migrations --> area_Internal
+```
+
+| Area | Uses |
+| --- | --- |
+| `(root)` | `Extensions`, `Internal` |
+| `Extensions` | `(root)`, `Internal` |
+| `Internal` | `(root)`, `Extensions`, `Migrations` |
+| `Migrations` | `(root)`, `Internal` |
+| `Properties` | - |
+
+| Area | Decisions |
+| --- | --- |
+| `(root)` | - |
+| `Extensions` | - |
+| `Internal` | - |
+| `Migrations` | - |
+| `Properties` | - |
+
+The main file of a provider service is its entry point, and feature partials
+keep the implementation navigable without factories, virtual calls, service
+registrations or allocations per operation; overrides that depend on the EF
+Core version stay at their integration boundary so that a change can be
+carried between the release lines.
+
+`Internal` is divided by EF Core responsibility:
+
+| Area | Responsibility |
+| --- | --- |
+| `Internal/Capabilities` | Resolve engine facts and provider support from the declared server family and version |
+| `Internal/Infrastructure` | Bind options, service registration, and EF Core provider identity |
+| `Internal/Metadata` | Apply and validate model conventions and provider annotations |
+| `Internal/Query` | Translate LINQ members and methods and generate MySQL-family query SQL |
+| `Internal/Update` | Generate modification commands, batching, and result propagation |
+| `Internal/Storage` | Select relational type mappings, literals, comparers, and value generators |
+| `Internal/Migrations` | Generate engine-aware DDL, advisory locks, and custom-operation commands |
+| `Internal/Scaffolding` | Read database metadata and generate a provider model and source annotations |
+| `Internal/Resilience` | Classify transient failures and coordinate retry semantics |
+| `Internal/Diagnostics` | Emit bounded logs, metrics, activities, and stable event identifiers |
+
+Within these areas the feature partials separate the following concerns:
 
 - The migrations model differ groups system time, application time, database
   defaults, column projection, index evolution, and key transitions.
 - Model validation separates system-time and application-time contracts from
   scalar, key, and index validation.
 - Query translation separates query roots, JSON collection rowsets, JSON
-  updates, materialized sources, and join extensions. The main visitor owns
+  updates, materialized sources, and join extensions; the main visitor owns
   shared EF dispatch and service state.
-- Migration column definitions own type/options rendering; column operations
-  own mutation order, safety guards, and backfills.
+- Migration column definitions own type and options rendering; column
+  operations own mutation order, safety guards, and backfills.
 - Reverse-engineering model projection separates column mappings, period
-  metadata, and identifier generation from the ordered relational reconstruction
-  pipeline.
+  metadata, and identifier generation from the ordered relational
+  reconstruction pipeline.
 
-The main file is the entry point for each service, not a second implementation
-of its feature partials. Moving a method preserves its signature, attributes,
-control flow, and static initialization dependencies. EF-version-specific
-overrides stay visible at their integration boundary so changes can be carried
-between maintained .NET major versions without copying an older whole file
-over a newer adapter.
+#### Doka.EntityFrameworkCore.MySql.NetTopologySuite
+
+```mermaid
+flowchart LR
+  accTitle: Areas of Doka.EntityFrameworkCore.MySql.NetTopologySuite
+  accDescr: The areas of Doka.EntityFrameworkCore.MySql.NetTopologySuite and which area depends on which.
+  area__root_["(root)"]
+  area_Internal["Internal"]
+  area_Properties["Properties"]
+  area__root_ --> area_Internal
+  area_Internal --> area__root_
+```
+
+| Area | Uses |
+| --- | --- |
+| `(root)` | `Internal` |
+| `Internal` | `(root)` |
+| `Properties` | - |
+
+| Area | Decisions |
+| --- | --- |
+| `(root)` | - |
+| `Internal` | - |
+| `Properties` | - |
+
+#### Doka.Caching.MySql
+
+```mermaid
+flowchart LR
+  accTitle: Areas of Doka.Caching.MySql
+  accDescr: The areas of Doka.Caching.MySql and which area depends on which.
+  area__root_["(root)"]
+  area_Internal["Internal"]
+  area_Properties["Properties"]
+  area__root_ --> area_Internal
+  area_Internal --> area__root_
+```
+
+| Area | Uses |
+| --- | --- |
+| `(root)` | `Internal` |
+| `Internal` | `(root)` |
+| `Properties` | - |
+
+| Area | Decisions |
+| --- | --- |
+| `(root)` | - |
+| `Internal` | - |
+| `Properties` | - |
 
 ### Test responsibilities and fixture ownership
+
+```mermaid
+flowchart LR
+  accTitle: Verification
+  accDescr: The packages that verify shipped packages, and the shipped packages their code depends on.
+  pkg_BulkOperations["BulkOperations"]
+  pkg_CharSetAndCollation["CharSetAndCollation"]
+  pkg_CrudOperations["CrudOperations"]
+  pkg_DistributedCache["DistributedCache"]
+  pkg_DockerIntegration["DockerIntegration"]
+  pkg_Doka_Caching_MySql["Doka.Caching.MySql"]
+  pkg_Doka_Caching_MySql_RuntimeSmoke["Doka.Caching.MySql.RuntimeSmoke"]
+  pkg_Doka_EntityFrameworkCore_MySql["Doka.EntityFrameworkCore.MySql"]
+  pkg_Doka_EntityFrameworkCore_MySql_Benchmarks["Doka.EntityFrameworkCore.MySql.Benchmarks"]
+  pkg_Doka_EntityFrameworkCore_MySql_Functional_Tests["Doka.EntityFrameworkCore.MySql.Functional.Tests"]
+  pkg_Doka_EntityFrameworkCore_MySql_HostExamples["Doka.EntityFrameworkCore.MySql.HostExamples"]
+  pkg_Doka_EntityFrameworkCore_MySql_Integration_Tests["Doka.EntityFrameworkCore.MySql.Integration.Tests"]
+  pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite["Doka.EntityFrameworkCore.MySql.NetTopologySuite"]
+  pkg_Doka_EntityFrameworkCore_MySql_RuntimeSmoke["Doka.EntityFrameworkCore.MySql.RuntimeSmoke"]
+  pkg_Doka_EntityFrameworkCore_MySql_Tests["Doka.EntityFrameworkCore.MySql.Tests"]
+  pkg_GeneratedColumns["GeneratedColumns"]
+  pkg_GettingStarted["GettingStarted"]
+  pkg_GuidFormats["GuidFormats"]
+  pkg_InheritancePatterns["InheritancePatterns"]
+  pkg_JsonColumns["JsonColumns"]
+  pkg_MigrationsWorkflow["MigrationsWorkflow"]
+  pkg_MultiTenancy["MultiTenancy"]
+  pkg_PerformanceBestPractices["PerformanceBestPractices"]
+  pkg_Relationships["Relationships"]
+  pkg_RetryAndResilience["RetryAndResilience"]
+  pkg_SpatialQueries["SpatialQueries"]
+  pkg_SpecificationAdapters["SpecificationAdapters"]
+  pkg_TemporalTablesAndCtes["TemporalTablesAndCtes"]
+  pkg_BulkOperations --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_CharSetAndCollation --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_CrudOperations --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_DistributedCache --> pkg_Doka_Caching_MySql
+  pkg_DockerIntegration --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_Caching_MySql_RuntimeSmoke --> pkg_Doka_Caching_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Benchmarks --> pkg_Doka_Caching_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Benchmarks --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Benchmarks --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_Doka_EntityFrameworkCore_MySql_Functional_Tests --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Functional_Tests --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_Doka_EntityFrameworkCore_MySql_HostExamples --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Integration_Tests --> pkg_Doka_Caching_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Integration_Tests --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Integration_Tests --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_Doka_EntityFrameworkCore_MySql_RuntimeSmoke --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_RuntimeSmoke --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Caching_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Doka_EntityFrameworkCore_MySql_Tests --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_GeneratedColumns --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_GettingStarted --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_GuidFormats --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_InheritancePatterns --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_JsonColumns --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_MigrationsWorkflow --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_MultiTenancy --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_PerformanceBestPractices --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_Relationships --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_RetryAndResilience --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_SpatialQueries --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_SpatialQueries --> pkg_Doka_EntityFrameworkCore_MySql_NetTopologySuite
+  pkg_SpecificationAdapters --> pkg_Doka_EntityFrameworkCore_MySql
+  pkg_TemporalTablesAndCtes --> pkg_Doka_EntityFrameworkCore_MySql
+```
 
 Repository-owned tests group one observable behavior per case, with explicit
 Arrange, Act, and Assert phases. Data theories expose independent inputs and
@@ -305,48 +429,34 @@ schema scope is derived from their source file. Moving a test to a topic partial
 must not move half of a fixture to a different schema or multiply its database
 setup for every data row.
 
-## Architectural Invariants
+## Architectural invariants
 
-- Engine differences flow through the canonical capability model.
-- The optional spatial package depends on the core; the core never depends on
-  the optional package.
-- The standalone cache and EF Core packages do not depend on each other.
-- Provider configuration enters through EF Core options or model annotations;
-  cache configuration enters through its own validated options, not
-  process-wide mutable state.
-- Ordinary data remains parameterized; identifiers and literals use their
-  owning encoders.
-- Built-in migration operations cannot be claimed by third-party handlers.
-- Design-time metadata remains data until encoded for generated source.
-- Provider telemetry never carries sensitive application or database payloads.
-- Evidence describes the exact source and package bytes that produced it.
+1. `Doka.EntityFrameworkCore.MySql` does not use `Doka.EntityFrameworkCore.MySql.NetTopologySuite`.
+2. `Doka.EntityFrameworkCore.MySql` does not use `Doka.Caching.MySql`.
+3. `Doka.Caching.MySql` does not use `Doka.EntityFrameworkCore.MySql`.
+4. `Doka.Caching.MySql` does not use `Doka.EntityFrameworkCore.MySql.NetTopologySuite`.
+5. Engine differences flow through the engine profile; no other code compares
+   server names or versions.
+6. Provider configuration enters through EF Core options or model
+   annotations, and cache configuration through its own validated options,
+   never through process-wide mutable state.
+7. Ordinary data remains parameterized; identifiers and literals use their
+   own encoders.
+8. Built-in migration operations cannot be claimed by a handler of another
+   package.
+9. Design-time metadata remains data until it is encoded for generated
+   source.
+10. Provider telemetry never carries sensitive application or database
+    payloads.
+11. Evidence describes the exact source and package bytes that produced it.
 
-## Related Documentation
+## Related documentation
 
-- [Provider configuration](provider-configuration.md)
-- [Query functions](query-functions.md)
-- [Distributed cache](distributed-cache.md)
-- [Migration operation handlers](migration-operation-handlers.md)
-- [Supported databases](supported-databases.md)
-- [Threat model](security/threat-model.md)
-- [Security assurance case](security/assurance-case.md)
-- [Architecture decisions](decisions/README.md)
-- [Engineering system](../eng/README.md)
-
-## Primary Sources
-
-- Microsoft, [Writing a Database Provider](https://learn.microsoft.com/en-us/ef/core/providers/writing-a-provider),
-  retrieved 2026-08-21. EF Core recommends provider use of its relational
-  specification tests and documents provider integration as an extension of EF
-  Core contracts.
-- Microsoft, [Database Functions](https://learn.microsoft.com/en-us/ef/core/querying/database-functions),
-  retrieved 2026-08-21. Providers and plugins may extend translation with
-  provider-specific functions.
-- OpenSSF Best Practices, [Silver architecture criterion](https://www.bestpractices.dev/en/criteria/1),
-  retrieved 2026-08-21.
-- Microsoft, [EF Core NativeAOT and precompiled queries](https://learn.microsoft.com/en-us/ef/core/performance/nativeaot-and-precompiled-queries),
-  retrieved 2026-08-26. The EF Core path remains experimental; the independent
-  cache does not use it.
-- Microsoft, [Native AOT deployment](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/),
-  retrieved 2026-08-26. Native binaries target a specific runtime environment
-  and require its native compiler toolchain at publish time.
+- [Provider configuration](guides/provider-configuration.md)
+- [Query functions](guides/query-functions.md)
+- [Distributed cache](guides/distributed-cache.md)
+- [Migration operation handlers](guides/migration-operation-handlers.md)
+- [Support and qualification](support-and-qualification.md)
+- [Security design](security/security-design.md)
+- [Decisions](decisions/README.md)
+- Microsoft, [Writing a database provider](https://learn.microsoft.com/en-us/ef/core/providers/writing-a-provider)

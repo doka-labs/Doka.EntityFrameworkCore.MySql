@@ -269,10 +269,3 @@ internal sealed class MySqlMigrationCommandLayout
         }
     }
 }
-
-internal enum MySqlMigrationCommandScopeKind
-{
-    None,
-    ProviderSqlMode,
-    Handler,
-}

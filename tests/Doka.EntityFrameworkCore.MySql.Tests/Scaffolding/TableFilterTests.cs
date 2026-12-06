@@ -167,7 +167,7 @@ public sealed class TableFilterTests
 
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         public override void Prepare() { }
 

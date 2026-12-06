@@ -61,8 +61,6 @@ public sealed class MySqlInfrastructureTests
         Type type
     )
     {
-        // Arrange: The theory supplies type.
-
         // Act
         var actual = MySqlSpatialTypeSupport.IsSpatialClrType(type);
 
@@ -90,8 +88,6 @@ public sealed class MySqlInfrastructureTests
         bool expected
     )
     {
-        // Arrange: The theory supplies storeType, expected.
-
         // Act
         var actual = MySqlSpatialTypeSupport.IsSpatialStoreType(storeType);
 
@@ -110,8 +106,6 @@ public sealed class MySqlInfrastructureTests
         string expected
     )
     {
-        // Arrange: The theory supplies input, expected.
-
         // Act
         var actual = MySqlSpatialTypeSupport.NormalizeStoreTypeName(input);
 
@@ -135,7 +129,7 @@ public sealed class MySqlInfrastructureTests
 
     private sealed class InfraEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class InfraContext : DbContext

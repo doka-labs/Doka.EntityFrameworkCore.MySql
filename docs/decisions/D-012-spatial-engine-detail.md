@@ -222,8 +222,8 @@ Three structural improvements:
 ### Implementation References
 
 - `src/Doka.EntityFrameworkCore.MySql.NetTopologySuite/Internal/MySqlNetTopologySuiteGeometryTypeMapping.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Spatial/MySqlNetTopologySuiteIntegrationTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Spatial/MySqlNetTopologySuiteContractIntegrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Spatial/MySqlNetTopologySuiteIntegrationTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Spatial/MySqlNetTopologySuiteContractIntegrationTests.cs`
 
 ### Sources
 

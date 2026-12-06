@@ -64,10 +64,11 @@ public sealed class MySqlServerVersionSupportTests
             MySqlServerVersionCompatibilityMode.SupportedOnly);
 
         var (extension, options) = CreateOptions(serverVersion);
-        var act = () => extension.Validate(options);
+
+        void Act() => extension.Validate(options);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<NotSupportedException>(recordedException);

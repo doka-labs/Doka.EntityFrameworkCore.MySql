@@ -27,6 +27,7 @@ public class DistributedCacheBenchmark : IDisposable
     private readonly FixedBufferWriter[] _parallelWriters = Enumerable
         .Range(0, ParallelReaders)
         .Select(static _ => new FixedBufferWriter(SmallValueSize))
+
         // WHY: Keep this benchmark's explicit eager materialization and allocation path.
         // ReSharper disable once UseCollectionExpression
         .ToArray();
@@ -41,6 +42,8 @@ public class DistributedCacheBenchmark : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        // WHY: Benchmark cleanup must also tolerate setup failing before the cache is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _cache?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -213,9 +216,16 @@ public class DistributedCacheBenchmark : IDisposable
         return written;
     }
 
-    private sealed class FixedBufferWriter(int capacity) : IBufferWriter<byte>
+    private sealed class FixedBufferWriter : IBufferWriter<byte>
     {
-        private readonly byte[] _buffer = new byte[capacity];
+        private readonly byte[] _buffer;
+
+        public FixedBufferWriter(
+            int capacity
+        )
+        {
+            _buffer = new byte[capacity];
+        }
 
         public int WrittenCount { get; private set; }
 

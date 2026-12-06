@@ -6,9 +6,6 @@ namespace Doka.EntityFrameworkCore.MySql;
 internal sealed class MySqlQueryCompilationContext : RelationalQueryCompilationContext
 {
     private const string LazyLoadingProxyAnnotation = "Proxies:LazyLoading";
-    private Dictionary<int, Expression>? _materializedSourceQueries;
-    private Dictionary<int, ShapedQueryExpression>? _materializedSources;
-    private Dictionary<int, ShapedQueryExpression>? _recursiveCteFrontiers;
 
     /// <summary>
     /// Initializes a context for a regular query compilation.
@@ -38,15 +35,15 @@ internal sealed class MySqlQueryCompilationContext : RelationalQueryCompilationC
     ) : base(dependencies, relationalDependencies, async, precompiling) { }
 
     /// <summary>Gets the once-preprocessed lexical source definitions for this compilation.</summary>
-    internal Dictionary<int, Expression> MaterializedSourceQueries => _materializedSourceQueries ??= [];
+    internal Dictionary<int, Expression> MaterializedSourceQueries => field ??= [];
 
     /// <summary>
     /// Gets the canonical shapes owned exclusively by this query compilation.
     /// </summary>
-    internal Dictionary<int, ShapedQueryExpression> MaterializedSources => _materializedSources ??= [];
+    internal Dictionary<int, ShapedQueryExpression> MaterializedSources => field ??= [];
 
     /// <summary>Gets provisional frontier shapes only while their owning recursive step is translated.</summary>
-    internal Dictionary<int, ShapedQueryExpression> RecursiveCteFrontiers => _recursiveCteFrontiers ??= [];
+    internal Dictionary<int, ShapedQueryExpression> RecursiveCteFrontiers => field ??= [];
 
     /// <summary>Gets or sets whether an actually translated ordinary or recursive source needs global column-demand analysis.</summary>
     internal bool HasPrunableSources { get; set; }

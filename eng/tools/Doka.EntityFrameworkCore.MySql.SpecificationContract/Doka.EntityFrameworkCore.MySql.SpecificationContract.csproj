@@ -1,18 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.SpecificationContract</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.SpecificationContract</RootNamespace>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational.Specification.Tests" />
-    <!--
-      Pin the centrally reviewed transitive version without loading the Visual
-      Studio test adapter into this non-test engineering tool.
-    -->
+
+    <!-- WHY: Pin the centrally reviewed transitive version without loading the Visual Studio test adapter into
+         this engineering tool, which is no test project. -->
     <PackageReference Include="xunit.runner.visualstudio">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>all</ExcludeAssets>

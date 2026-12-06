@@ -17,8 +17,6 @@ public sealed class MySqlTypeExtensionsTests
         Type expected
     )
     {
-        // Arrange: The theory supplies type, expected.
-
         // Act
         var actual = type.UnwrapNullableType();
 
@@ -33,10 +31,10 @@ public sealed class MySqlTypeExtensionsTests
     public void UnwrapNullableType_rejects_null()
     {
         // Arrange
-        Action act = () => MySqlTypeExtensions.UnwrapNullableType(null!);
+        static void Act() => MySqlTypeExtensions.UnwrapNullableType(null!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentNullException>(recordedException);

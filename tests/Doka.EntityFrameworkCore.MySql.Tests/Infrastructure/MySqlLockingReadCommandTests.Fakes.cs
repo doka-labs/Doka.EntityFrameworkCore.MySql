@@ -184,8 +184,6 @@ public sealed partial class MySqlLockingReadCommandTests
 
     private sealed class RecordingTransaction : DbTransaction
     {
-        private readonly IsolationLevel _isolationLevel;
-
         private RecordingConnection? _connection;
 
         /// <summary>Initializes the transaction for the supplied connection and isolation level.</summary>
@@ -194,11 +192,11 @@ public sealed partial class MySqlLockingReadCommandTests
             IsolationLevel isolationLevel
         )
         {
-            _isolationLevel = isolationLevel;
+            IsolationLevel = isolationLevel;
             _connection = connection;
         }
 
-        public override IsolationLevel IsolationLevel => _isolationLevel;
+        public override IsolationLevel IsolationLevel { get; }
         protected override DbConnection? DbConnection => _connection;
 
         public override void Commit()

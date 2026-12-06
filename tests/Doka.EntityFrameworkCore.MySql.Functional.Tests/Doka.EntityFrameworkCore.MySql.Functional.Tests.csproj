@@ -1,0 +1,164 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Doka.EntityFrameworkCore.MySql.Functional.Tests</AssemblyName>
+    <RootNamespace>Doka.EntityFrameworkCore.MySql.Functional.Tests</RootNamespace>
+    <PreserveCompilationContext>true</PreserveCompilationContext>
+
+    <!-- WHY: Without a selected target a local VSTest run uses MariaDB 12.3; the CI always names the target. -->
+    <RunSettingsFilePath Condition="'$(DOKA_SPEC_TEST_TARGET)' == ''">$(MSBuildProjectDirectory)/LocalMariaDb123.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational.Specification.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj" />
+    <ProjectReference Include="../../src/Doka.EntityFrameworkCore.MySql.NetTopologySuite/Doka.EntityFrameworkCore.MySql.NetTopologySuite.csproj" />
+    <ProjectReference Include="../Doka.EntityFrameworkCore.MySql.SpecificationAdapters/SpecificationAdapters.csproj" />
+    <ProjectReference Include="../../tests/Doka.EntityFrameworkCore.MySql.TestUtilities/Doka.EntityFrameworkCore.MySql.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Specification/SpecDispositions.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- One wildcard per family keeps new topic partials nested without per-file maintenance. -->
+    <Compile Update="Query/MySqlIndexedSelectTests.*.cs">
+      <DependentUpon>MySqlIndexedSelectTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlInsertSelectTranslationTests.*.cs">
+      <DependentUpon>MySqlInsertSelectTranslationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlWindowFunctionTests.*.cs">
+      <DependentUpon>MySqlWindowFunctionTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Capabilities/MySqlNewFeatureTests.*.cs">
+      <DependentUpon>MySqlNewFeatureTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Metadata/MySqlIndexByteBudgetTests.*.cs">
+      <DependentUpon>MySqlIndexByteBudgetTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Metadata/MySqlDefaultTextModelTests.*.cs">
+      <DependentUpon>MySqlDefaultTextModelTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Metadata/MySqlModelValidatorAndDdlTests.*.cs">
+      <DependentUpon>MySqlModelValidatorAndDdlTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Metadata/MySqlModelingBaselineTests.*.cs">
+      <DependentUpon>MySqlModelingBaselineTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Migrations/MySqlDesignTimeRoundTripTests.*.cs">
+      <DependentUpon>MySqlDesignTimeRoundTripTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Migrations/MySqlGuidMigrationTests.*.cs">
+      <DependentUpon>MySqlGuidMigrationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Migrations/MySqlMigrationDdlCoverageTests.*.cs">
+      <DependentUpon>MySqlMigrationDdlCoverageTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Migrations/MySqlMigrationDslTests.*.cs">
+      <DependentUpon>MySqlMigrationDslTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Migrations/MySqlMigrationOperationHandlerTests.*.cs">
+      <DependentUpon>MySqlMigrationOperationHandlerTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlMaterializedSourceLineageTests.*.cs">
+      <DependentUpon>MySqlMaterializedSourceLineageTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlMaterializedSourceTranslationTests.*.cs">
+      <DependentUpon>MySqlMaterializedSourceTranslationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlLockingReadTests.*.cs">
+      <DependentUpon>MySqlLockingReadTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlCteTranslationTests.*.cs">
+      <DependentUpon>MySqlCteTranslationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlPrimitiveCollectionParameterTests.*.cs">
+      <DependentUpon>MySqlPrimitiveCollectionParameterTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlQueryTranslationCoverageTests.*.cs">
+      <DependentUpon>MySqlQueryTranslationCoverageTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Query/MySqlQueryTranslationExtendedTests.*.cs">
+      <DependentUpon>MySqlQueryTranslationExtendedTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Scaffolding/MySqlReverseEngineeringBaselineTests.*.cs">
+      <DependentUpon>MySqlReverseEngineeringBaselineTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Storage/MySqlTypeMappingBaselineTests.*.cs">
+      <DependentUpon>MySqlTypeMappingBaselineTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="ValueGeneration/MySqlGuidStoreGenerationTests.*.cs">
+      <DependentUpon>MySqlGuidStoreGenerationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Infrastructure/MySqlDefensiveValidationTests.*.cs">
+      <DependentUpon>MySqlDefensiveValidationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Infrastructure/MySqlProviderConnectionContractTests.*.cs">
+      <DependentUpon>MySqlProviderConnectionContractTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Spatial/MySqlNetTopologySuiteScaffoldingAndMigrationsTests.*.cs">
+      <DependentUpon>MySqlNetTopologySuiteScaffoldingAndMigrationsTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/SpecDispositionContractTests.*.cs">
+      <DependentUpon>SpecDispositionContractTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/AdHocMiscellaneousQueryMySqlTest.*.cs">
+      <DependentUpon>AdHocMiscellaneousQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/ComplexTypeQueryMySqlTest.*.cs">
+      <DependentUpon>ComplexTypeQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/JsonQueryMySqlTest.*.cs">
+      <DependentUpon>JsonQueryMySqlTest.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/UdfDbFunctionMySqlTest.*.cs">
+      <DependentUpon>UdfDbFunctionMySqlTest.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/Associations/ComplexTableSplittingProjectionMySqlTest.*.cs">
+      <DependentUpon>ComplexTableSplittingProjectionMySqlTest.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Specification/Query/Associations/OwnedNavigationsSetOperationsMySqlTest.*.cs">
+      <DependentUpon>OwnedNavigationsSetOperationsMySqlTest.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+</Project>

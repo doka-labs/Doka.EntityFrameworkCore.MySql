@@ -41,15 +41,28 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
         ArgumentNullException.ThrowIfNull(databaseModel);
         ArgumentNullException.ThrowIfNull(options);
 
-        var modelBuilder = new ModelBuilder(new ConventionSet());
+        var state = new ScaffoldingState(databaseModel);
+        ApplyModelDefaults(state);
+        AddEntityTypes(state);
+        AddProperties(state);
+        ApplyPeriodConfiguration(state);
+        AddKeysAndIndexes(state);
+        AddForeignKeys(state);
+        AddSequences(state);
+
+        return state.ModelBuilder.FinalizeModel();
+    }
+
+    /// <summary>Carries the database character set and collation into the model.</summary>
+    private void ApplyModelDefaults(
+        ScaffoldingState state
+    )
+    {
+        var modelBuilder = state.ModelBuilder;
+        var databaseModel = state.DatabaseModel;
+
         var modelCharSet = databaseModel.FindAnnotation(MySqlAnnotationNames.CharSet)
             ?.Value as string;
-
-        var entityNames = new HashSet<string>(StringComparer.Ordinal);
-        var propertyNamesByEntity = new Dictionary<DatabaseTable, HashSet<string>>();
-        var entityBuilders = new Dictionary<DatabaseTable, EntityTypeBuilder>();
-        var entityPropertyBuilders = new Dictionary<(DatabaseTable Table, DatabaseColumn Column), PropertyBuilder>();
-        var skippedColumns = new HashSet<(DatabaseTable Table, DatabaseColumn Column)>();
 
         _scaffoldingContext.SetUsesNetTopologySuiteScaffolding(false);
 
@@ -63,12 +76,18 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
             // WHY: Database and table defaults are independent schema facts; preserve both for code generation.
             modelBuilder.UseCollation(databaseModel.Collation);
         }
+    }
 
-        // Pre-sort tables once to avoid redundant OrderBy allocations in each pass.
-        var sortedTables = databaseModel
-            .Tables
-            .OrderBy(table => table.Name, StringComparer.Ordinal)
-            .ToList();
+    /// <summary>Adds one entity type per table or view, in name order.</summary>
+    private static void AddEntityTypes(
+        ScaffoldingState state
+    )
+    {
+        var modelBuilder = state.ModelBuilder;
+        var sortedTables = state.SortedTables;
+        var entityNames = state.EntityNames;
+        var propertyNamesByEntity = state.PropertyNamesByEntity;
+        var entityBuilders = state.EntityBuilders;
 
         foreach (var table in sortedTables)
         {
@@ -124,6 +143,18 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
             entityBuilders[table] = entityBuilder;
             propertyNamesByEntity[table] = new HashSet<string>(StringComparer.Ordinal);
         }
+    }
+
+    /// <summary>Adds the properties of every entity type from its columns.</summary>
+    private void AddProperties(
+        ScaffoldingState state
+    )
+    {
+        var sortedTables = state.SortedTables;
+        var propertyNamesByEntity = state.PropertyNamesByEntity;
+        var entityBuilders = state.EntityBuilders;
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
+        var skippedColumns = state.SkippedColumns;
 
         foreach (var table in sortedTables)
         {
@@ -154,6 +185,16 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
                 entityPropertyBuilders[(table, column)] = propertyBuilder;
             }
         }
+    }
+
+    /// <summary>Applies system-versioning and application-time settings once all properties exist.</summary>
+    private static void ApplyPeriodConfiguration(
+        ScaffoldingState state
+    )
+    {
+        var sortedTables = state.SortedTables;
+        var entityBuilders = state.EntityBuilders;
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
 
         foreach (var table in sortedTables)
         {
@@ -167,138 +208,191 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
                 entityBuilders[table],
                 entityPropertyBuilders);
         }
+    }
 
-        foreach (var table in sortedTables)
+    /// <summary>Adds primary keys, alternate keys and column-backed indexes.</summary>
+    private void AddKeysAndIndexes(
+        ScaffoldingState state
+    )
+    {
+        foreach (var table in state.SortedTables)
         {
-            var entityBuilder = entityBuilders[table];
+            AddPrimaryKey(state, table);
+            AddAlternateKeys(state, table);
+            AddIndexes(state, table);
+        }
+    }
 
-            if (table.PrimaryKey is not null
-                && table.PrimaryKey.Columns.Count > 0)
+    /// <summary>Adds the primary key unless one of its columns was skipped.</summary>
+    private static void AddPrimaryKey(
+        ScaffoldingState state,
+        DatabaseTable table
+    )
+    {
+        var entityBuilder = state.EntityBuilders[table];
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
+        var skippedColumns = state.SkippedColumns;
+
+        if (table.PrimaryKey is not null
+            && table.PrimaryKey.Columns.Count > 0)
+        {
+            if (!ContainsSkippedColumn(table.PrimaryKey.Columns, skippedColumns, table))
             {
-                if (!ContainsSkippedColumn(table.PrimaryKey.Columns, skippedColumns, table))
+                var primaryKeyBuilder = entityBuilder.HasKey(
+                    GetPropertyNames(table.PrimaryKey.Columns, entityPropertyBuilders, table));
+
+                if (!string.IsNullOrWhiteSpace(table.PrimaryKey.Name))
                 {
-                    var primaryKeyBuilder = entityBuilder.HasKey(
-                        GetPropertyNames(table.PrimaryKey.Columns, entityPropertyBuilders, table));
-
-                    if (!string.IsNullOrWhiteSpace(table.PrimaryKey.Name))
-                    {
-                        primaryKeyBuilder.HasName(table.PrimaryKey.Name);
-                    }
-
-                    if (table.PrimaryKey.FindAnnotation(
-                            MySqlAnnotationNames.ApplicationTimeKeyWithoutOverlaps)
-                        ?.Value is true)
-                    {
-                        primaryKeyBuilder.UseWithoutOverlaps();
-                    }
-                }
-            }
-
-            foreach (var uniqueConstraint in table.UniqueConstraints)
-            {
-                if (uniqueConstraint.Columns.Count > 0
-                    && !ContainsSkippedColumn(uniqueConstraint.Columns, skippedColumns, table))
-                {
-                    var alternateKeyBuilder = entityBuilder.HasAlternateKey(
-                        GetPropertyNames(uniqueConstraint.Columns, entityPropertyBuilders, table));
-
-                    if (!string.IsNullOrWhiteSpace(uniqueConstraint.Name))
-                    {
-                        alternateKeyBuilder.HasName(uniqueConstraint.Name);
-                    }
-
-                    if (uniqueConstraint.FindAnnotation(
-                            MySqlAnnotationNames.ApplicationTimeKeyWithoutOverlaps)
-                        ?.Value is true)
-                    {
-                        alternateKeyBuilder.UseWithoutOverlaps();
-                    }
-                }
-            }
-
-            var uniqueConstraintNames = table
-                .UniqueConstraints
-                .Select(constraint => constraint.Name)
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .ToHashSet(StringComparer.Ordinal);
-
-            foreach (var index in table.Indexes)
-            {
-                var scaffoldedParts = GetScaffoldedIndexParts(index);
-
-                // EF Core requires every IIndex part to reference an IProperty. Retaining only
-                // the column-backed subset would silently change a functional index, so its
-                // exact parts remain on the DatabaseIndex for database-model consumers.
-                if (scaffoldedParts.Any(part => part.Expression is not null))
-                {
-                    continue;
+                    primaryKeyBuilder.HasName(table.PrimaryKey.Name);
                 }
 
-                if (index.Columns.Count == 0)
-                {
-                    continue;
-                }
-
-                if (index.Name is not null
-                    && uniqueConstraintNames.Contains(index.Name))
-                {
-                    continue;
-                }
-
-                if (ContainsSkippedColumn(index.Columns, skippedColumns, table))
-                {
-                    continue;
-                }
-
-                var indexBuilder =
-                    entityBuilder.HasIndex(GetPropertyNames(index.Columns, entityPropertyBuilders, table));
-
-                if (!string.IsNullOrWhiteSpace(index.Name))
-                {
-                    indexBuilder.HasDatabaseName(index.Name);
-                }
-
-                if (index.IsUnique)
-                {
-                    indexBuilder.IsUnique();
-                }
-
-                if (index.FindAnnotation(MySqlAnnotationNames.ApplicationTimeIndexWithoutOverlaps)
+                if (table.PrimaryKey.FindAnnotation(
+                        MySqlAnnotationNames.ApplicationTimeKeyWithoutOverlaps)
                     ?.Value is true)
                 {
-                    indexBuilder.UseWithoutOverlaps();
-                }
-
-                if (index.IsDescending is { Count: > 0 }
-                    && index.IsDescending.Any(isDescending => isDescending))
-                {
-                    // WHY: Snapshot descending flags before passing them to the mutable model builder.
-                    // ReSharper disable once UseCollectionExpression
-                    indexBuilder.IsDescending(index.IsDescending.ToArray());
-                }
-
-                if (index.FindAnnotation(MySqlAnnotationNames.IndexPrefixLength)
-                        ?.Value is int[] prefixLengths)
-                {
-                    indexBuilder.Metadata.SetMySqlIndexPrefixLengths(prefixLengths);
-                }
-
-                if (index.FindAnnotation(MySqlAnnotationNames.FullTextIndex)
-                        ?.Value as bool?
-                    == true)
-                {
-                    indexBuilder.Metadata.SetMySqlFullTextIndex(true);
-                }
-
-                if (index.FindAnnotation(MySqlAnnotationNames.SpatialIndex)
-                        ?.Value as bool?
-                    == true)
-                {
-                    indexBuilder.Metadata.SetMySqlSpatialIndex(true);
-                    _scaffoldingContext.MarkUsesNetTopologySuiteScaffolding();
+                    primaryKeyBuilder.UseWithoutOverlaps();
                 }
             }
         }
+    }
+
+    /// <summary>Adds an alternate key for every unique constraint over scaffolded columns.</summary>
+    private static void AddAlternateKeys(
+        ScaffoldingState state,
+        DatabaseTable table
+    )
+    {
+        var entityBuilder = state.EntityBuilders[table];
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
+        var skippedColumns = state.SkippedColumns;
+
+        foreach (var uniqueConstraint in table.UniqueConstraints)
+        {
+            if (uniqueConstraint.Columns.Count > 0
+                && !ContainsSkippedColumn(uniqueConstraint.Columns, skippedColumns, table))
+            {
+                var alternateKeyBuilder = entityBuilder.HasAlternateKey(
+                    GetPropertyNames(uniqueConstraint.Columns, entityPropertyBuilders, table));
+
+                if (!string.IsNullOrWhiteSpace(uniqueConstraint.Name))
+                {
+                    alternateKeyBuilder.HasName(uniqueConstraint.Name);
+                }
+
+                if (uniqueConstraint.FindAnnotation(
+                        MySqlAnnotationNames.ApplicationTimeKeyWithoutOverlaps)
+                    ?.Value is true)
+                {
+                    alternateKeyBuilder.UseWithoutOverlaps();
+                }
+            }
+        }
+    }
+
+    /// <summary>Adds every index whose parts are all scaffolded columns.</summary>
+    private void AddIndexes(
+        ScaffoldingState state,
+        DatabaseTable table
+    )
+    {
+        var entityBuilder = state.EntityBuilders[table];
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
+        var skippedColumns = state.SkippedColumns;
+
+        var uniqueConstraintNames = table
+            .UniqueConstraints
+            .Select(constraint => constraint.Name)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var index in table.Indexes)
+        {
+            var scaffoldedParts = GetScaffoldedIndexParts(index);
+
+            // EF Core requires every IIndex part to reference an IProperty. Retaining only
+            // the column-backed subset would silently change a functional index, so its
+            // exact parts remain on the DatabaseIndex for database-model consumers.
+            if (scaffoldedParts.Any(part => part.Expression is not null))
+            {
+                continue;
+            }
+
+            if (index.Columns.Count == 0)
+            {
+                continue;
+            }
+
+            if (index.Name is not null
+                && uniqueConstraintNames.Contains(index.Name))
+            {
+                continue;
+            }
+
+            if (ContainsSkippedColumn(index.Columns, skippedColumns, table))
+            {
+                continue;
+            }
+
+            var indexBuilder =
+                entityBuilder.HasIndex(GetPropertyNames(index.Columns, entityPropertyBuilders, table));
+
+            if (!string.IsNullOrWhiteSpace(index.Name))
+            {
+                indexBuilder.HasDatabaseName(index.Name);
+            }
+
+            if (index.IsUnique)
+            {
+                indexBuilder.IsUnique();
+            }
+
+            if (index.FindAnnotation(MySqlAnnotationNames.ApplicationTimeIndexWithoutOverlaps)
+                ?.Value is true)
+            {
+                indexBuilder.UseWithoutOverlaps();
+            }
+
+            if (index.IsDescending is { Count: > 0 }
+                && index.IsDescending.Any(isDescending => isDescending))
+            {
+                // WHY: Snapshot descending flags before passing them to the mutable model builder.
+                // ReSharper disable once UseCollectionExpression
+                indexBuilder.IsDescending(index.IsDescending.ToArray());
+            }
+
+            if (index.FindAnnotation(MySqlAnnotationNames.IndexPrefixLength)
+                    ?.Value is int[] prefixLengths)
+            {
+                indexBuilder.Metadata.SetMySqlIndexPrefixLengths(prefixLengths);
+            }
+
+            if (index.FindAnnotation(MySqlAnnotationNames.FullTextIndex)
+                    ?.Value as bool?
+                == true)
+            {
+                indexBuilder.Metadata.SetMySqlFullTextIndex(true);
+            }
+
+            if (index.FindAnnotation(MySqlAnnotationNames.SpatialIndex)
+                    ?.Value as bool?
+                == true)
+            {
+                indexBuilder.Metadata.SetMySqlSpatialIndex(true);
+                _scaffoldingContext.MarkUsesNetTopologySuiteScaffolding();
+            }
+        }
+    }
+
+    /// <summary>Adds relationships once every principal key candidate exists.</summary>
+    private static void AddForeignKeys(
+        ScaffoldingState state
+    )
+    {
+        var sortedTables = state.SortedTables;
+        var propertyNamesByEntity = state.PropertyNamesByEntity;
+        var entityBuilders = state.EntityBuilders;
+        var entityPropertyBuilders = state.EntityPropertyBuilders;
+        var skippedColumns = state.SkippedColumns;
 
         foreach (var table in sortedTables)
         {
@@ -363,6 +457,15 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
                         "Dependents"));
             }
         }
+    }
+
+    /// <summary>Adds the sequences of the database model, in name order.</summary>
+    private void AddSequences(
+        ScaffoldingState state
+    )
+    {
+        var modelBuilder = state.ModelBuilder;
+        var databaseModel = state.DatabaseModel;
 
         foreach (var sequence in databaseModel.Sequences.OrderBy(sequence => sequence.Name, StringComparer.Ordinal))
         {
@@ -402,8 +505,6 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
                 sequenceBuilder.IsCyclic(isCyclic);
             }
         }
-
-        return modelBuilder.FinalizeModel();
     }
 
     private static IReadOnlyList<MySqlScaffoldedCheckConstraint> GetCheckConstraints(
@@ -439,6 +540,7 @@ internal sealed partial class MySqlScaffoldingModelFactory : IScaffoldingModelFa
     {
         return columns
             .Select(column => propertyBuilders[(table, column)].Metadata.Name)
+
             // WHY: Materialize mapped property names in their key-column order.
             // ReSharper disable once UseCollectionExpression
             .ToArray();

@@ -20,7 +20,7 @@ public sealed class MySqlDbContextOptionsBuilder
     internal DbContextOptionsBuilder InfrastructureOptionsBuilder => OptionsBuilder;
 
     /// <summary>
-    /// Enables the opt-in retry configuration surface for the provider.
+    /// Opts into the provider execution strategy, which retries failures it classifies as transient.
     /// </summary>
     /// <param name="maxRetryCount">The maximum number of retry attempts.</param>
     /// <param name="maxRetryDelay">The maximum delay between retry attempts.</param>

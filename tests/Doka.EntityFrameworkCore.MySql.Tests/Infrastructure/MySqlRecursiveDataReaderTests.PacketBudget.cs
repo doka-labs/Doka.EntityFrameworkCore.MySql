@@ -15,8 +15,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
     )
     {
         // Arrange
-        using var raw = GuardRow(typeof(int), 7, 1L, 2L);
-        using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
+        await using var raw = GuardRow(typeof(int), 7, 1L, 2L);
+        await using var reader = new MySqlRecursiveDataReader(raw, Policy([]));
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
 
@@ -49,12 +49,15 @@ public sealed partial class MySqlRecursiveDataReaderTests
         using var scope = new CommandScope();
         var policy = Policy([]);
         var command = scope.Command(policy);
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);
 
-        using (command.ExecuteReader(parameters)) { }
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverload
+        await using (command.ExecuteReader(parameters)) { }
 
         scope.Database.ReaderFactory = static () => GuardRow(typeof(int), 7, 1L, 2L);
         using var cancellationSource = new CancellationTokenSource();
@@ -104,7 +107,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         };
 
         var command = scope.Command(Policy([]));
-        var parameters = scope.Parameters(null,
+        var parameters = scope.Parameters(
+            null,
             buffered
                 ? IntColumns()
                 : null);
@@ -123,7 +127,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
             .Flatten()
             .InnerExceptions;
 
-        Assert.Contains(failures,
+        Assert.Contains(
+            failures,
             failure => failure is InvalidOperationException && failure.Message == PacketBudgetDiagnostic);
 
         Assert.Contains(cleanup, failures);

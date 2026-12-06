@@ -17,8 +17,6 @@ public sealed class MariaDbSpatialSridCheckConstraintParserTests
         int expectedSrid
     )
     {
-        // Arrange: The theory supplies sql, expectedColumn, expectedSrid.
-
         // Act
         var parsed = MariaDbSpatialSridCheckConstraintParser.TryParse(
             sql,
@@ -45,8 +43,6 @@ public sealed class MariaDbSpatialSridCheckConstraintParserTests
         string sql
     )
     {
-        // Arrange: The theory supplies sql.
-
         // Act
         var parsed = MariaDbSpatialSridCheckConstraintParser.TryParse(
             sql,

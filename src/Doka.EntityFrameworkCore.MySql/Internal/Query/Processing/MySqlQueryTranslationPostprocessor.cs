@@ -263,7 +263,7 @@ internal sealed class MySqlQueryTranslationPostprocessor : RelationalQueryTransl
 
         private sealed class CollectionShaperFindingExpressionVisitor : ExpressionVisitor
         {
-            public bool Found { get; private set; }
+            private bool Found { get; set; }
 
             public static bool ContainsCollection(
                 Expression shaper

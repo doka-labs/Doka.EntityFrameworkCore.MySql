@@ -19,6 +19,8 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// </summary>
 internal sealed class MySqlScaffoldingContext
 {
+    // WHY: The state crosses EF design-time services that share no call parameter; the logical
+    // execution context keeps concurrent reverse-engineering operations apart.
     private readonly AsyncLocal<MySqlScaffoldingState?> _current = new();
 
     /// <summary>
@@ -68,8 +70,3 @@ internal sealed class MySqlScaffoldingContext
     /// </summary>
     public void Abort() => _current.Value = null;
 }
-
-internal sealed record MySqlScaffoldingState(
-    string? DetectedServerVersionText,
-    bool UsesNetTopologySuiteScaffolding
-);

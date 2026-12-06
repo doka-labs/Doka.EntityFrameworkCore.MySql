@@ -11,7 +11,12 @@ public class GenericLikeBenchmark : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _compilationContext?.Dispose();
+
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _cachedContext?.Dispose();
         GC.SuppressFinalize(this);
     }

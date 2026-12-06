@@ -610,7 +610,7 @@ internal sealed class MySqlHistoryRepository : HistoryRepository
             connection.Dispose();
         }
 
-        private async ValueTask ReleaseAndDisposeCurrentCoreAsync()
+        private async Task ReleaseAndDisposeCurrentCoreAsync()
         {
             // WHY: An acquired advisory lock and its dedicated connection must never survive cleanup.
             var connection = _dedicatedConnection;
@@ -717,7 +717,8 @@ internal sealed class MySqlHistoryRepository : HistoryRepository
             params (string Name, object Value)[] parameters
         )
         {
-            await using var command = connection.CreateCommand();
+            var command = connection.CreateCommand();
+            await using var commandDisposal = command.ConfigureAwait(false);
             command.CommandText = sql;
             command.CommandTimeout = _lockTimeoutSeconds;
             AddParameters(command, parameters);

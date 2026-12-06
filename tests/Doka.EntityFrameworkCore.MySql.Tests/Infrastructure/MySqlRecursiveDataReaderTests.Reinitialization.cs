@@ -23,6 +23,9 @@ public sealed partial class MySqlRecursiveDataReaderTests
             .Command(Policy([]))
             .ExecuteReaderAsync(scope.Parameters(null, null), cancellationToken);
 
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await reader.DisposeAsync();
 
         if (callerOpen)
@@ -41,10 +44,16 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         if (asynchronous)
         {
+            // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+            // earlier step fails.
+            // ReSharper disable once DisposeOnUsingVariable
             await reader.DisposeAsync();
         }
         else
         {
+            // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+            // earlier step fails.
+            // ReSharper disable once DisposeOnUsingVariable
             // WHY: The theory must exercise synchronous disposal independently of DisposeAsync.
             // ReSharper disable once MethodHasAsyncOverload
             reader.Dispose();
@@ -52,14 +61,16 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         // Assert
         Assert.Equal(2, scope.Database.OpenCalls);
-        Assert.Equal(callerOpen
+        Assert.Equal(
+            callerOpen
                 ? 1
                 : 2,
             scope.Database.CloseCalls);
 
         Assert.Equal(2, scope.Database.CommandsDisposed);
         Assert.Equal(1, raw.DisposeCalls);
-        Assert.Equal(callerOpen
+        Assert.Equal(
+            callerOpen
                 ? ConnectionState.Open
                 : ConnectionState.Closed,
             scope.Database.State);

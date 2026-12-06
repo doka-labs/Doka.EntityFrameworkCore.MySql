@@ -21,6 +21,7 @@ public static class MySqlDbContextExtensions
     /// <exception cref="ArgumentException">The update selection is empty, duplicate, or unknown.</exception>
     /// <exception cref="InvalidOperationException">The provider, mapping, value, or transaction is unsupported.</exception>
     /// <exception cref="OperationCanceledException">The requested work is cancelled.</exception>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static Task<long> ExecuteUpsertAsync<TEntity>(

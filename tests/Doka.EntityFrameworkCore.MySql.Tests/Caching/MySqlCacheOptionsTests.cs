@@ -74,12 +74,14 @@ public sealed class MySqlCacheOptionsTests
         using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ConnectionString = connectionString!);
 
-        Func<object?> act = () =>
-            provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
-                .Value;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        object? Act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
+            .Value;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -121,13 +123,19 @@ public sealed class MySqlCacheOptionsTests
         await using var dataSource = new MySqlDataSource(
             "Server=127.0.0.1;Password=private-source-password;AutoEnlist=false");
 
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
         await using var provider = MySqlCacheTestFactory.CreateProvider(options => options.DataSource = dataSource);
-        Func<object?> act = () =>
-            provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
-                .Value;
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        object? Act() => provider.GetRequiredService<IOptions<MySqlCacheOptions>>()
+            .Value;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -147,19 +155,19 @@ public sealed class MySqlCacheOptionsTests
     {
         // Arrange
         await using var dataSource = new MySqlDataSource(connectionString);
+
+        // WHY: The provider reads the options and is disposed before the captured data source.
+        // ReSharper disable once AccessToDisposedClosure
         await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
         {
             options.ConnectionString = string.Empty;
             options.DataSource = dataSource;
         });
 
-        var act = () =>
-            provider
-                .GetRequiredService<IStartupValidator>()
-                .Validate();
+        var validator = provider.GetRequiredService<IStartupValidator>();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(validator.Validate);
 
         // Assert
         var exception = Assert.IsType<OptionsValidationException>(recordedException);
@@ -281,8 +289,6 @@ public sealed class MySqlCacheOptionsTests
         string quotedName
     )
     {
-        // Arrange: The theory supplies schemaName, tableName, quotedName.
-
         // Act
         var script = MySqlCacheSchema.GetCreateScript(schemaName, tableName);
 
@@ -350,10 +356,10 @@ public sealed class MySqlCacheOptionsTests
             ? identifier!
             : "entries";
 
-        Action act = () => MySqlCacheSchema.GetCreateScript(schemaName, tableName);
+        void Act() => MySqlCacheSchema.GetCreateScript(schemaName, tableName);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsAssignableFrom<ArgumentException>(recordedException);
@@ -424,8 +430,8 @@ public sealed class MySqlCacheOptionsTests
         "trailing_space" => "trailing ",
         "supplementary_character" => "\ud83d\ude00",
         "oversized" => new string('a', 65),
-        "unpaired_high_surrogate" => "name\ud800",
-        "unpaired_low_surrogate" => "name\udfff",
+        "unpaired_high_surrogate" => "name" + (char)0xD800,
+        "unpaired_low_surrogate" => "name" + (char)0xDFFF,
         _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
     };
 

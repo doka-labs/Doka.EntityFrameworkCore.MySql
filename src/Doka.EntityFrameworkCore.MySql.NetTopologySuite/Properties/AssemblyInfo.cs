@@ -6,5 +6,5 @@ using Microsoft.EntityFrameworkCore.Design;
     "Doka.EntityFrameworkCore.MySql"
 )]
 [assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.MySql.Tests")]
-[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.MySql.FunctionalTests")]
-[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.MySql.IntegrationTests")]
+[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.MySql.Functional.Tests")]
+[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.MySql.Integration.Tests")]

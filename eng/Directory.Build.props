@@ -1,0 +1,20 @@
+<Project>
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; engineering projects must still inherit the root
+       settings. Packing and XML documentation stay disabled by the root defaults. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup Label="Engineering project defaults">
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+
+    <!-- WHY: Engineering tools use the centrally reviewed versions for transitive packages as well. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="IDE annotations">
+    <!-- WHY: The attributes are conditionally compiled; the package is a build-only reference. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

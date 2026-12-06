@@ -181,7 +181,6 @@ the cache between integration test runs (exposed via `InternalsVisibleTo`).
 ### Implementation References
 
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Metadata/ValueGeneration/MySqlHiLoStateCache.cs`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/HiLoBenchmarks.cs`
 
 ### Sources
 

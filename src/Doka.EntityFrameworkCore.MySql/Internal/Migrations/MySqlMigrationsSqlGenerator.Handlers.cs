@@ -69,9 +69,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         MySqlMigrationOperationHandlerRegistry.Registration registration
     )
     {
-        var serverVersion = _mySqlSingletonOptions.ServerVersion
-            ?? throw new InvalidOperationException(
-                "The server version must be initialized before migration SQL generation.");
+        var serverVersion = ServerVersion;
 
         var generationMode = GetGenerationMode(Options);
         var operationType = registration.OperationType.FullName ?? registration.OperationType.Name;
@@ -99,9 +97,52 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             registration.HandlerId,
             standardOperation => RenderStandardOperation(standardOperation, model));
 
+        var result = InvokeHandler(
+            registration,
+            context,
+            activity,
+            operationType,
+            generationMode,
+            out var handlerDurationSeconds);
+
+        var commands = ValidateHandlerResult(
+            result,
+            registration,
+            activity,
+            operationType,
+            generationMode,
+            handlerDurationSeconds);
+
+        activity?.SetTag(MySqlDiagnosticTags.MigrationHandlerOutcome, result.OutcomeCode);
+        var successTags = CreateHandlerMetricTags(
+            registration.HandlerId,
+            operationType,
+            generationMode,
+            result.OutcomeCode,
+            serverVersion.Profile.Engine.Family);
+
+        RecordHandlerCompletion(successTags, handlerDurationSeconds);
+
+        foreach (var command in commands)
+        {
+            GetProviderCommandBuilder(builder)
+                .AppendCommandSpec(command);
+        }
+    }
+
+    /// <summary>Runs the handler, measures it and turns an unexpected failure into the handler exception with its diagnostics.</summary>
+    private MySqlMigrationOperationResult InvokeHandler(
+        MySqlMigrationOperationHandlerRegistry.Registration registration,
+        MySqlMigrationOperationContext context,
+        Activity? activity,
+        string operationType,
+        string generationMode,
+        out double handlerDurationSeconds
+    )
+    {
+        var serverVersion = ServerVersion;
         MySqlMigrationOperationResult? result;
         var startedAt = Stopwatch.GetTimestamp();
-        double handlerDurationSeconds;
 
         try
         {
@@ -175,11 +216,24 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             context.Deactivate();
         }
 
-        IReadOnlyList<MySqlMigrationCommandSpec> commands;
+        return result;
+    }
+
+    /// <summary>Validates the handler result and records a contract violation before it propagates.</summary>
+    private IReadOnlyList<MySqlMigrationCommandSpec> ValidateHandlerResult(
+        MySqlMigrationOperationResult? result,
+        MySqlMigrationOperationHandlerRegistry.Registration registration,
+        Activity? activity,
+        string operationType,
+        string generationMode,
+        double handlerDurationSeconds
+    )
+    {
+        var serverVersion = ServerVersion;
 
         try
         {
-            commands = ValidateResult(result, registration);
+            return ValidateResult(result, registration);
         }
         catch (MySqlMigrationOperationHandlerException exception)
         {
@@ -193,22 +247,6 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 handlerDurationSeconds);
 
             throw;
-        }
-
-        activity?.SetTag(MySqlDiagnosticTags.MigrationHandlerOutcome, result!.OutcomeCode);
-        var successTags = CreateHandlerMetricTags(
-            registration.HandlerId,
-            operationType,
-            generationMode,
-            result.OutcomeCode,
-            serverVersion.Profile.Engine.Family);
-
-        RecordHandlerCompletion(successTags, handlerDurationSeconds);
-
-        foreach (var command in commands)
-        {
-            GetProviderCommandBuilder(builder)
-                .AppendCommandSpec(command);
         }
     }
 
@@ -256,7 +294,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
         try
         {
-            // Copy the foreign collection before inspecting it. A plugin may
+            // WHY: Copy the foreign collection before inspecting it. A plugin may
             // expose a mutable or stateful IReadOnlyList, so validating one
             // enumeration and appending another would be a time-of-check to
             // time-of-use boundary violation.
@@ -269,6 +307,9 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         }
 
         if (commands.Length == 0
+
+            // WHY: The commands come from caller-supplied handler code and can contain null despite the annotation.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             || commands.Any(command => command is null || string.IsNullOrWhiteSpace(command.CommandText)))
         {
             throw CreateInvalidResultException(registration);

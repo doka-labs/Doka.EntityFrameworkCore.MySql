@@ -125,12 +125,14 @@ internal static class MySqlTextDefaults
         // WHY: EF removes design-only collation metadata. A primitive runtime receipt lets UseModel and
         // compiled models prove compatibility without retaining a second schema authority in snapshots.
         annotations[RuntimeReceipt] = true;
-        AddOptional(annotations,
+        AddOptional(
+            annotations,
             RuntimeCharSet,
             model.FindAnnotation(MySqlAnnotationNames.CharSet)
                 ?.Value);
 
-        AddOptional(annotations,
+        AddOptional(
+            annotations,
             RuntimeCollation,
             model.FindAnnotation(RelationalAnnotationNames.Collation)
                 ?.Value);
@@ -162,12 +164,14 @@ internal static class MySqlTextDefaults
                 "The supplied MySQL model cannot verify application text defaults. Regenerate the model with matching provider options.");
         }
 
-        var charSet = GetString(model,
+        var charSet = GetString(
+            model,
             runtime
                 ? RuntimeCharSet
                 : MySqlAnnotationNames.CharSet);
 
-        var collation = GetString(model,
+        var collation = GetString(
+            model,
             runtime
                 ? RuntimeCollation
                 : RelationalAnnotationNames.Collation);
@@ -182,7 +186,8 @@ internal static class MySqlTextDefaults
                 ?.Value is true
             : IsExplicit(model, RelationalAnnotationNames.Collation);
 
-        var expected = Resolve(defaultCharSet,
+        var expected = Resolve(
+            defaultCharSet,
             defaultCollation,
             explicitCharSet
                 ? charSet

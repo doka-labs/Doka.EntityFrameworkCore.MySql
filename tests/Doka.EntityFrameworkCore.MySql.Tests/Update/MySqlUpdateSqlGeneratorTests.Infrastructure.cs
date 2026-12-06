@@ -288,10 +288,10 @@ public sealed partial class MySqlUpdateSqlGeneratorTests
 
     private sealed class IdentityEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public int ExplicitId { get; set; }
+        public int ExplicitId { get; init; }
 
-        public int Computed { get; set; }
+        public int Computed { get; init; }
     }
 }

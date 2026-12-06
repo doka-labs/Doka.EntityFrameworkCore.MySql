@@ -1,4 +1,4 @@
-# EF Core Limitations
+# EF Core limitations
 
 This inventory contains only contracts that EF Core 10 rejects or cannot
 represent before provider translation. Engine restrictions are documented
@@ -6,7 +6,7 @@ separately in [Database Engine Limitations](database-engines.md), and the
 [cross-feature index](../limitations.md) defines the governing zero-gap
 contract.
 
-## Complex-Type Contract
+## Complex-type contract
 
 The provider implements the relational complex-type surface that EF Core 10
 can represent for CLR-backed model shapes on every supported LTS target.
@@ -65,10 +65,10 @@ public complex-type contract for the current EF Core 10 line.
   improvements][efcore-10-whats-new] and [EF Core 10 breaking
   changes][efcore-10-breaking], retrieved 2026-08-05.
 
-See [Complex Types](../complex-types.md) for configuration examples, provider
+See [Complex Types](../guides/complex-types.md) for configuration examples, provider
 behavior, and the full support matrix.
 
-## EF Core Limitations
+## EF Core limitations
 
 The following 25 entries fail in framework-owned translation, validation, or
 materialization before provider SQL generation can supply the missing behavior.
@@ -252,7 +252,7 @@ Every entry applies to all six supported LTS targets.
   [complex-collection model tests][efcore-complex-collection-tests], and
   [ModelValidator][efcore-model-validator], retrieved 2026-07-27.
 
-## Public Boundaries Outside the Specification Ledger
+## Public boundaries outside the specification ledger
 
 The specification ledger governs inherited EF Core conformance tests. These
 framework boundaries are maintained explicitly because no inherited
@@ -263,7 +263,7 @@ disposition represents them.
 - **Unavailable contract:** An EF Core 10 provider-independent strongly typed
   LINQ API for window partitions, ordering, and frames.
 - **Available contracts:** Doka 10.7.0 provides its own typed
-  [`EF.Functions.Window()` API](../window-functions.md), including supported
+  [`EF.Functions.Window()` API](../guides/window-functions.md), including supported
   calculations, partitions, ordering and frames. Engine-native window forms
   outside that contract can be issued through EF Core raw SQL. Provider-owned
   query rewrites that require `ROW_NUMBER()` also retain their SQL shape.
@@ -293,7 +293,7 @@ disposition represents them.
 - **Primary source:** [EF Core Collations and Case
   Sensitivity][efcore-collations], retrieved 2026-08-05.
 
-## Feature-specific Boundaries Outside the Specification Ledger
+## Feature-specific boundaries outside the specification ledger
 
 ### Compiled-query wrappers for raw SQL and temporal roots
 
@@ -313,7 +313,7 @@ disposition represents them.
   Server temporal query extensions][efcore-sqlserver-temporal-extensions],
   retrieved 2026-08-04.
 
-## Source References
+## Source references
 
 [efcore-10-breaking]: https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes
 [efcore-10-whats-new]: https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew

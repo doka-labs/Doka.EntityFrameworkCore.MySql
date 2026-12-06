@@ -48,11 +48,13 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Assert
         var database = Assert.Single(operations.OfType<AlterDatabaseOperation>());
         Assert.Equal(UnicodeCollation, database.Collation);
-        Assert.Equal("utf8mb4",
+        Assert.Equal(
+            "utf8mb4",
             database.FindAnnotation(MySqlAnnotationNames.CharSet)
                 ?.Value);
 
-        Assert.True(sql.IndexOf("ALTER DATABASE", StringComparison.Ordinal)
+        Assert.True(
+            sql.IndexOf("ALTER DATABASE", StringComparison.Ordinal)
             < sql.IndexOf("CREATE TABLE", StringComparison.Ordinal));
 
         Assert.Contains("CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci", sql, StringComparison.Ordinal);
@@ -126,6 +128,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
             DesignModel(target)
                 .GetRelationalModel());
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => GenerateSql(target, operations));
 
         // Assert
@@ -179,13 +183,15 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Arrange
         var inherited = new TextShape { GuidColumn = guidColumn };
         var explicitColumn = inherited with { ColumnCollation = true };
-        using var source = CreateContext(reverse
-            ? inherited
-            : explicitColumn);
+        using var source = CreateContext(
+            reverse
+                ? inherited
+                : explicitColumn);
 
-        using var target = CreateContext(reverse
-            ? explicitColumn
-            : inherited);
+        using var target = CreateContext(
+            reverse
+                ? explicitColumn
+                : inherited);
 
         // Act
         var difference = Compare(source, target);
@@ -193,17 +199,20 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Assert
         Assert.True(difference.HasDifferences);
         var column = Assert.Single(difference.Operations.OfType<AlterColumnOperation>());
-        Assert.Equal(guidColumn
+        Assert.Equal(
+            guidColumn
                 ? "ExternalId"
                 : "Value",
             column.Name);
 
-        Assert.Equal(reverse
+        Assert.Equal(
+            reverse
                 ? UnicodeCollation
                 : null,
             column.Collation);
 
-        Assert.Equal(!reverse
+        Assert.Equal(
+            !reverse
                 ? UnicodeCollation
                 : null,
             column.OldColumn.Collation);
@@ -238,7 +247,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
         Assert.Equal(UnicodeCollation, column.OldColumn.Collation);
         Assert.Null(column.Collation);
         Assert.Contains("MODIFY COLUMN", difference.Sql, StringComparison.Ordinal);
-        Assert.Equal(BinaryCollation,
+        Assert.Equal(
+            BinaryCollation,
             DesignModel(target)
                 .FindEntityType(typeof(TextRecord))
                 ?
@@ -252,12 +262,13 @@ public sealed partial class MySqlDefaultTextMigrationTests
     {
         // Arrange
         using var source = CreateContext(new TextShape { ColumnCollation = true });
-        using var target = CreateContext(new TextShape
-        {
-            Length = 128,
-            Nullable = true,
-            DefaultSql = "'replacement'",
-        });
+        using var target = CreateContext(
+            new TextShape
+            {
+                Length = 128,
+                Nullable = true,
+                DefaultSql = "'replacement'",
+            });
 
         // Act
         var difference = Compare(source, target);
@@ -287,7 +298,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Assert
         Assert.Single(difference.Operations.OfType<AlterDatabaseOperation>());
         Assert.Empty(difference.Operations.OfType<AlterColumnOperation>());
-        Assert.Equal(UnicodeCollation,
+        Assert.Equal(
+            UnicodeCollation,
             DesignModel(target)
                 .FindEntityType(typeof(TextRecord))
                 ?
@@ -327,11 +339,14 @@ public sealed partial class MySqlDefaultTextMigrationTests
         var differ = target.GetService<IMigrationsModelDiffer>();
 
         // Act
-        var operations = differ.GetDifferences(DesignModel(source)
+        var operations = differ.GetDifferences(
+            DesignModel(source)
                 .GetRelationalModel(),
             DesignModel(target)
                 .GetRelationalModel());
 
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => GenerateSql(target, operations));
 
         // Assert

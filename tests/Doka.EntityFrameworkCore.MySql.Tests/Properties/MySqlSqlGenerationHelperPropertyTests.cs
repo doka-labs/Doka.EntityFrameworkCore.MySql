@@ -10,7 +10,7 @@ namespace Doka.EntityFrameworkCore.MySql.Tests.Properties;
 /// </summary>
 public sealed class MySqlSqlGenerationHelperPropertyTests
 {
-    // EF1001: RelationalSqlGenerationHelperDependencies is internal-API. Test code
+    // WHY: RelationalSqlGenerationHelperDependencies is internal-API. Test code
     // legitimately instantiates the provider helper directly to exercise its identifier
     // contract without standing up a full DI container; the dependency type is a marker
     // class with no constructor parameters that affect behavior.

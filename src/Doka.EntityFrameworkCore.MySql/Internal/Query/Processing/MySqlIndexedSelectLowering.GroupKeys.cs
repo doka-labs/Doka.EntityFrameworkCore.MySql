@@ -35,7 +35,8 @@ internal sealed partial class MySqlIndexedSelectLowering
             .GetDeclaredField("Inner")!;
 
         var isNull = Expression.Equal(Box(leaf), Expression.Constant(null));
-        var body = CreateCarrier(keyType
+        var body = CreateCarrier(
+            keyType
                 .GetConstructors()[0],
             key,
             isNull,

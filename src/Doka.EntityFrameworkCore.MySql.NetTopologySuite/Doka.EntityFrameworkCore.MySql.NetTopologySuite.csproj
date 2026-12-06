@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.NetTopologySuite</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql</RootNamespace>
     <PackageId>Doka.EntityFrameworkCore.MySql.NetTopologySuite</PackageId>
     <Title>Doka.EntityFrameworkCore.MySql.NetTopologySuite</Title>
     <Description>Optional NetTopologySuite integration for Doka.EntityFrameworkCore.MySql. Adds spatial type mapping, scaffolding, spatial-index DDL, and NTS-backed query translation for the supported MySQL 8.4 / 9.7 and MariaDB 10.11 / 11.4 / 11.8 / 12.3 LTS lines. Install alongside Doka.EntityFrameworkCore.MySql and activate with UseNetTopologySuite().</Description>
-    <PackageTags>entityframeworkcore;efcore;ef;orm;mysql;mariadb;spatial;nettopologysuite;geometry;geospatial</PackageTags>
+    <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;mysql;mariadb;spatial;nettopologysuite;geometry;geospatial</PackageTags>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <IsTrimmable>true</IsTrimmable>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
-    <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>10.1.0</PackageValidationBaselineVersion>
+
     <!-- Private design-time dependencies are not part of the shipped package
          contract. Compare package metadata without recursively treating that
          build-only graph as consumer references. -->
@@ -25,6 +25,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../../README.md" Pack="true" PackagePath="/" Link="README.md" />
+    <!-- One wildcard per family keeps new topic partials nested without per-file maintenance. -->
+    <Compile Update="Internal/MySqlNetTopologySuiteMethodCallTranslator.*.cs">
+      <DependentUpon>MySqlNetTopologySuiteMethodCallTranslator.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
+
 </Project>

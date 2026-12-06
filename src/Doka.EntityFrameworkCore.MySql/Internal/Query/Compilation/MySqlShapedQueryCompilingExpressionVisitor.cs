@@ -39,7 +39,8 @@ internal sealed class MySqlShapedQueryCompilingExpressionVisitor : RelationalSha
 
         var options = RelationalOptionsExtension.Extract(QueryCompilationContext.ContextOptions);
         Expression cancellationToken = insert.CancellationTokenParameter is { } tokenName
-            ? Expression.Convert(Expression.MakeIndex(
+            ? Expression.Convert(
+                Expression.MakeIndex(
                     Expression.Property(QueryCompilationContext.QueryContextParameter, s_parametersProperty),
                     s_parameterIndexer,
                     [Expression.Constant(tokenName)]),

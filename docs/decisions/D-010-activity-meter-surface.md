@@ -113,8 +113,9 @@ exception-message data.
 
 Every provider metric carries the bounded `engine` tag (`mysql` / `mariadb`).
 Every metric tag has a finite value domain recorded in
-`docs/operations/observability-contract.json`. Failure logs record the
-exception type as structured data but do not attach the exception object.
+`tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json`.
+Failure logs record the exception type as structured data but do not attach
+the exception object.
 
 The hot-path cost is gated by `ActivitySource.HasListeners()` so the
 no-listener case stays effectively zero-cost.
@@ -244,11 +245,11 @@ no-listener case stays effectively zero-cost.
 ### Implementation References
 
 - `src/Doka.EntityFrameworkCore.MySql/MySqlDiagnostics.cs`
-- `docs/operations/observability-contract.json`
+- `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/observability-contract.json`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/MySqlActivityAndMeterSmokeTests.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Diagnostics/MySqlObservabilityContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Infrastructure/MySqlCrossLayerObservabilityTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Infrastructure/MySqlNetworkFaultContractTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Infrastructure/MySqlCrossLayerObservabilityTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Infrastructure/MySqlNetworkFaultContractTests.cs`
 
 ### Sources
 

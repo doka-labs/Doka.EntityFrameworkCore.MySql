@@ -1,13 +1,13 @@
 ---
 id: D-026
-status: implemented
-date: 2026-11-19
+status: superseded
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Which pull-request evidence qualifies a release and how publication remains bound"
 supersedes: []
-superseded-by: []
+superseded-by: [D-033]
 amends: [D-019, D-025]
 amended-by: [D-030]
 madr-version: "4.0.0"
@@ -66,9 +66,9 @@ reports, execution failures, allocation regressions and resource leaks still
 reject the run. This does not promise immunity to genuine runner outages or
 execution timeouts. Neither performance mode grants release authority.
 
-The [workflow overview](../operations/workflow-overview.md) explains the
+The [workflow overview](../release-process.md) explains the
 independent PR, schedule and release paths; the
-[performance runbook](../operations/performance-evidence.md) owns invocation
+[performance runbook](../performance/performance-evidence.md) owns invocation
 and interpretation. This amendment supersedes older hosted budget-enforcement
 descriptions below, without discarding historical measurements or changing
 their original meaning.
@@ -1651,30 +1651,16 @@ manifest verification.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
 - 2026-11-19: Applied the common local/hosted diagnostic-only hardware policy while preserving evidence and resource checks.
+- 2026-12-06: Status changed from implemented to superseded.
 
 ### Implementation References
 
 - `docs/decisions/D-019-performance-gate-architecture.md`
 - `docs/decisions/D-025-public-repository-verification-model.md`
 - `.github/workflows/ci.yml`
-- `.github/workflows/benchmark.yml`
 - `.github/workflows/release-candidate.yml`
-- `benchmarks/performance-contract.json`
-- `benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/PerformanceGate.cs`
-- `eng/release/check-publication-readiness.sh`
-- `eng/release/evidence-policy.json`
-- `eng/release/pre-tag-check.sh`
-- `eng/release/trust.py`
+- `eng/pre-tag-check.sh`
 - `eng/testing/test-runtime-posture.sh`
-- `eng/tests/test_publication_readiness.py`
-- `eng/tests/test_release_finalization_chain.py`
-- `eng/tests/test_release_trust.py`
-- `eng/tests/test_runtime_posture_evidence_chain.py`
-- `eng/release/gate_results.py`
-- `eng/release/qualification.py`
-- `eng/release/evidence.py`
-- `eng/release/release-candidate.sh`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/AdrRepositoryValidatorTests.cs`
 - `docs/operations/release-publication.md`
 
 ### Sources

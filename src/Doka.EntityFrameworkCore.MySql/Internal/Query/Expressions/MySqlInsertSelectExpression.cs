@@ -77,8 +77,8 @@ internal sealed class MySqlInsertSelectExpression : Expression, IRelationalQuota
 
         // WHY: Both arrays have a statically rooted string[] type; quotation never asks
         // the runtime to construct an array for a dynamically discovered element type.
-        s_stringArray.Update(Columns.Select(column => Constant(column))),
-        s_stringArray.Update(Tags.Select(tag => Constant(tag))),
+        s_stringArray.Update(Columns.Select(Constant)),
+        s_stringArray.Update(Tags.Select(Constant)),
         Constant(CancellationTokenParameter, typeof(string)));
 
     /// <summary>Retains the statement identity when a parameter visitor preserves its SELECT.</summary>

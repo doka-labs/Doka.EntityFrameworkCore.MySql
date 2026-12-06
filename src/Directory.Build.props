@@ -1,5 +1,6 @@
 <Project>
-  <!-- WHY: MSBuild stops at the nearest props file; shipping projects must still inherit the root settings. -->
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; shipping projects must still inherit the root settings. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup Label="Shipping project defaults">
@@ -7,33 +8,80 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <PropertyGroup Label="Package versioning">
+    <!-- WHY: The reviewed version of the next release. A local pack is marked -dev so that it never looks like a
+         release; the release run passes Version and PackageVersion of the candidate. -->
+    <VersionPrefix>10.7.1</VersionPrefix>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">$(VersionPrefix)-dev</PackageVersion>
+  </PropertyGroup>
+
   <PropertyGroup Label="Package metadata">
     <Authors>Dominic Kalkbrenner</Authors>
     <Company>Doka Labs</Company>
     <Copyright>Copyright (c) 2026 Dominic Kalkbrenner</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon-128.png</PackageIcon>
     <RepositoryUrl>https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://doka-labs.github.io/Doka.EntityFrameworkCore.MySql/</PackageProjectUrl>
+
+    <!-- WHY: The changes of a version are listed once, in its GitHub release. -->
+    <PackageReleaseNotes>$(RepositoryUrl)/releases/tag/v$(Version)</PackageReleaseNotes>
   </PropertyGroup>
 
+  <PropertyGroup Label="Package validation and reproducibility">
+    <!-- WHY: Checks the assemblies of a package against each other at pack time. After the first stable release,
+         PackageValidationBaselineVersion names the last stable version on nuget.org, which "detects any breaking
+         changes on any of the shipped target frameworks".
+         https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/overview
+         https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/baseline-version-validator -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>10.7.0</PackageValidationBaselineVersion>
+
+    <!-- WHY: Under SDK 10 every file in a package otherwise carries the time of the pack, so the same commit would
+         pack to different bytes. 946684800 is 2000-01-01T00:00:00Z.
+         https://learn.microsoft.com/nuget/reference/msbuild-targets -->
+    <DeterministicTimestamp>946684800</DeterministicTimestamp>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package documentation">
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
+
+    <!-- WHY: Each package carries its own icon from assets/<project name>, and the project name is the package ID.
+         NuGet takes JPEG or PNG up to 1 MB and recommends 128x128.
+         https://learn.microsoft.com/nuget/reference/msbuild-targets -->
+    <None Include="$(MSBuildThisFileDirectory)../assets/$(MSBuildProjectName)/icon-128.png" Pack="true" PackagePath="/"
+          Visible="false" />
+  </ItemGroup>
+
   <PropertyGroup Label="Symbols and source linkage">
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <!-- WHY: Symbol packages need separate portable PDBs; an embedded default would leave them empty. -->
+    <DebugType>portable</DebugType>
+
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup Label="Production analyzers">
-    <!-- WHY: Shipping projects enforce PublicAPI.* baselines through TreatWarningsAsErrors.
-         Keep analyzer-author rules disabled; method-scoped RS0026 suppressions preserve
-         review of new optional overloads. See ADR D-008. -->
-    <!-- WHY: The package targets discover PublicAPI.*.txt automatically; duplicate
-         AdditionalFiles entries make Roslyn workspaces report loader warnings. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <!-- WHY: Shipping projects enforce the PublicAPI.* baselines through TreatWarningsAsErrors. Method-scoped
+         RS0026 suppressions keep new optional overloads under review; see ADR D-008. The package targets find
+         PublicAPI.*.txt themselves; additional AdditionalFiles entries make Roslyn report loader warnings. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
+
+  <!--
+    WHY: [PublicAPI] tells Rider that public members are used by applications outside the solution. The attributes
+    are conditional on JETBRAINS_ANNOTATIONS, so they are not compiled into the assemblies, and the package is not a
+    dependency of the published packages. The declared public API stays in PublicAPI.Shipped.txt and
+    PublicAPI.Unshipped.txt.
+  -->
+  <ItemGroup Label="IDE annotations">
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

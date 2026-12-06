@@ -88,7 +88,8 @@ public static partial class MySqlQueryableExtensions
             MySqlInsertProjectionMarker.CreateValueArray(values),
             parameter);
 
-        var query = new MySqlInsertSelectQueryExpression(source.Select(projection)
+        var query = new MySqlInsertSelectQueryExpression(
+            source.Select(projection)
                 .Expression,
             target.EntityType,
             properties);

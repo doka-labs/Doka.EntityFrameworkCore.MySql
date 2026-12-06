@@ -17,35 +17,3 @@ public sealed record TestDatabaseRequest(
     string ConnectionStringEnvironmentVariable,
     TestDatabaseSecurityProfile SecurityProfile = TestDatabaseSecurityProfile.PlainText
 );
-
-/// <summary>
-/// Identifies the database image family used for local provisioning.
-/// </summary>
-public enum TestDatabaseEngine
-{
-    /// <summary>
-    /// Identifies Oracle MySQL Server.
-    /// </summary>
-    MySql = 0,
-
-    /// <summary>
-    /// Identifies MariaDB Server.
-    /// </summary>
-    MariaDb = 1,
-}
-
-/// <summary>
-/// Selects the transport-security profile owned by the test infrastructure.
-/// </summary>
-public enum TestDatabaseSecurityProfile
-{
-    /// <summary>
-    /// Uses the container image's default unencrypted test endpoint.
-    /// </summary>
-    PlainText = 0,
-
-    /// <summary>
-    /// Requires a test-owned certificate authority and encrypted transport.
-    /// </summary>
-    TlsRequired = 1,
-}

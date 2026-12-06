@@ -56,24 +56,31 @@ public sealed class MySqlCacheInputTests
         // WHY: each case targets the synchronous entry point's own validation.
         Action action = operation switch
         {
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "get" => () => cache.Get(key),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "set_array" => () => cache.Set(key, value, options),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "refresh" => () => cache.Refresh(key),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "remove" => () => cache.Remove(key),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "get_buffer" => () => bufferCache.TryGet(key, destination),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "set_sequence" => () => bufferCache.Set(key, new ReadOnlySequence<byte>(value), options),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "set_segments" => () => bufferCache.Set(key, CreateMultiSegmentValue(), options),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),
@@ -99,7 +106,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var key = CreateInvalidKey(scenario);
@@ -156,15 +163,19 @@ public sealed class MySqlCacheInputTests
         // WHY: synchronous argument validation is a separate public entry point.
         Action action = scenario switch
         {
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "array_value" => () => cache.Set("key", null!, options),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "array_options" => () => cache.Set("key", [], null!),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "buffer_destination" => () => bufferCache.TryGet("key", null!),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "sequence_options" => () => bufferCache.Set("key", ReadOnlySequence<byte>.Empty, null!),
             _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
@@ -194,7 +205,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var options = new DistributedCacheEntryOptions();
@@ -243,12 +254,15 @@ public sealed class MySqlCacheInputTests
         // WHY: every synchronous payload path must validate before opening its connection.
         Action action = path switch
         {
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "array" => () => cache.Set("key", [], options),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "sequence" => () => bufferCache.Set("key", ReadOnlySequence<byte>.Empty, options),
 
+            // WHY: The case targets the synchronous entry point.
             // ReSharper disable once MethodHasAsyncOverload
             "segments" => () => bufferCache.Set("key", CreateMultiSegmentValue(), options),
             _ => throw new ArgumentOutOfRangeException(nameof(path)),
@@ -272,7 +286,7 @@ public sealed class MySqlCacheInputTests
     )
     {
         // Arrange
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var bufferCache = provider.GetRequiredService<IBufferDistributedCache>();
         var options = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromTicks(1) };
@@ -317,7 +331,7 @@ public sealed class MySqlCacheInputTests
 
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        using var provider = MySqlCacheTestFactory.CreateProvider(options =>
+        await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ConnectionString = $"Server=127.0.0.1;Port={port};User ID=cache;Pooling=false");
 
         var cache = provider.GetRequiredService<IDistributedCache>();
@@ -381,7 +395,7 @@ public sealed class MySqlCacheInputTests
             _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
         };
 
-        using var provider = MySqlCacheTestFactory.CreateProvider();
+        await using var provider = MySqlCacheTestFactory.CreateProvider();
         var cache = provider.GetRequiredService<IDistributedCache>();
         var token = new CancellationToken(true);
 
@@ -403,8 +417,8 @@ public sealed class MySqlCacheInputTests
         "empty" => string.Empty,
         "oversized_ascii" => new string('a', 1025),
         "oversized_utf8" => new string('\u00e9', 513),
-        "unpaired_high_surrogate" => "prefix\ud800",
-        "unpaired_low_surrogate" => "prefix\udfff",
+        "unpaired_high_surrogate" => "prefix" + (char)0xD800,
+        "unpaired_low_surrogate" => "prefix" + (char)0xDFFF,
         _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
     };
 

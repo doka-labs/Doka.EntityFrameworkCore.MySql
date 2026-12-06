@@ -223,6 +223,6 @@ public sealed class MySqlSqlGenerationHelperTests
 
     private sealed class HelperTestEntity
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

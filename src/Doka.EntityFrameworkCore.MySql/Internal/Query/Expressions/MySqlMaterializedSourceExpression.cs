@@ -73,12 +73,13 @@ internal sealed class MySqlMaterializedSourceExpression : TableExpressionBase
     protected override void Print(
         ExpressionPrinter expressionPrinter
     ) => expressionPrinter
-        .Append(Kind switch
-        {
-            MySqlSourceBindingKind.Ordinary => "CommonTableExpression(",
-            MySqlSourceBindingKind.Recursive => "RecursiveCommonTableExpression(",
-            _ => "MaterializedSource(",
-        })
+        .Append(
+            Kind switch
+            {
+                MySqlSourceBindingKind.Ordinary => "CommonTableExpression(",
+                MySqlSourceBindingKind.Recursive => "RecursiveCommonTableExpression(",
+                _ => "MaterializedSource(",
+            })
         .Append(BindingId.ToString(CultureInfo.InvariantCulture))
         .Append(") AS ")
         .Append(Alias!);

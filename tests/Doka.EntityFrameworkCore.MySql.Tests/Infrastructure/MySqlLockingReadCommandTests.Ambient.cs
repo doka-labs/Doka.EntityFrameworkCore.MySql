@@ -23,6 +23,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(scope.Parameters);
 
         // Assert
@@ -61,12 +64,16 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         var affected = asynchronous
             ? await command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(scope.Parameters);
 
         // Assert
         Assert.Equal(1, affected);
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(2, scope.Database.NonQueryCount);
         Assert.NotNull(scope.Database.Enlisted);
@@ -95,6 +102,9 @@ public sealed partial class MySqlLockingReadCommandTests
         // Act
         await using var reader = asynchronous
             ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+            // WHY: The synchronous branch of this case exercises the synchronous API.
+            // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteReader(scope.Parameters);
 
         // Assert
@@ -121,9 +131,10 @@ public sealed partial class MySqlLockingReadCommandTests
         using var ambient = new CommittableTransaction();
         scope.Connection.Open();
         scope.Connection.EnlistTransaction(ambient);
-        var command = scope.Command(write
-            ? MySqlLockingReadMode.None
-            : MySqlLockingReadMode.Update);
+        var command = scope.Command(
+            write
+                ? MySqlLockingReadMode.None
+                : MySqlLockingReadMode.Update);
 
         command.IsDirectWrite = write;
         using var cancellationSource = new CancellationTokenSource();
@@ -138,6 +149,8 @@ public sealed partial class MySqlLockingReadCommandTests
             }
             else
             {
+                // WHY: The synchronous call is the behavior under test.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 command.ExecuteNonQuery(scope.Parameters);
             }
         }
@@ -145,6 +158,9 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             await using var reader = asynchronous
                 ? await command.ExecuteReaderAsync(scope.Parameters, cancellationToken)
+
+                // WHY: The synchronous branch of this case exercises the synchronous API.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 : command.ExecuteReader(scope.Parameters);
         }
 
@@ -176,9 +192,10 @@ public sealed partial class MySqlLockingReadCommandTests
             ? nativeFailure
             : null;
 
-        var command = scope.Command(write
-            ? MySqlLockingReadMode.None
-            : MySqlLockingReadMode.Update);
+        var command = scope.Command(
+            write
+                ? MySqlLockingReadMode.None
+                : MySqlLockingReadMode.Update);
 
         command.IsDirectWrite = write;
         using var cancellationSource = new CancellationTokenSource();
@@ -190,18 +207,25 @@ public sealed partial class MySqlLockingReadCommandTests
         {
             exception = asynchronous
                 ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(scope.Parameters, cancellationToken))
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 : Record.Exception(() => command.ExecuteNonQuery(scope.Parameters));
         }
         else
         {
             exception = asynchronous
                 ? await Record.ExceptionAsync(() => command.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 : Record.Exception(() => command.ExecuteReader(scope.Parameters));
         }
 
         // Assert
         Assert.Same(nativeFailure, exception);
-        Assert.Collection(scope.Database.ControlCommands,
+        Assert.Collection(
+            scope.Database.ControlCommands,
             control => AssertAmbientBatch(control.Sql),
             control => Assert.StartsWith("RELEASE SAVEPOINT __doka_ambient_", control.Sql, StringComparison.Ordinal));
 

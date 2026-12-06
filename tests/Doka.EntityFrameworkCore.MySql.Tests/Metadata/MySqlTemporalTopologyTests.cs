@@ -39,10 +39,14 @@ public sealed class MySqlTemporalTopologyTests
     {
         // Arrange
         using var context = CreateContext<CurrentOwnedConfiguration>();
-        Action act = () => _ = context.Model;
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -113,10 +117,13 @@ public sealed class MySqlTemporalTopologyTests
         using var context = CreateContext<SeparateTemporalOwnedConfiguration>(
             MySqlServerVersion.MySql(new Version(8, 4, 0)));
 
-        Action act = () => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -452,25 +459,26 @@ public sealed class MySqlTemporalTopologyTests
 
     private sealed class TemporalLeft
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public List<TemporalRight> Rights { get; } = [];
     }
 
     private sealed class TemporalRight
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         public List<TemporalLeft> Lefts { get; } = [];
     }
 
     private sealed class TemporalOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public OwnedDetails Details { get; set; } = new();
+        public OwnedDetails Details { get; init; } = new();
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedDetails
     {
         public string Description { get; set; } = null!;
@@ -478,16 +486,16 @@ public sealed class MySqlTemporalTopologyTests
 
     private abstract class TemporalAnimal
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     private sealed class TemporalDog : TemporalAnimal
     {
-        public string Breed { get; set; } = null!;
+        public string Breed { get; init; } = null!;
     }
 
     private sealed class TemporalCat : TemporalAnimal
     {
-        public string CoatColor { get; set; } = null!;
+        public string CoatColor { get; init; } = null!;
     }
 }

@@ -212,8 +212,8 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     private sealed class PacketRow
     {
-        public byte[] Id { get; set; } = [];
+        public byte[] Id { get; init; } = [];
 
-        public int Generated { get; set; }
+        public int Generated { get; init; }
     }
 }

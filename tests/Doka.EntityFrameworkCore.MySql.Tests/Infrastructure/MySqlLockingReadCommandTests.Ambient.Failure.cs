@@ -22,6 +22,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert
@@ -53,12 +56,16 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert
         Assert.Same(disposalFailure, exception);
-        AssertAmbientBatch(Assert.Single(scope.Database.ControlCommands)
-            .Sql);
+        AssertAmbientBatch(
+            Assert.Single(scope.Database.ControlCommands)
+                .Sql);
 
         Assert.Equal(1, scope.Database.CommandDisposeCount);
         Assert.Equal(0, scope.Database.CommitCount);
@@ -93,6 +100,9 @@ public sealed partial class MySqlLockingReadCommandTests
         var exception = asynchronous
             ? await Record.ExceptionAsync(()
                 => MySqlAmbientTransactionGuard.ValidateAsync(scope.Connection, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => MySqlAmbientTransactionGuard.Validate(scope.Connection));
 
         // Assert

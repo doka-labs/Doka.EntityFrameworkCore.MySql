@@ -140,6 +140,23 @@ internal static class MySqlIndexByteBudget
         IReadOnlyModel model
     )
     {
+        var mappings = CollectPhysicalTableMappings(model);
+
+        var defaults = new Dictionary<StoreObjectIdentifier, TableDefaults>(mappings.Count);
+
+        foreach (var (table, tableMappings) in mappings)
+        {
+            defaults.Add(table, ResolveTableDefaults(tableMappings));
+        }
+
+        return defaults;
+    }
+
+    /// <summary>Lists, per physical table, the entity types EF maps onto it and the role of each mapping.</summary>
+    private static Dictionary<StoreObjectIdentifier, List<PhysicalTableMapping>> CollectPhysicalTableMappings(
+        IReadOnlyModel model
+    )
+    {
         var mappings = new Dictionary<StoreObjectIdentifier, List<PhysicalTableMapping>>();
 
         foreach (var entityType in model.GetEntityTypes())
@@ -197,54 +214,55 @@ internal static class MySqlIndexByteBudget
             }
         }
 
-        var defaults = new Dictionary<StoreObjectIdentifier, TableDefaults>(mappings.Count);
+        return mappings;
+    }
 
-        foreach (var (table, tableMappings) in mappings)
+    /// <summary>Takes character set and collation from the entity type whose annotations the migration DDL of the table uses.</summary>
+    private static TableDefaults ResolveTableDefaults(
+        List<PhysicalTableMapping> tableMappings
+    )
+    {
+        // WHY: Migration annotations take the first mapped entity's value.
+        // Match EF's public-metadata mapping priorities before its relational
+        // model exists; selecting an arbitrary entity can undercount bytes or
+        // reject a valid first-wins table. Regression tests compare emitted DDL.
+        var ordered = tableMappings
+            .OrderByDescending(mapping => mapping.IncludesDerivedTypes)
+            .ThenByDescending(mapping => mapping.SplitPrincipal)
+            .ThenBy(mapping => mapping.EntityType.Name, StringComparer.Ordinal)
+            .ToArray();
+
+        var mappedEntities = tableMappings
+            .Select(mapping => mapping.EntityType)
+            .ToHashSet();
+
+        IReadOnlyEntityType? principal = null;
+
+        foreach (var mapping in ordered)
         {
-            // WHY: Migration annotations take the first mapped entity's value.
-            // Match EF's public-metadata mapping priorities before its relational
-            // model exists; selecting an arbitrary entity can undercount bytes or
-            // reject a valid first-wins table. Regression tests compare emitted DDL.
-            var ordered = tableMappings
-                .OrderByDescending(mapping => mapping.IncludesDerivedTypes)
-                .ThenByDescending(mapping => mapping.SplitPrincipal)
-                .ThenBy(mapping => mapping.EntityType.Name, StringComparer.Ordinal)
-                .ToArray();
+            var entityType = mapping.EntityType;
 
-            var mappedEntities = tableMappings
-                .Select(mapping => mapping.EntityType)
-                .ToHashSet();
-
-            IReadOnlyEntityType? principal = null;
-
-            foreach (var mapping in ordered)
+            if (!IsPhysicalRowDependent(entityType, mappedEntities)
+                && (principal is null || entityType.IsAssignableFrom(principal)))
             {
-                var entityType = mapping.EntityType;
-
-                if (!IsPhysicalRowDependent(entityType, mappedEntities)
-                    && (principal is null || entityType.IsAssignableFrom(principal)))
-                {
-                    principal = entityType;
-                }
+                principal = entityType;
             }
-
-            string? charSet = null;
-            string? collation = null;
-
-            foreach (var mapping in
-                ordered.OrderByDescending(mapping => ReferenceEquals(mapping.EntityType, principal)))
-            {
-                charSet ??= mapping.EntityType.FindAnnotation(MySqlAnnotationNames.CharSet)
-                    ?.Value as string;
-
-                collation ??= mapping.EntityType.FindAnnotation(RelationalAnnotationNames.Collation)
-                    ?.Value as string;
-            }
-
-            defaults.Add(table, new TableDefaults(charSet, collation));
         }
 
-        return defaults;
+        string? charSet = null;
+        string? collation = null;
+
+        foreach (var mapping in
+            ordered.OrderByDescending(mapping => ReferenceEquals(mapping.EntityType, principal)))
+        {
+            charSet ??= mapping.EntityType.FindAnnotation(MySqlAnnotationNames.CharSet)
+                ?.Value as string;
+
+            collation ??= mapping.EntityType.FindAnnotation(RelationalAnnotationNames.Collation)
+                ?.Value as string;
+        }
+
+        return new TableDefaults(charSet, collation);
     }
 
     private static void AddPhysicalMapping(

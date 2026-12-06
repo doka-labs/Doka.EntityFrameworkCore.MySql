@@ -381,6 +381,8 @@ public sealed partial class MySqlGeneratedValueReadbackTests
         {
             if (count == cancelOnRead)
             {
+                // WHY: The awaited Record.ExceptionAsync completes this callback before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 stop.Cancel();
             }
         };

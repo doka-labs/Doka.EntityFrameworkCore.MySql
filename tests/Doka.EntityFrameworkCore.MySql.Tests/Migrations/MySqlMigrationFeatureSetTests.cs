@@ -75,10 +75,10 @@ public sealed class MySqlMigrationFeatureSetTests
             MySqlServerVersion.MySql(new Version(8, 4, 11))
                 .Profile);
 
-        Action act = () => features.GetSupport((MySqlMigrationFeature)int.MaxValue);
+        void Act() => features.GetSupport((MySqlMigrationFeature)int.MaxValue);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);

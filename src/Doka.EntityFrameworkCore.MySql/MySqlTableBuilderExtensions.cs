@@ -12,6 +12,7 @@ public static class MySqlTableBuilderExtensions
     /// </summary>
     /// <param name="tableBuilder">The table builder.</param>
     /// <returns>A builder for configuring the temporal table.</returns>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static MySqlTemporalTableBuilder IsTemporal(
@@ -62,6 +63,7 @@ public static class MySqlTableBuilderExtensions
     /// <typeparam name="TEntity">The entity CLR type.</typeparam>
     /// <param name="tableBuilder">The table builder.</param>
     /// <returns>A builder for configuring the temporal table.</returns>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static MySqlTemporalTableBuilder<TEntity> IsTemporal<
@@ -120,6 +122,7 @@ public static class MySqlTableBuilderExtensions
     /// </summary>
     /// <param name="tableBuilder">The owned table builder.</param>
     /// <returns>A builder for configuring the temporal table.</returns>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static MySqlOwnedNavigationTemporalTableBuilder IsTemporal(
@@ -171,6 +174,7 @@ public static class MySqlTableBuilderExtensions
     /// <typeparam name="TDependentEntity">The owned CLR type.</typeparam>
     /// <param name="tableBuilder">The owned table builder.</param>
     /// <returns>A builder for configuring the temporal table.</returns>
+
     // WHY: Preserve the public extension metadata and XML member layout; C#14 blocks add exported marker types.
     // ReSharper disable once ConvertToExtensionBlock
     public static MySqlOwnedNavigationTemporalTableBuilder<TOwnerEntity, TDependentEntity> IsTemporal<

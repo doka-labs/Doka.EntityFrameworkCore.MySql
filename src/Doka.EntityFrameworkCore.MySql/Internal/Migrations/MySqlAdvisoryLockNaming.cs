@@ -36,7 +36,7 @@ internal static class MySqlAdvisoryLockNaming
     {
         var databaseName = string.IsNullOrWhiteSpace(connectionString)
             ? string.Empty
-            : new MySqlConnectionStringBuilder(connectionString).Database ?? string.Empty;
+            : new MySqlConnectionStringBuilder(connectionString).Database;
 
         var candidate = LockNamePrefix + databaseName;
 

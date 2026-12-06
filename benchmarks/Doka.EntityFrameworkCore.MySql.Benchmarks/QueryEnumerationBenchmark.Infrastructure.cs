@@ -165,8 +165,8 @@ public partial class QueryEnumerationBenchmark
 
     private SelectExpression CreateJsonTable()
     {
-        var columns = new List<MySqlJsonTableExpression.ColumnInfo>();
-        var projections = new List<ProjectionExpression>();
+        List<MySqlJsonTableExpression.ColumnInfo> columns = [];
+        List<ProjectionExpression> projections = [];
 
         // WHY: Build exactly 50 paired column/projection descriptors with matching ordinal-derived names.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -220,8 +220,8 @@ public partial class QueryEnumerationBenchmark
 
         var outerTable = new TableExpression("o", tableMetadata);
         var innerTable = new TableExpression("i", tableMetadata);
-        var innerProjections = new List<ProjectionExpression>();
-        var outerProjections = new List<ProjectionExpression>();
+        List<ProjectionExpression> innerProjections = [];
+        List<ProjectionExpression> outerProjections = [];
 
         // WHY: Use one ordinal to keep all 50 inner aliases aligned with their outer projections.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -388,35 +388,38 @@ public partial class QueryEnumerationBenchmark
 
     private sealed class Row
     {
-        public int Id { get; set; }
-        public int GroupId { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public Document Document { get; set; } = new();
+        public int Id { get; init; }
+        public int GroupId { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public Document Document { get; init; } = new();
     }
 
     private sealed class PlainRow
     {
-        public int Id { get; set; }
-        public List<Child> Children { get; set; } = [];
+        public int Id { get; init; }
+        public List<Child> Children { get; init; } = [];
     }
 
     private sealed class FeatureWideRow
     {
-        public int Id { get; set; }
-        public int? ParentId { get; set; }
+        public int Id { get; init; }
+        public int? ParentId { get; init; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Child
     {
         public int Id { get; set; }
         public int ParentId { get; set; }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Document
     {
         public List<DocumentItem> Items { get; } = [];
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class DocumentItem
     {
         public Guid Token { get; set; }
@@ -424,13 +427,14 @@ public partial class QueryEnumerationBenchmark
 
     private sealed class SourceProjection
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class EntityProjection
     {
         public int Ignored { get; set; }
-        public PlainRow Entity { get; set; } = null!;
+        public PlainRow Entity { get; init; } = null!;
     }
 }

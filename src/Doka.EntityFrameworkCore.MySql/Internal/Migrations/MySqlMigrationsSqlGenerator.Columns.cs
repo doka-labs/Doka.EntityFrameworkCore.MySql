@@ -483,7 +483,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
     /// The logical primary-key order remains unchanged because nested owned
     /// types can reference that exact order. MySQL and MariaDB only require
     /// the <c>AUTO_INCREMENT</c> column to lead any index.
-    /// Primary sources, retrieved 2026-07-29:
+    /// Primary sources:
     /// https://dev.mysql.com/doc/refman/8.4/en/example-auto-increment.html
     /// https://mariadb.com/docs/server/reference/data-types/auto_increment
     /// </remarks>

@@ -32,7 +32,7 @@ internal sealed partial class MySqlRelationalCommand
         var shouldLogExecute = logger?.ShouldLogCommandExecute(startTime) == true;
         var commandId = shouldLogExecute || logger?.ShouldLogCommandCreate(startTime) == true
             ? Guid.NewGuid()
-            : default;
+            : Guid.Empty;
 
         DbCommand? command = null;
         Exception? failure = null;
@@ -91,40 +91,13 @@ internal sealed partial class MySqlRelationalCommand
                 && command is not null
                 && logger is not null)
             {
-                try
-                {
-                    if (Dependencies.ExceptionDetector.IsCancellation(exception))
-                    {
-                        logger.CommandCanceled(connection,
-                            command,
-                            LogCommandText,
-                            parameterObject.Context,
-                            DbCommandMethod.ExecuteNonQuery,
-                            commandId,
-                            connection.ConnectionId,
-                            startTime,
-                            Stopwatch.GetElapsedTime(startTimestamp),
-                            parameterObject.CommandSource);
-                    }
-                    else
-                    {
-                        logger.CommandError(connection,
-                            command,
-                            LogCommandText,
-                            parameterObject.Context,
-                            DbCommandMethod.ExecuteNonQuery,
-                            commandId,
-                            connection.ConnectionId,
-                            exception,
-                            startTime,
-                            Stopwatch.GetElapsedTime(startTimestamp),
-                            parameterObject.CommandSource);
-                    }
-                }
-                catch (Exception diagnosticFailure)
-                {
-                    failure = CombineDirectWriteFailures(failure, diagnosticFailure);
-                }
+                failure = ReportDirectWriteFailure(
+                    parameterObject,
+                    command,
+                    commandId,
+                    startTime,
+                    startTimestamp,
+                    exception);
             }
         }
 
@@ -140,7 +113,63 @@ internal sealed partial class MySqlRelationalCommand
         return result;
     }
 
+    /// <summary>Reports the failed command to EF's diagnostics and keeps a failure of that report next to the original.</summary>
+    private Exception ReportDirectWriteFailure(
+        RelationalCommandParameterObject parameterObject,
+        DbCommand command,
+        Guid commandId,
+        DateTimeOffset startTime,
+        long startTimestamp,
+        Exception exception
+    )
+    {
+        var connection = parameterObject.Connection;
+        var logger = parameterObject.Logger!;
+
+        try
+        {
+            if (Dependencies.ExceptionDetector.IsCancellation(exception))
+            {
+                logger.CommandCanceled(
+                    connection,
+                    command,
+                    LogCommandText,
+                    parameterObject.Context,
+                    DbCommandMethod.ExecuteNonQuery,
+                    commandId,
+                    connection.ConnectionId,
+                    startTime,
+                    Stopwatch.GetElapsedTime(startTimestamp),
+                    parameterObject.CommandSource);
+            }
+            else
+            {
+                logger.CommandError(
+                    connection,
+                    command,
+                    LogCommandText,
+                    parameterObject.Context,
+                    DbCommandMethod.ExecuteNonQuery,
+                    commandId,
+                    connection.ConnectionId,
+                    exception,
+                    startTime,
+                    Stopwatch.GetElapsedTime(startTimestamp),
+                    parameterObject.CommandSource);
+            }
+        }
+        catch (Exception diagnosticFailure)
+        {
+            return CombineDirectWriteFailures(exception, diagnosticFailure);
+        }
+
+        return exception;
+    }
+
     /// <summary>Executes exactly once with normal EF diagnostics and uncancellable failure cleanup.</summary>
+
+    // WHY: Every step of this method awaits; moving any of them into its own asynchronous method would
+    // add a state machine allocation to each direct write.
     private async Task<int> ExecuteDirectWriteAsync(
         RelationalCommandParameterObject parameterObject,
         CancellationToken cancellationToken
@@ -154,7 +183,7 @@ internal sealed partial class MySqlRelationalCommand
         var shouldLogExecute = logger?.ShouldLogCommandExecute(startTime) == true;
         var commandId = shouldLogExecute || logger?.ShouldLogCommandCreate(startTime) == true
             ? Guid.NewGuid()
-            : default;
+            : Guid.Empty;
 
         DbCommand? command = null;
         Exception? failure = null;
@@ -231,7 +260,8 @@ internal sealed partial class MySqlRelationalCommand
                     if (Dependencies.ExceptionDetector.IsCancellation(exception, cancellationToken))
                     {
                         await logger
-                            .CommandCanceledAsync(connection,
+                            .CommandCanceledAsync(
+                                connection,
                                 command,
                                 LogCommandText,
                                 parameterObject.Context,
@@ -247,7 +277,8 @@ internal sealed partial class MySqlRelationalCommand
                     else
                     {
                         await logger
-                            .CommandErrorAsync(connection,
+                            .CommandErrorAsync(
+                                connection,
                                 command,
                                 LogCommandText,
                                 parameterObject.Context,

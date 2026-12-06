@@ -139,10 +139,10 @@ public sealed partial class MySqlStraightJoinTests
             ? null
             : (left, right) => left.Id;
 
-        Action act = () => outer!.StraightJoin(inner!, outerKey!, innerKey!, result!);
+        void Act() => outer!.StraightJoin(inner!, outerKey!, innerKey!, result!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<ArgumentNullException>(recordedException);
@@ -159,14 +159,14 @@ public sealed partial class MySqlStraightJoinTests
             .Empty<int>()
             .AsQueryable();
 
-        Action act = () => input.StraightJoin(
+        void Act() => input.StraightJoin(
             input,
             value => value,
             value => value,
             (left, right) => left);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<InvalidOperationException>(recordedException);
@@ -180,14 +180,22 @@ public sealed partial class MySqlStraightJoinTests
         // Arrange
         using var first = CreateContext();
         using var second = CreateContext();
-        Action act = () => first.Nodes.StraightJoin(
+
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => first.Nodes.StraightJoin(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             second.Nodes,
             value => value.Id,
             value => value.Id,
             (left, right) => left);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<InvalidOperationException>(recordedException);
@@ -219,10 +227,11 @@ public sealed partial class MySqlStraightJoinTests
             });
 
         var sql = query.ToQueryString();
-        Func<Task> act = () => query.ToArrayAsync(CancellationToken.None);
+
+        Task Act() => query.ToArrayAsync(CancellationToken.None);
 
         // Act
-        var recordedException = await Record.ExceptionAsync(act);
+        var recordedException = await Record.ExceptionAsync(Act);
 
         // Assert
         var error = Assert.IsType<ConnectionBlockedException>(recordedException);
@@ -244,6 +253,9 @@ public sealed partial class MySqlStraightJoinTests
         var minimum = 11;
         var first = context
             .Nodes
+
+            // WHY: The test changes the captured value afterwards and runs the query again to observe the new value.
+            // ReSharper disable once AccessToModifiedClosure
             .Where(value => value.Id >= minimum)
             .StraightJoin(
                 context.Nodes,

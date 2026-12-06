@@ -10,8 +10,6 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// </remarks>
 public sealed partial class MySqlOptionsExtension : RelationalOptionsExtension
 {
-    private DbContextOptionsExtensionInfo? _info;
-
     /// <summary>
     /// Creates an empty provider-options snapshot for EF Core infrastructure.
     /// </summary>
@@ -45,7 +43,7 @@ public sealed partial class MySqlOptionsExtension : RelationalOptionsExtension
     internal string? DefaultCollation { get; private set; }
 
     /// <inheritdoc />
-    public override DbContextOptionsExtensionInfo Info => _info ??= new MySqlOptionsExtensionInfo(this);
+    public override DbContextOptionsExtensionInfo Info => field ??= new MySqlOptionsExtensionInfo(this);
 
     /// <inheritdoc />
     protected override RelationalOptionsExtension Clone() => new MySqlOptionsExtension(this);
@@ -116,6 +114,14 @@ public sealed partial class MySqlOptionsExtension : RelationalOptionsExtension
                 ServerVersion.Profile);
         }
 
+        ValidateConnectionPath(options);
+    }
+
+    /// <summary>Requires exactly one connection path and checks a borrowed connection or data source against the provider contract.</summary>
+    private void ValidateConnectionPath(
+        IDbContextOptions options
+    )
+    {
         var configuredInputCount = 0;
 
         if (!string.IsNullOrWhiteSpace(ConnectionString))

@@ -1,4 +1,4 @@
-# Database Engine Limitations
+# Database engine limitations
 
 This inventory contains only boundaries imposed by the supported MySQL 8.4 /
 9.7 and MariaDB 10.11 / 11.4 / 11.8 / 12.3 LTS lines. A provider workaround or
@@ -6,7 +6,7 @@ emulation is documented as supported behavior instead of an engine limitation. T
 [cross-feature index](../limitations.md) defines the governing zero-gap
 contract.
 
-## Engine Limitations
+## Engine limitations
 
 The following 15 entries are exact server boundaries from the active
 specification disposition ledger.
@@ -150,7 +150,7 @@ specification disposition ledger.
 - **Primary source:** [MariaDB JSON_TABLE][mariadb-json-table], retrieved
   2026-08-11.
 
-## Public Boundaries Outside the Specification Ledger
+## Public boundaries outside the specification ledger
 
 The specification ledger governs inherited EF Core conformance tests. These
 engine boundaries are maintained explicitly because no inherited disposition
@@ -170,7 +170,7 @@ represents them.
   [MariaDB CREATE DATABASE][mariadb-create-database], retrieved 2026-08-05.
   Both sources define `SCHEMA` as a synonym for `DATABASE`.
 
-## Feature-specific Boundaries Outside the Specification Ledger
+## Feature-specific boundaries outside the specification ledger
 
 ### MariaDB CTE data modification
 
@@ -222,11 +222,152 @@ represents them.
   restrictions][mysql97-stored-program-restrictions], and [MySQL 9.7
   foreign-key constraints][mysql97-foreign-keys], retrieved 2026-08-11.
 
-See [Temporal Tables](../temporal-tables.md) and
-[Common Table Expressions](../ctes.md) for the complete supported contracts,
+See [Temporal Tables](../guides/temporal-tables.md) and
+[Common Table Expressions](../guides/ctes.md) for the complete supported contracts,
 executable examples, and migration guidance.
 
-## Source References
+### MariaDB native UUID ordering
+
+All four supported MariaDB lines can use the native `uuid` column type through
+the explicit `MySqlGuidFormat.Uuid` model option. MySQL targets reject
+it. [MariaDB introduced the type in 10.7](https://mariadb.com/docs/server/reference/data-types/string-data-types/uuid-data-type);
+its server storage is 16 bytes and its retrieved representation is UUID text.
+Native storage is not the same byte layout as Doka's `Binary16` mapping.
+Neither a smaller footprint than `Char36` nor MariaDB's index-oriented storage
+order establishes an end-to-end query performance advantage for a particular
+workload. The default remains
+`Binary16` on every target.
+
+MariaDB compares and orders native `uuid` values by its storage order, not
+necessarily by their canonical text. In particular, version-1 UUIDs are
+reordered for index storage, so `ORDER BY`, range predicates, and keyset
+cursors can produce a different order from `Char36` or Doka's `Binary16`.
+MariaDB changed version-6-and-later storage in 10.11.5 and 10.10.6 to avoid
+that byte swap; its release notes say older tables remain supported and old
+and new representations are compared and converted transparently.
+[MariaDB UUID type](https://mariadb.com/docs/server/reference/data-types/string-data-types/uuid-data-type),
+[MariaDB 10.11.5 release notes](https://mariadb.com/docs/release-notes/community-server/10.11/10.11.5).
+The 10.7 capability gate establishes type availability, not identical ordering
+on every later patch. MariaDB also records a version-7 comparison defect in
+10.11.5, fixed in 10.11.6; the qualified 10.11 image above is newer.
+[MDEV-31926](https://jira.mariadb.org/browse/MDEV-31926).
+Recheck ordering and cursor boundaries when changing GUID storage or upgrading
+across those server patches.
+
+### Binary16 default metadata
+
+The provider emits and stores a Binary16 Guid default in RFC 4122 byte order on
+all six active targets. Catalog text is not a uniform semantic source:
+
+| Targets | Stored 16-byte value | `COLUMN_DEFAULT` / `SHOW CREATE` text |
+| --- | --- | --- |
+| MySQL 8.4 / 9.7 | Complete | The catalog default is truncated; `SHOW CREATE` retains the complete hexadecimal default |
+| MariaDB 10.11 / 11.4 | Complete | Connector-visible catalog and `SHOW CREATE` text do not expose a complete round-trippable hexadecimal literal |
+| MariaDB 11.8 / 12.3 | Complete | The complete textual hexadecimal expression is preserved |
+
+This is an engine metadata boundary, not a type-mapping defect. Provider tests
+separately verify generated DDL, inserted bytes, catalog representation, and
+`SHOW CREATE TABLE` on every target. Consumers performing strict schema
+comparison must fail closed where metadata is lossy; they must not rewrite the
+correct literal or infer equality from a truncated value.
+
+## Supported features that a removed capability flag does not limit
+
+D-004 removed five unconsumed internal capability flags. It did not remove
+the corresponding database or provider features. `EngineProfile` deliberately
+contains only version-derived facts that have an active behavior-routing
+consumer. A generally supported feature does not need a runtime switch.
+
+### Window functions
+
+Native window functions remain supported. Both supported MySQL lines and all
+supported MariaDB lines provide window-function syntax. The provider's
+dynamic-offset rewrite emits EF Core's `RowNumberExpression`, and provider
+tests exercise that generated `ROW_NUMBER()` shape. The removed flag had no
+production consumer and controlled neither path.
+
+From 10.7.0, Doka also exposes a typed `EF.Functions.Window()` API for
+partitioning, ordering, frames and calculations; see
+[Window Functions](../guides/window-functions.md). The separate framework boundary is
+the absence of a provider-independent window API in EF Core 10, rather than
+the absence of a Doka window API. Raw SQL remains available for native forms
+outside the documented typed contract.
+
+Primary sources, retrieved 2026-08-11:
+
+- [MySQL 8.4 Window Function Descriptions][mysql-window-functions]
+- [MySQL 9.7 Window Function Descriptions][mysql97-window-functions]
+- [MariaDB Window Functions Overview][mariadb-window-functions]
+- [dotnet/efcore window-function API epic][efcore-window-functions]
+
+### `datetime(6)`
+
+Fractional-second temporal mappings remain supported. MySQL and MariaDB accept
+fractional-second precision from zero through six digits. The removed flag was
+always true for the supported targets and had no behavior-routing consumer.
+The provider accepts omitted precision and explicit values from zero through
+six. Higher, negative, empty, non-numeric, or otherwise malformed precision
+facets are rejected while the model/type mapping is built, before database I/O.
+This applies consistently to `DateTime`, `TimeOnly`, and `TimeSpan`, including
+explicit `datetime(...)`, `timestamp(...)`, and `time(...)` store types. The
+distinct seven-digit .NET precision boundary is documented in the engine
+limitations inventory below.
+
+MySQL-family `TIME` values are additionally limited to the signed range
+`-838:59:59` through `838:59:59`. Doka validates that range for relational
+literals and parameter-collection JSON transport, including application
+conversions to `TimeSpan`, so the server cannot silently saturate an
+out-of-range comparison value. JSON document persistence retains EF Core's
+unrestricted `TimeSpan` representation because it does not cast through a
+MySQL-family `TIME` value.
+
+Primary sources, reverified 2026-09-19:
+
+- [MySQL 8.4 Fractional Seconds in Time Values][mysql-fractional-seconds]
+- [MySQL 9.7 Fractional Seconds in Time Values][mysql97-fractional-seconds]
+- [MariaDB Microseconds in MariaDB][mariadb-microseconds]
+- [EF Core precision and scale](https://learn.microsoft.com/en-us/ef/core/modeling/entity-properties#precision-and-scale)
+
+### Generated invisible primary keys
+
+MySQL generated invisible primary keys are server automation controlled by
+`sql_generate_invisible_primary_key`. They are not an EF Core translation or
+provider capability boundary. The provider does not advertise this MySQL-only
+server setting as a portable model-building feature. Removing the diagnostic
+flag did not disable the MySQL server behavior.
+
+Primary sources, retrieved 2026-08-11:
+
+- [MySQL 8.4 Generated Invisible Primary Keys][mysql-gipk]
+- [MySQL 9.7 Generated Invisible Primary Keys][mysql97-gipk]
+
+### `INTERSECT` and `EXCEPT`
+
+Relational set operations remain supported on all supported targets. MySQL 8.4
+and 9.7 document `INTERSECT` and `EXCEPT`, and MariaDB has supported
+`INTERSECT` since 10.3. The provider uses EF Core's relational set-operation SQL
+tree; no version-routing flag is required for the supported version floor.
+
+Primary sources, retrieved 2026-08-11:
+
+- [MySQL 8.4 Set Operations][mysql-set-operations]
+- [MySQL 9.7 Set Operations][mysql97-set-operations]
+- [MariaDB INTERSECT][mariadb-intersect]
+- [MariaDB EXCEPT][mariadb-except]
+
+### Full-text indexes and search
+
+Full-text indexes and provider full-text query translation remain supported.
+Both engines expose FULLTEXT indexes. The removed flag did not gate migrations,
+scaffolding, or query translation and therefore represented dead metadata.
+
+Primary sources, retrieved 2026-08-11:
+
+- [MySQL 8.4 Full-Text Search Functions][mysql-full-text]
+- [MySQL 9.7 Full-Text Search Functions][mysql97-full-text]
+- [MariaDB Full-Text Index Overview][mariadb-full-text]
+
+## Source references
 
 [mariadb-alter-table]: https://mariadb.com/docs/server/reference/sql-statements/data-definition/alter/alter-table
 [mariadb-buffer]: https://mariadb.com/docs/server/reference/sql-statements/geometry-constructors/geometry-constructors/st_buffer
@@ -268,3 +409,16 @@ executable examples, and migration guidance.
 [mysql97-stored-program-restrictions]: https://dev.mysql.com/doc/refman/9.7/en/stored-program-restrictions.html
 [mysql97-stored-routines]: https://dev.mysql.com/doc/refman/9.7/en/stored-routines-syntax.html
 [mysql97-trigger-syntax]: https://dev.mysql.com/doc/refman/9.7/en/trigger-syntax.html
+[efcore-window-functions]: https://github.com/dotnet/efcore/issues/12747
+[mariadb-except]: https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/except
+[mariadb-full-text]: https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/full-text-indexes/full-text-index-overview
+[mariadb-intersect]: https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/intersect
+[mariadb-window-functions]: https://mariadb.com/docs/server/reference/sql-functions/special-functions/window-functions/window-functions-overview
+[mysql-full-text]: https://dev.mysql.com/doc/refman/8.4/en/fulltext-search.html
+[mysql-gipk]: https://dev.mysql.com/doc/refman/8.4/en/create-table-gipks.html
+[mysql-set-operations]: https://dev.mysql.com/doc/refman/8.4/en/set-operations.html
+[mysql-window-functions]: https://dev.mysql.com/doc/refman/8.4/en/window-functions.html
+[mysql97-full-text]: https://dev.mysql.com/doc/refman/9.7/en/fulltext-search.html
+[mysql97-gipk]: https://dev.mysql.com/doc/refman/9.7/en/create-table-gipks.html
+[mysql97-set-operations]: https://dev.mysql.com/doc/refman/9.7/en/set-operations.html
+[mysql97-window-functions]: https://dev.mysql.com/doc/refman/9.7/en/window-functions.html

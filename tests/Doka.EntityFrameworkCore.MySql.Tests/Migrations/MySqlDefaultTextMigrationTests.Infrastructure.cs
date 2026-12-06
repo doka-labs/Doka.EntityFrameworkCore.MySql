@@ -70,10 +70,11 @@ public sealed partial class MySqlDefaultTextMigrationTests
     private static string GenerateSql(
         DbContext context,
         IReadOnlyList<MigrationOperation> operations
-    ) => string.Concat(context
-        .GetService<IMigrationsSqlGenerator>()
-        .Generate(operations, DesignModel(context))
-        .Select(command => command.CommandText));
+    ) => string.Concat(
+        context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate(operations, DesignModel(context))
+            .Select(command => command.CommandText));
 
     private sealed record TextDifference(
         bool HasDifferences,
@@ -170,10 +171,10 @@ public sealed partial class MySqlDefaultTextMigrationTests
 
     private sealed class TextRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string? Value { get; set; }
+        public string? Value { get; init; }
 
-        public Guid ExternalId { get; set; }
+        public Guid ExternalId { get; init; }
     }
 }

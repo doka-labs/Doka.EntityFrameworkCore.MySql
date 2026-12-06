@@ -7,7 +7,7 @@ namespace Doka.EntityFrameworkCore.MySql.SpecificationContract;
 internal static class DiscoveryContract
 {
     internal const int SchemaVersion = 1;
-    internal const string SpecificationTestPrefix = "Doka.EntityFrameworkCore.MySql.FunctionalTests.Specification.";
+    internal const string SpecificationTestPrefix = "Doka.EntityFrameworkCore.MySql.Functional.Tests.Specification.";
 
     /// <summary>
     /// Parses the stable test-ID portion of <c>dotnet test --list-tests</c> output.
@@ -131,38 +131,8 @@ internal static class DiscoveryContract
         bool requireAllTargets
     )
     {
-        var errors = new List<string>();
-        if (document.SchemaVersion != SchemaVersion)
-        {
-            errors.Add($"Discovery schema {document.SchemaVersion} is unsupported; " + $"expected {SchemaVersion}.");
-        }
-
-        var duplicateTargets = document
-            .Targets
-            .GroupBy(item => item.Target, StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.Key);
-
-        foreach (var duplicateTarget in duplicateTargets)
-        {
-            errors.Add($"Duplicate discovery target '{duplicateTarget}'.");
-        }
-
-        if (requireAllTargets)
-        {
-            var actualTargets = document
-                .Targets
-                .Select(item => item.Target)
-                .OrderBy(value => value, StringComparer.Ordinal);
-
-            var expectedTargets =
-                SpecificationBaseline.SupportedTargets.OrderBy(value => value, StringComparer.Ordinal);
-
-            if (!actualTargets.SequenceEqual(expectedTargets, StringComparer.Ordinal))
-            {
-                errors.Add("Discovery contract must contain every supported target exactly once.");
-            }
-        }
+        List<string> errors = [];
+        ValidateDocument(document, requireAllTargets, errors);
 
         var expectation = document.Targets.FirstOrDefault(item => item.Target == target);
         if (expectation is null)
@@ -230,6 +200,46 @@ internal static class DiscoveryContract
         return errors;
     }
 
+    /// <summary>Checks the schema version and that targets are unique and, when required, complete.</summary>
+    private static void ValidateDocument(
+        DiscoveryContractDocument document,
+        bool requireAllTargets,
+        List<string> errors
+    )
+    {
+        if (document.SchemaVersion != SchemaVersion)
+        {
+            errors.Add($"Discovery schema {document.SchemaVersion} is unsupported; " + $"expected {SchemaVersion}.");
+        }
+
+        var duplicateTargets = document
+            .Targets
+            .GroupBy(item => item.Target, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key);
+
+        foreach (var duplicateTarget in duplicateTargets)
+        {
+            errors.Add($"Duplicate discovery target '{duplicateTarget}'.");
+        }
+
+        if (requireAllTargets)
+        {
+            var actualTargets = document
+                .Targets
+                .Select(item => item.Target)
+                .OrderBy(value => value, StringComparer.Ordinal);
+
+            var expectedTargets =
+                SpecificationBaseline.SupportedTargets.OrderBy(value => value, StringComparer.Ordinal);
+
+            if (!actualTargets.SequenceEqual(expectedTargets, StringComparer.Ordinal))
+            {
+                errors.Add("Discovery contract must contain every supported target exactly once.");
+            }
+        }
+    }
+
     internal static string Fingerprint(
         IEnumerable<string> testIds
     )
@@ -281,18 +291,3 @@ internal static class DiscoveryContract
         }
     }
 }
-
-internal sealed record DiscoveryContractDocument(
-    int SchemaVersion,
-    string EfCoreVersion,
-    string ProviderAssembly,
-    IReadOnlyList<DiscoveryTargetExpectation> Targets
-);
-
-internal sealed record DiscoveryTargetExpectation(
-    string Target,
-    IReadOnlyList<string> FixtureTypes,
-    int MinimumTestCount,
-    string TestIdsSha256,
-    IReadOnlyList<string> TestIds
-);

@@ -37,7 +37,8 @@ internal sealed class MySqlTextRuntimeModelConvention : RelationalRuntimeModelCo
 
         if (!runtime)
         {
-            MySqlRuntimeColumnTextFacets.AddRuntimeAnnotations(annotations,
+            MySqlRuntimeColumnTextFacets.AddRuntimeAnnotations(
+                annotations,
                 propertyOverrides,
                 propertyOverrides.Property);
         }

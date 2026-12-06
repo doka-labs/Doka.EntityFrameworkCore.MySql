@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.SpecificationAdapters</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.SpecificationAdapters</RootNamespace>
@@ -19,4 +20,5 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj" />
   </ItemGroup>
+
 </Project>

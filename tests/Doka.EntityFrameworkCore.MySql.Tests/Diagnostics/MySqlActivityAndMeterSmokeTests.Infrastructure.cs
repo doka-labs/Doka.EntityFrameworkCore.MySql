@@ -13,6 +13,8 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         // WHY: Callers supply repeatable captured metric collections for both assertions.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.NotEmpty(tagSets);
+
+        // WHY: Callers supply a repeatable captured collection.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.All(tagSets, tags => Assert.Equal(expectedEngine, tags[tagName]));
     }
@@ -30,11 +32,16 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         ) : base(options) { }
     }
 
-    private sealed class OutcomeOperation(
-        bool consume
-    ) : MigrationOperation
+    private sealed class OutcomeOperation : MigrationOperation
     {
-        public bool Consume { get; } = consume;
+        public OutcomeOperation(
+            bool consume
+        )
+        {
+            Consume = consume;
+        }
+
+        public bool Consume { get; }
     }
 
     private sealed class OutcomeHandler : IMySqlMigrationOperationHandler
@@ -113,8 +120,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         public void Dispose() => _listener.Dispose();
     }
 
-    private sealed class CounterSink<T> : IDisposable
-        where T : struct
+    private sealed class CounterSink : IDisposable
     {
         private readonly MeterListener _listener;
         private readonly ConcurrentQueue<IReadOnlyDictionary<string, object?>> _tagSets = new();
@@ -152,8 +158,7 @@ public sealed partial class MySqlActivityAndMeterSmokeTests
         public void Dispose() => _listener.Dispose();
     }
 
-    private sealed class HistogramSink<T> : IDisposable
-        where T : struct
+    private sealed class HistogramSink : IDisposable
     {
         private readonly MeterListener _listener;
         private readonly Lock _lock = new();

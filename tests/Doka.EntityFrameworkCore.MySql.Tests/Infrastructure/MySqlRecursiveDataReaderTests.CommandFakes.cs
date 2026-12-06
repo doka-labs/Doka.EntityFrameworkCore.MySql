@@ -57,7 +57,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
 
         internal MySqlRelationalCommand Command(
             MySqlRecursiveQueryPolicy? policy
-        ) => new(Context.GetService<RelationalCommandBuilderDependencies>(),
+        ) => new(
+            Context.GetService<RelationalCommandBuilderDependencies>(),
             "SELECT guarded-payload",
             "SELECT <redacted>",
             [])
@@ -145,7 +146,6 @@ public sealed partial class MySqlRecursiveDataReaderTests
     private sealed class RecordingTransaction : DbTransaction
     {
         private readonly RecordingConnection _connection;
-        private readonly IsolationLevel _isolationLevel;
 
         /// <summary>Initializes the transaction for the supplied connection and isolation level.</summary>
         public RecordingTransaction(
@@ -154,10 +154,10 @@ public sealed partial class MySqlRecursiveDataReaderTests
         )
         {
             _connection = connection;
-            _isolationLevel = isolationLevel;
+            IsolationLevel = isolationLevel;
         }
 
-        public override IsolationLevel IsolationLevel => _isolationLevel;
+        public override IsolationLevel IsolationLevel { get; }
         protected override DbConnection DbConnection => _connection;
         public override void Commit() => throw new InvalidOperationException("Unexpected hidden commit.");
         public override void Rollback() => throw new InvalidOperationException("Unexpected hidden rollback.");
@@ -236,10 +236,11 @@ public sealed partial class MySqlRecursiveDataReaderTests
         }
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ReaderObserver : DbCommandInterceptor
     {
         internal DbDataReader? ExecutedReader { get; private set; }
-        internal DbDataReader? Replacement { get; set; }
+        internal DbDataReader? Replacement { get; init; }
         internal CommandSource? Source { get; private set; }
         internal CancellationToken CancellationToken { get; private set; }
 

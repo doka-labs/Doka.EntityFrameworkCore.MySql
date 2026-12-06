@@ -123,6 +123,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.Update);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -163,7 +165,7 @@ public sealed partial class MySqlLockingReadCommandTests
         // Arrange
         using var scope = new CommandScope();
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var command = scope.Command(MySqlLockingReadMode.Update);
 
         // Act
@@ -194,12 +196,17 @@ public sealed partial class MySqlLockingReadCommandTests
         var cancellationToken = cancellationSource.Token;
         var guardFailure = asynchronous
             ? await Record.ExceptionAsync(() => locking.ExecuteReaderAsync(scope.Parameters, cancellationToken))
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => locking.ExecuteReader(scope.Parameters));
 
         var ordinary = scope.Command(MySqlLockingReadMode.None);
 
         // Act
-        using var reader = ordinary.ExecuteReader(scope.Parameters);
+        // WHY: The synchronous call is the behavior under test.
+        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
+        await using var reader = ordinary.ExecuteReader(scope.Parameters);
 
         // Assert
         Assert.IsType<InvalidOperationException>(guardFailure);
@@ -215,7 +222,7 @@ public sealed partial class MySqlLockingReadCommandTests
         // Arrange
         using var scope = new CommandScope();
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var locking = scope.Command(MySqlLockingReadMode.Update);
         var cancelled =
             await Record.ExceptionAsync(() => locking.ExecuteReaderAsync(scope.Parameters, cancellation.Token));
@@ -288,6 +295,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.Update);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert
@@ -302,7 +311,7 @@ public sealed partial class MySqlLockingReadCommandTests
     {
         // Arrange
         using var scope = new CommandScope();
-        using var transaction = scope.Context.Database.BeginTransaction();
+        await using var transaction = await scope.Context.Database.BeginTransactionAsync(CancellationToken.None);
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
         var cancellation = new OperationCanceledException(cancellationToken);
@@ -331,6 +340,8 @@ public sealed partial class MySqlLockingReadCommandTests
         var command = scope.Command(MySqlLockingReadMode.Update);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => command.ExecuteReader(scope.Parameters));
 
         // Assert

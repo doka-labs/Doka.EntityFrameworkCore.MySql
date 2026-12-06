@@ -66,6 +66,9 @@ public sealed class MySqlMigrationOperationResult
         var snapshot = commands.ToArray();
 
         if (snapshot.Length == 0
+
+            // WHY: The commands are caller input on a public API and can contain null despite the annotation.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             || snapshot.Any(command => command is null))
         {
             throw new ArgumentException(
@@ -123,10 +126,4 @@ public sealed class MySqlMigrationOperationResult
                 nameof(outcomeCode));
         }
     }
-}
-
-internal enum MySqlMigrationOperationResultKind : byte
-{
-    Generated = 1,
-    Consumed = 2,
 }

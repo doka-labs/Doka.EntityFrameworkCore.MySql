@@ -19,7 +19,8 @@ internal sealed class MySqlShapedQueryCompilingExpressionVisitorFactory : IShape
     /// <inheritdoc />
     public ShapedQueryCompilingExpressionVisitor Create(
         QueryCompilationContext queryCompilationContext
-    ) => new MySqlShapedQueryCompilingExpressionVisitor(_dependencies,
+    ) => new MySqlShapedQueryCompilingExpressionVisitor(
+        _dependencies,
         _relationalDependencies,
         queryCompilationContext);
 }

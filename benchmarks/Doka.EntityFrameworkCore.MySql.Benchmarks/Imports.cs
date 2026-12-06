@@ -1,6 +1,5 @@
 global using System;
 global using System.Buffers;
-global using System.Collections.Concurrent;
 global using System.Collections.Generic;
 global using System.Data;
 global using System.Data.Common;
@@ -24,6 +23,7 @@ global using BenchmarkDotNet.Configs;
 global using BenchmarkDotNet.Exporters.Json;
 global using BenchmarkDotNet.Reports;
 global using BenchmarkDotNet.Running;
+global using JetBrains.Annotations;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Diagnostics;
 global using Microsoft.EntityFrameworkCore.Infrastructure;

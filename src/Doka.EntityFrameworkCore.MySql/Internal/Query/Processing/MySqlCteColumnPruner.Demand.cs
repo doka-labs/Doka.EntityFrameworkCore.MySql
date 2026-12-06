@@ -36,7 +36,8 @@ internal static partial class MySqlCteColumnPruner
             _columns.Add(alias, new HashSet<string>(definition.Columns, StringComparer.Ordinal));
 
 #pragma warning disable EF1001 // Exact EF10 protected projection-pruning seam; qualified on the supported EF patch matrix.
-            return PruneSelect(source,
+            return PruneSelect(
+                source,
                 preserveProjection: definition.Definition.Kind == MySqlSourceBindingKind.Materialized);
 #pragma warning restore EF1001
         }

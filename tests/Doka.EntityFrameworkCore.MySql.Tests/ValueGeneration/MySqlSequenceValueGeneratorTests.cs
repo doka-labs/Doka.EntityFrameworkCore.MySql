@@ -23,10 +23,10 @@ public sealed class MySqlSequenceValueGeneratorTests
     /// <summary>
     /// Supplies the database null scalar separately from a CLR null reference.
     /// </summary>
-    public static TheoryData<object> DbNullScalarRepresentation => new()
-    {
+    public static TheoryData<object> DbNullScalarRepresentation =>
+    [
         DBNull.Value,
-    };
+    ];
 
     /// <summary>
     /// Verifies native sequence SQL escapes the configured sequence name.

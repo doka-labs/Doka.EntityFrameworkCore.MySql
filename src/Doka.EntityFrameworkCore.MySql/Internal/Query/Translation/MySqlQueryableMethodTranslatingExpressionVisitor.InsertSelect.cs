@@ -37,44 +37,15 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < insert.Properties.Count; index++)
         {
-            var property = insert.Properties[index];
-            var column = target.RequireColumn(property);
-
-            if (ReferenceEquals(property, discriminator))
-            {
-                throw new InvalidOperationException(
-                    "INSERT SELECT uses the target model's discriminator; it cannot be assigned explicitly.");
-            }
-
-            if (property.GetBeforeSaveBehavior() != PropertySaveBehavior.Save
-                || column.ComputedColumnSql is not null)
-            {
-                throw new InvalidOperationException(
-                    $"INSERT SELECT cannot assign generated or read-only property '{property.Name}'.");
-            }
-
-            var mapping = column.PropertyMappings.First(mapping => ReferenceEquals(mapping.Property, property))
-                .TypeMapping;
-
-            var value = ResolveInsertProjection(values.Expressions[index], select);
-            value = ApplyInsertMapping(value, property, mapping);
-
-            if (assigned.TryGetValue(column, out var existing))
-            {
-                if (!projections[existing]
-                    .Expression
-                    .Equals(value))
-                {
-                    throw new InvalidOperationException(
-                        $"INSERT SELECT has conflicting assignments for shared column '{column.Name}'.");
-                }
-
-                continue;
-            }
-
-            assigned.Add(column, columns.Count);
-            columns.Add(column.Name);
-            projections.Add(new ProjectionExpression(value, column.Name));
+            AddInsertAssignment(
+                target,
+                select,
+                insert.Properties[index],
+                values.Expressions[index],
+                discriminator,
+                columns,
+                projections,
+                assigned);
         }
 
         if (discriminator is not null)
@@ -83,7 +54,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             var mapping = column.PropertyMappings.First(mapping => ReferenceEquals(mapping.Property, discriminator))
                 .TypeMapping;
 
-            var value = new SqlConstantExpression(insert.Target.GetDiscriminatorValue(),
+            var value = new SqlConstantExpression(
+                insert.Target.GetDiscriminatorValue(),
                 discriminator.ClrType,
                 mapping);
 
@@ -105,7 +77,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         // WHY: No source entity/array is materialized. Finalizing the original SELECT first
         // preserves EF's completed DISTINCT/set/paging scopes; only its output columns change.
         select.ApplyProjection();
-        var source = select.Update(select.Tables,
+        var source = select.Update(
+            select.Tables,
             select.Predicate,
             select.GroupBy,
             select.Having,
@@ -117,12 +90,64 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         MySqlInsertSourceValidator.Validate(source, target.Table);
 
         return new MySqlInsertSelectExpression(
-            new TableExpression(_queryCompilationContext.SqlAliasManager.GenerateTableAlias(target.Table.Name),
+            new TableExpression(
+                _queryCompilationContext.SqlAliasManager.GenerateTableAlias(target.Table.Name),
                 target.Table),
             source,
             columns.ToArray(),
             [],
             insert.CancellationTokenParameter);
+    }
+
+    /// <summary>Adds the projection of one assigned property, or confirms it equals an earlier assignment of the same column.</summary>
+    private void AddInsertAssignment(
+        MySqlDirectWriteTarget target,
+        SelectExpression select,
+        IProperty property,
+        Expression valueExpression,
+        IProperty? discriminator,
+        List<string> columns,
+        List<ProjectionExpression> projections,
+        Dictionary<IColumn, int> assigned
+    )
+    {
+        var column = target.RequireColumn(property);
+
+        if (ReferenceEquals(property, discriminator))
+        {
+            throw new InvalidOperationException(
+                "INSERT SELECT uses the target model's discriminator; it cannot be assigned explicitly.");
+        }
+
+        if (property.GetBeforeSaveBehavior() != PropertySaveBehavior.Save
+            || column.ComputedColumnSql is not null)
+        {
+            throw new InvalidOperationException(
+                $"INSERT SELECT cannot assign generated or read-only property '{property.Name}'.");
+        }
+
+        var mapping = column.PropertyMappings.First(mapping => ReferenceEquals(mapping.Property, property))
+            .TypeMapping;
+
+        var value = ResolveInsertProjection(valueExpression, select);
+        value = ApplyInsertMapping(value, property, mapping);
+
+        if (assigned.TryGetValue(column, out var existing))
+        {
+            if (!projections[existing]
+                .Expression
+                .Equals(value))
+            {
+                throw new InvalidOperationException(
+                    $"INSERT SELECT has conflicting assignments for shared column '{column.Name}'.");
+            }
+
+            return;
+        }
+
+        assigned.Add(column, columns.Count);
+        columns.Add(column.Name);
+        projections.Add(new ProjectionExpression(value, column.Name));
     }
 
     /// <summary>Accepts only SQL projection leaves; client callbacks and collection shapers never execute.</summary>
@@ -227,7 +252,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         }
 
         var stringMapping = MySqlTranslationTypeMapping.GetRequired(_typeMappingSource, typeof(string));
-        var hexadecimal = _sqlExpressionFactory.Function("REPLACE",
+        var hexadecimal = _sqlExpressionFactory.Function(
+            "REPLACE",
             [
                 text, _sqlExpressionFactory.Constant("-", stringMapping),
                 _sqlExpressionFactory.Constant(string.Empty, stringMapping),
@@ -237,7 +263,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             typeof(string),
             stringMapping);
 
-        return _sqlExpressionFactory.Function("UNHEX",
+        return _sqlExpressionFactory.Function(
+            "UNHEX",
             [hexadecimal],
             nullable: true,
             argumentsPropagateNullability: [true],
@@ -254,9 +281,11 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             && target is not null
             && source.ModelClrType == target.ModelClrType
             && source.ProviderClrType == target.ProviderClrType
-            && ExpressionEqualityComparer.Instance.Equals(source.ConvertToProviderExpression,
+            && ExpressionEqualityComparer.Instance.Equals(
+                source.ConvertToProviderExpression,
                 target.ConvertToProviderExpression)
-            && ExpressionEqualityComparer.Instance.Equals(source.ConvertFromProviderExpression,
+            && ExpressionEqualityComparer.Instance.Equals(
+                source.ConvertFromProviderExpression,
                 target.ConvertFromProviderExpression));
 
     /// <summary>Checks known physical contracts without adding a per-execution schema query.</summary>

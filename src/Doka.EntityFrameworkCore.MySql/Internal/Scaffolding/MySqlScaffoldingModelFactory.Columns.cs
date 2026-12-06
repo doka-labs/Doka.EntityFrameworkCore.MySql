@@ -235,6 +235,16 @@ internal sealed partial class MySqlScaffoldingModelFactory
         var storeType = column.StoreType;
         var normalizedStoreType = storeType.ToLowerInvariant();
 
+        return ResolveGuidMapping(normalizedStoreType)
+            ?? ResolveFacetedMapping(storeType, normalizedStoreType)
+            ?? ResolveScalarMapping(normalizedStoreType);
+    }
+
+    /// <summary>Maps the store types that can hold a GUID; returns <see langword="null" /> for any other type.</summary>
+    private ColumnMapping? ResolveGuidMapping(
+        string normalizedStoreType
+    )
+    {
         if (normalizedStoreType == "uuid")
         {
             // Reverse engineering does not finalize a runtime model, so reject
@@ -291,6 +301,15 @@ internal sealed partial class MySqlScaffoldingModelFactory
                 GuidFormat: MySqlGuidFormat.Binary16);
         }
 
+        return null;
+    }
+
+    /// <summary>Maps the store types that carry a length, precision or member list; returns <see langword="null" /> for any other type.</summary>
+    private static ColumnMapping? ResolveFacetedMapping(
+        string storeType,
+        string normalizedStoreType
+    )
+    {
         if (normalizedStoreType.StartsWith("binary(", StringComparison.Ordinal)
             || normalizedStoreType == "binary")
         {
@@ -376,6 +395,14 @@ internal sealed partial class MySqlScaffoldingModelFactory
             return ColumnMapping.Scalar(typeof(TimeOnly));
         }
 
+        return null;
+    }
+
+    /// <summary>Maps the store types without facets; an unknown type scaffolds as text.</summary>
+    private static ColumnMapping ResolveScalarMapping(
+        string normalizedStoreType
+    )
+    {
         return normalizedStoreType switch
         {
             "int" or "integer" => ColumnMapping.Scalar(typeof(int)),
