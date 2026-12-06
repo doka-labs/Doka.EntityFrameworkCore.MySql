@@ -223,7 +223,7 @@ internal static class SequenceLoader
         command.CommandText = sql.ToString();
 
         using var reader = command.ExecuteReader();
-        var names = new List<string>();
+        List<string> names = [];
 
         while (reader.Read())
         {

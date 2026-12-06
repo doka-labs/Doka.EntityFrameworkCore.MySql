@@ -21,7 +21,8 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Assert
         Assert.Equal("frontier", reconstructed.Alias);
         Assert.Equal(73, reconstructed.BindingId);
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             Assert.IsType<SqlConstantExpression>(reconstructed.MaximumDepth)
                 .Value);
 
@@ -53,13 +54,14 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var depth = new SqlConstantExpression("4", MySqlStringTypeMapping.Default);
 
-        void act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
+        void Act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
-        Assert.Contains("integer",
+        Assert.Contains(
+            "integer",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);
@@ -72,13 +74,14 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var depth = new SqlConstantExpression(-1, IntTypeMapping.Default);
 
-        void act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
+        void Act() => _ = new MySqlRecursiveCteReferenceExpression("frontier", 73, depth);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
-        Assert.Equal("maximumDepth",
+        Assert.Equal(
+            "maximumDepth",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }

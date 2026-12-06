@@ -21,7 +21,7 @@ internal static class MariaDbTemporalDefinitionParser
 
         var clauses = SplitTableClauses(Tokenize(createTableSql));
         MariaDbApplicationTimeDefinition? definition = null;
-        var withoutOverlapsConstraints = new List<(string ConstraintName, string PeriodName)>();
+        List<(string ConstraintName, string PeriodName)> withoutOverlapsConstraints = [];
 
         foreach (var clause in clauses)
         {
@@ -163,8 +163,8 @@ internal static class MariaDbTemporalDefinitionParser
             throw new InvalidOperationException("SHOW CREATE TABLE does not contain a table definition.");
         }
 
-        var clauses = new List<IReadOnlyList<Token>>();
-        var clause = new List<Token>();
+        List<IReadOnlyList<Token>> clauses = [];
+        List<Token> clause = [];
         var depth = 1;
 
         for (var index = openingParenthesis + 1; index < tokens.Count; index++)
@@ -221,7 +221,7 @@ internal static class MariaDbTemporalDefinitionParser
         string sql
     )
     {
-        var tokens = new List<Token>();
+        List<Token> tokens = [];
 
         for (var index = 0; index < sql.Length;)
         {
@@ -412,29 +412,4 @@ internal static class MariaDbTemporalDefinitionParser
         QuotedIdentifier,
         Symbol,
     }
-}
-
-/// <summary>
-/// Application-time definition reconstructed from one MariaDB table.
-/// </summary>
-internal sealed class MariaDbApplicationTimeDefinition
-{
-    public MariaDbApplicationTimeDefinition(
-        string periodName,
-        string startColumnName,
-        string endColumnName
-    )
-    {
-        PeriodName = periodName;
-        StartColumnName = startColumnName;
-        EndColumnName = endColumnName;
-    }
-
-    public string PeriodName { get; }
-
-    public string StartColumnName { get; }
-
-    public string EndColumnName { get; }
-
-    public List<string> WithoutOverlapsConstraints { get; } = [];
 }

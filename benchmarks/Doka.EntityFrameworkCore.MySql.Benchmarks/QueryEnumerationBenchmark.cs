@@ -47,6 +47,8 @@ public partial class QueryEnumerationBenchmark : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        // WHY: Dispose can run before the setup assigned this field.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _context?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -91,6 +93,7 @@ public partial class QueryEnumerationBenchmark : IDisposable
     [Benchmark]
     public object ExecuteCompletePipeline() => _operation();
 
+    // WHY: One dispatch table from scenario name to its measured operation; the arms share no logic to factor out.
     private Func<object> CreateOperation()
     {
         switch (Scenario)

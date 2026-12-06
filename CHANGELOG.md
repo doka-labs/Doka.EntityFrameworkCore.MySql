@@ -1,16 +1,34 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the rules in [Versioning](VERSIONING.md).
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
+
+## [11.0.1] - 2026-12-06
+
+### Changed
+
+- `Doka.EntityFrameworkCore.MySql.NetTopologySuite` depends on exactly the
+  same version of `Doka.EntityFrameworkCore.MySql`; update both packages
+  together.
+- Each package shows its own README on nuget.org.
+- The supported MariaDB lines are tested against 10.11.20, 11.4.14, 11.8.10
+  and 12.3.4.
+- The API documentation of the spatial query functions names the SQL function
+  each one translates to.
+
+### Fixed
+
+- `Include` with several sibling collection branches below a shared collection
+  no longer fails during query compilation under split queries with an
+  `ArgumentOutOfRangeException`.
 
 ## [11.0.0] - 2026-11-15
 
-Preparation for the first stable .NET 11 / EF Core 11 provider line. Publication
-requires the separately approved main/maintenance cutover and release run.
-All three packages use the same version; the .NET 10 line remains independently
-maintained. No package publication is implied by this preparation.
+First stable version of the release line for .NET 11 and EF Core 11. An
+application moves to it by targeting `net11.0` and EF Core 11 and updating all
+three packages to the same version; the 10.x line for .NET 10 and EF Core 10
+remains maintained.
 
 ### Added
 
@@ -375,7 +393,7 @@ MySqlConnector range, supported engines, GUID/collection defaults and cache
 schema remain unchanged. No database schema migration is required.
 
 MySqlConnector remains `>= 2.6.1` and `< 3.0.0`. Review direct driver pins against
-the [security upgrade guidance](docs/security/dependency-audits.md#mysqlconnector-security-floor).
+the [security upgrade guidance](docs/support-and-qualification.md#product-baseline).
 SDK 10.0.403 remains the repository build toolchain, not a consumer SDK minimum.
 
 ```bash
@@ -395,7 +413,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.4
 - Require explicit cancellation-token arguments in Doka-owned asynchronous
   helpers and forward caller tokens through cancellable work. Preserve EF Core
   and .NET signatures and deliberately uncancelable cleanup, with the reasons
-  documented in code and the [contributor policy](CONTRIBUTING.md#code-style).
+  documented in code and the [contributor policy](CONTRIBUTING.md#product-rules).
 - Align repository C# layout and reference cleanup with the reviewed Rider
   configuration. Preserve XML/MSBuild values, Markdown tables, YAML layout and
   documentation links while keeping short lambdas and empty bodies compact.
@@ -413,7 +431,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.4
   and application-owned converters. Keep SQL declarations, parameters and
   genuine GUID mappings unchanged. Regenerate existing compiled models after
   the package update to adopt the corrected reader.
-  See [binary storage](docs/provider-configuration.md#fixed-binary-byte-arrays).
+  See [binary storage](docs/guides/provider-configuration.md#fixed-binary-byte-arrays).
 - Compile generated scaffolding contexts against the exact provider, EF and
   spatial assemblies selected by the test host, avoiding redundant recursive
   provider builds across parallel integration tests. Preserve real child-process
@@ -443,7 +461,7 @@ remain unchanged. No database schema migration is required for this update.
 
 Review direct MySqlConnector pins before upgrading: the supported range is
 now `>= 2.6.1` and `< 3.0.0`. See the
-[security upgrade guidance](docs/security/dependency-audits.md#mysqlconnector-security-floor).
+[security upgrade guidance](docs/support-and-qualification.md#product-baseline).
 SDK 10.0.403 is the repository build toolchain, not a consumer SDK minimum.
 
 ```bash
@@ -451,14 +469,6 @@ dotnet package add Doka.EntityFrameworkCore.MySql --version 10.6.3
 dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.6.3
 dotnet package add Doka.Caching.MySql --version 10.6.3
 ```
-
-### Security
-
-- Raise the MySqlConnector minimum to 2.6.1 for all shipped packages and
-  qualification paths. Earlier versions are affected by
-  [GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8),
-  which can disclose passwords during unvalidated zero-configuration TLS
-  authentication. Preserve driver-owned TLS options and connection ownership.
 
 ### Changed
 
@@ -492,6 +502,14 @@ dotnet package add Doka.Caching.MySql --version 10.6.3
   before removing only the planned empty residue; retain strict conflict and
   immutable-release checks.
 
+### Security
+
+- Raise the MySqlConnector minimum to 2.6.1 for all shipped packages and
+  qualification paths. Earlier versions are affected by
+  [GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8),
+  which can disclose passwords during unvalidated zero-configuration TLS
+  authentication. Preserve driver-owned TLS options and connection ownership.
+
 ## [10.6.2] - 2026-10-24
 
 Stable patch release correcting GUID generation metadata for Entity Splitting
@@ -503,14 +521,59 @@ The GUID correction changes model metadata lookup, not the physical schema;
 keep deployed migration history intact. Performance measurements concern the
 documented complete provider methods and do not establish application-wide
 latency or database-throughput improvements. See
-[GUID SQL defaults](docs/operations/migrations.md#guid-sql-defaults) and the
-[enumeration measurements](docs/operations/enumeration-performance.md).
+[GUID SQL defaults](docs/guides/migrations.md#guid-sql-defaults) and the
+[enumeration measurements](docs/performance/enumeration-performance.md).
 
 ```bash
 dotnet package add Doka.EntityFrameworkCore.MySql --version 10.6.2
 dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.6.2
 dotnet package add Doka.Caching.MySql --version 10.6.2
 ```
+
+### Added
+
+- Prepare independently qualified framework release lines through the existing
+  release workflow, with exact branch, version, channel and toolchain checks.
+  Main remains active; `maintenance/10.x` and optional `preview/11.x` remain
+  inactive until separately introduced. Preserve personal signed tags, the
+  existing `nuget` environment, single-maintainer approval and administrator
+  bypass. See [release lines](docs/operations/release-lines.md).
+- Add branch-native scheduled checks, daily direct/transitive NuGet advisory
+  audits and line-aware Dependabot targets for active lines. Add an exact public
+  RC consumer fixture for downstream preparation without activating a preview
+  route or publishing an RC. See
+  [dependency audits](docs/security/secure-development.md#static-analysis-and-dependency-review).
+
+### Changed
+
+- Reduce measured enumeration allocations in write-command costing and SQL
+  generation, stored-procedure output propagation, JSON path rendering,
+  parameter-dependent limit processing and scoped migration-command validation.
+  Retain existing snapshots and SQL/result semantics; use indexed access only
+  where complete-method measurements justify it. No general loop-style rule or
+  portable latency guarantee is introduced.
+- Bind publication to current protected-main release authority and the exact
+  qualified candidate. Preserve same-run, exact-byte recovery; serialize
+  publishers and prevent older stable releases from replacing a higher stable
+  GitHub Latest version. Add qualification-only execution and document the
+  release, retry and later line-activation procedures.
+- Treat hosted benchmark timing, GC frequency, process-memory growth and
+  throughput thresholds as diagnostics. Continue enforcing allocation budgets,
+  complete evidence, correctness and explicit resource-ownership invariants.
+  Local full-mode investigations retain timing thresholds; infrastructure
+  failures and timeouts can still fail either mode. See the
+  [evaluation policy](docs/performance/performance-evidence-reference.md#evaluation-policy).
+- Default local Rider/specification test execution to MariaDB 12.3 while
+  retaining explicit engine-target overrides and the full supported matrix.
+- Pin every GitHub-hosted workflow to Ubuntu 26.04 and align benchmark runner
+  identity. Retain exact SDK selection and application requirements; register
+  the new label through Actionlint's native configuration without disabling
+  unknown-label checks.
+- Update FsCheck, the OpenTelemetry host example, CodeQL SARIF upload, Zizmor
+  and the pinned EF, coverage and SBOM tools. Retain the .NET 10 SDK identity
+  and the supported runtime dependency ranges. Always merge coverage with the
+  pinned local tool instead of an unrelated global executable. Automatic Zizmor
+  provisioning now requires Python 3.11 or later.
 
 ### Fixed
 
@@ -537,51 +600,6 @@ dotnet package add Doka.Caching.MySql --version 10.6.2
   once; cover exact literal SQL, incompatible operation shapes and invalid
   physical-key descriptors without weakening coverage thresholds.
 
-### Added
-
-- Prepare independently qualified framework release lines through the existing
-  release workflow, with exact branch, version, channel and toolchain checks.
-  Main remains active; `maintenance/10.x` and optional `preview/11.x` remain
-  inactive until separately introduced. Preserve personal signed tags, the
-  existing `nuget` environment, single-maintainer approval and administrator
-  bypass. See [release lines](docs/operations/release-lines.md).
-- Add branch-native scheduled checks, daily direct/transitive NuGet advisory
-  audits and line-aware Dependabot targets for active lines. Add an exact public
-  RC consumer fixture for downstream preparation without activating a preview
-  route or publishing an RC. See
-  [dependency audits](docs/security/dependency-audits.md).
-
-### Changed
-
-- Reduce measured enumeration allocations in write-command costing and SQL
-  generation, stored-procedure output propagation, JSON path rendering,
-  parameter-dependent limit processing and scoped migration-command validation.
-  Retain existing snapshots and SQL/result semantics; use indexed access only
-  where complete-method measurements justify it. No general loop-style rule or
-  portable latency guarantee is introduced.
-- Bind publication to current protected-main release authority and the exact
-  qualified candidate. Preserve same-run, exact-byte recovery; serialize
-  publishers and prevent older stable releases from replacing a higher stable
-  GitHub Latest version. Add qualification-only execution and document the
-  release, retry and later line-activation procedures.
-- Treat hosted benchmark timing, GC frequency, process-memory growth and
-  throughput thresholds as diagnostics. Continue enforcing allocation budgets,
-  complete evidence, correctness and explicit resource-ownership invariants.
-  Local full-mode investigations retain timing thresholds; infrastructure
-  failures and timeouts can still fail either mode. See the
-  [evaluation policy](docs/operations/performance-evidence-reference.md#evaluation-policy).
-- Default local Rider/specification test execution to MariaDB 12.3 while
-  retaining explicit engine-target overrides and the full supported matrix.
-- Pin every GitHub-hosted workflow to Ubuntu 26.04 and align benchmark runner
-  identity. Retain exact SDK selection and application requirements; register
-  the new label through Actionlint's native configuration without disabling
-  unknown-label checks.
-- Update FsCheck, the OpenTelemetry host example, CodeQL SARIF upload, Zizmor
-  and the pinned EF, coverage and SBOM tools. Retain the .NET 10 SDK identity
-  and the supported runtime dependency ranges. Always merge coverage with the
-  pinned local tool instead of an unrelated global executable. Automatic Zizmor
-  provisioning now requires Python 3.11 or later.
-
 ## [10.6.1] - 2026-10-22
 
 Stable patch release correcting GUID store-generation and shared-table default
@@ -589,7 +607,7 @@ handling, with internal architecture and test-maintainability improvements.
 Public APIs, dependency ranges, supported engines, and GUID storage defaults
 are unchanged. All three packages use the same release version.
 
-Review [GUID SQL defaults](docs/operations/migrations.md#guid-sql-defaults)
+Review [GUID SQL defaults](docs/guides/migrations.md#guid-sql-defaults)
 before upgrading a model with server-generated GUIDs. MariaDB can read an
 unknown generated key through `RETURNING`; MySQL rejects that insert before
 execution instead of silently supplying a client key. Existing explicit
@@ -601,20 +619,6 @@ dotnet package add Doka.EntityFrameworkCore.MySql --version 10.6.1
 dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.6.1
 dotnet package add Doka.Caching.MySql --version 10.6.1
 ```
-
-### Fixed
-
-- Honor explicit GUID SQL defaults and computed expressions instead of assigning
-  an implicit client GUID strategy. Preserve deliberate strategies, generator
-  factories, supplied keys, and existing snapshot annotations. MariaDB reads
-  server-generated keys through `RETURNING`; MySQL rejects unknown
-  non-AUTO_INCREMENT generated keys before inserting. Cover migration,
-  snapshot/designer, scaffolding, generated-value readback, and engine-specific
-  DDL restrictions across the supported matrix. See
-  [GUID generation](docs/provider-configuration.md#guid-sql-defaults-and-computed-values).
-- Resolve shared-table defaults before inferring GUID or AUTO_INCREMENT
-  generation. Retain complete MySQL readback predicates for literal-default
-  composite keys, including converted and shared-column defaults.
 
 ### Changed
 
@@ -632,6 +636,20 @@ dotnet package add Doka.Caching.MySql --version 10.6.1
   behavior, verified through direct mapping and generated-code cases.
 - Document responsibility boundaries and the XML documentation, WHY-comment,
   spacing, and test conventions in the contributor and architecture guides.
+
+### Fixed
+
+- Honor explicit GUID SQL defaults and computed expressions instead of assigning
+  an implicit client GUID strategy. Preserve deliberate strategies, generator
+  factories, supplied keys, and existing snapshot annotations. MariaDB reads
+  server-generated keys through `RETURNING`; MySQL rejects unknown
+  non-AUTO_INCREMENT generated keys before inserting. Cover migration,
+  snapshot/designer, scaffolding, generated-value readback, and engine-specific
+  DDL restrictions across the supported matrix. See
+  [GUID generation](docs/guides/provider-configuration.md#guid-sql-defaults-and-computed-values).
+- Resolve shared-table defaults before inferring GUID or AUTO_INCREMENT
+  generation. Retain complete MySQL readback predicates for literal-default
+  composite keys, including converted and shared-column defaults.
 
 ## [10.6.0] - 2026-10-20
 
@@ -657,7 +675,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.0
 
 - Add `Database.IsMariaDb()` to read the server family configured by
   `UseMySql` without opening a connection or detecting the live server. See
-  [provider configuration](docs/provider-configuration.md#connection-and-server-configuration).
+  [provider configuration](docs/guides/provider-configuration.md#connection-and-server-configuration).
 - Add `WithMaterializedSource` for composing one statement over a shared SQL
   source. Repeated references retain the same selected occurrences, paging,
   duplicate rows, and computed values, including volatile SQL projections.
@@ -671,14 +689,14 @@ dotnet package add Doka.Caching.MySql --version 10.6.0
   and split execution fail before SQL execution. Normal reference includes
   remain available on composed output. Materialization is an explicit contract,
   not a guarantee of a faster or more selective consuming query. See
-  [the source-binding guide](docs/ctes.md#bind-one-source-for-several-references).
+  [the source-binding guide](docs/guides/ctes.md#bind-one-source-for-several-references).
 
 - Add `StraightJoin` to retain outer-before-inner direction for one selected
   inner join edge on MySQL and MariaDB. Preserve ordinary EF join matching,
   duplicate, key, null, projection, and shaping semantics. Other joins remain
   ordinary joins; this is neither a global join-order modifier nor a result
   ordering, source materialization, or performance guarantee. See
-  [directed joins](docs/ctes.md#direct-one-inner-join-edge).
+  [directed joins](docs/guides/ctes.md#direct-one-inner-join-edge).
 
 ### Changed
 
@@ -688,7 +706,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.0
   principal-derived foreign-key lengths. Preserve application facets and
   convention ownership; reject impossible definitions
   without inventing index prefixes. Review generated column-length changes in
-  migrations. See [index key byte fidelity](docs/provider-configuration.md#index-key-byte-fidelity).
+  migrations. See [index key byte fidelity](docs/guides/provider-configuration.md#index-key-byte-fidelity).
 - Batch MySQL generated-value readback when every inserted row has a complete,
   written, non-temporary physical key and the table has no declared triggers.
   Use one multi-row insert and one compound, ordinal-checked readback while
@@ -696,7 +714,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.0
   accounting. Retain existing MariaDB `RETURNING` and unsupported-shape
   fallbacks. The physical table must use InnoDB, and the EF model must
   declare all table triggers and remain consistent with the deployed engine.
-  See [generated-value readback](docs/provider-configuration.md#generated-value-readback).
+  See [generated-value readback](docs/guides/provider-configuration.md#generated-value-readback).
 
 ### Fixed
 
@@ -709,7 +727,7 @@ dotnet package add Doka.Caching.MySql --version 10.6.0
   construction over single-argument pair initializers so reconstruction works
   with the supported EF Core 10 quotation and C# translation seams. This does
   not extend the documented NativeAOT contract. See
-  [query-expression verification](docs/ctes.md#runnable-verification).
+  [query-expression verification](docs/guides/ctes.md#runnable-verification).
 
 ## [10.5.0] - 2026-10-14
 
@@ -1634,6 +1652,12 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   performance runbook, security settings, and threat model with pre-tag hosted
   qualification, same-run publication, and the read-only pre-tag lookup.
 
+### Removed
+
+- Remove the local release rehearsal. It ran the whole candidate to buy
+  certainty before spending a version number, could not cover the gate that kept
+  failing, and cost more than the tag it was meant to protect.
+
 ### Fixed
 
 - Parse the authoritative MariaDB release token when `@@version` carries the
@@ -1750,12 +1774,6 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   the soak in full, which could leave nothing for assembling and evaluating the
   evidence.
 
-### Removed
-
-- Remove the local release rehearsal. It ran the whole candidate to buy
-  certainty before spending a version number, could not cover the gate that kept
-  failing, and cost more than the tag it was meant to protect.
-
 ## [10.0.0-rc.7] - 2026-08-09
 
 This release candidate supersedes `10.0.0-rc.6`, which failed in the first
@@ -1776,25 +1794,6 @@ dotnet add package Doka.EntityFrameworkCore.MySql --version 10.0.0-rc.7
 dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.0.0-rc.7
 ```
 
-### Fixed
-
-- Propose engine image updates again. The configured Dependabot ecosystem does
-  not read compose files, so no security fix for the MySQL or MariaDB images
-  had ever been offered, and one was available.
-- Keep a rehearsal independent of the shell it runs in. It accepted three
-  documented inputs and silently forwarded everything else, so a variable left
-  over from an earlier run could compare a foreign baseline, skip measurement,
-  or disable the orchestrator's own timeout.
-
-### Changed
-
-- Update the MySQL test and evidence image from 8.4.10 to 8.4.11, the current
-  patch of the supported 8.4 LTS line. The release carries InnoDB, optimizer,
-  JSON-schema, and replication fixes; the one behavior change that reaches a
-  provider is stricter record-size validation for
-  `ALTER TABLE ... ALGORITHM=INSTANT`. MariaDB 11.4 and 11.8 already carry
-  their latest patches.
-
 ### Added
 
 - Add a repository gate that holds every copy of an engine image pin against
@@ -1811,6 +1810,25 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   workflow reads through. The workflow previously carried a second pattern of
   its own, which rejected a version the tooling considered valid and stopped
   the run before the resolver could report anything.
+
+### Changed
+
+- Update the MySQL test and evidence image from 8.4.10 to 8.4.11, the current
+  patch of the supported 8.4 LTS line. The release carries InnoDB, optimizer,
+  JSON-schema, and replication fixes; the one behavior change that reaches a
+  provider is stricter record-size validation for
+  `ALTER TABLE ... ALGORITHM=INSTANT`. MariaDB 11.4 and 11.8 already carry
+  their latest patches.
+
+### Fixed
+
+- Propose engine image updates again. The configured Dependabot ecosystem does
+  not read compose files, so no security fix for the MySQL or MariaDB images
+  had ever been offered, and one was available.
+- Keep a rehearsal independent of the shell it runs in. It accepted three
+  documented inputs and silently forwarded everything else, so a variable left
+  over from an earlier run could compare a foreign baseline, skip measurement,
+  or disable the orchestrator's own timeout.
 
 ## [10.0.0-rc.6] - 2026-08-09
 
@@ -1832,6 +1850,12 @@ dotnet add package Doka.EntityFrameworkCore.MySql --version 10.0.0-rc.6
 dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.0.0-rc.6
 ```
 
+### Added
+
+- Add `eng/rehearse-release.sh`, which runs the release orchestrator against
+  the working commit without a tag, so a defect in the qualification path
+  costs a local run instead of a version number.
+
 ### Fixed
 
 - Accept baseline evidence measured by the release matrix, so readiness rests
@@ -1841,12 +1865,6 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   the provider id as a prefix, so it answered for the provider whenever the
   filesystem listed it first, and the candidate then reported a version
   mismatch between two correctly built packages.
-
-### Added
-
-- Add `eng/rehearse-release.sh`, which runs the release orchestrator against
-  the working commit without a tag, so a defect in the qualification path
-  costs a local run instead of a version number.
 
 ## [10.0.0-rc.5] - 2026-08-09
 
@@ -1890,6 +1908,18 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
 - Add complete `JSON_TABLE` expression quoting for compiled models and
   precompiled query generation.
 
+### Changed
+
+- Harden repository verification for public operation: workflow actions are
+  pinned by digest, tokens carry least privilege, and shell, workflow, and
+  static-analysis gates run on every change.
+- Document the temporal and CTE support matrix, public APIs, schema lifecycle,
+  engine constraints, runnable verification, and retrieved primary sources.
+- Document the EF Core 10 complex-type contract and separate its upstream
+  boundaries from provider and engine responsibilities.
+- Record how the measurement sample cap is dimensioned, and which security
+  settings the repository relies on, so both survive a change of maintainer.
+
 ### Fixed
 
 - Restore release qualification, which no candidate had passed. Measurement
@@ -1908,21 +1938,6 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
 - Reject verification results that prove nothing, and repair the hosted lint
   gate so a failed toolchain install ends the run rather than surfacing as a
   lint finding.
-
-### Changed
-
-- Harden repository verification for public operation: workflow actions are
-  pinned by digest, tokens carry least privilege, and shell, workflow, and
-  static-analysis gates run on every change.
-
-### Documentation
-
-- Document the temporal and CTE support matrix, public APIs, schema lifecycle,
-  engine constraints, runnable verification, and retrieved primary sources.
-- Document the EF Core 10 complex-type contract and separate its upstream
-  boundaries from provider and engine responsibilities.
-- Record how the measurement sample cap is dimensioned, and which security
-  settings the repository relies on, so both survive a change of maintainer.
 
 ## [10.0.0-rc.4] - 2026-08-08
 
@@ -1992,19 +2007,19 @@ dotnet add package Doka.EntityFrameworkCore.MySql --version 10.0.0-rc.2
 dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.0.0-rc.2
 ```
 
+### Changed
+
+- Define the canonical green-`main`, signed-tag, hosted-candidate, NuGet
+  publication, public-readback, and immutable-release procedure.
+- Reconcile installation, supported-engine, hosted-target, example, and
+  project-layout guidance with the current provider contract.
+
 ### Fixed
 
 - Preserve the complete large HiLo evidence population while applying bounded
   workload-local timeout floors on shared hosted runners. Sample counts,
   latency budgets, allocation budgets, GC budgets, and regression budgets
   remain unchanged.
-
-### Documentation
-
-- Define the canonical green-`main`, signed-tag, hosted-candidate, NuGet
-  publication, public-readback, and immutable-release procedure.
-- Reconcile installation, supported-engine, hosted-target, example, and
-  project-layout guidance with the current provider contract.
 
 ## [10.0.0-rc.1] - 2026-08-04
 
@@ -2017,20 +2032,6 @@ packages from normal stable-version resolution:
 dotnet add package Doka.EntityFrameworkCore.MySql --version 10.0.0-rc.1
 dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.0.0-rc.1
 ```
-
-### Changed (breaking)
-
-- Default `decimal` mapping changed from `decimal(65,30)` (the MySQL maximum) to `decimal(18,2)` (the real-world common case for currency). Unannotated decimal properties now resolve to the new default; properties annotated with `[Precision(p, s)]` or `HasPrecision(p, s)` are unaffected. Existing schemata that have unannotated decimal columns wider than `(18,2)` should be audited via `SELECT MAX(ABS(x))` before the next migration runs. The `ImplicitDecimalPrecisionDefaulted` warning fires on first use per `DbContext`. See ADR D-006 for the full rationale.
-- GUID stored as `char(36)` / `varchar(36)` now declares `unicode: false`, matching the ASCII-only canonical hex representation. The on-disk footprint and the network payload shrink to one byte per character. Existing schemata that declared GUID columns with utf8mb4 collation continue to read and write correctly; the migration only re-emits the type mapping.
-- Server versions outside MySQL 8.4 and MariaDB 11.4 / 11.8 now require
-  the explicit `MySqlServerVersionCompatibilityMode.AllowUnsupported`
-  opt-in. Legacy, unvalidated, and future lines remain executable without
-  a support guarantee and emit `MySqlEventId.UnsupportedServerVersion`.
-- Object-bearing provider diagnostics now expose a stable 16-character
-  `ObjectScopeId` instead of raw model or database object names. Invalid
-  configuration events expose a bounded `Reason` value and no longer carry
-  caller-provided messages or connection-string representations. Detailed
-  validation errors remain available through the thrown exception.
 
 ### Added
 
@@ -2071,54 +2072,58 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
 - Spatial index DDL generation (`CREATE SPATIAL INDEX`) with model-validator rejection of unique, multi-column, or non-NTS spatial indexes
 - SRID-aware scaffolding and design-time warnings for unsupported spatial configurations
 
-### Tested
+### Changed
 
-- 668 unit tests and 463 provider-local functional tests
-- Upstream specification contracts covering 29,746 MySQL 8.4,
-  29,410 MariaDB 11.4, and 29,411 MariaDB 11.8 test cases
-- 171 discovered live integration cases: 166 supported-matrix cases and five
-  explicit skips reserved for the external-only MySQL 8.0 baseline
-- Live integration coverage against MySQL 8.4 LTS, MariaDB 11.4 LTS, and
-  MariaDB 11.8 LTS, plus an external-only opt-in MySQL 8.0 compatibility
-  baseline
-- Representative dual-engine benchmark smoke and scorecard runs
+- Default `decimal` mapping changed from `decimal(65,30)` (the MySQL maximum) to `decimal(18,2)` (the real-world common case for currency). Unannotated decimal properties now resolve to the new default; properties annotated with `[Precision(p, s)]` or `HasPrecision(p, s)` are unaffected. Existing schemata that have unannotated decimal columns wider than `(18,2)` should be audited via `SELECT MAX(ABS(x))` before the next migration runs. The `ImplicitDecimalPrecisionDefaulted` warning fires on first use per `DbContext`. See ADR D-006 for the full rationale.
+- GUID stored as `char(36)` / `varchar(36)` now declares `unicode: false`, matching the ASCII-only canonical hex representation. The on-disk footprint and the network payload shrink to one byte per character. Existing schemata that declared GUID columns with utf8mb4 collation continue to read and write correctly; the migration only re-emits the type mapping.
+- Server versions outside MySQL 8.4 and MariaDB 11.4 / 11.8 now require
+  the explicit `MySqlServerVersionCompatibilityMode.AllowUnsupported`
+  opt-in. Legacy, unvalidated, and future lines remain executable without
+  a support guarantee and emit `MySqlEventId.UnsupportedServerVersion`.
+- Object-bearing provider diagnostics now expose a stable 16-character
+  `ObjectScopeId` instead of raw model or database object names. Invalid
+  configuration events expose a bounded `Reason` value and no longer carry
+  caller-provided messages or connection-string representations. Detailed
+  validation errors remain available through the thrown exception.
 
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.1...HEAD
+[11.0.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.0...v11.0.1
+[11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.0...v11.0.0
 [10.7.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.7...v10.7.0
-[10.6.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.7
-[11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v11.0.0
-[10.6.6]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.6
-[10.6.5]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.5
-[10.6.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.4
-[10.6.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.3
-[10.6.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.2
-[10.6.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.1
-[10.6.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.6.0
-[10.5.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.5.0
-[10.4.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.4.4
-[10.4.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.4.3
-[10.4.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.4.2
-[10.4.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.4.1
-[10.4.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.4.0
-[10.3.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.3.0
-[10.2.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.2.0
-[10.1.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.2
-[10.1.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.1
-[10.1.1-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.1-rc.2
-[10.1.1-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.1-rc.1
-[10.1.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.0
-[10.1.0-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.0-rc.2
-[10.1.0-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.1.0-rc.1
-[10.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0
-[10.0.0-rc.13]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.13
-[10.0.0-rc.12]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.12
-[10.0.0-rc.11]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.11
-[10.0.0-rc.10]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.10
-[10.0.0-rc.9]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.9
-[10.0.0-rc.8]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.8
-[10.0.0-rc.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.7
-[10.0.0-rc.6]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.6
-[10.0.0-rc.5]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.5
-[10.0.0-rc.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.4
-[10.0.0-rc.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.3
-[10.0.0-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.2
+[10.6.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.6...v10.6.7
+[10.6.6]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.5...v10.6.6
+[10.6.5]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.4...v10.6.5
+[10.6.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.3...v10.6.4
+[10.6.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.2...v10.6.3
+[10.6.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.1...v10.6.2
+[10.6.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.0...v10.6.1
+[10.6.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.5.0...v10.6.0
+[10.5.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.4.4...v10.5.0
+[10.4.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.4.3...v10.4.4
+[10.4.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.4.2...v10.4.3
+[10.4.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.4.1...v10.4.2
+[10.4.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.4.0...v10.4.1
+[10.4.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.3.0...v10.4.0
+[10.3.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.2.0...v10.3.0
+[10.2.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.2...v10.2.0
+[10.1.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.1...v10.1.2
+[10.1.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.1-rc.2...v10.1.1
+[10.1.1-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.1-rc.1...v10.1.1-rc.2
+[10.1.1-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.0...v10.1.1-rc.1
+[10.1.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.0-rc.2...v10.1.0
+[10.1.0-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.1.0-rc.1...v10.1.0-rc.2
+[10.1.0-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0...v10.1.0-rc.1
+[10.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.13...v10.0.0
+[10.0.0-rc.13]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.12...v10.0.0-rc.13
+[10.0.0-rc.12]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.11...v10.0.0-rc.12
+[10.0.0-rc.11]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.10...v10.0.0-rc.11
+[10.0.0-rc.10]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.9...v10.0.0-rc.10
+[10.0.0-rc.9]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.8...v10.0.0-rc.9
+[10.0.0-rc.8]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.7...v10.0.0-rc.8
+[10.0.0-rc.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.6...v10.0.0-rc.7
+[10.0.0-rc.6]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.5...v10.0.0-rc.6
+[10.0.0-rc.5]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.4...v10.0.0-rc.5
+[10.0.0-rc.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.3...v10.0.0-rc.4
+[10.0.0-rc.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.2...v10.0.0-rc.3
+[10.0.0-rc.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.0.0-rc.1...v10.0.0-rc.2
 [10.0.0-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/releases/tag/v10.0.0-rc.1

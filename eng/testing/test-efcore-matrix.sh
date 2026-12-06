@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# This gate validates dependency resolution and provider behavior for one EF
-# Core patch matrix row. Environment inputs are explicit so scheduled CI and
-# release qualification can exercise reviewed versions while scheduled upstream
-# discovery reports a new patch without claiming it has passed qualification.
+# Restores the solution with one requested EF Core version and requires NuGet
+# to resolve the EF Core packages to one coherent patch. The scheduled upstream
+# probe also reports a published patch the specification baseline does not
+# record yet, without claiming a test result for it.
 
 set -euo pipefail
 
@@ -12,15 +12,11 @@ solution="${repo_root}/Doka.EntityFrameworkCore.MySql.slnx"
 requested_version="${DokaEfCoreVersion:?DokaEfCoreVersion is required}"
 resolved_pattern="${DOKA_EF_CORE_RESOLVED_PATTERN:?DOKA_EF_CORE_RESOLVED_PATTERN is required}"
 artifact_suffix="${DOKA_EF_CORE_ARTIFACT_SUFFIX:?DOKA_EF_CORE_ARTIFACT_SUFFIX is required}"
-spec_targets="${DOKA_EF_CORE_SPEC_TARGETS:-mysql84,mariadb118}"
-integration_targets="${DOKA_INTEGRATION_TARGETS:-mysql84,mariadb118}"
-validation_scope="${DOKA_EF_CORE_VALIDATION_SCOPE:-full}"
+validation_scope="${DOKA_EF_CORE_VALIDATION_SCOPE:-dependency-graph}"
 artifacts_root="${repo_root}/artifacts"
 evidence_root="${artifacts_root}/efcore-patch-matrix"
 evidence_dir="${evidence_root}/${artifact_suffix}"
 resolved_packages_file="${evidence_dir}/resolved-packages.json"
-summary_file="${evidence_dir}/efcore-contract-evidence.json"
-integration_evidence_dir="${evidence_dir}/integration"
 
 # The three packages below are the EF Core surface this provider compiles and
 # tests against. They must resolve to one identical patch; a split graph would
@@ -35,7 +31,7 @@ command -v jq >/dev/null 2>&1 || {
 }
 
 case "${validation_scope}" in
-    dependency-graph | full | upstream-probe)
+    dependency-graph | upstream-probe)
         ;;
     *)
         echo "Unsupported EF Core validation scope: ${validation_scope}" >&2
@@ -57,12 +53,14 @@ fi
 
 export DokaEfCoreVersion="${requested_version}"
 export CentralPackageFloatingVersionsEnabled=true
+# WHY: A matrix leg resolves another EF Core patch than the committed lockfiles record. Its own lock root
+# keeps the locked restore of a runner from rejecting that graph and keeps the committed lockfiles unchanged.
+export DokaIsolatedNuGetLockRoot="${evidence_dir}/locks"
 
 rm -rf -- "${evidence_dir}"
-mkdir -p "${evidence_dir}"
+mkdir -p "${DokaIsolatedNuGetLockRoot}"
 cd "${repo_root}"
 
-"${repo_root}/eng/common/verify-dotnet.sh"
 dotnet restore "${solution}" --tl:off
 
 # Read back the resolved graph instead of treating the requested central
@@ -99,7 +97,7 @@ jq -r --argjson required "${required_packages}" '
 # WHY: Only scheduled discovery may report an entirely unregistered newer
 # patch. Existing contracts and every qualification caller still fail closed.
 if [[ "${validation_scope}" == "upstream-probe" ]]; then
-    contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts}"
+    contracts_root="${DOKA_SPEC_CONTRACTS_ROOT:-${repo_root}/tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts}"
     baseline="${contracts_root}/SpecSuiteBaseline.json"
     reviewed_version="$(jq -er --arg version "${resolved_version}" '
         .efCoreVersions
@@ -111,8 +109,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
         echo "No reviewed stable EF Core contract exists for the resolved patch line in ${baseline}." >&2
         exit 1
     }
-
-    bash "${repo_root}/eng/testing/check-spec-version-contract.sh" "${reviewed_version}"
 
     if jq -e --arg version "${resolved_version}" --arg reviewed "${reviewed_version}" '
         (.efCoreVersions | index($version)) == null
@@ -131,19 +127,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
             exit 1
         fi
 
-        # This distinct report cannot substitute for efcore-contract-evidence.json.
-        jq -n \
-            --arg requestedVersion "${requested_version}" \
-            --arg resolvedVersion "${resolved_version}" \
-            --arg reviewedVersion "${reviewed_version}" \
-            '{schemaVersion: 1, validationScope: "upstream-probe",
-              qualificationStatus: "not-qualified", reason: "unreviewed-newer-patch",
-              requestedVersion: $requestedVersion, resolvedVersion: $resolvedVersion,
-              highestReviewedVersion: $reviewedVersion,
-              results: {dependencies: "resolved-packages.json"},
-              specificationTargets: [], integrationTargets: []}' \
-            > "${evidence_dir}/upstream-discovery.json"
-
         message="EF Core ${resolved_version} discovered; not qualified. Highest reviewed patch: ${reviewed_version}."
         echo "${message}"
         if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
@@ -157,96 +140,6 @@ if [[ "${validation_scope}" == "upstream-probe" ]]; then
 
         exit 0
     fi
-
-    # Admitted patches retain the complete matrix, including strict preflight.
-    validation_scope="full"
 fi
 
-bash "${repo_root}/eng/testing/check-spec-version-contract.sh" "${resolved_version}"
-
-write_summary() {
-    local contracts="$1"
-    local qualification_source="$2"
-    local recorded_spec_targets="$3"
-    local recorded_integration_targets="$4"
-    local results="$5"
-
-    jq -n \
-        --arg generatedUtc "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
-        --arg requestedVersion "${requested_version}" \
-        --arg resolvedVersion "${resolved_version}" \
-        --arg validationScope "${validation_scope}" \
-        --arg qualificationSource "${qualification_source}" \
-        --arg specTargets "${recorded_spec_targets}" \
-        --arg integrationTargets "${recorded_integration_targets}" \
-        --argjson contracts "${contracts}" \
-        --argjson results "${results}" \
-        '{
-          schemaVersion: 2,
-          generatedUtc: $generatedUtc,
-          requestedVersion: $requestedVersion,
-          resolvedVersion: $resolvedVersion,
-          validationScope: $validationScope,
-          qualificationSource: (
-            if $qualificationSource == "" then null else $qualificationSource end
-          ),
-          specificationTargets: (
-            if $specTargets == "" then [] else ($specTargets | split(",") | sort) end
-          ),
-          integrationTargets: (
-            if $integrationTargets == "" then [] else ($integrationTargets | split(",") | sort) end
-          ),
-          contracts: $contracts,
-          results: $results
-        }' > "${summary_file}"
-}
-
-if [[ "${validation_scope}" == "dependency-graph" ]]; then
-    write_summary \
-        '["resolved-package-graph", "version-contract-preflight"]' \
-        "repository-qualification" \
-        "" \
-        "" \
-        '{"dependencies":"resolved-packages.json"}'
-    echo "EF Core ${resolved_version} dependency-floor graph passed."
-    exit 0
-fi
-
-DOKA_PUBLICATION_EF_CORE_VERSION="${resolved_version}" \
-DOKA_PUBLICATION_MYSQLCONNECTOR_VERSION="2.6.1" \
-    bash "${repo_root}/eng/testing/test.sh"
-
-# Specification and live coverage runs per engine so a patch that changes
-# translation or materialization behavior is caught for both families rather
-# than only for whichever engine happens to be listed first.
-IFS=',' read -r -a spec_target_list <<< "${spec_targets}"
-for spec_target in "${spec_target_list[@]}"; do
-    target_dir="${evidence_dir}/${spec_target}"
-    mkdir -p "${target_dir}"
-    # WHY: Reuse the branch-owned runner so GA MTP and maintenance VSTest
-    # retain identical coverage, discovery and result reconciliation gates.
-    bash "${repo_root}/eng/testing/test-spec-target.sh" "${spec_target}" "${target_dir}"
-done
-
-DOKA_INTEGRATION_ARTIFACTS_DIR="${integration_evidence_dir}" \
-DOKA_INTEGRATION_TARGETS="${integration_targets}" \
-    bash "${repo_root}/eng/testing/test-integration.sh"
-
-write_summary \
-    '[
-      "integration-matrix",
-      "live-suite",
-      "repository-test-path",
-      "resolved-package-graph",
-      "specification-suite",
-      "version-contract-preflight"
-    ]' \
-    "" \
-    "${spec_targets}" \
-    "${integration_targets}" \
-    '{
-      "dependencies": "resolved-packages.json",
-      "integration": "integration/compatibility-matrix-evidence.json"
-    }'
-
-echo "EF Core ${resolved_version} matrix row passed for ${spec_targets}."
+echo "EF Core ${resolved_version} resolves as one coherent graph."

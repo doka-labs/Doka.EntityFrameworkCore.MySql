@@ -6,6 +6,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
     private const string MySqlValuesOrderingColumnName = "_ord";
     private const string MySqlValuesValueColumnName = "Value";
 
+    private const string PrimitiveCollectionOrdinalityColumnName = "key";
+
     /// <summary>
     /// Collapses indexing into a naturally ordered <c>JSON_TABLE</c> rowset back
     /// into one <see cref="JsonScalarExpression" />. EF Core's ExecuteUpdate setter
@@ -41,27 +43,10 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
                 }
                 when orderingColumn.TableAlias == jsonTable.Alias
                 && orderingColumn.Name == GetOrdinalityColumnName(jsonTable):
-                {
-                    var path = jsonTable.Path?.ToList() ?? [];
-                    var json = jsonTable.JsonExpression;
+                return UpdateElementQuery(
+                    source,
+                    CreateJsonTableElement(jsonTable, translatedIndex, projection, projectionColumn.IsNullable));
 
-                    if (json is JsonScalarExpression innerScalar)
-                    {
-                        json = innerScalar.Json;
-                        path.InsertRange(0, innerScalar.Path);
-                    }
-
-                    path.Add(new PathSegment(translatedIndex));
-
-                    return UpdateElementQuery(
-                        source,
-                        new JsonScalarExpression(
-                            json,
-                            path,
-                            projection.Type,
-                            projection.TypeMapping,
-                            projectionColumn.IsNullable));
-                }
             case
             {
                 Tables:
@@ -83,26 +68,10 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
                 Limit: null,
                 Offset: null,
             }:
-                {
-                    var elementMapping = projection.TypeMapping ?? _typeMappingSource.FindMapping(projection.Type);
-                    var collectionMapping = parameter.TypeMapping
-                        ?? _typeMappingSource.FindMapping(parameter.Type,
-                            _queryCompilationContext.Model,
-                            elementMapping);
+                return UpdateElementQuery(
+                    source,
+                    CreateParameterElement(parameter, translatedIndex, projection, projectionColumn.IsNullable));
 
-                    var json = collectionMapping is null
-                        ? parameter
-                        : parameter.ApplyTypeMapping(collectionMapping);
-
-                    return UpdateElementQuery(
-                        source,
-                        new JsonScalarExpression(
-                            json,
-                            [new PathSegment(translatedIndex)],
-                            projection.Type,
-                            elementMapping,
-                            projectionColumn.IsNullable));
-                }
             case
             {
                 Tables:
@@ -138,6 +107,60 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             default:
                 return base.TranslateElementAtOrDefault(source, index, returnDefault);
         }
+    }
+
+    /// <summary>Addresses the element of a JSON_TABLE row source directly by its path.</summary>
+    private static JsonScalarExpression CreateJsonTableElement(
+        MySqlJsonTableExpression jsonTable,
+        SqlExpression translatedIndex,
+        SqlExpression projection,
+        bool nullable
+    )
+    {
+        var path = jsonTable.Path?.ToList() ?? [];
+        var json = jsonTable.JsonExpression;
+
+        if (json is JsonScalarExpression innerScalar)
+        {
+            json = innerScalar.Json;
+            path.InsertRange(0, innerScalar.Path);
+        }
+
+        path.Add(new PathSegment(translatedIndex));
+
+        return new JsonScalarExpression(
+            json,
+            path,
+            projection.Type,
+            projection.TypeMapping,
+            nullable);
+    }
+
+    /// <summary>Addresses the element of a collection parameter in its JSON form.</summary>
+    private JsonScalarExpression CreateParameterElement(
+        SqlParameterExpression parameter,
+        SqlExpression translatedIndex,
+        SqlExpression projection,
+        bool nullable
+    )
+    {
+        var elementMapping = projection.TypeMapping ?? _typeMappingSource.FindMapping(projection.Type);
+        var collectionMapping = parameter.TypeMapping
+            ?? _typeMappingSource.FindMapping(
+                parameter.Type,
+                _queryCompilationContext.Model,
+                elementMapping);
+
+        var json = collectionMapping is null
+            ? parameter
+            : parameter.ApplyTypeMapping(collectionMapping);
+
+        return new JsonScalarExpression(
+            json,
+            [new PathSegment(translatedIndex)],
+            projection.Type,
+            elementMapping,
+            nullable);
     }
 
     private static bool TryGetElementProjection(
@@ -181,7 +204,7 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         SqlExpression element
     )
     {
-        // EF's JSON setter recognizer requires this provider-constructed internal scalar SelectExpression.
+        // WHY: EF's JSON setter recognizer requires this provider-constructed internal scalar SelectExpression.
 #pragma warning disable EF1001
         var scalarSelect = new SelectExpression(element, _queryCompilationContext.SqlAliasManager);
 #pragma warning restore EF1001
@@ -220,6 +243,38 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             && orderingColumn.Name == GetOrdinalityColumnName(jsonTable);
     }
 
+    /// <summary>Declares the value column, when its mapping is known, and the ordinality column of a primitive collection.</summary>
+    private static List<MySqlJsonTableExpression.ColumnInfo> CreatePrimitiveCollectionColumns(
+        RelationalTypeMapping? jsonTableValueMapping,
+        RelationalTypeMapping keyTypeMapping
+    )
+    {
+        var columns = new List<MySqlJsonTableExpression.ColumnInfo>(2);
+
+        if (jsonTableValueMapping is not null)
+        {
+            columns.Add(
+                new MySqlJsonTableExpression.ColumnInfo(
+                    Name: "value",
+                    TypeMapping: jsonTableValueMapping,
+                    Path: [],
+                    AsJson: false,
+                    ForOrdinality: false));
+        }
+
+        // The ordinality column matches SqlServer OPENJSON's "key" column semantics. Type mapping
+        // is integer because JSON_TABLE FOR ORDINALITY always returns BIGINT-shaped values.
+        columns.Add(
+            new MySqlJsonTableExpression.ColumnInfo(
+                Name: PrimitiveCollectionOrdinalityColumnName,
+                TypeMapping: keyTypeMapping,
+                Path: null,
+                AsJson: false,
+                ForOrdinality: true));
+
+        return columns;
+    }
+
     /// <summary>
     /// Translates a SQL expression that holds a primitive collection (an <c>int[]</c> column,
     /// an inline array constant, etc.) into a JSON_TABLE call exposing two columns: <c>value</c>
@@ -243,31 +298,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             elementTypeMapping,
             _typeMappingSource);
 
-        var columns = new List<MySqlJsonTableExpression.ColumnInfo>(2);
-
-        if (jsonTableValueMapping is not null)
-        {
-            columns.Add(
-                new MySqlJsonTableExpression.ColumnInfo(
-                    Name: "value",
-                    TypeMapping: jsonTableValueMapping,
-                    Path: [],
-                    AsJson: false,
-                    ForOrdinality: false));
-        }
-
-        const string ordinalityColumnName = "key";
-
-        // The ordinality column matches SqlServer OPENJSON's "key" column semantics. Type mapping
-        // is integer because JSON_TABLE FOR ORDINALITY always returns BIGINT-shaped values.
         var keyTypeMapping = _typeMappingSource.FindMapping(typeof(int))!;
-        columns.Add(
-            new MySqlJsonTableExpression.ColumnInfo(
-                Name: ordinalityColumnName,
-                TypeMapping: keyTypeMapping,
-                Path: null,
-                AsJson: false,
-                ForOrdinality: true));
+        var columns = CreatePrimitiveCollectionColumns(jsonTableValueMapping, keyTypeMapping);
 
         var jsonTableExpression = new MySqlJsonTableExpression(
             alias: tableAlias,
@@ -297,7 +329,7 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             _sqlExpressionFactory);
 
         var keyColumn = new ColumnExpression(
-            name: ordinalityColumnName,
+            name: PrimitiveCollectionOrdinalityColumnName,
             tableAlias: tableAlias,
             type: typeof(int),
             typeMapping: keyTypeMapping,
@@ -347,78 +379,16 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
         // there. The dynamic case is handled in MySqlQuerySqlGenerator.VisitJsonTableExpression
         // by wrapping the JSON source in JSON_EXTRACT(col, CONCAT('$...')) and using '$[*]' as
         // the static row-source path; both engines accept this composition.
-        var structuralType = jsonQueryExpression.StructuralType;
         var lastNamedSegment =
             jsonQueryExpression.Path.LastOrDefault(static segment => segment.PropertyName is not null);
 
         var aliasHint = lastNamedSegment.PropertyName ?? jsonQueryExpression.JsonColumn.Name;
         var alias = _queryCompilationContext.SqlAliasManager.GenerateTableAlias(aliasHint);
 
-        var columns = new List<MySqlJsonTableExpression.ColumnInfo>();
+        List<MySqlJsonTableExpression.ColumnInfo> columns = [];
 
-        // WHY: Resolve mapped JSON columns and append their descriptors in one metadata traversal.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var prop in structuralType.GetPropertiesInHierarchy())
-        {
-            if (jsonQueryExpression.FindJsonElement(prop) is not { PropertyName: { } jsonPropertyName } element)
-            {
-                continue;
-            }
-
-            var typeMapping = element.StoreTypeMapping
-                ?? throw new UnreachableException("A JSON element must declare a relational type mapping.");
-
-            var asJson = typeMapping.ElementTypeMapping is not null;
-            var extractionTypeMapping = asJson
-                ? typeMapping
-                : MySqlJsonTableValueEncoding.GetDocumentExtractionTypeMapping(
-                    typeMapping,
-                    _typeMappingSource);
-
-            columns.Add(
-                new MySqlJsonTableExpression.ColumnInfo(
-                    Name: jsonPropertyName,
-                    TypeMapping: extractionTypeMapping,
-                    Path: [new PathSegment(jsonPropertyName)],
-                    AsJson: asJson,
-                    ForOrdinality: false,
-                    ResultTypeMapping: asJson
-                        ? null
-                        : typeMapping));
-        }
-
-        var nestedJsonPropertyNames = structuralType switch
-        {
-            IEntityType entityType => entityType
-                .GetNavigationsInHierarchy()
-                .Where(n => n.ForeignKey.IsOwnership
-                    && n.TargetEntityType.IsMappedToJson()
-                    && n.ForeignKey.PrincipalToDependent == n)
-                .Select(n => n.TargetEntityType.GetJsonPropertyName()
-                    ?? throw new UnreachableException(
-                        "Owned-JSON navigation target must declare a JSON property name.")),
-            IComplexType complexType => complexType
-                .GetComplexProperties()
-                .Select(p => p.ComplexType.GetJsonPropertyName()
-                    ?? throw new UnreachableException(
-                        "Owned-JSON complex sub-type must declare a JSON property name.")),
-            _ => throw new UnreachableException(
-                "JsonQueryExpression.StructuralType must be IEntityType or IComplexType."),
-        };
-
-        // WHY: Consume deferred nested-property names once while appending to the existing descriptor list.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var name in nestedJsonPropertyNames)
-        {
-            columns.Add(
-                new MySqlJsonTableExpression.ColumnInfo(
-                    Name: name,
-                    TypeMapping: jsonQueryExpression.JsonColumn.TypeMapping
-                    ?? throw new UnreachableException("A JSON query column must declare a relational type mapping."),
-                    Path: [new PathSegment(name)],
-                    AsJson: true,
-                    ForOrdinality: false));
-        }
+        AddPropertyColumns(jsonQueryExpression, columns);
+        AddNestedJsonColumns(jsonQueryExpression, columns);
 
         // Ordinality column for stable ordering across the rowset. JSON_TABLE FOR ORDINALITY is
         // 1-based; the spec test corpus does not depend on a particular start index, only on
@@ -434,24 +404,7 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
                 AsJson: false,
                 ForOrdinality: true));
 
-        // MySQL exposes a JSON column projected by a view as a string-typed expression.
-        // Reparse only that boundary; JSON_TABLE rejects the direct view-column argument.
-        var jsonExpression = structuralType.ContainingEntityType.GetViewName() is null
-            ? jsonQueryExpression.JsonColumn
-            : _sqlExpressionFactory.Function(
-                "JSON_EXTRACT",
-                [
-                    jsonQueryExpression.JsonColumn,
-                    _sqlExpressionFactory.Constant("$"),
-                ],
-                nullable: true,
-                argumentsPropagateNullability:
-                [
-                    true,
-                    false,
-                ],
-                typeof(string),
-                jsonQueryExpression.JsonColumn.TypeMapping);
+        var jsonExpression = CreateJsonTableSource(jsonQueryExpression);
 
         var jsonTableExpression = new MySqlJsonTableExpression(
             alias: alias,
@@ -486,13 +439,120 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
                 nullable: false));
     }
 
+    /// <summary>Adds one column per mapped scalar or primitive-collection property of the JSON structure.</summary>
+    private void AddPropertyColumns(
+        JsonQueryExpression jsonQueryExpression,
+        List<MySqlJsonTableExpression.ColumnInfo> columns
+    )
+    {
+        var structuralType = jsonQueryExpression.StructuralType;
+
+        // WHY: Resolve mapped JSON columns and append their descriptors in one metadata traversal.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var prop in structuralType.GetPropertiesInHierarchy())
+        {
+            if (jsonQueryExpression.FindJsonElement(prop) is not { PropertyName: { } jsonPropertyName } element)
+            {
+                continue;
+            }
+
+            var typeMapping = element.StoreTypeMapping
+                ?? throw new UnreachableException("A JSON element must declare a relational type mapping.");
+
+            var asJson = typeMapping.ElementTypeMapping is not null;
+            var extractionTypeMapping = asJson
+                ? typeMapping
+                : MySqlJsonTableValueEncoding.GetDocumentExtractionTypeMapping(
+                    typeMapping,
+                    _typeMappingSource);
+
+            columns.Add(
+                new MySqlJsonTableExpression.ColumnInfo(
+                    Name: jsonPropertyName,
+                    TypeMapping: extractionTypeMapping,
+                    Path: [new PathSegment(jsonPropertyName)],
+                    AsJson: asJson,
+                    ForOrdinality: false,
+                    ResultTypeMapping: asJson
+                        ? null
+                        : typeMapping));
+        }
+    }
+
+    /// <summary>Adds one JSON-typed column per nested owned or complex structure.</summary>
+    private static void AddNestedJsonColumns(
+        JsonQueryExpression jsonQueryExpression,
+        List<MySqlJsonTableExpression.ColumnInfo> columns
+    )
+    {
+        var structuralType = jsonQueryExpression.StructuralType;
+
+        var nestedJsonPropertyNames = structuralType switch
+        {
+            IEntityType entityType => entityType
+                .GetNavigationsInHierarchy()
+                .Where(n => n.ForeignKey.IsOwnership
+                    && n.TargetEntityType.IsMappedToJson()
+                    && n.ForeignKey.PrincipalToDependent == n)
+                .Select(n => n.TargetEntityType.GetJsonPropertyName()
+                    ?? throw new UnreachableException(
+                        "Owned-JSON navigation target must declare a JSON property name.")),
+            IComplexType complexType => complexType
+                .GetComplexProperties()
+                .Select(p => p.ComplexType.GetJsonPropertyName()
+                    ?? throw new UnreachableException(
+                        "Owned-JSON complex sub-type must declare a JSON property name.")),
+            _ => throw new UnreachableException(
+                "JsonQueryExpression.StructuralType must be IEntityType or IComplexType."),
+        };
+
+        // WHY: Consume deferred nested-property names once while appending to the existing descriptor list.
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        foreach (var name in nestedJsonPropertyNames)
+        {
+            columns.Add(
+                new MySqlJsonTableExpression.ColumnInfo(
+                    Name: name,
+                    TypeMapping: jsonQueryExpression.JsonColumn.TypeMapping
+                    ?? throw new UnreachableException("A JSON query column must declare a relational type mapping."),
+                    Path: [new PathSegment(name)],
+                    AsJson: true,
+                    ForOrdinality: false));
+        }
+    }
+
+    /// <summary>Returns the JSON document JSON_TABLE reads, reparsed when it comes from a view.</summary>
+    private SqlExpression CreateJsonTableSource(
+        JsonQueryExpression jsonQueryExpression
+    )
+    {
+        // MySQL exposes a JSON column projected by a view as a string-typed expression.
+        // Reparse only that boundary; JSON_TABLE rejects the direct view-column argument.
+        return jsonQueryExpression.StructuralType.ContainingEntityType.GetViewName() is null
+            ? jsonQueryExpression.JsonColumn
+            : _sqlExpressionFactory.Function(
+                "JSON_EXTRACT",
+                [
+                    jsonQueryExpression.JsonColumn,
+                    _sqlExpressionFactory.Constant("$"),
+                ],
+                nullable: true,
+                argumentsPropagateNullability:
+                [
+                    true,
+                    false,
+                ],
+                typeof(string),
+                jsonQueryExpression.JsonColumn.TypeMapping);
+    }
+
     private static string CreateOrdinalityColumnName(
         IReadOnlyList<MySqlJsonTableExpression.ColumnInfo> columns
     )
     {
         const string preferredName = "key";
 
-        if (!columns.Any(column => string.Equals(column.Name, preferredName, StringComparison.OrdinalIgnoreCase)))
+        if (columns.All(column => !string.Equals(column.Name, preferredName, StringComparison.OrdinalIgnoreCase)))
         {
             return preferredName;
         }

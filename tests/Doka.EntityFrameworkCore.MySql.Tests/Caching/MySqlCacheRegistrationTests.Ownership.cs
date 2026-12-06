@@ -126,6 +126,10 @@ public sealed partial class MySqlCacheRegistrationTests
 
         // Act
         await DisposeCacheAsync(cache, asynchronousDisposal);
+
+        // WHY: The scenario disposes this object explicitly; its using declaration only releases it when an
+        // earlier step fails.
+        // ReSharper disable once DisposeOnUsingVariable
         await provider.DisposeAsync();
         await using var connection = dataSource.CreateConnection();
 
@@ -183,7 +187,7 @@ public sealed partial class MySqlCacheRegistrationTests
 
         // WHY: The byte-array overload has its own disposed-owner guard.
         // ReSharper disable once MethodHasAsyncOverload
-        "SetBytes" => () => cache.Set("key", new byte[] { 1 }, new DistributedCacheEntryOptions()),
+        "SetBytes" => () => cache.Set("key", [1], new DistributedCacheEntryOptions()),
 
         // WHY: The buffer overload must reject a disposed owner independently of the byte-array overload.
         // ReSharper disable once MethodHasAsyncOverload
@@ -211,7 +215,7 @@ public sealed partial class MySqlCacheRegistrationTests
         "Get" => () => cache.GetAsync("key", CancellationToken.None),
         "SetBytes" => () => cache.SetAsync(
             "key",
-            new byte[] { 1 },
+            [1],
             new DistributedCacheEntryOptions(),
             CancellationToken.None),
         "SetBuffer" => () => cache

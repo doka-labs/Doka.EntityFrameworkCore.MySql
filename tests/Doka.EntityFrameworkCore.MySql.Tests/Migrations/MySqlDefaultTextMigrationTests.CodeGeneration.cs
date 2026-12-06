@@ -12,7 +12,8 @@ public sealed partial class MySqlDefaultTextMigrationTests
     )
     {
         // Arrange
-        using var context = CreateContext(new TextShape
+        using var context = CreateContext(
+            new TextShape
             {
                 TableCollation = BinaryCollation,
                 ColumnCollation = true,
@@ -57,8 +58,9 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Act
         var code = generator.GenerateMigration("Doka.GeneratedTextDefaults", "TextDefaultTransition", up, down);
         var assembly = CompileSources(code);
-        var migration = Assert.IsAssignableFrom<Migration>(Activator.CreateInstance(
-            assembly.GetType("Doka.GeneratedTextDefaults.TextDefaultTransition", throwOnError: true)!));
+        var migration = Assert.IsAssignableFrom<Migration>(
+            Activator.CreateInstance(
+                assembly.GetType("Doka.GeneratedTextDefaults.TextDefaultTransition", throwOnError: true)!));
 
         // Assert
         var upDatabase = Assert.Single(migration.UpOperations.OfType<AlterDatabaseOperation>());
@@ -86,9 +88,10 @@ public sealed partial class MySqlDefaultTextMigrationTests
         // Arrange
         var inherited = new TextShape { GuidColumn = guidColumn };
         var explicitColumn = inherited with { ColumnCollation = true };
-        using var source = CreateContext(reverse
-            ? inherited
-            : explicitColumn);
+        using var source = CreateContext(
+            reverse
+                ? inherited
+                : explicitColumn);
 
         var sourceSnapshot = GenerateAndCompileModels(source);
         using var target = CreateContext(
@@ -264,11 +267,12 @@ public sealed partial class MySqlDefaultTextMigrationTests
             ?? [];
 
         var references = trusted
-            .Concat(AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => assembly.Location))
+            .Concat(
+                AppDomain
+                    .CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+                    .Select(assembly => assembly.Location))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(path => MetadataReference.CreateFromFile(path));
 

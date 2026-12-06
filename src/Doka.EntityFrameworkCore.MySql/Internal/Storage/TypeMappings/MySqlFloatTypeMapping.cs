@@ -5,7 +5,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// the server treats them as approximate rather than exact DECIMAL values.
 /// </summary>
 /// <remarks>
-/// Sources retrieved 2026-07-28:
+/// Sources:
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/number-literals.html">MySQL 8.4 numeric literals</see>
 /// and
 /// <see href="https://mariadb.com/kb/en/numeric-iterals/">MariaDB numeric literals</see>.

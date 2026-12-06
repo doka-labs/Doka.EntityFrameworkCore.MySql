@@ -5,6 +5,13 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 /// </summary>
 public sealed class MySqlMaterializedSourceTests
 {
+    private static readonly MethodInfo s_compose =
+        ((Func<IQueryable<int>, Expression<Func<IQueryable<int>, IQueryable<int>>>,
+            IQueryable<int>>)MySqlQueryableExtensions.WithMaterializedSource).Method;
+
+    private static readonly MethodInfo s_concat =
+        ((Func<IQueryable<int>, IEnumerable<int>, IQueryable<int>>)Queryable.Concat).Method;
+
     private static readonly int[] s_values = [1];
 
     /// <summary>A null source fails at the public boundary.</summary>
@@ -12,10 +19,10 @@ public sealed class MySqlMaterializedSourceTests
     public void Null_source_is_rejected()
     {
         // Arrange
-        static void act() => MySqlQueryableExtensions.WithMaterializedSource<int, int>(null!, source => source);
+        static void Act() => MySqlQueryableExtensions.WithMaterializedSource<int, int>(null!, source => source);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<ArgumentNullException>(recordedException);
@@ -29,10 +36,10 @@ public sealed class MySqlMaterializedSourceTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithMaterializedSource<int, int>(null!);
+        void Act() => source.WithMaterializedSource<int, int>(null!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<ArgumentNullException>(recordedException);
@@ -46,10 +53,10 @@ public sealed class MySqlMaterializedSourceTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithMaterializedSource(rows => rows);
+        void Act() => source.WithMaterializedSource(rows => rows);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<InvalidOperationException>(recordedException);
@@ -111,14 +118,9 @@ public sealed class MySqlMaterializedSourceTests
         int depth
     )
     {
-        var compose = ((Func<IQueryable<int>, Expression<Func<IQueryable<int>, IQueryable<int>>>,
-            IQueryable<int>>)MySqlQueryableExtensions.WithMaterializedSource).Method;
-
-        var concat = ((Func<IQueryable<int>, IEnumerable<int>, IQueryable<int>>)Queryable.Concat).Method;
-
         return source.Provider.CreateQuery<int>(Nest(source.Expression, depth));
 
-        Expression Nest(
+        static Expression Nest(
             Expression input,
             int remaining
         )
@@ -129,10 +131,10 @@ public sealed class MySqlMaterializedSourceTests
             }
 
             var parameter = Expression.Parameter(typeof(IQueryable<int>), "source");
-            var body = Nest(Expression.Call(concat, parameter, parameter), remaining - 1);
+            var body = Nest(Expression.Call(s_concat, parameter, parameter), remaining - 1);
 
             return Expression.Call(
-                compose,
+                s_compose,
                 input,
                 Expression.Quote(
                     Expression.Lambda<Func<IQueryable<int>, IQueryable<int>>>(body, parameter)));
@@ -156,6 +158,6 @@ public sealed class MySqlMaterializedSourceTests
 
     private sealed class GuardItem
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 }

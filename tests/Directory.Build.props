@@ -1,10 +1,53 @@
 <Project>
-  <!-- Import the repository-root Directory.Build.props so tests inherit shared settings. -->
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; tests must still inherit the root settings.
+       Packing and XML documentation stay disabled by the root defaults. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
-    <!-- Every project under tests/ is build-only: never packed, no XML doc artifact. -->
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  <PropertyGroup Label="Project kind">
+    <!-- WHY: Directory.Build.props is evaluated before the project file, so the project kind cannot come from
+         a property the project sets itself. Test applications end in .Tests; helper libraries such as the
+         shared test utilities do not, and must not become test projects. -->
+    <DokaTestApplication>$(MSBuildProjectName.EndsWith('.Tests'))</DokaTestApplication>
+
+    <!-- WHY: Tests use the centrally reviewed versions for transitive packages as well. Never enabled in src,
+         where pinned packages would become explicit package dependencies on pack. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+
+  <PropertyGroup Label="Executable test defaults" Condition="'$(DokaTestApplication)' == 'true'">
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+
+    <!-- WHY: One shared testconfig.json supplies the coverage filter, attribute exclusions and format to every test
+         application; coverage still starts only with the coverlet switch. The settings sit under
+         platformOptions.Coverlet, which coverlet.MTP treats as authoritative. Given as command-line options instead,
+         coverlet also adds dynamic exclude filters for the package and library names in the test application's
+         deps.json, which can silently exclude product assemblies; under platformOptions it adds no defaults, so the
+         attribute exclusions are listed explicitly.
+         https://github.com/coverlet-coverage/coverlet/blob/v10.1.1/Documentation/Coverlet.MTP.Integration.md -->
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --config-file $(MSBuildThisFileDirectory)Shared/testconfig.json</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Test helper library defaults" Condition="'$(DokaTestApplication)' != 'true'">
+    <IsTestProject>false</IsTestProject>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Label="IDE annotations" Condition="'$(DokaTestApplication)' != 'true'">
+    <!-- WHY: The attributes are conditionally compiled; the package is a build-only reference. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Label="Shared test tooling" Condition="'$(DokaTestApplication)' == 'true'">
+    <PackageReference Include="coverlet.MTP" PrivateAssets="all" />
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3" />
+
+    <Content Include="$(MSBuildThisFileDirectory)Shared/xunit.runner.json"
+             Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

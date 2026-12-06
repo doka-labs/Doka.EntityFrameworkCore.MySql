@@ -86,13 +86,14 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
         // Arrange
         var source = CreateLeafSource();
 
-        void act() => _ = new MySqlMaterializedSourceDefinition(source, (MySqlSourceBindingKind)100);
+        void Act() => _ = new MySqlMaterializedSourceDefinition(source, (MySqlSourceBindingKind)100);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
-        Assert.Equal("kind",
+        Assert.Equal(
+            "kind",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }

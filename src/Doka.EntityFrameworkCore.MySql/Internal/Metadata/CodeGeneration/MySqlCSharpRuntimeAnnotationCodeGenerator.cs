@@ -1,5 +1,7 @@
 namespace Doka.EntityFrameworkCore.MySql;
 
+// WHY: EF Core exposes the compiled-model annotation generator and its dependencies only as
+// internal API; a provider has no other way to contribute its runtime annotations.
 #pragma warning disable EF1001
 internal sealed class MySqlCSharpRuntimeAnnotationCodeGenerator : RelationalCSharpRuntimeAnnotationCodeGenerator
 {
@@ -30,7 +32,8 @@ internal sealed class MySqlCSharpRuntimeAnnotationCodeGenerator : RelationalCSha
     {
         if (!parameters.IsRuntime)
         {
-            MySqlRuntimeColumnTextFacets.AddRuntimeAnnotations(parameters.Annotations,
+            MySqlRuntimeColumnTextFacets.AddRuntimeAnnotations(
+                parameters.Annotations,
                 propertyOverrides,
                 propertyOverrides.Property);
         }

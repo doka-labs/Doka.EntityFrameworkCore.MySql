@@ -155,10 +155,10 @@ public sealed class MySqlServerVersionTests
     )
     {
         // Arrange
-        void act() => MySqlServerVersion.Parse(rawServerVersion);
+        void Act() => MySqlServerVersion.Parse(rawServerVersion);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentException>(recordedException);
@@ -174,10 +174,13 @@ public sealed class MySqlServerVersionTests
         // Arrange
         using var connection = new StubDbConnection(string.Empty);
 
-        void act() => MySqlServerVersion.AutoDetect(connection);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => MySqlServerVersion.AutoDetect(connection);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -200,15 +203,26 @@ public sealed class MySqlServerVersionTests
         // Arrange
         await using var connection = new MySqlConnection();
 
-        object? act1() => useExplicitCompatibilityMode
+        object? Act1() => useExplicitCompatibilityMode
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             ? MySqlServerVersion.AutoDetect(connection, MySqlServerVersionCompatibilityMode.AllowUnsupported)
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             : MySqlServerVersion.AutoDetect(connection);
 
-        object? act2() => connection.ServerVersion;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        object? Act2() => connection.ServerVersion;
 
         // Act
-        var recordedException1 = Record.Exception(act1);
-        var recordedException2 = Record.Exception(act2);
+        var recordedException1 = Record.Exception(Act1);
+        var recordedException2 = Record.Exception(Act2);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException1);
@@ -258,12 +272,12 @@ public sealed class MySqlServerVersionTests
     )
     {
         // Arrange
-        object? act() => useExplicitCompatibilityMode
+        object? Act() => useExplicitCompatibilityMode
             ? MySqlServerVersion.AutoDetect(null!, MySqlServerVersionCompatibilityMode.AllowUnsupported)
             : MySqlServerVersion.AutoDetect((DbConnection)null!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<ArgumentNullException>(recordedException);
@@ -283,10 +297,10 @@ public sealed class MySqlServerVersionTests
     )
     {
         // Arrange
-        void act() => MySqlServerVersion.AutoDetect(connectionString!);
+        void Act() => MySqlServerVersion.AutoDetect(connectionString!);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsAssignableFrom<ArgumentException>(recordedException);
@@ -305,10 +319,10 @@ public sealed class MySqlServerVersionTests
     )
     {
         // Arrange
-        void act() => MySqlServerVersion.AutoDetect(connectionString);
+        void Act() => MySqlServerVersion.AutoDetect(connectionString);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsAssignableFrom<ArgumentException>(recordedException);
@@ -382,12 +396,12 @@ public sealed class MySqlServerVersionTests
     public void Factory_rejects_undefined_compatibility_mode()
     {
         // Arrange
-        static void act() => MySqlServerVersion.MySql(
+        static void Act() => MySqlServerVersion.MySql(
             new Version(8, 4, 0),
             (MySqlServerVersionCompatibilityMode)int.MaxValue);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(recordedException);

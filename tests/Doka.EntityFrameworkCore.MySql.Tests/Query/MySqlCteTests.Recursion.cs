@@ -24,7 +24,8 @@ public sealed partial class MySqlCteTests
         var exception = Record.Exception(act);
 
         // Assert
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -36,13 +37,14 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithRecursiveCte(rows => rows, rows => rows, -1);
+        void Act() => source.WithRecursiveCte(rows => rows, rows => rows, -1);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
-        Assert.Equal("maximumDepth",
+        Assert.Equal(
+            "maximumDepth",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }
@@ -54,13 +56,14 @@ public sealed partial class MySqlCteTests
         // Arrange
         var source = s_values.AsQueryable();
 
-        void act() => source.WithRecursiveCte(rows => rows.Select(value => value + 1), rows => rows, 2);
+        void Act() => source.WithRecursiveCte(rows => rows.Select(value => value + 1), rows => rows, 2);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
-        Assert.Contains("provider",
+        Assert.Contains(
+            "provider",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.OrdinalIgnoreCase);

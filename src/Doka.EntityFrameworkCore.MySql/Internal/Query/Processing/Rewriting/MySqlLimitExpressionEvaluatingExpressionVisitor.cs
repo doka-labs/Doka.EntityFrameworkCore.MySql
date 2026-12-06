@@ -9,7 +9,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// <c>LIMIT</c> grammar accepts an integer value or parameter rather than an
 /// arbitrary scalar function. This visitor only inspects row-limit expressions
 /// and disables SQL caching only when concrete parameter values are required.
-/// Sources retrieved 2026-07-28:
+/// Sources:
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/select.html">
 /// MySQL 8.4 SELECT Statement</see> and
 /// <see href="https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/limit">

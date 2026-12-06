@@ -87,13 +87,3 @@ public readonly struct MySqlWindowFrameBound : IEquatable<MySqlWindowFrameBound>
         MySqlWindowFrameBound right
     ) => !left.Equals(right);
 }
-
-/// <summary>Contains only native endpoint operations admitted by the typed frame contract.</summary>
-internal enum MySqlWindowBoundKind
-{
-    CurrentRow,
-    UnboundedPreceding,
-    UnboundedFollowing,
-    Preceding,
-    Following,
-}

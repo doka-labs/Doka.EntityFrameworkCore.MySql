@@ -197,7 +197,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
         var extension = actual.Options.FindExtension<MySqlOptionsExtension>()!;
 
         // Assert
-        Assert.Same(generic
+        Assert.Same(
+            generic
                 ? typedBuilder
                 : untypedBuilder,
             actual);

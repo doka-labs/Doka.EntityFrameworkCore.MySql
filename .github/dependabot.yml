@@ -1,25 +1,14 @@
+# Generated from .github/dependabot-template.yml and .github/release-policy.json by
+# doka-labs/workflows; edit those files instead.
 version: 2
 updates:
-  # The engine images are digest-pinned, so a published security fix reaches
-  # this repository only if something proposes the new digest. Compose files
-  # need the docker-compose ecosystem; the docker ecosystem reads Dockerfiles,
-  # of which this repository has none, and no ecosystem updates the container
-  # images referenced inside workflow files.
-  #
-  # The Compose stack is therefore the one place an update lands, and it is the
-  # source the other copies are held against. A proposal that changes it leaves
-  # the workflows, the performance contract, and the C# constants behind until
-  # The repository contract carries it over; the same check fails
-  # the build while they disagree.
   - package-ecosystem: docker-compose
-    directories:
-      - /docker
-    # Monthly rather than weekly, because accepting an engine image is not a
-    # file edit: the pin is part of the measurement identity, so every
-    # accepted update requires a benchmark run. These images are rebuilt without a version change whenever their
-    # base picks up patches, which at a weekly cadence would mean a rollover
-    # for each rebuild. A published CVE is handled when it is published, not
-    # by proposing more often.
+    target-branch: main
+    # WHY: The database images in docker/compose.yml are digest-pinned, so a fixed image reaches the
+    # tests only through a proposed new digest. Each engine line is a deliberate support target;
+    # only patches within a line are proposed. Accepting an image is not a file edit alone, so
+    # proposals arrive monthly and not for every rebuild of an image.
+    directory: /docker
     schedule:
       interval: monthly
       time: "06:00"
@@ -29,11 +18,6 @@ updates:
         patterns:
           - "*"
     ignore:
-      # The provider qualifies six explicit MySQL and MariaDB LTS lines. A
-      # proposal follows the highest published series rather than preserving
-      # that support matrix, so only patches within each configured line are
-      # wanted here. Adding or removing a line is a provider-contract decision,
-      # not something an update proposal can carry.
       - dependency-name: mysql
         update-types:
           - version-update:semver-major
@@ -46,11 +30,8 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - docker
-
   - package-ecosystem: github-actions
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
@@ -65,34 +46,24 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - github-actions
-
-  # global.json is the immutable build and publication toolchain contract.
-  # SDK changes therefore arrive as reviewable pull requests and must pass the
-  # same exact-version, release-evidence, and repository gates as source edits.
   - package-ecosystem: dotnet-sdk
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
       day: monday
       time: "06:00"
       timezone: Europe/Berlin
-    # A release line never changes its framework major through a routine bump.
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-major
     open-pull-requests-limit: 1
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - dotnet-sdk
-
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: nuget
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
@@ -103,57 +74,48 @@ updates:
       nuget-dependencies:
         patterns:
           - "*"
-        # WHY: Unreviewed major upgrades need individual compatibility decisions.
+        # WHY: A major upgrade needs its own compatibility decision.
         update-types:
           - minor
           - patch
     ignore:
-      # WHY: Framework-aligned packages stay on their own release-line major.
-      # Relative exclusions also protect 11.x from 12.x without hiding
-      # independently versioned Microsoft test tools and analyzers.
-      - dependency-name: "Microsoft.Extensions.*"
-        update-types:
-          - version-update:semver-major
-      - dependency-name: System.IO.Hashing
-        update-types:
-          - version-update:semver-major
-      # WHY: The hosting adapter follows the framework major; Serilog sinks
-      # retain their independent version-update policy.
-      - dependency-name: Serilog.Extensions.Hosting
-        update-types:
-          - version-update:semver-major
-      # WHY: Each line owns its reviewed EF range under ADR D-009. The scheduled
-      # floor/latest matrix validates patches; a new range needs deliberate
-      # provider qualification rather than an automatic dependency rewrite.
+      # WHY: Each line owns its reviewed EF Core range under ADR D-009. The EF Core range tests admit a
+      # patch; a new range needs a deliberate provider qualification, not an automatic rewrite.
       - dependency-name: "Microsoft.EntityFrameworkCore.*"
         update-types:
-          - version-update:semver-major
           - version-update:semver-minor
           - version-update:semver-patch
-      # WHY: The minimum remains 2.6.1 even though 3.x is already qualified.
-      # Suppress floor-bump proposals within that admitted line, not future 4.x.
-      # The native NuGet updater requires comparisons, not package-range brackets.
-      # Explicit versions also filter security-update candidates; the daily
-      # default-graph audit and strict 2.x/3.x matrix retain advisory detection.
+      # WHY: The minimum remains 2.6.1 even though 3.x is already qualified. Suppress floor-bump
+      # proposals within that admitted line, not a future 4.x. The NuGet updater requires
+      # comparisons, not package-range brackets.
       - dependency-name: MySqlConnector
         update-types:
           - version-update:semver-minor
           - version-update:semver-patch
         versions:
           - ">= 3.0.0, < 4.0.0"
+      - dependency-name: "Microsoft.EntityFrameworkCore"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Serilog.Extensions.Hosting"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "System.IO.Hashing"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
     # WHY: Allow the routine group alongside an independent major proposal.
     open-pull-requests-limit: 2
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - nuget
-
   - package-ecosystem: docker-compose
     target-branch: maintenance/10.x
-    directories:
-      - /docker
+    # WHY: The database images in docker/compose.yml are digest-pinned, so a fixed image reaches the
+    # tests only through a proposed new digest. Each engine line is a deliberate support target;
+    # only patches within a line are proposed. Accepting an image is not a file edit alone, so
+    # proposals arrive monthly and not for every rebuild of an image.
+    directory: /docker
     schedule:
       interval: monthly
       time: "06:00"
@@ -175,10 +137,6 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - docker
-
   - package-ecosystem: github-actions
     target-branch: maintenance/10.x
     directory: /
@@ -195,10 +153,6 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - github-actions
-
   - package-ecosystem: dotnet-sdk
     target-branch: maintenance/10.x
     directory: /
@@ -207,18 +161,14 @@ updates:
       day: monday
       time: "06:00"
       timezone: Europe/Berlin
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-major
     open-pull-requests-limit: 1
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - dotnet-sdk
-
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: nuget
     target-branch: maintenance/10.x
     directory: /
@@ -231,34 +181,38 @@ updates:
       nuget-dependencies:
         patterns:
           - "*"
+        # WHY: A major upgrade needs its own compatibility decision.
         update-types:
           - minor
           - patch
     ignore:
-      - dependency-name: "Microsoft.Extensions.*"
-        update-types:
-          - version-update:semver-major
-      - dependency-name: System.IO.Hashing
-        update-types:
-          - version-update:semver-major
-      - dependency-name: Serilog.Extensions.Hosting
-        update-types:
-          - version-update:semver-major
+      # WHY: Each line owns its reviewed EF Core range under ADR D-009. The EF Core range tests admit a
+      # patch; a new range needs a deliberate provider qualification, not an automatic rewrite.
       - dependency-name: "Microsoft.EntityFrameworkCore.*"
         update-types:
-          - version-update:semver-major
           - version-update:semver-minor
           - version-update:semver-patch
+      # WHY: The minimum remains 2.6.1 even though 3.x is already qualified. Suppress floor-bump
+      # proposals within that admitted line, not a future 4.x. The NuGet updater requires
+      # comparisons, not package-range brackets.
       - dependency-name: MySqlConnector
         update-types:
           - version-update:semver-minor
           - version-update:semver-patch
         versions:
           - ">= 3.0.0, < 4.0.0"
+      - dependency-name: "Microsoft.EntityFrameworkCore"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "Serilog.Extensions.Hosting"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "System.IO.Hashing"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+    # WHY: Allow the routine group alongside an independent major proposal.
     open-pull-requests-limit: 2
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - nuget

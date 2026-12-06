@@ -1,0 +1,87 @@
+name: Specification tests
+
+# Runs the complete EF Core specification partition once per supported engine
+# line and reconciles its results. CI and the release candidate call it.
+
+on:
+  workflow_call:
+    inputs:
+      ef-core-version:
+        description: >-
+          Exact EF Core version to restore instead of the committed lock files;
+          empty tests the committed graph.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; locally one engine line took about ten minutes on twelve cores.
+    timeout-minutes: 60
+    strategy:
+      # WHY: Every engine line reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        target: [mysql84, mysql97, mariadb1011, mariadb114, mariadb118, mariadb123]
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore and build the specification contract and the functional tests
+        env:
+          # WHY: Another EF Core patch resolves a graph the committed lock files do not record; its own lock root
+          # keeps the locked restore from rejecting it. Empty values leave the committed graph in place.
+          DokaEfCoreVersion: ${{ inputs.ef-core-version }}
+          DokaIsolatedNuGetLockRoot: ${{ inputs.ef-core-version != '' && format('{0}/ef-core-locks', runner.temp) || '' }}
+        run: |
+          contract="eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract"
+          tests="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests"
+          dotnet restore "$contract" --tl:off
+          dotnet restore "$tests" --tl:off
+          dotnet build "$contract" --configuration Release --no-restore --tl:off
+          dotnet build "$tests" --configuration Release --no-restore --tl:off
+
+      - name: Run the specification partition and reconcile its results
+        env:
+          TARGET: ${{ matrix.target }}
+          # WHY: Another EF Core patch resolves a graph the committed lock files do not record; its own lock root
+          # keeps the locked restore from rejecting it. Empty values leave the committed graph in place.
+          DokaEfCoreVersion: ${{ inputs.ef-core-version }}
+          DokaIsolatedNuGetLockRoot: ${{ inputs.ef-core-version != '' && format('{0}/ef-core-locks', runner.temp) || '' }}
+        run: bash ./eng/testing/test-spec-target.sh "$TARGET" "artifacts/spec-tests/$TARGET"
+
+      - name: Upload the TRX results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.ef-core-version != '' && 'ef-core-' || '' }}test-results-specification-${{ matrix.target }}
+          path: artifacts/spec-tests/${{ matrix.target }}/spec-tests.trx
+          if-no-files-found: error
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.ef-core-version != '' && 'ef-core-' || '' }}coverage-specification-${{ matrix.target }}
+          path: artifacts/spec-tests/${{ matrix.target }}/*.coverage.cobertura.*.xml
+          if-no-files-found: error
+
+      - name: Upload the database evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.ef-core-version != '' && 'ef-core-' || '' }}evidence-specification-${{ matrix.target }}
+          path: artifacts/spec-tests/${{ matrix.target }}/test-database-evidence.json
+          if-no-files-found: warn

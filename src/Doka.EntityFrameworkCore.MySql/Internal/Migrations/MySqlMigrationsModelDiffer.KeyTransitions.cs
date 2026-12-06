@@ -28,7 +28,7 @@ internal sealed partial class MySqlMigrationsModelDiffer
             .SelectMany(table => table.ForeignKeyConstraints)
             .ToArray();
 
-        var transitions = new List<ForeignKeyStoreTypeTransition>();
+        List<ForeignKeyStoreTypeTransition> transitions = [];
 
         foreach (var sourceForeignKey in source
             .Tables

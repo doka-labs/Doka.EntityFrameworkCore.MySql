@@ -57,7 +57,7 @@ internal sealed partial class MySqlMaterializedSourceBinding
         private int _frontierCount;
 
         /// <summary>Initializes the immutable dependencies for this operation.</summary>
-        public RecursiveStepBindingValidator(
+        private RecursiveStepBindingValidator(
             int bindingId
         )
         {

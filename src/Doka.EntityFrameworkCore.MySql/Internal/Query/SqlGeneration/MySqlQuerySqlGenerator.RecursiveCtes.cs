@@ -30,14 +30,16 @@ internal sealed partial class MySqlQuerySqlGenerator
 
         var zero = new SqlConstantExpression(0, integerMapping);
         var one = new SqlConstantExpression(1, integerMapping);
-        var depth = new ColumnExpression(shape.DepthColumnName,
+        var depth = new ColumnExpression(
+            shape.DepthColumnName,
             shape.Frontier.Alias!,
             typeof(int),
             integerMapping,
             nullable: false);
 
         var nextDepth = new SqlBinaryExpression(ExpressionType.Add, depth, one, typeof(int), integerMapping);
-        var canRecurse = new SqlBinaryExpression(ExpressionType.LessThan,
+        var canRecurse = new SqlBinaryExpression(
+            ExpressionType.LessThan,
             depth,
             shape.Frontier.MaximumDepth,
             typeof(bool),
@@ -45,7 +47,8 @@ internal sealed partial class MySqlQuerySqlGenerator
 
         var stepPredicate = shape.Step.Predicate is null
             ? canRecurse
-            : new SqlBinaryExpression(ExpressionType.AndAlso,
+            : new SqlBinaryExpression(
+                ExpressionType.AndAlso,
                 shape.Step.Predicate,
                 canRecurse,
                 typeof(bool),

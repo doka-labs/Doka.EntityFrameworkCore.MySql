@@ -8,7 +8,7 @@ public sealed partial class MySqlCteTests
         { "", 0 },
         { "ab", 2 },
         { "\U0001F600", 1 },
-        { "e\u0301", 2 },
+        { "e" + (char)0x0301, 2 },
     };
 
     /// <summary>The actual growth classifier uses native character units rather than UTF-16 code units.</summary>
@@ -20,21 +20,24 @@ public sealed partial class MySqlCteTests
     )
     {
         // Arrange
-        var frontier = new ColumnExpression("Value",
+        var frontier = new ColumnExpression(
+            "Value",
             "frontier",
             typeof(string),
             MySqlStringTypeMapping.Default,
             nullable: false);
 
         var literal = new SqlConstantExpression(suffix, MySqlStringTypeMapping.Default);
-        var expression = new SqlBinaryExpression(ExpressionType.Add,
+        var expression = new SqlBinaryExpression(
+            ExpressionType.Add,
             frontier,
             literal,
             typeof(string),
             MySqlStringTypeMapping.Default);
 
         // Act
-        var supported = MySqlRecursiveTextCapacity.TryLinearGrowth(expression,
+        var supported = MySqlRecursiveTextCapacity.TryLinearGrowth(
+            expression,
             "frontier",
             "Value",
             null,
@@ -56,14 +59,16 @@ public sealed partial class MySqlCteTests
 
         var converted = (RelationalTypeMapping)MySqlStringTypeMapping.Default.WithComposedConverter(converter);
         var providerLiteral = converted.GenerateSqlLiteral("x");
-        var frontier = new ColumnExpression("Value",
+        var frontier = new ColumnExpression(
+            "Value",
             "frontier",
             typeof(string),
             MySqlStringTypeMapping.Default,
             nullable: false);
 
         var literal = new SqlConstantExpression("x", converted);
-        var expression = new SqlBinaryExpression(ExpressionType.Add,
+        var expression = new SqlBinaryExpression(
+            ExpressionType.Add,
             frontier,
             literal,
             typeof(string),

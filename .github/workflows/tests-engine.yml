@@ -1,0 +1,126 @@
+name: Dependency range tests
+
+# Checks both ends of the EF Core and of the MySqlConnector dependency range.
+# CI, the release candidate and the weekly maintenance run call it.
+
+on:
+  workflow_call:
+    inputs:
+      floating-ef-core:
+        description: >-
+          Probe the newest published EF Core patch of the line instead of the
+          newest patch the specification baseline records.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ef-core-range:
+    name: EF Core range (${{ matrix.leg }})
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the limit of the earlier scheduled job.
+    timeout-minutes: 90
+    strategy:
+      # WHY: Both ends of the range report their own result.
+      fail-fast: false
+      matrix:
+        leg: [minimum, latest]
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # WHY: Each leg restores one end of the package range and requires NuGet to resolve it coherently; the
+      # tests with the newest recorded patch run in tests-ef-core-range.yml. The latest leg of a pull request or
+      # release uses the newest patch the specification baseline records, so its result depends only on the
+      # commit; the weekly run floats to the newest published patch and reports one the baseline does not know.
+      - name: Run the EF Core range leg
+        env:
+          LEG: ${{ matrix.leg }}
+          FLOATING: ${{ inputs.floating-ef-core }}
+        run: |
+          baseline="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/SpecSuiteBaseline.json"
+          qualified="$(jq -er '[.efCoreVersions[] | select(test("^11[.]0[.][0-9]+$"))
+            | {version: ., components: (split(".") | map(tonumber))}] | max_by(.components) | .version' "$baseline")"
+          if [ "$LEG" = "minimum" ]; then
+            export DokaEfCoreVersion="11.0.0"
+            export DOKA_EF_CORE_RESOLVED_PATTERN='^11[.]0[.]0$'
+            export DOKA_EF_CORE_ARTIFACT_SUFFIX="minimum-11-0-0"
+            scope="dependency-graph"
+          elif [ "$FLOATING" = "true" ]; then
+            export DokaEfCoreVersion="11.0.*"
+            export DOKA_EF_CORE_RESOLVED_PATTERN='^11[.]0[.][0-9]+$'
+            export DOKA_EF_CORE_ARTIFACT_SUFFIX="latest-11-0"
+            scope="upstream-probe"
+          else
+            export DokaEfCoreVersion="$qualified"
+            export DOKA_EF_CORE_RESOLVED_PATTERN="^${qualified//./[.]}\$"
+            export DOKA_EF_CORE_ARTIFACT_SUFFIX="latest-11-0"
+            scope="dependency-graph"
+          fi
+          export DOKA_EF_CORE_VALIDATION_SCOPE="$scope"
+          bash ./eng/testing/test-efcore-matrix.sh
+
+      - name: Upload the range results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-ef-core-range-${{ matrix.leg }}
+          path: artifacts/efcore-patch-matrix
+          if-no-files-found: warn
+
+  mysqlconnector-range:
+    name: MySqlConnector range (${{ matrix.suffix }})
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the limit of the earlier scheduled job.
+    timeout-minutes: 45
+    strategy:
+      # WHY: Every driver line reports its own result.
+      fail-fast: false
+      matrix:
+        include:
+          - version: "2.6.1"
+            pattern: '^2[.]6[.]1$'
+            suffix: minimum-2-6-1
+          - version: "2.*"
+            pattern: '^2[.][0-9]+[.][0-9]+$'
+            suffix: latest-2-x
+          - version: "3.*"
+            pattern: '^3[.][0-9]+[.][0-9]+$'
+            suffix: latest-3-x
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Run the driver contract on this driver line
+        env:
+          DOKA_MYSQLCONNECTOR_VERSION: ${{ matrix.version }}
+          DOKA_MYSQLCONNECTOR_RESOLVED_PATTERN: ${{ matrix.pattern }}
+          DOKA_MYSQLCONNECTOR_ARTIFACT_SUFFIX: ${{ matrix.suffix }}
+          DOKA_INTEGRATION_TARGETS: mysql84,mariadb118
+        run: bash ./eng/testing/test-mysqlconnector-matrix.sh
+
+      - name: Upload the range results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-mysqlconnector-range-${{ matrix.suffix }}
+          path: artifacts/mysqlconnector-patch-matrix/${{ matrix.suffix }}
+          if-no-files-found: warn

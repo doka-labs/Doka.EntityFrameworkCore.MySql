@@ -214,6 +214,7 @@ internal static class PerformanceQueryWorkloads
                 }));
     }
 
+    // WHY: The recorded allocation budgets of the workloads include this ValueTask shape; it stays as measured.
     private static async ValueTask<long> ExecuteQueryAsync(
         PerformanceContextSource source,
         int rowCount,
@@ -224,6 +225,8 @@ internal static class PerformanceQueryWorkloads
     {
         if (!useAsync)
         {
+            // WHY: This branch measures the synchronous path, including synchronous disposal.
+            // ReSharper disable once UseAwaitUsing
             using var context = source.CreateContext();
 
             var rows = compiled

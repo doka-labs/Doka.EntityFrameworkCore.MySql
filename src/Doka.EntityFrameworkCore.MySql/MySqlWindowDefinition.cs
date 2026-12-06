@@ -2,6 +2,9 @@ namespace Doka.EntityFrameworkCore.MySql;
 
 /// <summary>Describes a SQL window inside an EF query; its members have no client implementation.</summary>
 /// <remarks>Window ordering is independent of result ordering. Use an explicit tie-breaker when stable positions matter.</remarks>
+
+// WHY: Instances exist only inside query expressions; the private constructor below is the contract.
+// ReSharper disable once ClassCannotBeInstantiated
 public abstract class MySqlWindowDefinition
 {
     // WHY: The fluent receiver is a translation-only contract. A private constructor prevents

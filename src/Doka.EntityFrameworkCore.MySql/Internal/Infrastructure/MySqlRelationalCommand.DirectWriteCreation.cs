@@ -6,6 +6,8 @@ internal sealed partial class MySqlRelationalCommand
     private void CreateDirectWriteCommand(
         RelationalCommandParameterObject parameterObject,
         Guid commandId,
+
+        // WHY: The ref parameter publishes the command to the caller before a later step can fail.
         // ReSharper disable once RedundantAssignment
         [NotNull] ref DbCommand? command
     )

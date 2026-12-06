@@ -1,39 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.MySql.Tests</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.MySql.Tests</RootNamespace>
-    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- WHY: An explicit native coverage scope prevents inferred dependency prefixes from excluding shipping assemblies. -->
-    <None Include="../testconfig.json" Link="testconfig.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="coverlet.MTP">
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
     <PackageReference Include="FsCheck.Xunit.v3" />
+
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
+
       <!-- WHY: The regression exercises EF's actual C# translator, so its compile assets are required. -->
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive; compile</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit.v3" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks.csproj" />
-    <ProjectReference Include="../../eng/tools/Doka.EntityFrameworkCore.MySql.AdrValidator/Doka.EntityFrameworkCore.MySql.AdrValidator.csproj" />
-    <ProjectReference Include="../../eng/tools/Doka.EntityFrameworkCore.MySql.CoverageGate/Doka.EntityFrameworkCore.MySql.CoverageGate.csproj" />
-    <ProjectReference Include="../../eng/tools/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback.csproj" />
-    <ProjectReference Include="../../eng/tools/Doka.EntityFrameworkCore.MySql.RepositoryContract/Doka.EntityFrameworkCore.MySql.RepositoryContract.csproj" />
     <ProjectReference Include="../../eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj" />
     <ProjectReference Include="../../src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj" />
     <ProjectReference Include="../../src/Doka.Caching.MySql/Doka.Caching.MySql.csproj" />
@@ -46,89 +30,102 @@
     <Compile Update="Infrastructure/MySqlRecursiveDataReaderTests.*.cs">
       <DependentUpon>MySqlRecursiveDataReaderTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Query/MySqlCteTests.*.cs">
       <DependentUpon>MySqlCteTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Query/MySqlWindowExpressionTests.*.cs">
       <DependentUpon>MySqlWindowExpressionTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Update/MySqlUpsertTests.*.cs">
       <DependentUpon>MySqlUpsertTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Caching/MySqlCacheRegistrationTests.*.cs">
       <DependentUpon>MySqlCacheRegistrationTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Capabilities/EngineProfileTableTests.*.cs">
       <DependentUpon>EngineProfileTableTests.cs</DependentUpon>
     </Compile>
-    <Compile Update="Contracts/AdrRepositoryValidatorTests.*.cs">
-      <DependentUpon>AdrRepositoryValidatorTests.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Contracts/QualificationStageExecutionTests.*.cs">
-      <DependentUpon>QualificationStageExecutionTests.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Contracts/SpecificationContractTests.*.cs">
-      <DependentUpon>SpecificationContractTests.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Contracts/DependencySecurityAuditTests.*.cs">
-      <DependentUpon>DependencySecurityAuditTests.cs</DependentUpon>
-    </Compile>
+
     <Compile Update="Contracts/MySqlRuntimeBaselineTests.*.cs">
       <DependentUpon>MySqlRuntimeBaselineTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Diagnostics/MySqlActivityAndMeterSmokeTests.*.cs">
       <DependentUpon>MySqlActivityAndMeterSmokeTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Diagnostics/MySqlObservabilityContractTests.*.cs">
       <DependentUpon>MySqlObservabilityContractTests.cs</DependentUpon>
     </Compile>
+
+    <None Update="Diagnostics/observability-contract.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+
     <Compile Update="Infrastructure/MySqlDatabaseFacadeExtensionsTests.*.cs">
       <DependentUpon>MySqlDatabaseFacadeExtensionsTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Infrastructure/MySqlDefaultTextOptionsTests.*.cs">
       <DependentUpon>MySqlDefaultTextOptionsTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Infrastructure/MySqlLockingReadCommandTests.*.cs">
       <DependentUpon>MySqlLockingReadCommandTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Migrations/MySqlDefaultTextMigrationTests.*.cs">
       <DependentUpon>MySqlDefaultTextMigrationTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Migrations/MySqlMigrationOperationContractTests.*.cs">
       <DependentUpon>MySqlMigrationOperationContractTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Performance/GenericLikeBenchmarkTests.*.cs">
       <DependentUpon>GenericLikeBenchmarkTests.cs</DependentUpon>
     </Compile>
-    <Compile Update="Performance/PerformanceGateTests.*.cs">
-      <DependentUpon>PerformanceGateTests.cs</DependentUpon>
-    </Compile>
+
     <Compile Update="Query/MySqlIndependentCollectionMembershipSqlTests.*.cs">
       <DependentUpon>MySqlIndependentCollectionMembershipSqlTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Query/MySqlMaterializedSourceExpressionTests.*.cs">
       <DependentUpon>MySqlMaterializedSourceExpressionTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Query/MySqlStraightJoinTests.*.cs">
       <DependentUpon>MySqlStraightJoinTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Scaffolding/MySqlDatabaseModelFactoryTests.*.cs">
       <DependentUpon>MySqlDatabaseModelFactoryTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Storage/MySqlJsonValueComparersTests.*.cs">
       <DependentUpon>MySqlJsonValueComparersTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Update/MySqlGeneratedValueReadbackTests.*.cs">
       <DependentUpon>MySqlGeneratedValueReadbackTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Update/MySqlGeneratedValueSqlTests.*.cs">
       <DependentUpon>MySqlGeneratedValueSqlTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Update/MySqlUpdateSqlGeneratorTests.*.cs">
       <DependentUpon>MySqlUpdateSqlGeneratorTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="ValueGeneration/MySqlHiLoStateCacheTests.*.cs">
       <DependentUpon>MySqlHiLoStateCacheTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

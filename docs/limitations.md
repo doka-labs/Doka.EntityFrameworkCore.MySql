@@ -1,163 +1,100 @@
-# External Engine and EF Core Limitations
+# Limitations
 
-This document is the public entry point for behavior that the provider cannot
-make available because a supported database engine or the consumed EF Core
-framework does not expose the required contract.
+## Inventory by responsibility
 
-These entries are external facts, not architecture decisions. D-021 defines
-how an external limitation must be proved and governed. The machine-readable
-authority is
-`tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/SpecDispositions.json`.
-The detailed documents are its readable projection.
+A behavior is listed here only when a supported database engine or EF Core
+does not offer the contract it needs; what both can express, the provider
+implements. The specification ledger
+`tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/SpecDispositions.json`
+records every entry that excludes a specification test.
 
-The contract has a zero provider-gap budget. A behavior is not listed as an
-external limitation when the engine and EF Core can represent it: in that case
-the provider must implement it. The word "unavailable" applies only to the
-exact contract described by an entry, not to the surrounding feature family.
+### MySQL and MariaDB
 
-The supported targets are MySQL 8.4 / 9.7 and MariaDB 10.11 / 11.4 / 11.8 /
-12.3. Source retrieval dates are recorded per entry. This projection was last
-reconciled on 2026-08-11.
+| Limitation | Effect | Details |
+| --- | --- | --- |
+| `MYSQL-MARIADB-SCALAR-STORED-FUNCTIONS` | A stored function that returns a parameterized rowset consumable in a `FROM` clause. MySQL and MariaDB stored functions are scalar routines. | [database-engines](limitations/database-engines.md#mysql-mariadb-scalar-stored-functions) |
+| `MYSQL-MARIADB-TEMPORAL-MICROSECOND-PRECISION` | Lossless storage of the seventh fractional-second digit from .NET temporal values. Both engines store at most six digits. | [database-engines](limitations/database-engines.md#mysql-mariadb-temporal-microsecond-precision) |
+| `MYSQL-MARIADB-JSON-DOCUMENT-VALIDATION` | Persisting malformed JSON so EF Core can exercise malformed-document materialization. The engines validate the value before it reaches the materializer. | [database-engines](limitations/database-engines.md#mysql-mariadb-json-document-validation) |
+| `MYSQL-POINT-EMPTY` | A native empty `Point` value. MySQL 8.4 / 9.7 reject an empty Point, although it permits an empty GeometryCollection. | [database-engines](limitations/database-engines.md#mysql-point-empty) |
+| `MYSQL-MARIADB-SPATIAL-ZM-ORDINATES` | Lossless native persistence of Z and M ordinates. The supported engines persist the XY coordinate pair. | [database-engines](limitations/database-engines.md#mysql-mariadb-spatial-zm-ordinates) |
+| `MYSQL-MARIADB-SPATIAL-NORMALIZE` | Server-side NetTopologySuite `Normalize()` semantics for an arbitrary geometry. | [database-engines](limitations/database-engines.md#mysql-mariadb-spatial-normalize) |
+| `MYSQL-SPATIAL-RELATE` | Evaluating an arbitrary DE-9IM pattern through `ST_Relate` on MySQL 8.4 / 9.7. | [database-engines](limitations/database-engines.md#mysql-spatial-relate) |
+| `MYSQL-MARIADB-SPATIAL-REVERSE` | Reversing arbitrary geometry component order with server-side NetTopologySuite `Reverse()` semantics. | [database-engines](limitations/database-engines.md#mysql-mariadb-spatial-reverse) |
+| `MARIADB-SPATIAL-BUFFER-STRATEGY` | Passing the NetTopologySuite quadrant-segment buffer strategy to MariaDB `ST_Buffer`; the supported versions accept the distance form only. | [database-engines](limitations/database-engines.md#mariadb-spatial-buffer-strategy) |
+| `MARIADB-SPATIAL-COLLECT` | Server-side `ST_Collect` on the supported MariaDB lines. MariaDB documents the function as available from 12.0. | [database-engines](limitations/database-engines.md#mariadb-spatial-collect) |
+| `MARIADB-SPATIAL-VALIDITY` | Server-side `ST_IsValid` on the supported MariaDB lines. MariaDB documents the function as available from 12.0. | [database-engines](limitations/database-engines.md#mariadb-spatial-validity) |
+| `MYSQL-MARIADB-IMMEDIATE-SELF-FK-DELETE` | The affected self-referencing delete while an immediate `NO ACTION` foreign key still references the row. | [database-engines](limitations/database-engines.md#mysql-mariadb-immediate-self-fk-delete) |
+| `MYSQL-MARIADB-FILTERED-INDEXES` | A partial or filtered index with a row predicate. Neither engine's `CREATE INDEX` grammar provides a filter predicate. | [database-engines](limitations/database-engines.md#mysql-mariadb-filtered-indexes) |
+| `MDB-CORRELATED-DERIVED-TABLE` | A correlated subquery inside the `FROM` clause, including the derived-table boundary needed by the affected nested JSON collection shapes. The supported MariaDB grammar has no LATERAL/APPLY join. | [database-engines](limitations/database-engines.md#mdb-correlated-derived-table) |
+| `MDB-JSON-TABLE-SUBDOCUMENT` | Extracting an object or array subdocument into a JSON result column of `JSON_TABLE` for complete owned-graph materialization. | [database-engines](limitations/database-engines.md#mdb-json-table-subdocument) |
+| Database-local relational schemas | Independent relational schema namespaces inside one configured MySQL or MariaDB database, including a schema-qualified migrations history table or sequence. | [database-engines](limitations/database-engines.md#database-local-relational-schemas) |
+| MariaDB CTE data modification | A CTE directly preceding `UPDATE` or `DELETE` on MariaDB 10.11, 11.4, or 11.8. | [database-engines](limitations/database-engines.md#mariadb-cte-data-modification) |
+| MariaDB temporal structural migrations | Preserving native system-versioned history through every add, alter, drop, or rename operation, and mapping generated columns on a system-versioned table. | [database-engines](limitations/database-engines.md#mariadb-temporal-structural-migrations) |
+| MySQL emulated-temporal cascade actions | Database-side `Cascade` or `SetNull` foreign-key actions on a MySQL table using the provider's temporal-history emulation. | [database-engines](limitations/database-engines.md#mysql-emulated-temporal-cascade-actions) |
 
-## Inventory by Responsibility
+### EF Core
 
-- [Database engine limitations](limitations/database-engines.md) contains
-  syntax, storage, precision, spatial, indexing, schema, CTE, and temporal
-  boundaries imposed by MySQL or MariaDB.
-- [EF Core limitations](limitations/ef-core.md) contains query-pipeline,
-  metadata, compiled-query, and complex-type boundaries imposed before
-  provider translation.
-- [Complex Types](complex-types.md), [Temporal Tables](temporal-tables.md), and
-  [Common Table Expressions](ctes.md) describe the supported provider
-  contracts around those exact boundaries.
+| Limitation | Effect | Details |
+| --- | --- | --- |
+| Struct elements in complex collections | Persisting a complex collection whose element type is a struct on EF Core 11 GA. | [ef-core](limitations/ef-core.md#struct-elements-in-complex-collections) |
+| `EFCORE-28525-BULK-ENTITY-PROJECTION` | `ExecuteDelete` over a grouped entity projection. | [ef-core](limitations/ef-core.md#efcore-28525-bulk-entity-projection) |
+| `EFCORE-26753-GROUPING-FIRST-PROPERTY` | Binding an entity key from `GroupBy` followed by `First` in the affected projection. | [ef-core](limitations/ef-core.md#efcore-26753-grouping-first-property) |
+| `EFCORE-TPC-NONLEAF-BULK-UPDATE` | `ExecuteUpdate` for a non-leaf TPC entity. EF Core rejects the shape before provider validation. | [ef-core](limitations/ef-core.md#efcore-tpc-nonleaf-bulk-update) |
+| `EFCORE-31397` | Applying `Distinct` to a JSON collection-property projection that has no stable framework identifier. | [ef-core](limitations/ef-core.md#efcore-31397) |
+| `EFCORE-29287` | `GroupBy`, ordering on a JSON scalar, and `FirstOrDefault` in the affected query shape. | [ef-core](limitations/ef-core.md#efcore-29287) |
+| `EFCORE-28733` | Binding a JSON-owned property above the affected `FirstOrDefault` subquery. | [ef-core](limitations/ef-core.md#efcore-28733) |
+| `EFCORE-28645` | Backtracking from the affected nested JSON-owned entity to its parent. | [ef-core](limitations/ef-core.md#efcore-28645) |
+| `EFCORE-24263` | Preserving a nested JSON collection projection through two query pushdowns. | [ef-core](limitations/ef-core.md#efcore-24263) |
+| `EFCORE-29416` | Correct null comparison for a value converter that handles nulls in the affected query. | [ef-core](limitations/ef-core.md#efcore-29416) |
+| `EFCORE-29014` | Expanding a navigation through a grouping key after grouping. | [ef-core](limitations/ef-core.md#efcore-29014) |
+| `EFCORE-27130` | Correctly binding the affected outer aggregate after an inner grouping is simplified. | [ef-core](limitations/ef-core.md#efcore-27130) |
+| `EFCORE-35028` | Retaining every component of the affected nested anonymous join key. | [ef-core](limitations/ef-core.md#efcore-35028) |
+| `EFCORE-COMPLEX-COLLECTION-TRACKING` | Tracking every struct, readonly struct, record, and array shape used by complex collections. | [ef-core](limitations/ef-core.md#efcore-complex-collection-tracking) |
+| `EFCORE-31411-COMPLEX-COLLECTION-STORE-VALUES` | Exposing complex-collection store values through the affected `EntityEntry` APIs. | [ef-core](limitations/ef-core.md#efcore-31411-complex-collection-store-values) |
+| `EFCORE-13890-COMPLEX-CONCURRENCY-VALUES` | Consistently aggregating nested complex members in the affected database-value APIs. | [ef-core](limitations/ef-core.md#efcore-13890-complex-concurrency-values) |
+| `EFCORE-35613-TABLE-SPLITTING-COMPLEX-TYPES` | Table splitting with shared complex columns when the model requires shadow complex properties rejected by core validation. | [ef-core](limitations/ef-core.md#efcore-35613-table-splitting-complex-types) |
+| `EFCORE-32303-CORRELATED-NAVIGATION-PAGINATION` | Rewriting the affected correlated navigation with pagination to APPLY instead of leaving it in a normal join. | [ef-core](limitations/ef-core.md#efcore-32303-correlated-navigation-pagination) |
+| `EFCORE-21332-MANY-TO-MANY-INCLUDE-MERGING` | Merging the affected equivalent many-to-many includes. | [ef-core](limitations/ef-core.md#efcore-21332-many-to-many-include-merging) |
+| `EFCORE-32611-JSON-PRIMITIVE-ARRAY-PROJECTION` | Materializing the affected JSON primitive-array projection when the framework reader receives an object token. | [ef-core](limitations/ef-core.md#efcore-32611-json-primitive-array-projection) |
+| `EFCORE-15743-RELATIONAL-NULL-JOIN-KEY` | Preserving nullable Boolean join-key semantics when relational null semantics turns the affected key into a two-valued `CASE` expression. | [ef-core](limitations/ef-core.md#efcore-15743-relational-null-join-key) |
+| `EFCORE-33378-PRECOMPILED-JSON-SET-OPERATIONS` | Expanding JSON-owned projections across set operations during precompiled-query generation. | [ef-core](limitations/ef-core.md#efcore-33378-precompiled-json-set-operations) |
+| `EFCORE-31277-NULLABLE-COLLECTION-DISTINCT` | Distinguishing an empty projected collection from a one-element null collection when every `Distinct` identifier is nullable. | [ef-core](limitations/ef-core.md#efcore-31277-nullable-collection-distinct) |
+| `EFCORE-18923-GROUPBY-CLIENT-EVAL-GUARD` | Completing the affected no-client-evaluation `GroupBy` guard without entering an invalid internal collection state. | [ef-core](limitations/ef-core.md#efcore-18923-groupby-client-eval-guard) |
+| `EFCORE-16298-INHERITANCE-SET-OPERATIONS` | Set operations between the affected different inheritance projections. EF Core rejects them before provider translation. | [ef-core](limitations/ef-core.md#efcore-16298-inheritance-set-operations) |
+| `EFCORE-35613-COMPLEX-TYPE-SHADOW-PROPERTIES` | Shadow properties on complex types in the affected model shapes. EF Core validation rejects the model before SQL generation. | [ef-core](limitations/ef-core.md#efcore-35613-complex-type-shadow-properties) |
+| General LINQ window-function API | An EF Core 10 provider-independent strongly typed LINQ API for window partitions, ordering, and frames. | [ef-core](limitations/ef-core.md#general-linq-window-function-api) |
+| `StringComparison` overloads in translated queries | Exact .NET `StringComparison` semantics for translated `Equals`, `Contains`, `StartsWith`, and `EndsWith` overloads. | [ef-core](limitations/ef-core.md#stringcomparison-overloads-in-translated-queries) |
+| Compiled-query wrappers for raw SQL and temporal roots | Explicit `EF.CompileQuery` or `EF.CompileAsyncQuery` wrappers whose query root is an affected `FromSql` or temporal extension call. | [ef-core](limitations/ef-core.md#compiled-query-wrappers-for-raw-sql-and-temporal-roots) |
 
-## Clarification of the D-004 capability cleanup
+### The application
 
-D-004 removed five unconsumed internal capability flags. It did not remove
-the corresponding database or provider features. `EngineProfile` deliberately
-contains only version-derived facts that have an active behavior-routing
-consumer. A generally supported feature does not need a runtime switch.
+| Limitation | Effect | Details |
+| --- | --- | --- |
+| Managed database services | Azure Database for MySQL, Amazon Aurora MySQL and other managed services are not covered by their version string; no test runs against one. | [Evidence boundaries](support-and-qualification.md#evidence-boundaries) |
+| Server versions outside the platform matrix | The provider rejects them unless the application selects `MySqlServerVersionCompatibilityMode.AllowUnsupported`, which carries no support. | [Platform matrix](support-and-qualification.md#platform-matrix) |
+| Raw SQL | SQL that the application passes to a raw SQL API is sent as written; the provider neither checks nor translates it. | [Security design](security/security-design.md#sql-injection-through-values-or-grammar-tokens) |
 
-### Window functions
+## Maintenance contract
 
-Native window functions remain supported. Both supported MySQL lines and all
-supported MariaDB lines provide window-function syntax. The provider's
-dynamic-offset rewrite emits EF Core's `RowNumberExpression`, and provider
-tests exercise that generated `ROW_NUMBER()` shape. The removed flag had no
-production consumer and controlled neither path.
-
-From 10.7.0, Doka also exposes a typed `EF.Functions.Window()` API for
-partitioning, ordering, frames and calculations; see
-[Window Functions](window-functions.md). The separate framework boundary is
-the absence of a provider-independent window API in EF Core 10, rather than
-the absence of a Doka window API. Raw SQL remains available for native forms
-outside the documented typed contract.
-
-Primary sources, retrieved 2026-08-11:
-
-- [MySQL 8.4 Window Function Descriptions][mysql-window-functions]
-- [MySQL 9.7 Window Function Descriptions][mysql97-window-functions]
-- [MariaDB Window Functions Overview][mariadb-window-functions]
-- [dotnet/efcore window-function API epic][efcore-window-functions]
-
-### `datetime(6)`
-
-Fractional-second temporal mappings remain supported. MySQL and MariaDB accept
-fractional-second precision from zero through six digits. The removed flag was
-always true for the supported targets and had no behavior-routing consumer.
-The provider accepts omitted precision and explicit values from zero through
-six. Higher, negative, empty, non-numeric, or otherwise malformed precision
-facets are rejected while the model/type mapping is built, before database I/O.
-This applies consistently to `DateTime`, `TimeOnly`, and `TimeSpan`, including
-explicit `datetime(...)`, `timestamp(...)`, and `time(...)` store types. The
-distinct seven-digit .NET precision boundary is documented in the engine
-limitations inventory below.
-
-MySQL-family `TIME` values are additionally limited to the signed range
-`-838:59:59` through `838:59:59`. Doka validates that range for relational
-literals and parameter-collection JSON transport, including application
-conversions to `TimeSpan`, so the server cannot silently saturate an
-out-of-range comparison value. JSON document persistence retains EF Core's
-unrestricted `TimeSpan` representation because it does not cast through a
-MySQL-family `TIME` value.
-
-Primary sources, reverified 2026-09-19:
-
-- [MySQL 8.4 Fractional Seconds in Time Values][mysql-fractional-seconds]
-- [MySQL 9.7 Fractional Seconds in Time Values][mysql97-fractional-seconds]
-- [MariaDB Microseconds in MariaDB][mariadb-microseconds]
-- [EF Core precision and scale](https://learn.microsoft.com/en-us/ef/core/modeling/entity-properties#precision-and-scale)
-
-### Generated invisible primary keys
-
-MySQL generated invisible primary keys are server automation controlled by
-`sql_generate_invisible_primary_key`. They are not an EF Core translation or
-provider capability boundary. The provider does not advertise this MySQL-only
-server setting as a portable model-building feature. Removing the diagnostic
-flag did not disable the MySQL server behavior.
-
-Primary sources, retrieved 2026-08-11:
-
-- [MySQL 8.4 Generated Invisible Primary Keys][mysql-gipk]
-- [MySQL 9.7 Generated Invisible Primary Keys][mysql97-gipk]
-
-### `INTERSECT` and `EXCEPT`
-
-Relational set operations remain supported on all supported targets. MySQL 8.4
-and 9.7 document `INTERSECT` and `EXCEPT`, and MariaDB has supported
-`INTERSECT` since 10.3. The provider uses EF Core's relational set-operation SQL
-tree; no version-routing flag is required for the supported version floor.
-
-Primary sources, retrieved 2026-08-11:
-
-- [MySQL 8.4 Set Operations][mysql-set-operations]
-- [MySQL 9.7 Set Operations][mysql97-set-operations]
-- [MariaDB INTERSECT][mariadb-intersect]
-- [MariaDB EXCEPT][mariadb-except]
-
-### Full-text indexes and search
-
-Full-text indexes and provider full-text query translation remain supported.
-Both engines expose FULLTEXT indexes. The removed flag did not gate migrations,
-scaffolding, or query translation and therefore represented dead metadata.
-
-Primary sources, retrieved 2026-08-11:
-
-- [MySQL 8.4 Full-Text Search Functions][mysql-full-text]
-- [MySQL 9.7 Full-Text Search Functions][mysql97-full-text]
-- [MariaDB Full-Text Index Overview][mariadb-full-text]
-
-## Maintenance Contract
-
-- Every active `engine-limitation` and `framework-limitation` ledger entry
-  must appear exactly once in the responsibility-specific inventory.
-- Every manually maintained public boundary must identify its exact unavailable
-  contract, supported targets, primary source, and source retrieval date.
-- Structural `not-applicable` dispositions are excluded because they are not
-  engine or EF Core limitations.
-- Provider workarounds and emulations are supported behavior, not limitations.
-- Provider-owned gaps are release blockers and must never be normalized as
+- An entry is added when a specification test is excluded for an engine or
+  EF Core reason, or when a public boundary has no specification test; it
+  names the exact unavailable contract, the affected targets, a primary
+  source and its retrieval date.
+- An entry changes when a supported engine or EF Core patch changes the
+  boundary; its source is checked again and the date updated.
+- An entry is removed, with its ledger entry and its skipped test, in the
+  change that makes the behavior available.
+- A gap that the provider could close is a defect, not a limitation, and is
+  never listed here.
+- Provider workarounds and emulations are supported behavior, not
   limitations.
-- A source must be rechecked and its retrieval date updated when a supported
-  engine or EF Core patch changes the affected boundary.
-- A resolved external limitation is removed from the ledger, the detailed
-  inventory, and the corresponding executable skip in the same change.
+- Structural `not-applicable` dispositions of the ledger are excluded because
+  they are not engine or EF Core limitations.
+- [D-021](decisions/D-021-provider-completeness-and-spec-dispositions.md) defines how an
+  external limitation is proved and governed.
 
-## Source References
+## Primary sources
 
-[efcore-window-functions]: https://github.com/dotnet/efcore/issues/12747
-[mariadb-except]: https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/except
-[mariadb-full-text]: https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/full-text-indexes/full-text-index-overview
-[mariadb-intersect]: https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/intersect
-[mariadb-microseconds]: https://mariadb.com/docs/server/reference/sql-functions/date-time-functions/microseconds-in-mariadb
-[mariadb-window-functions]: https://mariadb.com/docs/server/reference/sql-functions/special-functions/window-functions/window-functions-overview
-[mysql-fractional-seconds]: https://dev.mysql.com/doc/refman/8.4/en/fractional-seconds.html
-[mysql-full-text]: https://dev.mysql.com/doc/refman/8.4/en/fulltext-search.html
-[mysql-gipk]: https://dev.mysql.com/doc/refman/8.4/en/create-table-gipks.html
-[mysql-set-operations]: https://dev.mysql.com/doc/refman/8.4/en/set-operations.html
-[mysql-window-functions]: https://dev.mysql.com/doc/refman/8.4/en/window-functions.html
-[mysql97-fractional-seconds]: https://dev.mysql.com/doc/refman/9.7/en/fractional-seconds.html
-[mysql97-full-text]: https://dev.mysql.com/doc/refman/9.7/en/fulltext-search.html
-[mysql97-gipk]: https://dev.mysql.com/doc/refman/9.7/en/create-table-gipks.html
-[mysql97-set-operations]: https://dev.mysql.com/doc/refman/9.7/en/set-operations.html
-[mysql97-window-functions]: https://dev.mysql.com/doc/refman/9.7/en/window-functions.html
+The detail documents name the primary sources of every entry:
+[database engines](limitations/database-engines.md#source-references) and
+[EF Core](limitations/ef-core.md#source-references).

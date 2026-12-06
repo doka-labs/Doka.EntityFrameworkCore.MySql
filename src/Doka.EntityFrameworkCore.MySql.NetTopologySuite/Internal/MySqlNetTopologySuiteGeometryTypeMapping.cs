@@ -17,10 +17,6 @@ internal sealed class
             nameof(ReadSpatialColumn),
             BindingFlags.NonPublic | BindingFlags.Static)!;
 
-    private static readonly MethodInfo s_getValueMethod = typeof(DbDataReader).GetMethod(
-        nameof(DbDataReader.GetValue),
-        [typeof(int)])!;
-
     private readonly bool _useLongLatAxisOrder;
 
     public MySqlNetTopologySuiteGeometryTypeMapping(
@@ -55,7 +51,7 @@ internal sealed class
         RelationalTypeMappingParameters parameters
     ) => new MySqlNetTopologySuiteGeometryTypeMapping<TGeometry>(parameters, SpatialConverter!, _useLongLatAxisOrder);
 
-    public override MethodInfo GetDataReaderMethod() => s_getValueMethod;
+    public override MethodInfo GetDataReaderMethod() => MySqlNetTopologySuiteReaderMethods.GetValue;
 
     protected override string AsText(
         object value
@@ -199,6 +195,9 @@ internal sealed class
             MySqlGeometry mySqlGeometry => ConvertFromProvider(mySqlGeometry),
             byte[] wkbBytes => ConvertFromWkbBytes(wkbBytes),
             _ => throw new InvalidOperationException(
+
+                // WHY: A data reader can return null despite its annotation; the message names that case.
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
                 $"The data reader returned an unsupported spatial value type '{value?.GetType().FullName ?? "<null>"}' for '{typeof(TGeometry).Name}'."),
         };
     }

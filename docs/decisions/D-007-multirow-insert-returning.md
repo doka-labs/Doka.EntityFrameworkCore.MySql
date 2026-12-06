@@ -341,7 +341,7 @@ verifies exception-entry attribution for a failed multi-row insert.
 - `src/Doka.EntityFrameworkCore.MySql/Internal/Update/MySqlModificationCommandBatch.GeneratedValues.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Update/MySqlGeneratedValueSqlTests.cs`
 - `tests/Doka.EntityFrameworkCore.MySql.Tests/Update/MySqlGeneratedValueReadbackTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Update/MySqlGeneratedValueReadbackTests.cs`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Update/MySqlGeneratedValueReadbackTests.cs`
 
 ### Sources
 

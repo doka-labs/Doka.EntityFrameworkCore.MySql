@@ -7,8 +7,7 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// <remarks>
 /// MySQL and MariaDB expose the shared elementary function set used here.
 /// Hyperbolic functions that are not common to both engines are expressed through
-/// equivalent <c>EXP</c>, <c>LOG</c>, and <c>SQRT</c> identities. Sources retrieved
-/// 2026-07-29:
+/// equivalent <c>EXP</c>, <c>LOG</c>, and <c>SQRT</c> identities. Sources:
 /// <see href="https://dev.mysql.com/doc/refman/8.4/en/mathematical-functions.html">
 /// MySQL mathematical functions</see> and
 /// <see href="https://mariadb.com/docs/server/reference/sql-functions/numeric-functions">
@@ -122,7 +121,7 @@ internal sealed class MySqlMathMethodTranslator : IMethodCallTranslator
         SqlExpression argument
     )
     {
-        var mappedArgument = _sqlExpressionFactory.ApplyDefaultTypeMapping(argument)!;
+        var mappedArgument = _sqlExpressionFactory.ApplyDefaultTypeMapping(argument);
         var signFunction = _sqlExpressionFactory.Function(
             "SIGN",
             [mappedArgument],

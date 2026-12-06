@@ -163,7 +163,7 @@ internal sealed class MySqlInsertSourceValueValidator : ExpressionVisitor
         MemberExpression node
     ) => node.Member.DeclaringType is { IsGenericType: true } type
         && type.GetGenericTypeDefinition() == typeof(List<>)
-        && node.Member.Name == nameof(List<int>.Count);
+        && node.Member.Name == nameof(List<>.Count);
 
     /// <summary>Recognizes dependence on the currently active source rows without evaluating a lambda.</summary>
     private bool ReferencesRow(

@@ -1,62 +1,93 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj" />
-    <Project Path="src/Doka.EntityFrameworkCore.MySql.NetTopologySuite/Doka.EntityFrameworkCore.MySql.NetTopologySuite.csproj" />
-    <Project Path="src/Doka.Caching.MySql/Doka.Caching.MySql.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Doka.Caching.MySql.RuntimeSmoke/Doka.Caching.MySql.RuntimeSmoke.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Doka.EntityFrameworkCore.MySql.IntegrationTests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.SpecificationAdapters/SpecificationAdapters.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.Tests/Doka.EntityFrameworkCore.MySql.Tests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.MySql.TestUtilities/Doka.EntityFrameworkCore.MySql.TestUtilities.csproj" />
-  </Folder>
-  <Folder Name="/benchmarks/">
-    <Project Path="benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks.csproj" />
-  </Folder>
-  <Folder Name="/eng/">
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.AdrValidator/Doka.EntityFrameworkCore.MySql.AdrValidator.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.CoverageGate/Doka.EntityFrameworkCore.MySql.CoverageGate.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.RepositoryContract/Doka.EntityFrameworkCore.MySql.RepositoryContract.csproj" />
-    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj" />
-  </Folder>
+
   <Folder Name="/config/">
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />
-    <File Path="Doka.EntityFrameworkCore.MySql.sln.DotSettings" />
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="Doka.EntityFrameworkCore.MySql.sln.DotSettings" />
     <File Path="dotnet-tools.json" />
     <File Path="global.json" />
+    <File Path="NuGet.config" />
   </Folder>
+
   <Folder Name="/config/src/">
     <File Path="src/Directory.Build.props" />
   </Folder>
-  <Folder Name="/config/docker/">
-    <File Path="docker/compose.yml" />
-  </Folder>
+
   <Folder Name="/config/tests/">
     <File Path="tests/.editorconfig" />
     <File Path="tests/Directory.Build.props" />
-    <File Path="tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Doka.EntityFrameworkCore.MySql.FunctionalTests.csproj.DotSettings" />
-    <File Path="tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/LocalMariaDb123.runsettings" />
-    <File Path="tests/Doka.EntityFrameworkCore.MySql.IntegrationTests/Doka.EntityFrameworkCore.MySql.IntegrationTests.csproj.DotSettings" />
-    <File Path="tests/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj.DotSettings" />
+    <File Path="tests/Shared/testconfig.json" />
+    <File Path="tests/Shared/xunit.runner.json" />
+    <File Path="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj.DotSettings" />
+    <File Path="tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj.DotSettings" />
   </Folder>
+
+  <Folder Name="/config/samples/">
+    <File Path="samples/.editorconfig" />
+    <File Path="samples/Directory.Build.props" />
+  </Folder>
+
   <Folder Name="/config/benchmarks/">
     <File Path="benchmarks/.editorconfig" />
     <File Path="benchmarks/Directory.Build.props" />
     <File Path="benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks.csproj.DotSettings" />
   </Folder>
-  <Folder Name="/config/examples/">
-    <File Path="examples/.editorconfig" />
-    <File Path="examples/Directory.Build.props" />
+
+  <Folder Name="/config/eng/">
+    <File Path="eng/Directory.Build.props" />
+    <File Path="eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj.DotSettings" />
   </Folder>
-  <Folder Name="/examples/">
-    <Project Path="examples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj" />
+
+  <Folder Name="/config/docker/">
+    <File Path="docker/compose.yml" />
   </Folder>
+
+  <Folder Name="/src/">
+    <Project Path="src/Doka.Caching.MySql/Doka.Caching.MySql.csproj" />
+    <Project Path="src/Doka.EntityFrameworkCore.MySql.NetTopologySuite/Doka.EntityFrameworkCore.MySql.NetTopologySuite.csproj" />
+    <Project Path="src/Doka.EntityFrameworkCore.MySql/Doka.EntityFrameworkCore.MySql.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/">
+    <Project Path="tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Doka.EntityFrameworkCore.MySql.Functional.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/Doka.EntityFrameworkCore.MySql.Integration.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.MySql.SpecificationAdapters/SpecificationAdapters.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.MySql.Tests/Doka.EntityFrameworkCore.MySql.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.MySql.TestUtilities/Doka.EntityFrameworkCore.MySql.TestUtilities.csproj" />
+  </Folder>
+
+  <Folder Name="/samples/">
+    <Project Path="samples/BulkOperations/BulkOperations.csproj" />
+    <Project Path="samples/CharSetAndCollation/CharSetAndCollation.csproj" />
+    <Project Path="samples/CrudOperations/CrudOperations.csproj" />
+    <Project Path="samples/DistributedCache/DistributedCache.csproj" />
+    <Project Path="samples/DockerIntegration/DockerIntegration.csproj" />
+    <Project Path="samples/Doka.EntityFrameworkCore.MySql.HostExamples/Doka.EntityFrameworkCore.MySql.HostExamples.csproj" />
+    <Project Path="samples/GeneratedColumns/GeneratedColumns.csproj" />
+    <Project Path="samples/GettingStarted/GettingStarted.csproj" />
+    <Project Path="samples/GuidFormats/GuidFormats.csproj" />
+    <Project Path="samples/InheritancePatterns/InheritancePatterns.csproj" />
+    <Project Path="samples/JsonColumns/JsonColumns.csproj" />
+    <Project Path="samples/MigrationsWorkflow/MigrationsWorkflow.csproj" />
+    <Project Path="samples/MultiTenancy/MultiTenancy.csproj" />
+    <Project Path="samples/PerformanceBestPractices/PerformanceBestPractices.csproj" />
+    <Project Path="samples/Relationships/Relationships.csproj" />
+    <Project Path="samples/RetryAndResilience/RetryAndResilience.csproj" />
+    <Project Path="samples/SpatialQueries/SpatialQueries.csproj" />
+    <Project Path="samples/TemporalTablesAndCtes/TemporalTablesAndCtes.csproj" />
+  </Folder>
+
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks/Doka.EntityFrameworkCore.MySql.Benchmarks.csproj" />
+  </Folder>
+
+  <Folder Name="/eng/">
+    <Project Path="eng/runtime-smoke/Doka.Caching.MySql.RuntimeSmoke/Doka.Caching.MySql.RuntimeSmoke.csproj" />
+    <Project Path="eng/runtime-smoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke/Doka.EntityFrameworkCore.MySql.RuntimeSmoke.csproj" />
+    <Project Path="eng/tools/Doka.EntityFrameworkCore.MySql.SpecificationContract/Doka.EntityFrameworkCore.MySql.SpecificationContract.csproj" />
+  </Folder>
+
 </Solution>

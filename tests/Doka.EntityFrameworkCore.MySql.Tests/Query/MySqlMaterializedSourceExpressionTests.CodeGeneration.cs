@@ -1,4 +1,3 @@
-
 namespace Doka.EntityFrameworkCore.MySql.Tests;
 
 public sealed partial class MySqlMaterializedSourceExpressionTests
@@ -103,15 +102,18 @@ public sealed partial class MySqlMaterializedSourceExpressionTests
     {
         // Arrange
         using var context = CreateContext();
-        var tables = new List<TableExpressionBase>();
+        List<TableExpressionBase> tables = [];
         var source = CreateSource("cyclic_seed", tables, []);
         var expression = new MySqlMaterializedSourceExpression("cycle", 41, source);
         tables.Add(expression);
 
-        void act() => TranslateConstantToCSharp(expression, context);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => TranslateConstantToCSharp(expression, context);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

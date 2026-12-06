@@ -170,7 +170,7 @@ contracts are prepared for qualification as one graph.
 
 Actual GA reflection yields 329 compliance bases, 9,318 test definitions,
 19,682 assignments and zero provider debt. Each supported target discovers
-30,473 IDs. These define coverage; complete live GA executions and publication
+30,472 IDs. These define coverage; complete live GA executions and publication
 remain separate evidence requirements.
 
 ### Re-evaluation Triggers
@@ -198,9 +198,9 @@ remain separate evidence requirements.
 - `global.json`
 - `Directory.Build.props`
 - `Directory.Packages.props`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/`
-- `eng/testing/test-spec-matrix.sh`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
+- `eng/testing/test-spec-target.sh`
 
 ### Sources
 

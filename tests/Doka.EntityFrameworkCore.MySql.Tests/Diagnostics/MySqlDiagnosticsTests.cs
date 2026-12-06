@@ -20,10 +20,10 @@ public sealed class MySqlDiagnosticsTests
 
         optionsBuilder.UseLoggerFactory(loggerFactory);
 
-        void act() => extension.Validate(optionsBuilder.Options);
+        void Act() => extension.Validate(optionsBuilder.Options);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -63,10 +63,13 @@ public sealed class MySqlDiagnosticsTests
 
         using var context = new DbContext(optionsBuilder.Options);
 
-        void act() => _ = context.GetService<IRelationalConnection>();
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.GetService<IRelationalConnection>();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -102,12 +105,16 @@ public sealed class MySqlDiagnosticsTests
 
         optionsBuilder.UseLoggerFactory(loggerFactory);
 
-        void act() => optionsBuilder.UseMySql(
+        void Act() => optionsBuilder.UseMySql(
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             connection,
             MySqlServerVersion.MySql(new Version(8, 4, 0)));
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);

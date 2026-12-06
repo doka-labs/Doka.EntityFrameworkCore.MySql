@@ -24,7 +24,8 @@ public sealed class MySqlAdvisoryLockLifecycleStressTests
         var lockInstance = new MySqlHistoryRepository.MySqlMigrationsDatabaseLock(historyRepository);
 
         // Act
-        var disposes = Task.Run(() =>
+        var disposes = Task.Run(
+            () =>
             {
                 for (var i = 0; i < 1000; i++)
                 {
@@ -33,7 +34,8 @@ public sealed class MySqlAdvisoryLockLifecycleStressTests
             },
             cancellationToken);
 
-        var reacquires = Task.Run(() =>
+        var reacquires = Task.Run(
+            () =>
             {
                 for (var i = 0; i < 1000; i++)
                 {

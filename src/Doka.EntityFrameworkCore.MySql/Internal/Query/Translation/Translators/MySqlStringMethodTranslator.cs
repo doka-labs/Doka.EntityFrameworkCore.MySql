@@ -124,6 +124,18 @@ internal sealed class MySqlStringMethodTranslator : IMethodCallTranslator
         IDiagnosticsLogger<DbLoggerCategory.Query> logger
     )
     {
+        return TranslateStaticMethod(method, arguments)
+            ?? (instance is null
+                ? null
+                : TranslateInstanceMethod(instance, method, arguments));
+    }
+
+    /// <summary>Translates static string, regular expression and character sequence methods; returns <see langword="null" /> for any other method.</summary>
+    private SqlExpression? TranslateStaticMethod(
+        MethodInfo method,
+        IReadOnlyList<SqlExpression> arguments
+    )
+    {
         if (method == s_isNullOrWhiteSpaceMethod)
         {
             var trimmed = TranslateSingleArgumentFunction(
@@ -163,11 +175,16 @@ internal sealed class MySqlStringMethodTranslator : IMethodCallTranslator
             return TranslateCharacterAt(arguments[0], lastIndex);
         }
 
-        if (instance is null)
-        {
-            return null;
-        }
+        return null;
+    }
 
+    /// <summary>Translates string instance methods that take a character; returns <see langword="null" /> for any other method.</summary>
+    private SqlExpression? TranslateInstanceMethod(
+        SqlExpression instance,
+        MethodInfo method,
+        IReadOnlyList<SqlExpression> arguments
+    )
+    {
         if (method == s_containsCharMethod)
         {
             var locate = TranslateLocate(arguments[0], instance, startIndex: null);

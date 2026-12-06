@@ -86,14 +86,16 @@ internal sealed partial class MySqlRelationalCommand : RelationalCommand
         RelationalCommandParameterObject parameterObject
     )
     {
-        WindowParameterConstraints?.Validate(parameterObject.ParameterValues
+        WindowParameterConstraints?.Validate(
+            parameterObject.ParameterValues
             ?? throw new ArgumentOutOfRangeException(nameof(parameterObject), "Window parameter values are required."));
 
         RecursiveQueryPolicy?.Validate(parameterObject.ParameterValues);
 
         if (!RecursiveWriteDepthParameters.IsEmpty)
         {
-            MySqlRecursiveQueryPolicy.ValidateDepthParameters(RecursiveWriteDepthParameters.Span,
+            MySqlRecursiveQueryPolicy.ValidateDepthParameters(
+                RecursiveWriteDepthParameters.Span,
                 parameterObject.ParameterValues);
         }
     }

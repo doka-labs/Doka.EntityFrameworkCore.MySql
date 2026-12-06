@@ -1,2 +1,9 @@
+# WHY: Normalize every text file to LF in the repository, independent of the committer's platform.
+* text=auto
+
 # WHY: Keep multiline C# raw-string values stable across checkout platforms.
 *.cs text eol=lf
+
+# WHY: Package icons are PNG images; declare them binary instead of relying on content detection or a global
+# attributes file.
+*.png binary

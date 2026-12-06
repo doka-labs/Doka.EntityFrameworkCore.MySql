@@ -63,24 +63,20 @@ public sealed class MySqlInsertSettersBuilder<TSource, TTarget>
             }
         }
 
-        _setters.Add(new MySqlInsertSetter(property,
-            sourceValue,
-            MySqlInsertProjectionMarker.Methods<TProperty>.Value));
+        _setters.Add(
+            new MySqlInsertSetter(
+                property,
+                sourceValue,
+                MySqlInsertProjectionMarker.Methods<TProperty>.Value));
 
         return this;
     }
 
     /// <summary>Freezes the selected assignment order before the callback can mutate its recorder again.</summary>
     internal MySqlInsertSetter[] Build() => _setters.Count != 0
+
         // WHY: Return an explicit setter snapshot after the assignment list is complete.
         // ReSharper disable once UseCollectionExpression
         ? _setters.ToArray()
         : throw new InvalidOperationException("INSERT SELECT requires at least one target assignment.");
 }
-
-/// <summary>Pairs actual mapped property identity with its unevaluated source-value expression.</summary>
-internal readonly record struct MySqlInsertSetter(
-    IProperty Property,
-    LambdaExpression ValueSelector,
-    MethodInfo ProjectionMethod
-);

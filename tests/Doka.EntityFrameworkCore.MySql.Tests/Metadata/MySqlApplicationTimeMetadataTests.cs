@@ -248,10 +248,13 @@ public sealed class MySqlApplicationTimeMetadataTests
         // Arrange
         using var context = CreateContext<ApplicationTimeConfiguration>(s_mySql84);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -268,10 +271,13 @@ public sealed class MySqlApplicationTimeMetadataTests
         // Arrange
         using var context = CreateContext<ApplicationTimeConfiguration>(s_mariaDb1043);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -287,10 +293,13 @@ public sealed class MySqlApplicationTimeMetadataTests
         // Arrange
         using var context = CreateContext<NonUniqueIndexConfiguration>(s_mariaDb114);
 
-        void act() => _ = context.Model;
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Model;
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -503,21 +512,21 @@ public sealed class MySqlApplicationTimeMetadataTests
 
     private sealed class ApplicationTimeRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public string Code { get; set; } = null!;
+        public string Code { get; init; } = null!;
 
-        public DateTime ValidFrom { get; set; }
+        public DateTime ValidFrom { get; init; }
 
-        public DateTime ValidTo { get; set; }
+        public DateTime ValidTo { get; init; }
     }
 
     private sealed class CustomApplicationTimeRecord
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
-        public DateTime BusinessValidFrom { get; set; }
+        public DateTime BusinessValidFrom { get; init; }
 
-        public DateTime BusinessValidTo { get; set; }
+        public DateTime BusinessValidTo { get; init; }
     }
 }

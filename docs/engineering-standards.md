@@ -1,4 +1,4 @@
-# Engineering Standards
+# Engineering standards
 
 This document defines how Doka applies the shared engineering rules to the
 .NET 11 provider line. The applied rules and project exceptions are readable
@@ -7,7 +7,7 @@ Implementation boundaries remain in [Architecture](architecture.md), contributio
 instructions in [Contributing](../CONTRIBUTING.md), and individual decisions in
 the [ADR corpus](decisions/README.md).
 
-## Adopted Snapshot
+## Adopted snapshot
 
 The shared catalog and repository standard were adopted on 2026-11-19. These
 SHA-256 identities record the exact source documents used for the adoption:
@@ -23,7 +23,7 @@ later change to the shared catalog does not silently change this baseline.
 Updating the baseline includes reviewing the changed rules and recording any
 new project-specific decisions.
 
-## Responsibilities and Resource Use
+## Responsibilities and resource use
 
 - Maintainability takes priority, followed by measured performance and efficient
   memory use. Responsibilities have clear owners; shared semantics are defined
@@ -49,12 +49,11 @@ new project-specific decisions.
   pooled buffers and async state retain explicit ownership and lifetime.
   Pattern matching, range syntax and collection expressions preserve evaluation
   order, binding, copies, null behavior and server-side query translation.
-- Benchmarks are explicitly started diagnostic work. CPU time, wall-clock time,
-  latency and throughput cannot reject a run because of hardware or load.
-  Functional correctness, evidence integrity and qualified resource checks
-  remain enforced. See [Performance Evidence](operations/performance-evidence.md).
+- Benchmarks are explicitly started diagnostic work. No measured value, such
+  as CPU time, wall-clock time, latency, throughput or allocation, rejects a
+  build, test or release. See [Performance Evidence](performance/performance-evidence.md).
 
-## C# and API Contracts
+## C# and API contracts
 
 - Use nullable reference types and fix correctness diagnostics at their cause.
   Global imports belong in each project's `Imports.cs`; aliases preserve exact
@@ -86,7 +85,7 @@ new project-specific decisions.
   reviewed API analyzers remain the enforcement baseline; no extra analyzer or
   testing framework follows merely from adopting this document.
 
-## Format and Cleanup
+## Format and cleanup
 
 The checked-in `.editorconfig` defines the Rider layout, with a 120-character
 C# line width. Use the versioned `Doka-Rider-Cleanup` solution profile.
@@ -113,7 +112,7 @@ unless an explicit content-specific exception applies. C# files use LF so
 multiline raw-string values remain stable across checkout platforms. Git does
 not track build outputs, caches, editor metadata or temporary verification files.
 
-## Tests and Existing Project Baselines
+## Tests and existing project baselines
 
 Each test has one observable behavior and a meaningful, single sequence of
 `// Arrange`, `// Act`, `// Assert`, separated by blank lines. An expected exception
@@ -132,7 +131,7 @@ The following project-specific baselines remain deliberate:
 | --- | --- |
 | Test names | Existing names and inherited EF test identities remain unchanged. The owner explicitly retained this convention for this adoption; no bulk renaming to `Method_Scenario_ExpectedBehavior` is performed. |
 | Test platform | This .NET 11 line uses xUnit 3 and Microsoft.Testing.Platform. The independently maintained .NET 10 line retains xUnit 2 and VSTest. |
-| Test configuration | Native MTP execution uses the copied `tests/testconfig.json` and explicit module/root-directory selection. The .NET 10 line retains its VSTest `.runsettings`; those files do not supply MTP defaults. |
+| Test configuration | Native MTP execution uses the copied `tests/Shared/testconfig.json` and explicit module/root-directory selection. The .NET 10 line retains its VSTest `.runsettings`; those files do not supply MTP defaults. |
 | Parallelism | Independent tests run within the established fixture and database ownership limits. The integration suite's bounded class parallelism protects its shared servers; process-wide pool resets remain exclusive. |
 | EF specifications | Inherited EF specification shape and generated fixtures retain their upstream contracts; local adapters and dispositions remain explicit. |
 | API diagnostics | RS0026 stays enabled, with justified per-method exceptions for established optional-overload contracts. PublicAPI files remain authoritative. |
@@ -145,7 +144,7 @@ SDK-managed. Each example project lists its imports explicitly and inherits
 disabled implicit usings. Examples are executable scenarios with relevant
 result assertions, not compile-only samples.
 
-## Documentation and Adoption Review
+## Documentation and adoption review
 
 Feature guides describe supported behavior, examples and failure boundaries.
 ADRs explain alternatives and consequences without duplicating whole guides.

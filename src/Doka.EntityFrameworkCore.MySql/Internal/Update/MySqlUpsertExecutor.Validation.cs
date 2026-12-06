@@ -67,7 +67,8 @@ internal static partial class MySqlUpsertExecutor
         var callerTransaction = connection.CurrentTransaction;
 
         if (callerTransaction is not null
-            && !ReferenceEquals(callerTransaction.GetDbTransaction()
+            && !ReferenceEquals(
+                callerTransaction.GetDbTransaction()
                     .Connection,
                 connection.DbConnection))
         {

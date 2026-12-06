@@ -111,5 +111,5 @@ body:
           required: true
         - label: >-
             I agree to follow the
-            [Code of Conduct](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/CODE_OF_CONDUCT.md).
+            [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
           required: true

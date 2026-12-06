@@ -20,8 +20,6 @@ public sealed class ScaffoldingHelpersTests
         string? extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveValueGenerated(extra);
 
@@ -40,8 +38,6 @@ public sealed class ScaffoldingHelpersTests
         string extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveValueGenerated(extra);
 
@@ -59,8 +55,6 @@ public sealed class ScaffoldingHelpersTests
         string extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveValueGenerated(extra);
 
@@ -81,8 +75,6 @@ public sealed class ScaffoldingHelpersTests
         string? extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveIsStored(extra);
 
@@ -100,8 +92,6 @@ public sealed class ScaffoldingHelpersTests
         string extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveIsStored(extra);
 
@@ -119,8 +109,6 @@ public sealed class ScaffoldingHelpersTests
         string extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveIsStored(extra);
 
@@ -138,8 +126,6 @@ public sealed class ScaffoldingHelpersTests
         string extra
     )
     {
-        // Arrange: The theory supplies extra.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveIsStored(extra);
 
@@ -182,8 +168,6 @@ public sealed class ScaffoldingHelpersTests
         ReferentialAction expected
     )
     {
-        // Arrange: The theory supplies deleteRule, expected.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveReferentialAction(deleteRule);
 
@@ -201,8 +185,6 @@ public sealed class ScaffoldingHelpersTests
         string deleteRule
     )
     {
-        // Arrange: The theory supplies deleteRule.
-
         // Act
         var actual = ScaffoldingHelpers.ResolveReferentialAction(deleteRule);
 
@@ -223,8 +205,6 @@ public sealed class ScaffoldingHelpersTests
         string? collation
     )
     {
-        // Arrange: The theory supplies collation.
-
         // Act
         var actual = ScaffoldingHelpers.DeriveCharSetFromCollation(collation);
 
@@ -244,8 +224,6 @@ public sealed class ScaffoldingHelpersTests
         string expected
     )
     {
-        // Arrange: The theory supplies collation, expected.
-
         // Act
         var actual = ScaffoldingHelpers.DeriveCharSetFromCollation(collation);
 
@@ -263,8 +241,6 @@ public sealed class ScaffoldingHelpersTests
         string collation
     )
     {
-        // Arrange: The theory supplies collation.
-
         // Act
         var actual = ScaffoldingHelpers.DeriveCharSetFromCollation(collation);
 
@@ -284,8 +260,6 @@ public sealed class ScaffoldingHelpersTests
         string clause
     )
     {
-        // Arrange: The theory supplies clause.
-
         // Act
         var actual = ScaffoldingHelpers.ExtractJsonValidColumnName(clause);
 
@@ -306,8 +280,6 @@ public sealed class ScaffoldingHelpersTests
         string expected
     )
     {
-        // Arrange: The theory supplies clause, expected.
-
         // Act
         var actual = ScaffoldingHelpers.ExtractJsonValidColumnName(clause);
 
@@ -330,8 +302,6 @@ public sealed class ScaffoldingHelpersTests
         string clause
     )
     {
-        // Arrange: The theory supplies clause.
-
         // Act
         var actual = ScaffoldingHelpers.ExtractJsonValidColumnName(clause);
 

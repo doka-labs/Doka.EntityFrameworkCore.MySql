@@ -9,7 +9,7 @@ namespace Doka.EntityFrameworkCore.MySql.SpecificationContract;
 internal static class SpecificationContractValidator
 {
     private const string ContractsRelativePath =
-        "tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts";
+        "tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts";
 
     /// <summary>
     /// Validates the repository contract for the current restored EF Core version.
@@ -47,7 +47,7 @@ internal static class SpecificationContractValidator
         var inventory = SpecificationInventory.Load(inventoryPath);
         var baseline = SpecificationBaseline.Load(baselinePath);
         var providerAssembly = ProviderAssembly.Load(providerAssemblyPath);
-        var errors = new List<string>();
+        List<string> errors = [];
 
         ValidateExactInventory(inventory, errors);
         var state = ValidateBaseline(inventory, baseline, providerAssembly, errors);
@@ -129,6 +129,40 @@ internal static class SpecificationContractValidator
         List<string> errors
     )
     {
+        ValidateBaselineIdentity(inventory, baseline, errors);
+
+        var entries = baseline
+            .Entries
+            .GroupBy(entry => entry.UpstreamBaseId, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.First(),
+                StringComparer.Ordinal);
+
+        ValidateBaselineCoverage(inventory, baseline, entries, errors);
+        ValidateBaselineCounters(baseline, errors);
+        var currentGaps = CollectCurrentGaps(inventory, entries, actualMappings, errors);
+
+        if (currentGaps.Count > baseline.InitialProviderGapCount)
+        {
+            errors.Add(
+                $"Provider gap count grew from {baseline.InitialProviderGapCount} " + $"to {currentGaps.Count}.");
+        }
+
+        return new SpecificationBaselineState(
+            currentGaps.Count,
+            currentGaps
+                .OrderBy(value => value, StringComparer.Ordinal)
+                .ToArray());
+    }
+
+    /// <summary>Checks schema versions, the EF Core version, the publication gate and the uniqueness of base IDs.</summary>
+    private static void ValidateBaselineIdentity(
+        SpecificationInventoryDocument inventory,
+        SpecificationBaselineDocument baseline,
+        List<string> errors
+    )
+    {
         if (inventory.SchemaVersion != SpecificationInventory.SchemaVersion)
         {
             errors.Add(
@@ -155,15 +189,16 @@ internal static class SpecificationContractValidator
 
         ValidateDistinct(inventory.BaseClasses.Select(descriptor => descriptor.Id), "inventory base ID", errors);
         ValidateDistinct(baseline.Entries.Select(entry => entry.UpstreamBaseId), "baseline base ID", errors);
+    }
 
-        var entries = baseline
-            .Entries
-            .GroupBy(entry => entry.UpstreamBaseId, StringComparer.Ordinal)
-            .ToDictionary(
-                group => group.Key,
-                group => group.First(),
-                StringComparer.Ordinal);
-
+    /// <summary>Requires every inventory base to have a baseline entry of the same suite domain, and the reverse.</summary>
+    private static void ValidateBaselineCoverage(
+        SpecificationInventoryDocument inventory,
+        SpecificationBaselineDocument baseline,
+        Dictionary<string, SpecificationBaselineEntry> entries,
+        List<string> errors
+    )
+    {
         var inventoryIds = inventory
             .BaseClasses
             .Select(descriptor => descriptor.Id)
@@ -202,7 +237,14 @@ internal static class SpecificationContractValidator
 
             ValidateEntry(entry, baseline.SupportedTargets, errors);
         }
+    }
 
+    /// <summary>Checks the recorded provider-debt count and the assignment fingerprint against the entries.</summary>
+    private static void ValidateBaselineCounters(
+        SpecificationBaselineDocument baseline,
+        List<string> errors
+    )
+    {
         var baselineDebt = baseline
             .Entries
             .Where(entry => entry.BaselineState == "provider-debt")
@@ -222,8 +264,17 @@ internal static class SpecificationContractValidator
                 $"Assignment fingerprint mismatch: expected '{expectedFingerprint}', "
                 + $"found '{baseline.AssignmentFingerprint}'.");
         }
+    }
 
-        var currentGaps = new List<string>();
+    /// <summary>Lists the bases without a provider mapping and reports a removed mapping of an implemented base.</summary>
+    private static List<string> CollectCurrentGaps(
+        SpecificationInventoryDocument inventory,
+        Dictionary<string, SpecificationBaselineEntry> entries,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> actualMappings,
+        List<string> errors
+    )
+    {
+        List<string> currentGaps = [];
         foreach (var descriptor in inventory.BaseClasses)
         {
             if (!entries.TryGetValue(descriptor.Id, out var entry))
@@ -266,17 +317,7 @@ internal static class SpecificationContractValidator
             }
         }
 
-        if (currentGaps.Count > baseline.InitialProviderGapCount)
-        {
-            errors.Add(
-                $"Provider gap count grew from {baseline.InitialProviderGapCount} " + $"to {currentGaps.Count}.");
-        }
-
-        return new SpecificationBaselineState(
-            currentGaps.Count,
-            currentGaps
-                .OrderBy(value => value, StringComparer.Ordinal)
-                .ToArray());
+        return currentGaps;
     }
 
     private static void ValidateExactInventory(
@@ -409,8 +450,15 @@ internal static class SpecificationContractValidator
         }
     }
 
-    private sealed class OfficialComplianceProbe(Assembly targetAssembly) : RelationalComplianceTestBase
+    private sealed class OfficialComplianceProbe : RelationalComplianceTestBase
     {
+        public OfficialComplianceProbe(
+            Assembly targetAssembly
+        )
+        {
+            TargetAssembly = targetAssembly;
+        }
+
         // The inventory validates every StoredProcedureUpdateTestBase signature
         // on the xUnit 4-compatible facade before this independent gate runs.
         protected override ICollection<Type> IgnoredTestBases { get; } =
@@ -418,7 +466,7 @@ internal static class SpecificationContractValidator
             typeof(StoredProcedureUpdateTestBase),
         ];
 
-        protected override Assembly TargetAssembly => targetAssembly;
+        protected override Assembly TargetAssembly { get; }
 
         internal void Verify()
         {
@@ -427,19 +475,3 @@ internal static class SpecificationContractValidator
         }
     }
 }
-
-internal sealed record SpecificationContractReport(
-    string EfCoreVersion,
-    int InitialProviderGapCount,
-    int CurrentProviderGapCount,
-    IReadOnlyList<string> CurrentProviderGaps,
-    IReadOnlyList<string> Errors
-)
-{
-    internal bool IsValid => Errors.Count == 0;
-}
-
-internal sealed record SpecificationBaselineState(
-    int CurrentProviderGapCount,
-    IReadOnlyList<string> CurrentProviderGaps
-);

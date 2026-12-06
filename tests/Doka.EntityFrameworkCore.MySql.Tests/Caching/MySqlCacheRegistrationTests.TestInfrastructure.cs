@@ -25,7 +25,7 @@ public sealed partial class MySqlCacheRegistrationTests
     private sealed class UnusedCache : IBufferDistributedCache
     {
         /// <inheritdoc />
-        public byte[]? Get(
+        public byte[] Get(
             string key
         ) => throw new InvalidOperationException();
 

@@ -23,7 +23,8 @@ public sealed partial class MySqlUpsertTests
 
         var next = 0;
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             inputs,
             ref next,
@@ -40,7 +41,8 @@ public sealed partial class MySqlUpsertTests
 
         // Assert
         Assert.IsType<MySqlSqlGenerationHelper>(sql);
-        Assert.Equal(expectedNames,
+        Assert.Equal(
+            expectedNames,
             Assert
                 .Single(batch.Rows)
                 .Parameters
@@ -49,7 +51,8 @@ public sealed partial class MySqlUpsertTests
 
         Assert.Equal(expectedNames, command.Parameters.Select(parameter => parameter.InvariantName));
         Assert.All(expectedNames, name => Assert.Contains("@" + name, command.CommandText, StringComparison.Ordinal));
-        Assert.Equal(expectedNames.Length,
+        Assert.Equal(
+            expectedNames.Length,
             command
                 .Parameters
                 .Select(parameter => parameter.InvariantName)
@@ -70,7 +73,8 @@ public sealed partial class MySqlUpsertTests
         // Arrange
         using var context = CreateContext(new Opens());
         var shape = CreateShape(context, nameof(Row.Name));
-        var helper = new ObservedParameterHelper(context.GetService<RelationalSqlGenerationHelperDependencies>(),
+        var helper = new ObservedParameterHelper(
+            context.GetService<RelationalSqlGenerationHelperDependencies>(),
             differentForms);
 
         using var parameterFactory = new MySqlConnection().CreateCommand();
@@ -85,7 +89,8 @@ public sealed partial class MySqlUpsertTests
 
         var next = 0;
         MySqlUpsertCommandBuilder.BoundRow? pending = null;
-        var batch = shape.BindNextBatch(context,
+        var batch = shape.BindNextBatch(
+            context,
             parameterFactory,
             inputs,
             ref next,
@@ -106,7 +111,8 @@ public sealed partial class MySqlUpsertTests
 
         // Assert
         Assert.Equal(expectedCalls, helper.Calls);
-        Assert.Equal(names.Select(name => (differentForms
+        Assert.Equal(
+            names.Select(name => (differentForms
                     ? "$"
                     : "@")
                 + name),
@@ -117,8 +123,10 @@ public sealed partial class MySqlUpsertTests
                 .Select(parameter => parameter!.ParameterName));
 
         Assert.Equal(names, command.Parameters.Select(parameter => parameter.InvariantName));
-        Assert.All(names,
-            name => Assert.Contains((differentForms
+        Assert.All(
+            names,
+            name => Assert.Contains(
+                (differentForms
                     ? ":"
                     : "@")
                 + name,

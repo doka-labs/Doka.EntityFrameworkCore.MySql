@@ -1,0 +1,9 @@
+global using System;
+global using System.Text;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using Doka.Caching.MySql;
+global using Doka.EntityFrameworkCore.MySql.Examples;
+global using Microsoft.Extensions.Caching.Distributed;
+global using Microsoft.Extensions.DependencyInjection;
+global using MySqlConnector;

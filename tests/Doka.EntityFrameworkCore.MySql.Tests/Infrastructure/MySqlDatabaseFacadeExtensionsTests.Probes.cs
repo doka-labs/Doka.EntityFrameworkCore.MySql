@@ -62,14 +62,21 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
     }
 
     /// <summary>Exposes only the public options service to isolate negative provider-configuration guards.</summary>
-    private sealed class OptionsOnlyFacade(
-        DbContext context,
-        IServiceProvider services
-    )
-        : DatabaseFacade(context), IInfrastructure<IServiceProvider>
+    private sealed class OptionsOnlyFacade
+        : DatabaseFacade, IInfrastructure<IServiceProvider>
     {
+        private readonly IServiceProvider _services;
+
+        public OptionsOnlyFacade(
+            DbContext context,
+            IServiceProvider services
+        ) : base(context)
+        {
+            _services = services;
+        }
+
         /// <inheritdoc />
-        IServiceProvider IInfrastructure<IServiceProvider>.Instance => services;
+        IServiceProvider IInfrastructure<IServiceProvider>.Instance => _services;
     }
 
     /// <summary>Rejects synchronous and asynchronous connection attempts at the actual EF boundary.</summary>

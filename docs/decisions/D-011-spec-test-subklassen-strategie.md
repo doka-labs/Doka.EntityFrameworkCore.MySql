@@ -57,7 +57,7 @@ because official inherited suites provide the strongest shared contract for
 an EF Core provider.
 
 Add a `Specification/` directory under
-`tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/` containing
+`tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/` containing
 provider-specific subclasses of the upstream specification fixtures.
 
 Coverage includes every concrete implementation required by the official
@@ -123,7 +123,7 @@ probes, and re-evaluation triggers.
 
 ### Confirmation
 
-- Run `eng/testing/check-spec-discovery.sh` and every supported-engine
+- Run `eng/testing/check-spec-contract.sh` and every supported-engine
   specification matrix.
 - Apply the executable disposition contract defined by D-021.
 
@@ -153,7 +153,7 @@ probes, and re-evaluation triggers.
 - The active EF Core `11.0.0` inventory contains 329 official
   compliance bases, 9,318 unique test definitions, and 19,682 effective
   assignments. Provider debt is `0/0`, and every supported target discovers
-  exactly 30,473 tests.
+  exactly 30,472 tests.
 - The 11.x release matrix selects the provider `Specification` namespace plus
   provider adapters marked `Category=Spec`. Exact discovery includes the one
   runtime-migration adapter that must reside in EF Core's namespace.
@@ -234,9 +234,9 @@ probes, and re-evaluation triggers.
 
 ### Implementation References
 
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/`
-- `tests/Doka.EntityFrameworkCore.MySql.FunctionalTests/Specification/Contracts/`
-- `eng/testing/check-spec-discovery.sh`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/`
+- `tests/Doka.EntityFrameworkCore.MySql.Functional.Tests/Specification/Contracts/`
+- `eng/testing/check-spec-contract.sh`
 
 ### Sources
 

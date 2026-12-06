@@ -10,16 +10,9 @@
       "rollForward": false
     },
     "dotnet-reportgenerator-globaltool": {
-      "version": "5.6.0",
+      "version": "5.6.3",
       "commands": [
         "reportgenerator"
-      ],
-      "rollForward": false
-    },
-    "microsoft.sbom.dotnettool": {
-      "version": "4.1.13",
-      "commands": [
-        "sbom-tool"
       ],
       "rollForward": false
     }

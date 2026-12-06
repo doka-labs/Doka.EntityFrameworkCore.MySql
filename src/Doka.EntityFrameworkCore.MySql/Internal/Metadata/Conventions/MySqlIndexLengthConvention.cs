@@ -4,10 +4,18 @@ namespace Doka.EntityFrameworkCore.MySql;
 /// Sizes implicit variable-length key and index properties against every complete
 /// physical index while retaining convention ownership of the resulting lengths.
 /// </summary>
-internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource typeMappingSource)
+internal sealed class MySqlIndexLengthConvention
     : IModelFinalizingConvention
 {
     private const int MaximumImplicitLength = 255;
+    private readonly IRelationalTypeMappingSource _typeMappingSource;
+
+    public MySqlIndexLengthConvention(
+        IRelationalTypeMappingSource typeMappingSource
+    )
+    {
+        _typeMappingSource = typeMappingSource;
+    }
 
     public void ProcessModelFinalizing(
         IConventionModelBuilder modelBuilder,
@@ -17,7 +25,7 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
         ArgumentNullException.ThrowIfNull(modelBuilder);
         ArgumentNullException.ThrowIfNull(context);
 
-        var constraints = new List<IndexConstraint>();
+        List<IndexConstraint> constraints = [];
         var candidates = new Dictionary<IConventionProperty, VariableProperty>();
         var tableDefaults = MySqlIndexByteBudget.GetPhysicalTableDefaults(modelBuilder.Metadata);
 
@@ -98,7 +106,7 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
             return;
         }
 
-        var properties = new List<IConventionProperty>();
+        List<IConventionProperty> properties = [];
         List<int>? scalarPrefixes = prefixes is null
             ? null
             : [];
@@ -129,7 +137,7 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
         for (var index = 0; index < properties.Count; index++)
         {
             var property = properties[index];
-            var mapping = typeMappingSource.FindMapping((IProperty)property)
+            var mapping = _typeMappingSource.FindMapping((IProperty)property)
                 ?? throw new InvalidOperationException(
                     $"No relational type mapping exists for '{entityType.DisplayName()}.{property.Name}'.");
 
@@ -177,6 +185,19 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
         Dictionary<IConventionProperty, VariableProperty> candidates
     )
     {
+        foreach (var aliases in CollectColumnAliases(model)
+            .Values)
+        {
+            MergeAliasGroup(aliases, candidates);
+        }
+    }
+
+    /// <summary>Groups the scalar properties of the model by the physical column they map to.</summary>
+    private static Dictionary<(StoreObjectIdentifier Table, string Column), List<IConventionProperty>>
+        CollectColumnAliases(
+            IConventionModel model
+        )
+    {
         var columns = new Dictionary<(StoreObjectIdentifier Table, string Column), List<IConventionProperty>>();
 
         foreach (var entityType in model.GetEntityTypes())
@@ -215,92 +236,98 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
             }
         }
 
-        foreach (var aliases in columns.Values)
+        return columns;
+    }
+
+    /// <summary>Gives all properties of one physical column a single shared length variable.</summary>
+    private void MergeAliasGroup(
+        List<IConventionProperty> aliases,
+        Dictionary<IConventionProperty, VariableProperty> candidates
+    )
+    {
+        var variables = aliases
+            .Where(candidates.ContainsKey)
+            .Select(property => candidates[property])
+            .Distinct()
+            .ToArray();
+
+        if (variables.Length == 0
+            || aliases.Count == 1)
         {
-            var variables = aliases
-                .Where(candidates.ContainsKey)
-                .Select(property => candidates[property])
-                .Distinct()
-                .ToArray();
+            return;
+        }
 
-            if (variables.Length == 0
-                || aliases.Count == 1)
+        var fixedContracts = variables
+            .Where(variable => variable.FixedMapping is not null)
+            .Select(variable => (Mapping: variable.FixedMapping!, Length: variable.InitialLength,
+                variable.HasConceptualLength))
+            .ToArray();
+
+        var shared = variables[0];
+        shared.FixedMapping = null;
+        shared.HasConceptualLength = false;
+        shared.InitialLength = variables.Min(variable => variable.InitialLength);
+        shared.Length = shared.InitialLength;
+        shared.MinimumLength = variables.Max(variable => variable.MinimumLength);
+
+        foreach (var (mapping, length, hasConceptualLength) in fixedContracts)
+        {
+            ApplySharedFixedMapping(
+                shared,
+                mapping,
+                length,
+                hasConceptualLength);
+        }
+
+        foreach (var alias in aliases)
+        {
+            var mapping = _typeMappingSource.FindMapping((IProperty)alias)!;
+
+            if (!IsImplicitVariableLengthProperty(alias, mapping))
             {
-                continue;
-            }
+                var physicalLength = MySqlIndexByteBudget.GetStoreTypeLength(alias, mapping);
 
-            var fixedContracts = variables
-                .Where(variable => variable.FixedMapping is not null)
-                .Select(variable => (Mapping: variable.FixedMapping!, Length: variable.InitialLength,
-                    variable.HasConceptualLength))
-                .ToArray();
+                if (physicalLength is null)
+                {
+                    throw new InvalidOperationException(
+                        $"The shared indexed column '{alias.Name}' requires a bounded application mapping "
+                        + "before an implicit alias can be allocated.");
+                }
 
-            var shared = variables[0];
-            shared.FixedMapping = null;
-            shared.HasConceptualLength = false;
-            shared.InitialLength = variables.Min(variable => variable.InitialLength);
-            shared.Length = shared.InitialLength;
-            shared.MinimumLength = variables.Max(variable => variable.MinimumLength);
-
-            foreach (var (mapping, length, hasConceptualLength) in fixedContracts)
-            {
+                // WHY: MaxLength is conceptual metadata. A byte[] length of 16
+                // maps physically to varbinary(17), but must remain length 16.
+                var conceptualLength = alias.GetMaxLength() ?? mapping.Converter?.MappingHints?.Size;
                 ApplySharedFixedMapping(
                     shared,
                     mapping,
-                    length,
-                    hasConceptualLength);
+                    conceptualLength ?? physicalLength.Value,
+                    conceptualLength is not null);
             }
+        }
 
-            foreach (var alias in aliases)
+        // A property may also participate in another physical mapping (TPC or
+        // entity splitting). Retain the complete transitive alias group.
+        var mergedProperties = candidates
+            .Where(pair => variables.Contains(pair.Value))
+            .Select(pair => pair.Key)
+            .ToArray();
+
+        foreach (var property in mergedProperties)
+        {
+            candidates[property] = shared;
+        }
+
+        // WHY: Separate model properties can name one physical column. All of
+        // their indexes constrain that same column, including an unindexed alias.
+        // WHY: Resolve each alias mapping and update its shared candidate in the same pass.
+        // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
+        foreach (var alias in aliases)
+        {
+            var mapping = _typeMappingSource.FindMapping((IProperty)alias)!;
+
+            if (IsImplicitVariableLengthProperty(alias, mapping))
             {
-                var mapping = typeMappingSource.FindMapping((IProperty)alias)!;
-
-                if (!IsImplicitVariableLengthProperty(alias, mapping))
-                {
-                    var physicalLength = MySqlIndexByteBudget.GetStoreTypeLength(alias, mapping);
-
-                    if (physicalLength is null)
-                    {
-                        throw new InvalidOperationException(
-                            $"The shared indexed column '{alias.Name}' requires a bounded application mapping "
-                            + "before an implicit alias can be allocated.");
-                    }
-
-                    // WHY: MaxLength is conceptual metadata. A byte[] length of 16
-                    // maps physically to varbinary(17), but must remain length 16.
-                    var conceptualLength = alias.GetMaxLength() ?? mapping.Converter?.MappingHints?.Size;
-                    ApplySharedFixedMapping(
-                        shared,
-                        mapping,
-                        conceptualLength ?? physicalLength.Value,
-                        conceptualLength is not null);
-                }
-            }
-
-            // A property may also participate in another physical mapping (TPC or
-            // entity splitting). Retain the complete transitive alias group.
-            var mergedProperties = candidates
-                .Where(pair => variables.Contains(pair.Value))
-                .Select(pair => pair.Key)
-                .ToArray();
-
-            foreach (var property in mergedProperties)
-            {
-                candidates[property] = shared;
-            }
-
-            // WHY: Separate model properties can name one physical column. All of
-            // their indexes constrain that same column, including an unindexed alias.
-            // WHY: Resolve each alias mapping and update its shared candidate in the same pass.
-            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var alias in aliases)
-            {
-                var mapping = typeMappingSource.FindMapping((IProperty)alias)!;
-
-                if (IsImplicitVariableLengthProperty(alias, mapping))
-                {
-                    candidates[alias] = shared;
-                }
+                candidates[alias] = shared;
             }
         }
     }
@@ -329,93 +356,113 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
 
         foreach (var (dependent, principal) in relationships)
         {
-            if (!candidates.TryGetValue(dependent, out var dependentVariable)
-                || !candidates.TryGetValue(principal, out var principalVariable)
-                || ReferenceEquals(dependentVariable, principalVariable)
-                || dependentVariable.FixedMapping is not null
-                || principalVariable.FixedMapping is not null
-                || !HaveCompatibleForeignKeyMappings(
-                    dependent,
-                    principal,
-                    dependentVariable.Mapping,
-                    principalVariable.Mapping))
-            {
-                continue;
-            }
-
-            // WHY: EF normally infers an implicit FK's size from its principal.
-            // Independent index caps must not replace that inference with two
-            // different convention facets. This is not a native FK equality rule:
-            // deliberate dependent facets and differing representations stay owned
-            // by the application instead of being propagated back to the principal.
-            principalVariable.InitialLength = Math.Min(
-                principalVariable.InitialLength,
-                dependentVariable.InitialLength);
-
-            principalVariable.Length = principalVariable.InitialLength;
-            principalVariable.MinimumLength = Math.Max(
-                principalVariable.MinimumLength,
-                dependentVariable.MinimumLength);
-
-            var mergedProperties = candidates
-                .Where(pair => ReferenceEquals(pair.Value, dependentVariable))
-                .Select(pair => pair.Key)
-                .ToArray();
-
-            foreach (var property in mergedProperties)
-            {
-                candidates[property] = principalVariable;
-            }
+            ShareForeignKeyVariable(dependent, principal, candidates);
         }
 
         foreach (var (dependent, principal) in relationships)
         {
-            if (!candidates.TryGetValue(dependent, out var variable)
-                || variable.FixedMapping is not null)
-            {
-                continue;
-            }
+            InheritPrincipalMapping(dependent, principal, candidates);
+        }
+    }
 
-            candidates.TryGetValue(principal, out var principalVariable);
-            var sharedPrincipalMapping = principalVariable?.FixedMapping;
+    /// <summary>Lets a dependent column and its principal share one length variable when neither has a fixed mapping.</summary>
+    private static void ShareForeignKeyVariable(
+        IConventionProperty dependent,
+        IConventionProperty principal,
+        Dictionary<IConventionProperty, VariableProperty> candidates
+    )
+    {
+        if (!candidates.TryGetValue(dependent, out var dependentVariable)
+            || !candidates.TryGetValue(principal, out var principalVariable)
+            || ReferenceEquals(dependentVariable, principalVariable)
+            || dependentVariable.FixedMapping is not null
+            || principalVariable.FixedMapping is not null
+            || !HaveCompatibleForeignKeyMappings(
+                dependent,
+                principal,
+                dependentVariable.Mapping,
+                principalVariable.Mapping))
+        {
+            return;
+        }
 
-            if (principalVariable is not null
-                && sharedPrincipalMapping is null)
-            {
-                continue;
-            }
+        // WHY: EF normally infers an implicit FK's size from its principal.
+        // Independent index caps must not replace that inference with two
+        // different convention facets. This is not a native FK equality rule:
+        // deliberate dependent facets and differing representations stay owned
+        // by the application instead of being propagated back to the principal.
+        principalVariable.InitialLength = Math.Min(
+            principalVariable.InitialLength,
+            dependentVariable.InitialLength);
 
-            var principalMapping = sharedPrincipalMapping ?? typeMappingSource.FindMapping((IProperty)principal)!;
-            var dependentMapping = typeMappingSource.FindMapping((IProperty)dependent)!;
+        principalVariable.Length = principalVariable.InitialLength;
+        principalVariable.MinimumLength = Math.Max(
+            principalVariable.MinimumLength,
+            dependentVariable.MinimumLength);
 
-            if (!HaveCompatibleForeignKeyMappings(dependent, principal, dependentMapping, principalMapping)
-                || (sharedPrincipalMapping is null
-                    && !string.Equals(
-                        dependentMapping.StoreType,
-                        principalMapping.StoreType,
-                        StringComparison.OrdinalIgnoreCase)))
-            {
-                continue;
-            }
+        var mergedProperties = candidates
+            .Where(pair => ReferenceEquals(pair.Value, dependentVariable))
+            .Select(pair => pair.Key)
+            .ToArray();
 
-            var conceptualLength = sharedPrincipalMapping is not null
-                ? principalVariable!.HasConceptualLength
-                    ? principalVariable.InitialLength
-                    : null
-                : principal.GetMaxLength() ?? principalMapping.Converter?.MappingHints?.Size;
+        foreach (var property in mergedProperties)
+        {
+            candidates[property] = principalVariable;
+        }
+    }
 
-            var length = sharedPrincipalMapping is not null
-                ? principalVariable!.InitialLength
-                : conceptualLength ?? MySqlIndexByteBudget.GetStoreTypeLength(principal, principalMapping);
+    /// <summary>Gives a dependent column the fixed mapping and length of its principal when their representations match.</summary>
+    private void InheritPrincipalMapping(
+        IConventionProperty dependent,
+        IConventionProperty principal,
+        Dictionary<IConventionProperty, VariableProperty> candidates
+    )
+    {
+        if (!candidates.TryGetValue(dependent, out var variable)
+            || variable.FixedMapping is not null)
+        {
+            return;
+        }
 
-            if (length is not null)
-            {
-                // WHY: Preserve a principal's deliberate contract only when EF has
-                // inferred that representation or a shared physical alias establishes
-                // it before publication. A dependent's explicit asymmetry never
-                // anchors its principal, and no converter or collation is replaced.
-                ApplySharedFixedMapping(variable, principalMapping, length.Value, conceptualLength is not null);
-            }
+        candidates.TryGetValue(principal, out var principalVariable);
+        var sharedPrincipalMapping = principalVariable?.FixedMapping;
+
+        if (principalVariable is not null
+            && sharedPrincipalMapping is null)
+        {
+            return;
+        }
+
+        var principalMapping = sharedPrincipalMapping ?? _typeMappingSource.FindMapping((IProperty)principal)!;
+        var dependentMapping = _typeMappingSource.FindMapping((IProperty)dependent)!;
+
+        if (!HaveCompatibleForeignKeyMappings(dependent, principal, dependentMapping, principalMapping)
+            || (sharedPrincipalMapping is null
+                && !string.Equals(
+                    dependentMapping.StoreType,
+                    principalMapping.StoreType,
+                    StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        var conceptualLength = sharedPrincipalMapping is not null
+            ? principalVariable!.HasConceptualLength
+                ? principalVariable.InitialLength
+                : null
+            : principal.GetMaxLength() ?? principalMapping.Converter?.MappingHints?.Size;
+
+        var length = sharedPrincipalMapping is not null
+            ? principalVariable!.InitialLength
+            : conceptualLength ?? MySqlIndexByteBudget.GetStoreTypeLength(principal, principalMapping);
+
+        if (length is not null)
+        {
+            // WHY: Preserve a principal's deliberate contract only when EF has
+            // inferred that representation or a shared physical alias establishes
+            // it before publication. A dependent's explicit asymmetry never
+            // anchors its principal, and no converter or collation is replaced.
+            ApplySharedFixedMapping(variable, principalMapping, length.Value, conceptualLength is not null);
         }
     }
 
@@ -481,7 +528,7 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
             for (var index = 0; index < constraint.Properties.Count; index++)
             {
                 var property = constraint.Properties[index];
-                var mapping = typeMappingSource.FindMapping((IProperty)property)!;
+                var mapping = _typeMappingSource.FindMapping((IProperty)property)!;
                 var length = MySqlIndexByteBudget.GetStoreTypeLength(property, mapping);
                 var width = MySqlIndexByteBudget.GetIndexedBytes(
                     property,
@@ -587,7 +634,7 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
 
                 var length = Math.Max(variable.MinimumLength, Math.Min(variable.InitialLength, commonLength));
                 var providerType = variable.Mapping.Converter?.ProviderClrType ?? variable.Mapping.ClrType;
-                mapping = typeMappingSource.FindMapping(
+                mapping = _typeMappingSource.FindMapping(
                         providerType,
                         storeTypeName: null,
                         keyOrIndex: true,
@@ -693,16 +740,21 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
     /// FixedMapping and HasConceptualLength anchor a shared-column or principal
     /// contract that must be published unchanged instead of allocated.
     /// </summary>
-    private sealed class VariableProperty(
-        RelationalTypeMapping mapping,
-        int? existingLength
-    )
+    private sealed class VariableProperty
     {
-        internal RelationalTypeMapping Mapping { get; } = mapping;
+        public VariableProperty(
+            RelationalTypeMapping mapping,
+            int? existingLength
+        )
+        {
+            Mapping = mapping;
+            InitialLength = Math.Min(MaximumImplicitLength, existingLength ?? MaximumImplicitLength);
+            Length = Math.Min(MaximumImplicitLength, existingLength ?? MaximumImplicitLength);
+        }
 
-        internal int InitialLength { get; set; } = Math.Min(
-            MaximumImplicitLength,
-            existingLength ?? MaximumImplicitLength);
+        internal RelationalTypeMapping Mapping { get; }
+
+        internal int InitialLength { get; set; }
 
         internal RelationalTypeMapping? FixedMapping { get; set; }
 
@@ -710,6 +762,6 @@ internal sealed class MySqlIndexLengthConvention(IRelationalTypeMappingSource ty
 
         internal int MinimumLength { get; set; } = 1;
 
-        internal int Length { get; set; } = Math.Min(MaximumImplicitLength, existingLength ?? MaximumImplicitLength);
+        internal int Length { get; set; }
     }
 }

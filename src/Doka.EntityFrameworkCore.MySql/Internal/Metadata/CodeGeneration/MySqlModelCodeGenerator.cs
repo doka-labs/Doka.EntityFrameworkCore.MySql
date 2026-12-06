@@ -90,38 +90,7 @@ internal sealed partial class MySqlModelCodeGenerator : IModelCodeGenerator
         IModel model
     )
     {
-        var entityConfigurations = model
-            .GetEntityTypes()
-            .Select(entityType => new
-            {
-                EntityType = entityType,
-                PrimaryKey = entityType.FindPrimaryKey(),
-                AlternateKeys = entityType
-                    .GetKeys()
-                    .Where(key => !key.IsPrimaryKey())
-                    .OrderBy(key => key.GetName(), StringComparer.Ordinal)
-                    .ToArray(),
-                CheckConstraints = entityType
-                    .GetCheckConstraints()
-                    .OrderBy(checkConstraint => checkConstraint.Name, StringComparer.Ordinal)
-                    .ToArray(),
-                ColumnOrders = entityType
-                    .GetProperties()
-                    .Select(property => new
-                    {
-                        Property = property,
-                        Order = property.GetColumnOrder(),
-                    })
-                    .Where(configuration => configuration.Order is not null)
-                    .OrderBy(configuration => configuration.Order)
-                    .ToArray(),
-            })
-            .Where(configuration => configuration.PrimaryKey?.GetName() is not null
-                || configuration.AlternateKeys.Length > 0
-                || configuration.CheckConstraints.Length > 0
-                || configuration.ColumnOrders.Length > 0)
-            .OrderBy(configuration => configuration.EntityType.Name, StringComparer.Ordinal)
-            .ToArray();
+        var entityConfigurations = CollectEntityConfigurations(model);
 
         if (entityConfigurations.Length == 0)
         {
@@ -145,74 +114,60 @@ internal sealed partial class MySqlModelCodeGenerator : IModelCodeGenerator
 
         foreach (var configuration in entityConfigurations)
         {
-            var primaryKeyName = configuration.PrimaryKey?.GetName();
+            AppendColumnOrders(configurationCode, code, configuration, newline);
+            AppendKeyNames(configurationCode, code, configuration, newline);
+            AppendCheckConstraints(configurationCode, configuration, newline);
+        }
 
-            foreach (var columnOrder in configuration.ColumnOrders)
-            {
-                if (HasColumnOrderConfiguration(
-                    code,
-                    configuration.EntityType.Name,
-                    columnOrder.Property.Name,
-                    columnOrder.Order!.Value))
-                {
-                    continue;
-                }
+        return code.Insert(insertionIndex, configurationCode.ToString());
+    }
 
-                configurationCode
-                    .Append("        modelBuilder.Entity<")
-                    .Append(configuration.EntityType.Name)
-                    .Append(">()")
-                    .Append(newline)
-                    .Append("            .Property(e => e.")
-                    .Append(columnOrder.Property.Name)
-                    .Append(')')
-                    .Append(newline)
-                    .Append("            .HasColumnOrder(")
-                    .Append(columnOrder.Order.Value)
-                    .Append(");")
-                    .Append(newline)
-                    .Append(newline);
-            }
+    /// <summary>Collects, in name order, the entity types whose key names, check constraints or column orders EF's generator leaves out.</summary>
+    private static EntityConfiguration[] CollectEntityConfigurations(
+        IModel model
+    ) => model
+        .GetEntityTypes()
+        .Select(entityType => new EntityConfiguration(
+            entityType,
+            entityType.FindPrimaryKey(),
+            entityType
+                .GetKeys()
+                .Where(key => !key.IsPrimaryKey())
+                .OrderBy(key => key.GetName(), StringComparer.Ordinal)
+                .ToArray(),
+            entityType
+                .GetCheckConstraints()
+                .OrderBy(checkConstraint => checkConstraint.Name, StringComparer.Ordinal)
+                .ToArray(),
+            entityType
+                .GetProperties()
+                .Select(property => (Property: property, Order: property.GetColumnOrder()))
+                .Where(configuration => configuration.Order is not null)
+                .OrderBy(configuration => configuration.Order)
+                .Select(configuration => (configuration.Property, Order: configuration.Order!.Value))
+                .ToArray()))
+        .Where(configuration => configuration.PrimaryKey?.GetName() is not null
+            || configuration.AlternateKeys.Length > 0
+            || configuration.CheckConstraints.Length > 0
+            || configuration.ColumnOrders.Length > 0)
+        .OrderBy(configuration => configuration.EntityType.Name, StringComparer.Ordinal)
+        .ToArray();
 
-            if (configuration.PrimaryKey is not null
-                && primaryKeyName is not null
-                && !code.Contains($".HasName({_csharpHelper.Literal(primaryKeyName)})", StringComparison.Ordinal))
-            {
-                configurationCode
-                    .Append("        modelBuilder.Entity<")
-                    .Append(configuration.EntityType.Name)
-                    .Append(">()")
-                    .Append(newline)
-                    .Append("            .HasKey(")
-                    .Append(_csharpHelper.Lambda(configuration.PrimaryKey.Properties, "e"))
-                    .Append(')')
-                    .Append(newline)
-                    .Append("            .HasName(")
-                    .Append(_csharpHelper.Literal(primaryKeyName))
-                    .Append(");")
-                    .Append(newline)
-                    .Append(newline);
-            }
-
-            foreach (var alternateKey in configuration.AlternateKeys)
-            {
-                configurationCode
-                    .Append("        modelBuilder.Entity<")
-                    .Append(configuration.EntityType.Name)
-                    .Append(">()")
-                    .Append(newline)
-                    .Append("            .HasAlternateKey(")
-                    .Append(_csharpHelper.Lambda(alternateKey.Properties, "e"))
-                    .Append(')')
-                    .Append(newline)
-                    .Append("            .HasName(")
-                    .Append(_csharpHelper.Literal(alternateKey.GetName()))
-                    .Append(");")
-                    .Append(newline)
-                    .Append(newline);
-            }
-
-            if (configuration.CheckConstraints.Length == 0)
+    /// <summary>Appends the column orders the generated code does not configure yet.</summary>
+    private static void AppendColumnOrders(
+        StringBuilder configurationCode,
+        string code,
+        EntityConfiguration configuration,
+        string newline
+    )
+    {
+        foreach (var columnOrder in configuration.ColumnOrders)
+        {
+            if (HasColumnOrderConfiguration(
+                code,
+                configuration.EntityType.Name,
+                columnOrder.Property.Name,
+                columnOrder.Order))
             {
                 continue;
             }
@@ -222,29 +177,104 @@ internal sealed partial class MySqlModelCodeGenerator : IModelCodeGenerator
                 .Append(configuration.EntityType.Name)
                 .Append(">()")
                 .Append(newline)
-                .Append("            .ToTable(tableBuilder =>")
+                .Append("            .Property(e => e.")
+                .Append(columnOrder.Property.Name)
+                .Append(')')
                 .Append(newline)
-                .Append("            {")
+                .Append("            .HasColumnOrder(")
+                .Append(columnOrder.Order)
+                .Append(");")
+                .Append(newline)
                 .Append(newline);
+        }
+    }
 
-            foreach (var checkConstraint in configuration.CheckConstraints)
-            {
-                configurationCode
-                    .Append("                tableBuilder.HasCheckConstraint(")
-                    .Append(_csharpHelper.Literal(checkConstraint.Name))
-                    .Append(", ")
-                    .Append(_csharpHelper.Literal(checkConstraint.Sql))
-                    .Append(");")
-                    .Append(newline);
-            }
+    /// <summary>Appends the names of the primary key and of every alternate key.</summary>
+    private void AppendKeyNames(
+        StringBuilder configurationCode,
+        string code,
+        EntityConfiguration configuration,
+        string newline
+    )
+    {
+        var primaryKeyName = configuration.PrimaryKey?.GetName();
 
+        if (configuration.PrimaryKey is not null
+            && primaryKeyName is not null
+            && !code.Contains($".HasName({_csharpHelper.Literal(primaryKeyName)})", StringComparison.Ordinal))
+        {
             configurationCode
-                .Append("            });")
+                .Append("        modelBuilder.Entity<")
+                .Append(configuration.EntityType.Name)
+                .Append(">()")
+                .Append(newline)
+                .Append("            .HasKey(")
+                .Append(_csharpHelper.Lambda(configuration.PrimaryKey.Properties, "e"))
+                .Append(')')
+                .Append(newline)
+                .Append("            .HasName(")
+                .Append(_csharpHelper.Literal(primaryKeyName))
+                .Append(");")
                 .Append(newline)
                 .Append(newline);
         }
 
-        return code.Insert(insertionIndex, configurationCode.ToString());
+        foreach (var alternateKey in configuration.AlternateKeys)
+        {
+            configurationCode
+                .Append("        modelBuilder.Entity<")
+                .Append(configuration.EntityType.Name)
+                .Append(">()")
+                .Append(newline)
+                .Append("            .HasAlternateKey(")
+                .Append(_csharpHelper.Lambda(alternateKey.Properties, "e"))
+                .Append(')')
+                .Append(newline)
+                .Append("            .HasName(")
+                .Append(_csharpHelper.Literal(alternateKey.GetName()))
+                .Append(");")
+                .Append(newline)
+                .Append(newline);
+        }
+    }
+
+    /// <summary>Appends the check constraints of the table.</summary>
+    private void AppendCheckConstraints(
+        StringBuilder configurationCode,
+        EntityConfiguration configuration,
+        string newline
+    )
+    {
+        if (configuration.CheckConstraints.Length == 0)
+        {
+            return;
+        }
+
+        configurationCode
+            .Append("        modelBuilder.Entity<")
+            .Append(configuration.EntityType.Name)
+            .Append(">()")
+            .Append(newline)
+            .Append("            .ToTable(tableBuilder =>")
+            .Append(newline)
+            .Append("            {")
+            .Append(newline);
+
+        foreach (var checkConstraint in configuration.CheckConstraints)
+        {
+            configurationCode
+                .Append("                tableBuilder.HasCheckConstraint(")
+                .Append(_csharpHelper.Literal(checkConstraint.Name))
+                .Append(", ")
+                .Append(_csharpHelper.Literal(checkConstraint.Sql))
+                .Append(");")
+                .Append(newline);
+        }
+
+        configurationCode
+            .Append("            });")
+            .Append(newline)
+            .Append(newline);
     }
 
     private static bool HasColumnOrderConfiguration(
@@ -331,4 +361,13 @@ internal sealed partial class MySqlModelCodeGenerator : IModelCodeGenerator
         @"^(?<indent>\s*)public\s+virtual\s+DbSet<(?<entity>[^>]+)>\s+(?<name>\w+)\s+\{\s*get;\s*set;\s*\}\s*$",
         RegexOptions.Multiline | RegexOptions.Compiled | RegexOptions.CultureInvariant)]
     private static partial Regex DbSetPropertyRegex();
+
+    /// <summary>Holds the relational facts of one entity type that the generated configuration must carry.</summary>
+    private sealed record EntityConfiguration(
+        IEntityType EntityType,
+        IKey? PrimaryKey,
+        IKey[] AlternateKeys,
+        ICheckConstraint[] CheckConstraints,
+        (IProperty Property, int Order)[] ColumnOrders
+    );
 }

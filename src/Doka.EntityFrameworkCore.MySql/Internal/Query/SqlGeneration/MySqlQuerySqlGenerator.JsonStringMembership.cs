@@ -56,9 +56,10 @@ internal sealed partial class MySqlQuerySqlGenerator
             Sql.AppendLine("LIMIT 1");
         }
 
-        Sql.Append(negated
-            ? ") IS NULL END)"
-            : ") IS NOT NULL END)");
+        Sql.Append(
+            negated
+                ? ") IS NULL END)"
+                : ") IS NOT NULL END)");
     }
 
     /// <summary>Uses the already unique row-source alias and its quoted column name.</summary>

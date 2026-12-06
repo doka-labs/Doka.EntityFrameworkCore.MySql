@@ -73,10 +73,10 @@ public sealed class MySqlTimeSpanJsonValueReaderWriterTests
             ? s_maximum + TimeSpan.FromTicks(1)
             : -s_maximum - TimeSpan.FromTicks(1);
 
-        void act() => readerWriter.ToJsonString(value);
+        void Act() => readerWriter.ToJsonString(value);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);

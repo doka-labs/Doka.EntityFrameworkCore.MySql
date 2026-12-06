@@ -146,16 +146,3 @@ internal static class MySqlConnectionContract
         MySqlConfigurationFailureReason.UserVariablesUnavailable,
         "This context requires server-side user variables. Enable AllowUserVariables=true.");
 }
-
-internal sealed class MySqlConnectionContractException : InvalidOperationException
-{
-    public MySqlConnectionContractException(
-        MySqlConfigurationFailureReason reason,
-        string message
-    ) : base(message)
-    {
-        Reason = reason;
-    }
-
-    public MySqlConfigurationFailureReason Reason { get; }
-}

@@ -1,0 +1,51 @@
+name: Maintenance
+run-name: ${{ inputs.maintenance && format('maintenance {0}', inputs.schedule-correlation) || 'Maintenance' }}
+
+# Runs the engine contracts against the newest published EF Core patch and the
+# integration tests on every engine line once a week on main, and on every
+# other active release line when the release-lines coordinator dispatches it.
+# The run finds what changed outside the repository: a new upstream patch, a
+# new driver release or a rebuilt runner image.
+
+on:
+  schedule:
+    - cron: "15 2 * * 4"
+  workflow_dispatch:
+    inputs:
+      maintenance:
+        type: boolean
+        default: false
+      schedule-correlation:
+        type: string
+        default: ""
+      schedule-source-sha:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    uses: doka-labs/workflows/.github/workflows/release-line-guard.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    with:
+      maintenance: ${{ inputs.maintenance || false }}
+      schedule-correlation: ${{ inputs.schedule-correlation || '' }}
+      schedule-source-sha: ${{ inputs.schedule-source-sha || '' }}
+
+  engine:
+    needs: guard
+    if: needs.guard.outputs.proceed == 'true'
+    uses: $/.github/workflows/tests-engine.yml
+    with:
+      floating-ef-core: true
+
+  integration:
+    needs: guard
+    if: needs.guard.outputs.proceed == 'true'
+    uses: $/.github/workflows/tests-integration.yml
+
+  ef-core:
+    needs: guard
+    if: needs.guard.outputs.proceed == 'true'
+    uses: $/.github/workflows/tests-ef-core-range.yml

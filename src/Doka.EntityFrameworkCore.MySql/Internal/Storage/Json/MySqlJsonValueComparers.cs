@@ -452,6 +452,39 @@ internal static class MySqlJsonValueComparers
             return true;
         }
 
+        if (TryGetJsonIntegerAsDouble(value, out number))
+        {
+            return true;
+        }
+
+        if (value.TryGetValue<Half>(out var halfValue))
+        {
+            number = (double)halfValue;
+            return true;
+        }
+
+        if (value.TryGetValue<Int128>(out var signedInt128Value))
+        {
+            number = (double)signedInt128Value;
+            return true;
+        }
+
+        if (value.TryGetValue<UInt128>(out var unsignedInt128Value))
+        {
+            number = (double)unsignedInt128Value;
+            return true;
+        }
+
+        number = 0;
+        return false;
+    }
+
+    /// <summary>Reads a JSON value that holds one of the 8- to 64-bit integer types.</summary>
+    private static bool TryGetJsonIntegerAsDouble(
+        JsonValue value,
+        out double number
+    )
+    {
         if (value.TryGetValue<long>(out var longValue))
         {
             number = longValue;
@@ -497,24 +530,6 @@ internal static class MySqlJsonValueComparers
         if (value.TryGetValue<byte>(out var byteValue))
         {
             number = byteValue;
-            return true;
-        }
-
-        if (value.TryGetValue<Half>(out var halfValue))
-        {
-            number = (double)halfValue;
-            return true;
-        }
-
-        if (value.TryGetValue<Int128>(out var signedInt128Value))
-        {
-            number = (double)signedInt128Value;
-            return true;
-        }
-
-        if (value.TryGetValue<UInt128>(out var unsignedInt128Value))
-        {
-            number = (double)unsignedInt128Value;
             return true;
         }
 

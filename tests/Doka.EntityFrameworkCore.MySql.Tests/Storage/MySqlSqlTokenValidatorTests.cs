@@ -17,8 +17,6 @@ public sealed class MySqlSqlTokenValidatorTests
         string token
     )
     {
-        // Arrange: The theory supplies token.
-
         // Act
         var actual = MySqlSqlTokenValidator.ValidateIdentifier(token, MySqlAnnotationNames.Collation);
 
@@ -39,10 +37,10 @@ public sealed class MySqlSqlTokenValidatorTests
     )
     {
         // Arrange
-        void act() => MySqlSqlTokenValidator.ValidateIdentifier(token, MySqlAnnotationNames.Collation);
+        void Act() => MySqlSqlTokenValidator.ValidateIdentifier(token, MySqlAnnotationNames.Collation);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(recordedException);
@@ -65,10 +63,10 @@ public sealed class MySqlSqlTokenValidatorTests
     )
     {
         // Arrange
-        void act() => MySqlSqlTokenValidator.ValidateIdentifier(token!, tokenName!);
+        void Act() => MySqlSqlTokenValidator.ValidateIdentifier(token!, tokenName!);
 
         // Act
-        var exception = Record.Exception(act);
+        var exception = Record.Exception(Act);
 
         // Assert
         Assert.IsType(exceptionType, exception);

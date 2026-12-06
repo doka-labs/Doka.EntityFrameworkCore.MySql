@@ -101,9 +101,10 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 .Append(collation);
         }
 
-        builder.Append(operation.IsNullable
-            ? " NULL"
-            : " NOT NULL");
+        builder.Append(
+            operation.IsNullable
+                ? " NULL"
+                : " NOT NULL");
 
         DefaultValue(operation.DefaultValue, operation.DefaultValueSql, columnType, builder);
     }
@@ -180,12 +181,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         if (string.IsNullOrWhiteSpace(columnType))
         {
             throw new InvalidOperationException(
-                $"The computed column '{table ?? "<unknown-table>"}.{name}' must declare an explicit column type.");
+                $"The computed column '{table}.{name}' must declare an explicit column type.");
         }
 
         var computedColumnSql = operation.ComputedColumnSql
             ?? throw new InvalidOperationException(
-                $"The computed column '{table ?? "<unknown-table>"}.{name}' must declare a computed SQL expression.");
+                $"The computed column '{table}.{name}' must declare a computed SQL expression.");
 
         builder
             .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(name))

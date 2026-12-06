@@ -15,7 +15,8 @@ internal sealed class MySqlRelationalCommandBuilder : RelationalCommandBuilder
         // rather than accidentally logging executable text containing sensitive literals.
         var command = base.Build();
 
-        return new MySqlRelationalCommand(Dependencies,
+        return new MySqlRelationalCommand(
+            Dependencies,
             command.CommandText,
             command.LogCommandText,
             command.Parameters);

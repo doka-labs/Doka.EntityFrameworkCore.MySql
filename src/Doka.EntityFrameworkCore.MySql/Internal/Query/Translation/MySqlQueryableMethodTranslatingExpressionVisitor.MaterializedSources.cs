@@ -72,7 +72,8 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
 
         TableExpressionBase table = frontierMaximumDepth is not null
             ? new MySqlRecursiveCteReferenceExpression(referenceAlias, bindingId, frontierMaximumDepth)
-            : new MySqlMaterializedSourceExpression(referenceAlias,
+            : new MySqlMaterializedSourceExpression(
+                referenceAlias,
                 bindingId,
                 new MySqlMaterializedSourceDefinition(definition, kind),
                 annotations: null);

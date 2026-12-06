@@ -140,10 +140,10 @@ public sealed class MySqlSentinelContractTests
             .GetName(MySqlSentinelKind.JsonSet)
             .Replace("json_set", "unknown", StringComparison.Ordinal);
 
-        void act() => MySqlSentinelContract.Resolve(unknownName, argumentCount: 1);
+        void Act() => MySqlSentinelContract.Resolve(unknownName, argumentCount: 1);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -156,12 +156,12 @@ public sealed class MySqlSentinelContractTests
     public void Non_interval_sentinel_rejects_interval_unit()
     {
         // Arrange
-        static void act() => MySqlSentinelContract.GetName(
+        static void Act() => MySqlSentinelContract.GetName(
             MySqlSentinelKind.Match,
             MySqlIntervalUnit.Day);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentException>(recordedException);
@@ -184,7 +184,6 @@ public sealed class MySqlSentinelContractTests
             or MySqlSentinelKind.TimeOfDayTicks
             or MySqlSentinelKind.OnesComplement => 1,
         MySqlSentinelKind.JsonSet => 3,
-        MySqlSentinelKind.GroupConcat => 2,
         _ => 2,
     };
 }

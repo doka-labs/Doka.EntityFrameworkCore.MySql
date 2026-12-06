@@ -59,7 +59,8 @@ internal static class MySqlSequenceValueGenerator
         ArgumentException.ThrowIfNullOrWhiteSpace(sequenceName);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(increment);
 
-        await using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
+        await using var commandDisposal = command.ConfigureAwait(false);
         command.CommandText = GenerateNextValueSql(sequenceName, increment, supportsNativeSequences);
 
         var result = await command

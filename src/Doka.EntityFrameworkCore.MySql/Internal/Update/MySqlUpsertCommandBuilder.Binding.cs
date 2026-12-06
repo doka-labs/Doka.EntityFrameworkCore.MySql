@@ -13,7 +13,7 @@ internal sealed partial class MySqlUpsertCommandBuilder
     )
         where TEntity : class
     {
-        var rows = new List<BoundRow>();
+        List<BoundRow> rows = [];
         var bytes = _fixedPayloadBytes;
         var parameterCount = 0;
 

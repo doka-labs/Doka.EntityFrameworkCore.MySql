@@ -58,7 +58,8 @@ public sealed class MySqlInsertSelectExpressionTests
         // Assert
         var insert = Assert.IsType<MySqlInsertSelectExpression>(actual);
         Assert.Equal(original.Columns.Count, insert.Source.Projection.Count);
-        Assert.Equal("Value",
+        Assert.Equal(
+            "Value",
             Assert.Single(insert.Source.Projection)
                 .Alias);
 
@@ -76,7 +77,8 @@ public sealed class MySqlInsertSelectExpressionTests
             .GetService<IRelationalTypeMappingSource>()
             .FindMapping(typeof(int))!;
 
-        var complete = leaf.Update(leaf.Tables,
+        var complete = leaf.Update(
+            leaf.Tables,
             leaf.Predicate,
             leaf.GroupBy,
             leaf.Having,
@@ -85,16 +87,19 @@ public sealed class MySqlInsertSelectExpressionTests
             leaf.Offset,
             leaf.Limit);
 
-        var binding = new MySqlMaterializedSourceExpression("c",
+        var binding = new MySqlMaterializedSourceExpression(
+            "c",
             17,
             new MySqlMaterializedSourceDefinition(complete, MySqlSourceBindingKind.Ordinary),
             annotations: null);
 
 #pragma warning disable EF1001 // Exact immutable relational-node fixture for the provider's positional pruning seam.
-        var source = SelectExpression.CreateImmutable("insertSource",
+        var source = SelectExpression.CreateImmutable(
+            "insertSource",
             [binding],
             [
-                new ProjectionExpression(new ColumnExpression("Value", "c", typeof(int), mapping, nullable: false),
+                new ProjectionExpression(
+                    new ColumnExpression("Value", "c", typeof(int), mapping, nullable: false),
                     "Value"),
             ],
             new SqlAliasManager());
@@ -107,14 +112,16 @@ public sealed class MySqlInsertSelectExpressionTests
 
         // Assert
         var insert = Assert.IsType<MySqlInsertSelectExpression>(actual);
-        Assert.Equal("Value",
+        Assert.Equal(
+            "Value",
             Assert.Single(insert.Source.Projection)
                 .Alias);
 
         Assert.Equal("Value", Assert.Single(insert.Columns));
         var retained = Assert.IsType<MySqlMaterializedSourceExpression>(Assert.Single(insert.Source.Tables));
         Assert.Equal(MySqlSourceBindingKind.Ordinary, retained.Kind);
-        Assert.Equal("Value",
+        Assert.Equal(
+            "Value",
             Assert.Single(retained.Source.Projection)
                 .Alias);
     }
@@ -218,17 +225,21 @@ public sealed class MySqlInsertSelectExpressionTests
     }
 
     /// <summary>Creates a cold offline model using the existing explicit transient-provider policy.</summary>
-    private static ExpressionContext CreateContext() => new(new DbContextOptionsBuilder<ExpressionContext>()
-        .EnableServiceProviderCaching(false)
-        .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
-        .UseMySql("Server=localhost;Database=insert_expression;User ID=unused;",
-            MySqlServerVersion.MySql(new Version(8, 4, 0)))
-        .Options);
+    private static ExpressionContext CreateContext() => new(
+        new DbContextOptionsBuilder<ExpressionContext>()
+            .EnableServiceProviderCaching(false)
+            .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning))
+            .UseMySql(
+                "Server=localhost;Database=insert_expression;User ID=unused;",
+                MySqlServerVersion.MySql(new Version(8, 4, 0)))
+            .Options);
 
     /// <summary>Creates a real one-table SQL statement for copy and quotation controls.</summary>
     private static MySqlInsertSelectExpression CreateSql(
         ExpressionContext context
-    ) => new(new TableExpression("target",
+    ) => new(
+        new TableExpression(
+            "target",
             context
                 .Model
                 .GetRelationalModel()
@@ -249,7 +260,8 @@ public sealed class MySqlInsertSelectExpressionTests
             .FindMapping(typeof(int))!;
 
 #pragma warning disable EF1001 // Exact relational-node fixture construction, as used by the provider's existing SQL-node tests.
-        return SelectExpression.CreateImmutable("insertSource",
+        return SelectExpression.CreateImmutable(
+            "insertSource",
             [],
             [new ProjectionExpression(new SqlConstantExpression(value, mapping), "Value")],
             new SqlAliasManager());
@@ -307,7 +319,7 @@ public sealed class MySqlInsertSelectExpressionTests
 
     private sealed class ExpressionTarget
     {
-        public int Id { get; set; }
-        public int Value { get; set; }
+        public int Id { get; init; }
+        public int Value { get; init; }
     }
 }

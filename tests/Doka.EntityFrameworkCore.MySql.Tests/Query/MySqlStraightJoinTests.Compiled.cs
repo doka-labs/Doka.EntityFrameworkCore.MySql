@@ -11,7 +11,7 @@ public sealed partial class MySqlStraightJoinTests
     )
     {
         // Arrange
-        var commands = new List<string>();
+        List<string> commands = [];
         using var services = CreateRecordingServices(commands);
         using var context = CreateContext(mariaDb, services: services);
         var query = EF.CompileQuery((JoinContext db, int minimum) => db
@@ -27,11 +27,14 @@ public sealed partial class MySqlStraightJoinTests
                     Child = right.Id,
                 }));
 
-        void act() => _ = query(context, 17)
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = query(context, 17)
             .ToArray();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<ConnectionBlockedException>(recordedException);
@@ -49,7 +52,7 @@ public sealed partial class MySqlStraightJoinTests
     )
     {
         // Arrange
-        var commands = new List<string>();
+        List<string> commands = [];
         await using var services = CreateRecordingServices(commands);
         await using var context = CreateContext(mariaDb, services: services);
         var query = EF.CompileAsyncQuery((JoinContext db, int minimum) => db
@@ -65,8 +68,11 @@ public sealed partial class MySqlStraightJoinTests
                     Child = right.Id,
                 }));
 
-        async Task act()
+        async Task Act()
         {
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             await foreach (var unused in query(context, 17)
                 .WithCancellation(CancellationToken.None))
             {
@@ -75,7 +81,7 @@ public sealed partial class MySqlStraightJoinTests
         }
 
         // Act
-        var recordedException = await Record.ExceptionAsync(act);
+        var recordedException = await Record.ExceptionAsync(Act);
 
         // Assert
         var error = Assert.IsType<ConnectionBlockedException>(recordedException);
@@ -102,6 +108,10 @@ public sealed partial class MySqlStraightJoinTests
         });
 
         var query = source.WithMaterializedSource(selected =>
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .Nodes
                 .Where(owner => selected.Any(value => value.TenantId == owner.TenantId))
@@ -131,6 +141,10 @@ public sealed partial class MySqlStraightJoinTests
                             left.TenantId,
                         })
                     .Join(
+
+                        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                        // captured resource ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         context.Nodes,
                         pair => new
                         {
@@ -159,10 +173,10 @@ public sealed partial class MySqlStraightJoinTests
 
         var sql = query.ToQueryString();
 
-        Task act() => query.ToArrayAsync(CancellationToken.None);
+        Task Act() => query.ToArrayAsync(CancellationToken.None);
 
         // Act
-        var recordedException = await Record.ExceptionAsync(act);
+        var recordedException = await Record.ExceptionAsync(Act);
 
         // Assert
         var error = Assert.IsType<ConnectionBlockedException>(recordedException);

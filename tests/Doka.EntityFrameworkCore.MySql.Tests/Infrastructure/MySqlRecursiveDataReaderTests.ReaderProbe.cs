@@ -127,7 +127,8 @@ public sealed partial class MySqlRecursiveDataReaderTests
         }
 
         [return:
-            DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties
+            DynamicallyAccessedMembers(
+                DynamicallyAccessedMemberTypes.PublicProperties
                 | DynamicallyAccessedMemberTypes.PublicFields)]
         public override Type GetFieldType(
             int ordinal

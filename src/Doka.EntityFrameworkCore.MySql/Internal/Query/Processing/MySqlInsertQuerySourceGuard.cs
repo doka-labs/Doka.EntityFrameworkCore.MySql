@@ -111,7 +111,8 @@ internal sealed class MySqlInsertQuerySourceGuard : ExpressionVisitor
             }
 
             if (include is ConstantExpression { Value: string path }
-                && IncludesCollection(node
+                && IncludesCollection(
+                    node
                         .Method
                         .GetGenericArguments()[0],
                     path))

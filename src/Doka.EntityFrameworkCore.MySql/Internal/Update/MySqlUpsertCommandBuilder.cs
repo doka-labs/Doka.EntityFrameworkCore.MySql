@@ -56,10 +56,40 @@ internal sealed partial class MySqlUpsertCommandBuilder
 
         if (updatePropertyNames.Count == 0)
         {
-            throw new ArgumentException("UPSERT requires a nonempty explicit update selection.",
+            throw new ArgumentException(
+                "UPSERT requires a nonempty explicit update selection.",
                 nameof(updatePropertyNames));
         }
 
+        var updateProperties = ResolveUpdateProperties(entityType, target, updatePropertyNames);
+        List<ReadOnlyGuard> readOnlyGuards = [];
+        var columns = ResolveColumns(entityType, target, updateProperties, readOnlyGuards);
+
+        if (columns.Count == 0)
+        {
+            throw new InvalidOperationException("UPSERT has no writable mapped input columns.");
+        }
+
+        var values = columns.ToArray();
+
+        return new MySqlUpsertCommandBuilder(
+            target,
+            values,
+
+            // WHY: Freeze the computed-property guard array when the command descriptor is created.
+            // ReSharper disable once UseCollectionExpression
+            readOnlyGuards.ToArray(),
+            BuildHeader(target, values, sql),
+            BuildUpdateClause(target, values, engine, sql));
+    }
+
+    /// <summary>Resolves the explicit update selection to unique, updatable EF properties.</summary>
+    private static HashSet<IProperty> ResolveUpdateProperties(
+        IEntityType entityType,
+        MySqlDirectWriteTarget target,
+        IReadOnlyList<string> updatePropertyNames
+    )
+    {
         var updateProperties = new HashSet<IProperty>();
 
         // WHY: Index the caller's read-only list without an interface enumerator;
@@ -69,6 +99,9 @@ internal sealed partial class MySqlUpsertCommandBuilder
         for (var index = 0; index < updatePropertyNames.Count; index++)
         {
             var name = updatePropertyNames[index];
+
+            // WHY: The names are caller input on a public API and can contain null despite the annotation.
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             var property = name is null
                 ? null
                 : entityType.FindProperty(name);
@@ -76,7 +109,8 @@ internal sealed partial class MySqlUpsertCommandBuilder
             if (property is null
                 || !updateProperties.Add(property))
             {
-                throw new ArgumentException("UPSERT update properties must be known, unique EF property names.",
+                throw new ArgumentException(
+                    "UPSERT update properties must be known, unique EF property names.",
                     nameof(updatePropertyNames));
             }
 
@@ -86,13 +120,24 @@ internal sealed partial class MySqlUpsertCommandBuilder
                 || column.ComputedColumnSql is not null
                 || property.GetAfterSaveBehavior() != PropertySaveBehavior.Save)
             {
-                throw new ArgumentException("UPSERT cannot update keys, computed, or read-only properties.",
+                throw new ArgumentException(
+                    "UPSERT cannot update keys, computed, or read-only properties.",
                     nameof(updatePropertyNames));
             }
         }
 
-        var columns = new List<Column>();
-        var readOnlyGuards = new List<ReadOnlyGuard>();
+        return updateProperties;
+    }
+
+    /// <summary>Resolves every writable input column and collects the guards of computed read-only properties.</summary>
+    private static List<Column> ResolveColumns(
+        IEntityType entityType,
+        MySqlDirectWriteTarget target,
+        HashSet<IProperty> updateProperties,
+        List<ReadOnlyGuard> readOnlyGuards
+    )
+    {
+        List<Column> columns = [];
         var physicalColumns = new HashSet<IColumn>();
 
         foreach (var property in entityType.GetProperties())
@@ -109,12 +154,14 @@ internal sealed partial class MySqlUpsertCommandBuilder
             {
                 if (property.GetBeforeSaveBehavior() == PropertySaveBehavior.Throw)
                 {
-                    readOnlyGuards.Add(new ReadOnlyGuard(property,
-                        property.IsShadowProperty()
-                            ? null
-                            : property.GetGetter(),
-                        property.GetValueComparer(),
-                        property.Sentinel));
+                    readOnlyGuards.Add(
+                        new ReadOnlyGuard(
+                            property,
+                            property.IsShadowProperty()
+                                ? null
+                                : property.GetGetter(),
+                            property.GetValueComparer(),
+                            property.Sentinel));
                 }
 
                 continue;
@@ -143,27 +190,32 @@ internal sealed partial class MySqlUpsertCommandBuilder
             var mapping = column.FindColumnMapping(entityType)
                 ?? throw new InvalidOperationException("UPSERT requires an exact physical column mapping.");
 
-            columns.Add(new Column(
-                property,
-                column,
-                mapping.TypeMapping,
-                property.IsShadowProperty()
-                    ? null
-                    : property.GetGetter(),
-                property.GetValueComparer(),
-                property.Sentinel,
-                property.GetBeforeSaveBehavior(),
-                property.ValueGenerated,
-                generatedOnAdd && hasServerDefault,
-                selectedForUpdate));
+            columns.Add(
+                new Column(
+                    property,
+                    column,
+                    mapping.TypeMapping,
+                    property.IsShadowProperty()
+                        ? null
+                        : property.GetGetter(),
+                    property.GetValueComparer(),
+                    property.Sentinel,
+                    property.GetBeforeSaveBehavior(),
+                    property.ValueGenerated,
+                    generatedOnAdd && hasServerDefault,
+                    selectedForUpdate));
         }
 
-        if (columns.Count == 0)
-        {
-            throw new InvalidOperationException("UPSERT has no writable mapped input columns.");
-        }
+        return columns;
+    }
 
-        var values = columns.ToArray();
+    /// <summary>Builds the INSERT prefix with the column list up to the VALUES keyword.</summary>
+    private static string BuildHeader(
+        MySqlDirectWriteTarget target,
+        Column[] values,
+        ISqlGenerationHelper sql
+    )
+    {
         var header = new StringBuilder("INSERT INTO ")
             .Append(sql.DelimitIdentifier(target.Table.Name, target.Table.Schema))
             .Append(" (");
@@ -179,6 +231,18 @@ internal sealed partial class MySqlUpsertCommandBuilder
         }
 
         header.Append(") VALUES\n");
+
+        return header.ToString();
+    }
+
+    /// <summary>Builds the row alias and the ON DUPLICATE KEY UPDATE assignments in the syntax the engine supports.</summary>
+    private static string BuildUpdateClause(
+        MySqlDirectWriteTarget target,
+        Column[] values,
+        EngineProfile engine,
+        ISqlGenerationHelper sql
+    )
+    {
         var suffix = new StringBuilder();
         var rowAlias = string.Equals(target.Table.Name, "__doka_incoming", StringComparison.OrdinalIgnoreCase)
             ? "__doka_incoming_1"
@@ -235,13 +299,7 @@ internal sealed partial class MySqlUpsertCommandBuilder
 
         suffix.Append(sql.StatementTerminator);
 
-        return new MySqlUpsertCommandBuilder(target,
-            values,
-            // WHY: Freeze the computed-property guard array when the command descriptor is created.
-            // ReSharper disable once UseCollectionExpression
-            readOnlyGuards.ToArray(),
-            header.ToString(),
-            suffix.ToString());
+        return suffix.ToString();
     }
 
     /// <summary>Rejects mappings whose write contract cannot be represented by one direct UPSERT target.</summary>

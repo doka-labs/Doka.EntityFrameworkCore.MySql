@@ -14,38 +14,38 @@ public sealed partial class MySqlObservabilityContractTests
                 .GetProperty("operations")
                 .EnumerateArray())
             {
-                yield return new object[]
-                {
+                yield return
+                [
                     OperationId(operation),
                     MySqlDiagnosticTags.Engine,
                     new[] { MySqlDiagnosticTags.MariaDb, MySqlDiagnosticTags.MySql },
-                };
+                ];
             }
 
-            yield return new object[]
-            {
+            yield return
+            [
                 "server-version-resolution", "support_status", Enum.GetNames<MySqlServerVersionSupportStatus>(),
-            };
+            ];
 
-            yield return new object[]
-            {
+            yield return
+            [
                 "server-version-resolution",
                 "compatibility_mode",
                 Enum.GetNames<MySqlServerVersionCompatibilityMode>(),
-            };
+            ];
 
-            yield return new object[]
-            {
+            yield return
+            [
                 "migration-lock-acquire",
                 "outcome",
                 new[] { MySqlDiagnosticTags.Acquired, MySqlDiagnosticTags.Failed, MySqlDiagnosticTags.Timeout },
-            };
+            ];
 
-            yield return new object[] { "retry-attempt", "outcome", new[] { MySqlDiagnosticTags.Attempt } };
-            yield return new object[]
-            {
+            yield return ["retry-attempt", "outcome", new[] { MySqlDiagnosticTags.Attempt }];
+            yield return
+            [
                 "command-cancellation", "path", new[] { MySqlDiagnosticTags.Hard, MySqlDiagnosticTags.Soft },
-            };
+            ];
         }
     }
 }

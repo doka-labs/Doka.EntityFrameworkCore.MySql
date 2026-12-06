@@ -124,7 +124,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
                 .GetService<IModificationCommandBatchFactory>()
                 .Create();
 
-            var commands = new List<TestCommand>();
+            List<TestCommand> commands = [];
             var mappings = (IList<ResultSetMapping>)typeof(ReaderModificationCommandBatch)
                 .GetProperty("ResultSetMappings", s_instanceMembers)!
                 .GetValue(batch)!;
@@ -218,7 +218,7 @@ public sealed partial class MySqlGeneratedValueReadbackTests
 
     private sealed class EntryOwner
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
     }
 
     /// <summary>

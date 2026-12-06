@@ -90,12 +90,12 @@ public sealed class MySqlConnectionContractTests
     )
     {
         // Arrange
-        void act() => MySqlConnectionContract.NormalizeProviderOwned(
+        void Act() => MySqlConnectionContract.NormalizeProviderOwned(
             $"{BaseConnectionString}{option};",
             userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -141,12 +141,12 @@ public sealed class MySqlConnectionContractTests
     )
     {
         // Arrange
-        void act() => MySqlConnectionContract.NormalizeProviderOwned(
+        void Act() => MySqlConnectionContract.NormalizeProviderOwned(
             $"{BaseConnectionString}GuidFormat={guidFormat};",
             userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -160,12 +160,12 @@ public sealed class MySqlConnectionContractTests
     public void Legacy_guid_transport_is_rejected_for_provider_owned_strings()
     {
         // Arrange
-        static void act() => MySqlConnectionContract.NormalizeProviderOwned(
+        static void Act() => MySqlConnectionContract.NormalizeProviderOwned(
             $"{BaseConnectionString}Old Guids=true;",
             userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -246,12 +246,12 @@ public sealed class MySqlConnectionContractTests
     )
     {
         // Arrange
-        void act() => MySqlConnectionContract.NormalizeProviderOwned(
+        void Act() => MySqlConnectionContract.NormalizeProviderOwned(
             $"{BaseConnectionString}{option};",
             userVariablesRequired: true);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -265,12 +265,12 @@ public sealed class MySqlConnectionContractTests
     public void Malformed_provider_owned_string_uses_a_sanitized_error()
     {
         // Arrange
-        static void act() => MySqlConnectionContract.NormalizeProviderOwned(
+        static void Act() => MySqlConnectionContract.NormalizeProviderOwned(
             $"{BaseConnectionString}Unsupported Secret Option=secret-canary;",
             userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -292,10 +292,13 @@ public sealed class MySqlConnectionContractTests
 
         connection.Open();
 
-        void act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -359,10 +362,13 @@ public sealed class MySqlConnectionContractTests
         using var connection = new ContractDbConnection($"{BaseConnectionString}{option};");
         connection.Open();
 
-        void act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -380,10 +386,13 @@ public sealed class MySqlConnectionContractTests
         var configured = CompatibleBorrowedConnectionString + "UseAffectedRows=true;";
         using var connection = new ContractDbConnection(configured);
 
-        void act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: false);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -406,10 +415,13 @@ public sealed class MySqlConnectionContractTests
         using var connection = new ContractDbConnection(
             CompatibleBorrowedConnectionString + option);
 
-        void act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: true);
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => MySqlConnectionContract.ValidateBorrowed(connection, userVariablesRequired: true);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);
@@ -456,12 +468,16 @@ public sealed class MySqlConnectionContractTests
         // Arrange
         using var dataSource = new MySqlDataSourceBuilder(BaseConnectionString + options).Build();
 
-        void act() => new MySqlOptionsExtension()
+        void Act() => new MySqlOptionsExtension()
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             .WithDataSource(dataSource)
             .WithUserVariablesRequired();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<MySqlConnectionContractException>(recordedException);

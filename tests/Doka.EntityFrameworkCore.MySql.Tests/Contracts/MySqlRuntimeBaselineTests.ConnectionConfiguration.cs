@@ -93,10 +93,13 @@ public sealed partial class MySqlRuntimeBaselineTests
 
         using var context = new RuntimeBaselineContext(builder.Options);
 
-        void act() => _ = context.Database.GetDbConnection();
+        // WHY: This expression is built and evaluated inside the method, before the using scope of the
+        // captured resource ends.
+        // ReSharper disable once AccessToDisposedClosure
+        void Act() => _ = context.Database.GetDbConnection();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlConnectionContractException>(recordedException);

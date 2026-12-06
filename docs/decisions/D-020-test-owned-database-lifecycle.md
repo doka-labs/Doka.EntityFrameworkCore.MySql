@@ -118,7 +118,7 @@ integration and specification tests. Those jobs invoke the same fixture-owned
 lifecycle used locally. The specification matrix is binding for all six active
 LTS targets; failures are not allowed to continue silently.
 
-Compose remains an operator-selected debugging and benchmark mechanism. `eng/test-integration.sh --up-test-down` is the compatibility path for an explicit Compose run and removes its volumes afterwards. The default `eng/test-integration.sh` path uses Testcontainers.
+Compose remains the mechanism of the benchmark runs and of a database a contributor starts by hand. `eng/testing/test-integration.sh`, which also starts the samples, the migration deployment and the runtime posture applications, uses Testcontainers.
 
 ### Re-evaluation Triggers
 
@@ -143,8 +143,8 @@ Compose remains an operator-selected debugging and benchmark mechanism. `eng/tes
 
 ### Implementation References
 
-- `tests/Doka.EntityFrameworkCore.MySql.TestUtilities/IntegrationTestEnvironment.cs`
-- `eng/test-integration.sh`
+- `tests/Doka.EntityFrameworkCore.MySql.Integration.Tests/TestUtilities/IntegrationTestEnvironment.cs`
+- `eng/testing/test-integration.sh`
 - `docker/compose.yml`
 
 ### Sources

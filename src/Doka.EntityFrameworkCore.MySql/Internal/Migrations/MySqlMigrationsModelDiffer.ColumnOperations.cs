@@ -275,7 +275,7 @@ internal sealed partial class MySqlMigrationsModelDiffer
         List<MigrationOperation> operations
     )
     {
-        var uniqueAlterColumns = new List<AlterColumnOperation>();
+        List<AlterColumnOperation> uniqueAlterColumns = [];
 
         foreach (var alterColumn in operations
             .OfType<AlterColumnOperation>()

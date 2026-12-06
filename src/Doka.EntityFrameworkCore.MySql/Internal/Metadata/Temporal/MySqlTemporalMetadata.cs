@@ -278,17 +278,3 @@ internal static class MySqlTemporalMetadata
         return columnName;
     }
 }
-
-internal sealed record MySqlTemporalTableMetadata(
-    string? HistoryTable,
-    string? HistorySchema,
-    string PeriodStartColumn,
-    string PeriodEndColumn
-);
-
-internal sealed record MySqlTemporalEmulationMarker(
-    string? HistorySchema,
-    string HistoryTable,
-    string PeriodStartColumn,
-    string PeriodEndColumn
-);

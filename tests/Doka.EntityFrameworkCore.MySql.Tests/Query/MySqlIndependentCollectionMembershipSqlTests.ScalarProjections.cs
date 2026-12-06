@@ -121,8 +121,9 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         // WHY: The typed constant preserves SQL NULL as a boolean operand; EF10's
         // factory overload requires a non-null value and cannot represent this control.
         var other = candidate == "comparison"
-            ? (SqlExpression)sql.GreaterThan(otherColumn, sql.Constant(0, IntTypeMapping.Default))
-            : new SqlConstantExpression(candidate == "false"
+            ? sql.GreaterThan(otherColumn, sql.Constant(0, IntTypeMapping.Default))
+            : new SqlConstantExpression(
+                candidate == "false"
                     ? false
                     : null,
                 typeof(bool),
@@ -136,7 +137,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             ? other
             : nullTest;
 
-        var jsonTable = new MySqlJsonTableExpression("j",
+        var jsonTable = new MySqlJsonTableExpression(
+            "j",
             new ColumnExpression("Document", "e", typeof(string), MySqlStringTypeMapping.Default, nullable: false),
             null,
             [
@@ -151,7 +153,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             .Tables
             .Single(table => table.Name == "MembershipRows");
 
-        var query = CreateSelect(negated
+        var query = CreateSelect(
+            negated
                 ? sql.Not(membership)
                 : membership,
             [new TableExpression("e", table)]);
@@ -182,14 +185,16 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         // WHY: IS and <=> share left-associative precedence. Grouping only selected
         // operator kinds silently changes the result when a NULL test appears on either side.
         Assert.Contains($"WHERE {expectedComparison}", Regex.Replace(actual, @"\s+", " "), StringComparison.Ordinal);
-        Assert.Contains(negated
+        Assert.Contains(
+            negated
                 ? ") = 0"
                 : ") > 0",
             actual,
             StringComparison.Ordinal);
 
         Assert.DoesNotContain(" IN (", actual, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -222,7 +227,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         Assert.Contains($"WHERE {expectedProjection} <=> {expectedItem}", normalized, StringComparison.Ordinal);
         Assert.Contains("JSON_TABLE(`e`.`Document`", actual, StringComparison.Ordinal);
         Assert.DoesNotContain(" IN (", actual, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -259,7 +265,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         // scalar COUNT(*) and WHERE comparison would move the calculation to an invalid SQL scope.
         Assert.DoesNotContain("SELECT COUNT(*)", actual, StringComparison.Ordinal);
         Assert.DoesNotContain("WHERE ", actual, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -274,7 +281,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
         var value = new ColumnExpression("value", "j", typeof(int), IntTypeMapping.Default, nullable: true);
         var ordinal = new ColumnExpression("ordinal", "j", typeof(int), IntTypeMapping.Default, nullable: false);
         var outer = new ColumnExpression("Index", "e", typeof(int), IntTypeMapping.Default, nullable: false);
-        var document = new ColumnExpression("Document",
+        var document = new ColumnExpression(
+            "Document",
             "e",
             typeof(string),
             MySqlStringTypeMapping.Default,
@@ -291,20 +299,24 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             "binary" => sql.Add(value, sql.Constant(1, IntTypeMapping.Default)),
             "case" => sql.Case(
                 [
-                    new CaseWhenClause(sql.LessThan(value, sql.Constant(0, IntTypeMapping.Default)),
+                    new CaseWhenClause(
+                        sql.LessThan(value, sql.Constant(0, IntTypeMapping.Default)),
                         sql.Constant(1, IntTypeMapping.Default)),
                 ],
                 value),
             "outer-function" => sql.Function("ABS", [outer], true, [true], typeof(int), IntTypeMapping.Default),
-            "logical-left" => sql.OrElse(sql.GreaterThan(value, sql.Constant(0)),
+            "logical-left" => sql.OrElse(
+                sql.GreaterThan(value, sql.Constant(0)),
                 sql.LessThan(value, sql.Constant(-10))),
-            "not-left" => new SqlUnaryExpression(ExpressionType.Not,
+            "not-left" => new SqlUnaryExpression(
+                ExpressionType.Not,
                 sql.GreaterThan(value, sql.Constant(0)),
                 typeof(bool),
                 context
                     .GetService<IRelationalTypeMappingSource>()
                     .FindMapping(typeof(bool))),
-            "logical-right" or "not-right" => sql.Function("ABS",
+            "logical-right" or "not-right" => sql.Function(
+                "ABS",
                 [value],
                 true,
                 [true],
@@ -313,14 +325,16 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
 
             // WHY: EF marks schema-qualified mapped functions as non-built-in. A scalar
             // function named SUM must not inherit the unrelated native aggregate contract.
-            "mapped-sum" => sql.Function("app",
+            "mapped-sum" => sql.Function(
+                "app",
                 "SUM",
                 [value],
                 true,
                 [true],
                 typeof(int),
                 IntTypeMapping.Default),
-            "window" => new MySqlWindowExpression(MySqlWindowFunction.RowNumber,
+            "window" => new MySqlWindowExpression(
+                MySqlWindowFunction.RowNumber,
                 [],
                 [],
                 [new OrderingExpression(ordinal, ascending: true)],
@@ -328,10 +342,12 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
                 typeof(long),
                 LongTypeMapping.Default,
                 nullable: false),
-            "row-number" => new RowNumberExpression([],
+            "row-number" => new RowNumberExpression(
+                [],
                 [new OrderingExpression(ordinal, ascending: true)],
                 LongTypeMapping.Default),
-            "sum" or "count" => sql.Function(kind == "sum"
+            "sum" or "count" => sql.Function(
+                kind == "sum"
                     ? "sUm"
                     : "COUNT",
                 [value],
@@ -349,7 +365,8 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
             projection = sql.Function("ABS", [projection], true, [true], projection.Type, projection.TypeMapping);
         }
 
-        var jsonTable = new MySqlJsonTableExpression("j",
+        var jsonTable = new MySqlJsonTableExpression(
+            "j",
             document,
             null,
             [
@@ -366,9 +383,11 @@ public sealed partial class MySqlIndependentCollectionMembershipSqlTests
 
         var item = kind switch
         {
-            "logical-right" => sql.OrElse(sql.GreaterThan(outer, sql.Constant(0)),
+            "logical-right" => sql.OrElse(
+                sql.GreaterThan(outer, sql.Constant(0)),
                 sql.LessThan(outer, sql.Constant(-10))),
-            "not-right" => new SqlUnaryExpression(ExpressionType.Not,
+            "not-right" => new SqlUnaryExpression(
+                ExpressionType.Not,
                 sql.GreaterThan(outer, sql.Constant(0)),
                 typeof(bool),
                 context

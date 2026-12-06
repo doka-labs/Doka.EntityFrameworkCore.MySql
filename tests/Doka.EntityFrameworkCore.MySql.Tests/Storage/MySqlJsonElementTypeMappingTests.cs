@@ -16,8 +16,6 @@ public sealed class MySqlJsonElementTypeMappingTests
     [Fact]
     public void Converter_returns_an_independently_owned_element()
     {
-        // Arrange: The class-level converter is the test subject.
-
         // Act
         var actual = s_converter.ConvertFromProviderExpression.Body;
 
@@ -42,8 +40,6 @@ public sealed class MySqlJsonElementTypeMappingTests
         JsonValueKind expectedValueKind
     )
     {
-        // Arrange: The theory supplies json, expectedValueKind.
-
         // Act
         var actual = s_converter.ConvertFromProvider(json);
 
@@ -65,10 +61,10 @@ public sealed class MySqlJsonElementTypeMappingTests
     )
     {
         // Arrange
-        void act() => s_converter.ConvertFromProvider(json);
+        void Act() => s_converter.ConvertFromProvider(json);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsAssignableFrom<JsonException>(recordedException);
@@ -111,7 +107,7 @@ public sealed class MySqlJsonElementTypeMappingTests
 
         // Assert
         Assert.NotNull(generatedValue);
-        Assert.True(jsonType.IsAssignableFrom(generatedValue.GetType()));
+        Assert.True(jsonType.IsInstanceOfType(generatedValue));
     }
 
     /// <summary>

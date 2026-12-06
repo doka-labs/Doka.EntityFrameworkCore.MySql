@@ -107,6 +107,49 @@ public static class MySqlServiceCollectionExtensions
         serviceCollection.TryAddSingleton(reverseEngineeringOptions);
         serviceCollection.TryAddSingleton<MySqlScaffoldingContext>();
 
+        AddDesignTimeCoreServices(serviceCollection);
+
+        serviceCollection.Replace(
+            ServiceDescriptor.Singleton<ICSharpSnapshotGenerator, MySqlCSharpSnapshotGenerator>());
+
+        // WHY: EF Core registers provider design-time services only through this internal builder.
+#pragma warning disable EF1001
+        var builder = new EntityFrameworkRelationalDesignServicesBuilder(serviceCollection)
+            .TryAdd<IDatabaseModelFactory, MySqlDatabaseModelFactory>()
+            .TryAdd<IAnnotationCodeGenerator, MySqlAnnotationCodeGenerator>()
+            .TryAdd<ICSharpRuntimeAnnotationCodeGenerator, MySqlCSharpRuntimeAnnotationCodeGenerator>()
+            .TryAdd<IProviderConfigurationCodeGenerator, MySqlProviderConfigurationCodeGenerator>();
+#pragma warning restore EF1001
+
+        builder.TryAddCoreServices();
+
+        serviceCollection.Replace(
+            ServiceDescriptor.Singleton<IMigrationsCodeGenerator, MySqlCSharpMigrationsGenerator>());
+
+        serviceCollection.Replace(ServiceDescriptor.Scoped<IScaffoldingModelFactory, MySqlScaffoldingModelFactory>());
+
+#pragma warning disable EF1001 // IModelCodeGenerator is EF Core internal; wrapping is documented in ADR D-001.
+        EfCoreServiceDecorator.Decorate<IModelCodeGenerator, MySqlModelCodeGenerator>(
+            serviceCollection,
+            (inner, serviceProvider) => new MySqlModelCodeGenerator(
+                inner,
+                serviceProvider.GetRequiredService<ICSharpHelper>()));
+
+        EfCoreServiceDecorator.Decorate<IReverseEngineerScaffolder, MySqlReverseEngineerScaffolder>(
+            serviceCollection,
+            (inner, serviceProvider) => new MySqlReverseEngineerScaffolder(
+                inner,
+                serviceProvider.GetRequiredService<MySqlScaffoldingContext>()));
+#pragma warning restore EF1001
+
+        return serviceCollection;
+    }
+
+    /// <summary>Adds EF Core's design-time core services with the registered reporter and a root-owned logger factory.</summary>
+    private static void AddDesignTimeCoreServices(
+        IServiceCollection serviceCollection
+    )
+    {
         // EF Core's EntityFrameworkRelationalDesignServicesBuilder.TryAddCoreServices only
         // registers IAnnotationCodeGenerator + ICSharpRuntimeAnnotationCodeGenerator;
         // IModelCodeGenerator + the rest of the design-time core (CSharpModelGenerator,
@@ -158,39 +201,5 @@ public static class MySqlServiceCollectionExtensions
                 serviceCollection[index] = ServiceDescriptor.Singleton(typeof(ILoggerFactory), factory);
             }
         }
-
-        serviceCollection.Replace(
-            ServiceDescriptor.Singleton<ICSharpSnapshotGenerator, MySqlCSharpSnapshotGenerator>());
-
-#pragma warning disable EF1001
-        var builder = new EntityFrameworkRelationalDesignServicesBuilder(serviceCollection)
-            .TryAdd<IDatabaseModelFactory, MySqlDatabaseModelFactory>()
-            .TryAdd<IAnnotationCodeGenerator, MySqlAnnotationCodeGenerator>()
-            .TryAdd<ICSharpRuntimeAnnotationCodeGenerator, MySqlCSharpRuntimeAnnotationCodeGenerator>()
-            .TryAdd<IProviderConfigurationCodeGenerator, MySqlProviderConfigurationCodeGenerator>();
-#pragma warning restore EF1001
-
-        builder.TryAddCoreServices();
-
-        serviceCollection.Replace(
-            ServiceDescriptor.Singleton<IMigrationsCodeGenerator, MySqlCSharpMigrationsGenerator>());
-
-        serviceCollection.Replace(ServiceDescriptor.Scoped<IScaffoldingModelFactory, MySqlScaffoldingModelFactory>());
-
-#pragma warning disable EF1001 // IModelCodeGenerator is EF Core internal; wrapping is documented in ADR D-001.
-        EfCoreServiceDecorator.Decorate<IModelCodeGenerator, MySqlModelCodeGenerator>(
-            serviceCollection,
-            (inner, serviceProvider) => new MySqlModelCodeGenerator(
-                inner,
-                serviceProvider.GetRequiredService<ICSharpHelper>()));
-
-        EfCoreServiceDecorator.Decorate<IReverseEngineerScaffolder, MySqlReverseEngineerScaffolder>(
-            serviceCollection,
-            (inner, serviceProvider) => new MySqlReverseEngineerScaffolder(
-                inner,
-                serviceProvider.GetRequiredService<MySqlScaffoldingContext>()));
-#pragma warning restore EF1001
-
-        return serviceCollection;
     }
 }

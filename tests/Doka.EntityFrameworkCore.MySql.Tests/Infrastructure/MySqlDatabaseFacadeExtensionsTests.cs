@@ -161,6 +161,10 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
             builder => builder
                 .UseMySql(ConnectionString, TargetVersion(mariaDb))
                 .AddInterceptors(boundary, boundary.Commands)
+
+                // WHY: The container invokes this options callback while it resolves contexts inside this method,
+                // before the captured provider is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 .UseInternalServiceProvider(internalServices),
             poolSize: 1);
 
@@ -214,6 +218,8 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
         await using var conflicting = new FamilyContext(conflictingOptions.Options);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => conflicting.Database.IsMariaDb());
 
         // Assert
@@ -230,10 +236,10 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
         // Arrange
         DatabaseFacade database = null!;
 
-        void act() => database.IsMariaDb();
+        void Act() => database.IsMariaDb();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<ArgumentNullException>(recordedException);
@@ -268,10 +274,10 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
         // no additional foreign database-provider dependency is needed to represent options without Doka.
         var database = new OptionsOnlyFacade(context, services);
 
-        void act() => database.IsMariaDb();
+        void Act() => database.IsMariaDb();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var error = Assert.IsType<InvalidOperationException>(recordedException);
@@ -290,6 +296,8 @@ public sealed partial class MySqlDatabaseFacadeExtensionsTests
         using var context = new DbContext(new DbContextOptionsBuilder().Options);
 
         // Act
+        // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => context.Database.IsMariaDb());
 
         // Assert

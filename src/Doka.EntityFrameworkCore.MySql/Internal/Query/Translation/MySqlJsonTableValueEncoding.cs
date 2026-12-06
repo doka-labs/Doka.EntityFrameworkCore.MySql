@@ -243,25 +243,7 @@ internal static class MySqlJsonTableValueEncoding
         if (providerType == typeof(string)
             || (providerType == typeof(Guid) && elementTypeMapping is MySqlGuidStringTypeMapping))
         {
-            var quoted = sqlExpressionFactory.Function(
-                "JSON_QUOTE",
-                [valueColumn],
-                nullable: true,
-                argumentsPropagateNullability: [true],
-                typeof(string),
-                valueColumn.TypeMapping);
-
-            // JSON_TABLE already returns SQL text. Quoting before unquoting is
-            // an identity transformation for every string, including values
-            // that themselves resemble JSON literals, while retaining the
-            // coercible collation needed for comparison with model columns.
-            return sqlExpressionFactory.Function(
-                "JSON_UNQUOTE",
-                [quoted],
-                nullable: true,
-                argumentsPropagateNullability: [true],
-                elementType,
-                elementTypeMapping);
+            return DecodeText(valueColumn, elementType, elementTypeMapping, sqlExpressionFactory);
         }
 
         if (providerType == typeof(byte[]))
@@ -300,6 +282,46 @@ internal static class MySqlJsonTableValueEncoding
                 valueColumn.IsNullable);
         }
 
+        return DecodeBinaryGuid(valueColumn, elementType, elementTypeMapping, sqlExpressionFactory);
+    }
+
+    /// <summary>Returns extracted text with the coercible collation a comparison with a model column needs.</summary>
+    private static SqlExpression DecodeText(
+        ColumnExpression valueColumn,
+        Type elementType,
+        RelationalTypeMapping elementTypeMapping,
+        ISqlExpressionFactory sqlExpressionFactory
+    )
+    {
+        var quoted = sqlExpressionFactory.Function(
+            "JSON_QUOTE",
+            [valueColumn],
+            nullable: true,
+            argumentsPropagateNullability: [true],
+            typeof(string),
+            valueColumn.TypeMapping);
+
+        // JSON_TABLE already returns SQL text. Quoting before unquoting is
+        // an identity transformation for every string, including values
+        // that themselves resemble JSON literals, while retaining the
+        // coercible collation needed for comparison with model columns.
+        return sqlExpressionFactory.Function(
+            "JSON_UNQUOTE",
+            [quoted],
+            nullable: true,
+            argumentsPropagateNullability: [true],
+            elementType,
+            elementTypeMapping);
+    }
+
+    /// <summary>Rebuilds the bytes of a binary GUID from its canonical text.</summary>
+    private static SqlExpression DecodeBinaryGuid(
+        ColumnExpression valueColumn,
+        Type elementType,
+        RelationalTypeMapping elementTypeMapping,
+        ISqlExpressionFactory sqlExpressionFactory
+    )
+    {
         var normalized = sqlExpressionFactory.Function(
             "REPLACE",
             [
@@ -385,7 +407,7 @@ internal static class MySqlJsonTableValueEncoding
                 $"A provider mapping for '{providerType}' and store type "
                 + $"'{elementTypeMapping.StoreType}' could not be found.");
 
-        var transportProviderMapping = (RelationalTypeMapping)providerMapping.Clone(
+        var transportProviderMapping = providerMapping.Clone(
             jsonValueReaderWriter: providerReaderWriter);
 
         // Only the parameter's JSON representation changes. The inferred

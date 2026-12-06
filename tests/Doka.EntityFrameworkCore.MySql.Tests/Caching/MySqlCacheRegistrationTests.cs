@@ -82,6 +82,8 @@ public sealed partial class MySqlCacheRegistrationTests
             resolutions.Length,
             index =>
             {
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 using var scope = provider.CreateScope();
                 resolutions[index] = (
                     scope.ServiceProvider.GetRequiredService<IDistributedCache>(),
@@ -158,7 +160,7 @@ public sealed partial class MySqlCacheRegistrationTests
         // Assert
         Assert.NotSame(previous, cache);
         Assert.Same(cache, bufferCache);
-        Assert.Equal(new[] { previous, cache }, caches);
+        Assert.Equal([previous, cache], caches);
         Assert.Equal<IBufferDistributedCache>([previous, bufferCache], bufferCaches);
     }
 
@@ -201,8 +203,8 @@ public sealed partial class MySqlCacheRegistrationTests
 
         // Assert
         Assert.Same(cache, bufferCache);
-        Assert.Equal(new[] { previous, later, cache }, caches);
-        Assert.Equal(new[] { previous, later, bufferCache }, bufferCaches);
+        Assert.Equal([previous, later, cache], caches);
+        Assert.Equal([previous, later, bufferCache], bufferCaches);
         Assert.Same(keyed, keyedCache);
         Assert.Same(keyed, keyedBufferCache);
     }
@@ -216,7 +218,7 @@ public sealed partial class MySqlCacheRegistrationTests
         // Arrange
         var services = new ServiceCollection();
         services.AddDistributedMySqlCache(static _ => { });
-        using var provider = services.BuildServiceProvider();
+        await using var provider = services.BuildServiceProvider();
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
@@ -257,7 +259,13 @@ public sealed partial class MySqlCacheRegistrationTests
         var exception = Record.Exception(() =>
         {
             _ = buffered
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 ? provider.GetRequiredService<IBufferDistributedCache>()
+
+                // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 : provider.GetRequiredService<IDistributedCache>();
         });
 
@@ -299,7 +307,7 @@ public sealed partial class MySqlCacheRegistrationTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        using var provider = MySqlCacheTestFactory.CreateProvider(options =>
+        await using var provider = MySqlCacheTestFactory.CreateProvider(options =>
             options.ConnectionString = $"Server=127.0.0.1;Port={port};User ID=cache;Pooling=false");
 
         // Act

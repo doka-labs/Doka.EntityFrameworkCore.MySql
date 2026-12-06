@@ -12,10 +12,10 @@ public sealed partial class MySqlMigrationOperationContractTests
         // Arrange
         MigrationOperation operation = null!;
 
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<ArgumentNullException>(recordedException);
@@ -100,9 +100,9 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name_Code",
             Table = "Entries",
             Columns = ["Name", "Code"],
+            [MySqlAnnotationNames.IndexPrefixLength] = source,
         };
 
-        operation[MySqlAnnotationNames.IndexPrefixLength] = source;
         var metadata = operation.GetMySqlMigrationMetadata();
 
         // Act
@@ -122,9 +122,9 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name_Code",
             Table = "Entries",
             Columns = ["Name", "Code"],
+            [MySqlAnnotationNames.IndexPrefixLength] = new[] { 24, 0 },
         };
 
-        operation[MySqlAnnotationNames.IndexPrefixLength] = new[] { 24, 0 };
         var metadata = operation.GetMySqlMigrationMetadata();
 
         // Act
@@ -146,9 +146,8 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name",
             Table = "Entries",
             Columns = ["Name"],
+            [MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 },
         };
-
-        operation[MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 };
 
         // Act
         var metadata = operation.GetMySqlMigrationMetadata();
@@ -230,10 +229,10 @@ public sealed partial class MySqlMigrationOperationContractTests
 
         operation[annotationName] = "invalid";
 
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -249,10 +248,10 @@ public sealed partial class MySqlMigrationOperationContractTests
         var operation = CreateColumnOperation();
         operation[MySqlAnnotationNames.GuidFormat] = (MySqlGuidFormat)int.MaxValue;
 
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -277,10 +276,10 @@ public sealed partial class MySqlMigrationOperationContractTests
         operation.ColumnType = columnType;
         operation[MySqlAnnotationNames.GuidFormat] = format;
 
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -344,13 +343,16 @@ public sealed partial class MySqlMigrationOperationContractTests
     )
     {
         // Arrange
-        var operation = new SqlOperation { Sql = "SELECT 1;" };
-        operation[annotationName] = annotationValue ?? new[] { 0 };
+        var operation = new SqlOperation
+        {
+            Sql = "SELECT 1;",
+            [annotationName] = annotationValue ?? new[] { 0 },
+        };
 
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -368,14 +370,13 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name",
             Table = "Entries",
             Columns = ["Name"],
+            [MySqlAnnotationNames.IndexPrefixLength] = new[] { -1 },
         };
 
-        operation[MySqlAnnotationNames.IndexPrefixLength] = new[] { -1 };
-
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -393,14 +394,13 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name_Code",
             Table = "Entries",
             Columns = ["Name", "Code"],
+            [MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 },
         };
 
-        operation[MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 };
-
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);
@@ -418,14 +418,13 @@ public sealed partial class MySqlMigrationOperationContractTests
             Name = "IX_Entries_Name",
             Table = "Entries",
             Columns = null!,
+            [MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 },
         };
 
-        operation[MySqlAnnotationNames.IndexPrefixLength] = new[] { 16 };
-
-        void act() => operation.GetMySqlMigrationMetadata();
+        void Act() => operation.GetMySqlMigrationMetadata();
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);

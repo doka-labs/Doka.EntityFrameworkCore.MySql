@@ -162,10 +162,10 @@ public sealed class MySqlScalarConvertPropertyTests
     public void ToBoolean_throws_for_unsupported_clr_type()
     {
         // Arrange
-        static void act() => MySqlScalarConvert.ToBoolean(new object());
+        static void Act() => MySqlScalarConvert.ToBoolean(new object());
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);

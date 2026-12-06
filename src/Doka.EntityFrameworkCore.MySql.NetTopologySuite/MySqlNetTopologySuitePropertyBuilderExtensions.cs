@@ -8,6 +8,9 @@ public static class MySqlNetTopologySuitePropertyBuilderExtensions
     /// <summary>
     /// Configures the fixed SRID contract for a spatial property.
     /// </summary>
+    /// <param name="propertyBuilder">The property builder.</param>
+    /// <param name="srid">The SRID the spatial mapping expects; it must not be negative.</param>
+    /// <returns>The same <see cref="PropertyBuilder" /> instance.</returns>
     public static PropertyBuilder HasSrid(
         this PropertyBuilder propertyBuilder,
         int srid
@@ -31,6 +34,10 @@ public static class MySqlNetTopologySuitePropertyBuilderExtensions
     /// <summary>
     /// Configures the fixed SRID contract for a typed spatial property.
     /// </summary>
+    /// <typeparam name="TGeometry">The geometry type of the property.</typeparam>
+    /// <param name="propertyBuilder">The property builder.</param>
+    /// <param name="srid">The SRID the spatial mapping expects; it must not be negative.</param>
+    /// <returns>The same <see cref="PropertyBuilder{TProperty}" /> instance.</returns>
     public static PropertyBuilder<TGeometry> HasSrid<TGeometry>(
         this PropertyBuilder<TGeometry> propertyBuilder,
         int srid

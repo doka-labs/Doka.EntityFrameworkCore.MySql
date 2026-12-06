@@ -31,14 +31,27 @@ public sealed partial class MySqlUpsertTests
         Func<Task<long>> invocation = argument switch
         {
             "context" => ()
-                => MySqlDbContextExtensions.ExecuteUpsertAsync(null!,
+                => MySqlDbContextExtensions.ExecuteUpsertAsync(
+                    null!,
                     input,
                     new[] { nameof(Row.Name) },
                     CancellationToken.None),
             "entity" => ()
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 => context.ExecuteUpsertAsync<Row>(null!, new[] { nameof(Row.Name) }, CancellationToken.None),
             "range" => ()
+
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 => context.ExecuteUpsertRangeAsync<Row>(null!, new[] { nameof(Row.Name) }, CancellationToken.None),
+
+            // WHY: This expression is built and evaluated inside the method, before the using scope of the
+            // captured resource ends.
+            // ReSharper disable once AccessToDisposedClosure
             "selection" => () => context.ExecuteUpsertAsync(input, null!, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(argument)),
         };
@@ -47,7 +60,8 @@ public sealed partial class MySqlUpsertTests
         var error = await Record.ExceptionAsync(invocation);
 
         // Assert
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentNullException>(error)
                 .ParamName);
 
@@ -76,7 +90,8 @@ public sealed partial class MySqlUpsertTests
             => context.ExecuteUpsertRangeAsync(rows, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("not mapped",
+        Assert.Contains(
+            "not mapped",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -103,7 +118,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("requires a Doka",
+        Assert.Contains(
+            "requires a Doka",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -169,7 +185,8 @@ public sealed partial class MySqlUpsertTests
             CancellationToken.None));
 
         // Assert
-        Assert.Contains("stored-procedure",
+        Assert.Contains(
+            "stored-procedure",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -191,7 +208,8 @@ public sealed partial class MySqlUpsertTests
             => context.ExecuteUpsertAsync(input, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("missing permanent",
+        Assert.Contains(
+            "missing permanent",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -211,13 +229,18 @@ public sealed partial class MySqlUpsertTests
         var engine = EngineProfileTable.Resolve(EngineFamily.MySql, new Version(8, 0, 18));
 
         // Act
-        var error = Record.Exception(() => MySqlUpsertCommandBuilder.Create(entity,
+        var error = Record.Exception(() => MySqlUpsertCommandBuilder.Create(
+            entity,
             new[] { nameof(Row.Name) },
             engine,
+
+            // WHY: Record.Exception invokes this callback synchronously before the captured resource is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             context.GetService<ISqlGenerationHelper>()));
 
         // Assert
-        Assert.Contains("input-reference syntax",
+        Assert.Contains(
+            "input-reference syntax",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -244,7 +267,7 @@ public sealed partial class MySqlUpsertTests
         internal int OptionsRequests { get; private set; }
         internal int RelationalRequests { get; private set; }
 
-        public object? GetService(
+        public object GetService(
             Type serviceType
         )
         {

@@ -3,30 +3,26 @@ namespace Doka.EntityFrameworkCore.MySql.Tests;
 /// <summary>Verifies direct UPSERT guards and bounded mapped commands without opening a database connection.</summary>
 public sealed partial class MySqlUpsertTests : IDisposable
 {
-    private static readonly string[] s_missingUpdateProperty = { "Missing" };
-    private static readonly string[] s_injectedUpdateProperty = { "Name` = 1; DROP TABLE UpsertRows; --" };
+    private static readonly string[] s_missingUpdateProperty = ["Missing"];
+    private static readonly string[] s_injectedUpdateProperty = ["Name` = 1; DROP TABLE UpsertRows; --"];
 
     private readonly ServiceProvider _services = new ServiceCollection()
         .AddEntityFrameworkDokaMySql()
         .BuildServiceProvider();
 
     /// <summary>Reports independently invalid explicit update selections.</summary>
-    public static TheoryData<string[]> InvalidUpdateSelections => new()
-    {
+    public static TheoryData<string[]> InvalidUpdateSelections =>
+    [
         Array.Empty<string>(),
         s_missingUpdateProperty,
         new[] { nameof(Row.Name), nameof(Row.Name) },
         new[] { nameof(Row.Id) },
         new[] { nameof(Row.Computed) },
         s_injectedUpdateProperty,
-    };
+    ];
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        _services.Dispose();
-        GC.SuppressFinalize(this);
-    }
+    public void Dispose() => _services.Dispose();
 
     /// <summary>A valid empty range is a no-op without acquiring a physical connection.</summary>
     [Fact]
@@ -38,7 +34,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
         // Act
         var result =
-            await context.ExecuteUpsertRangeAsync(Array.Empty<Row>(),
+            await context.ExecuteUpsertRangeAsync(
+                Array.Empty<Row>(),
                 new[] { nameof(Row.Name) },
                 CancellationToken.None);
 
@@ -64,7 +61,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
             cancellation.Token));
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsType<OperationCanceledException>(error)
                 .CancellationToken);
 
@@ -129,7 +127,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
             => context.ExecuteUpsertRangeAsync(rows, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("one concrete mapped entity type",
+        Assert.Contains(
+            "one concrete mapped entity type",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -188,7 +187,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
             => context.ExecuteUpsertAsync(row, new[] { nameof(Row.Name) }, CancellationToken.None));
 
         // Assert
-        Assert.Contains("generate a missing permanent",
+        Assert.Contains(
+            "generate a missing permanent",
             Assert.IsType<InvalidOperationException>(error)
                 .Message,
             StringComparison.Ordinal);
@@ -245,7 +245,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
         // Act
         var batch = shape.BindNextBatch(context, factory, rows, ref next, ref pending, CancellationToken.None);
-        var command = shape.BuildCommand(batch,
+        var command = shape.BuildCommand(
+            batch,
             context.GetService<IRelationalCommandBuilderFactory>(),
             context.GetService<ISqlGenerationHelper>());
 
@@ -256,14 +257,16 @@ public sealed partial class MySqlUpsertTests : IDisposable
         Assert.Contains("DEFAULT", command.CommandText, StringComparison.Ordinal);
         Assert.DoesNotContain("'Test'", command.CommandText, StringComparison.Ordinal);
         Assert.DoesNotContain("Computed", command.CommandText, StringComparison.Ordinal);
-        Assert.Contains(mariaDb
+        Assert.Contains(
+            mariaDb
                 ? "VALUES(`ServerText`)"
                 : "`__doka_incoming`.`ServerText`",
             command.CommandText,
             StringComparison.Ordinal);
 
         Assert.Equal(batch.ParameterCount, command.Parameters.Count);
-        Assert.Contains(boundRow
+        Assert.Contains(
+            boundRow
                 .Parameters,
             parameter => Equals(parameter?.Value, rows[0].Name));
     }
@@ -284,12 +287,14 @@ public sealed partial class MySqlUpsertTests : IDisposable
         string mode = "ordinary",
         bool mariaDb = false,
         ConversionCounter? conversion = null
-    ) => new(new DbContextOptionsBuilder<OfflineContext>()
+    ) => new(
+        new DbContextOptionsBuilder<OfflineContext>()
 
             // WHY: xUnit owns one test instance per case. Its explicit graph isolates each
             // model variant and avoids EF's global-count diagnostic even when caching is disabled.
             .UseInternalServiceProvider(_services)
-            .UseMySql("Server=localhost;Database=unused;User ID=root;Password=unused;",
+            .UseMySql(
+                "Server=localhost;Database=unused;User ID=root;Password=unused;",
                 mariaDb
                     ? MySqlServerVersion.MariaDb(new Version(12, 3, 3))
                     : MySqlServerVersion.MySql(new Version(8, 4, 13)))
@@ -434,9 +439,10 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
                     row
                         .Property(value => value.Name)
-                        .HasConversion(new ValueConverter<string, string>(
-                            value => counter.Convert(value),
-                            value => value));
+                        .HasConversion(
+                            new ValueConverter<string, string>(
+                                value => counter.Convert(value),
+                                value => value));
 
                     break;
                 case "sentinel":
@@ -491,7 +497,8 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
                     break;
                 case "stored-procedure":
-                    other.InsertUsingStoredProcedure("UpsertOtherInsert",
+                    other.InsertUsingStoredProcedure(
+                        "UpsertOtherInsert",
                         procedure =>
                         {
                             procedure.HasParameter(value => value.Id);
@@ -546,19 +553,18 @@ public sealed partial class MySqlUpsertTests : IDisposable
 
     private sealed class Row
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public Guid ClientId { get; set; }
-        public string? ServerText { get; set; }
-        public int Computed { get; set; }
-        public Detail Details { get; set; } = new();
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public Guid ClientId { get; init; }
+        public string? ServerText { get; init; }
+        public int Computed { get; init; }
+        public Detail Details { get; init; } = new();
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CountingRow
     {
-        private string _name = string.Empty;
-
-        public int Id { get; set; }
+        public int Id { get; init; }
         internal int ReadCount { get; private set; }
 
         public string Name
@@ -567,32 +573,35 @@ public sealed partial class MySqlUpsertTests : IDisposable
             {
                 ReadCount++;
 
-                return _name;
+                return field;
             }
-            set => _name = value;
-        }
+            set;
+        } = string.Empty;
     }
 
     private sealed class OtherRow
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private class HierarchyRow
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
     }
 
     private sealed class DerivedHierarchyRow : HierarchyRow
     {
-        public string Detail { get; set; } = string.Empty;
+        // WHY: The property and the nested entity type both carry the name the mapped model uses.
+        // ReSharper disable once MemberHidesStaticFromOuterClass
+        public string Detail { get; init; } = string.Empty;
     }
 
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Detail
     {
-        public string Text { get; set; } = string.Empty;
+        public string Text { get; init; } = string.Empty;
     }
 
     private sealed class ConversionCounter

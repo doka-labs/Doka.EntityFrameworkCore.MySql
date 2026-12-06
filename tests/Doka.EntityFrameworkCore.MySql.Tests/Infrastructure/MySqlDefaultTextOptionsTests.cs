@@ -57,12 +57,14 @@ public sealed partial class MySqlDefaultTextOptionsTests
         var updated = builder.Options.FindExtension<MySqlOptionsExtension>()!;
 
         // Assert
-        Assert.Equal(resetCharSet
+        Assert.Equal(
+            resetCharSet
                 ? null
                 : "utf8mb4",
             updated.DefaultCharSet);
 
-        Assert.Equal(resetCharSet
+        Assert.Equal(
+            resetCharSet
                 ? "utf8mb4_unicode_ci"
                 : null,
             updated.DefaultCollation);
@@ -163,7 +165,8 @@ public sealed partial class MySqlDefaultTextOptionsTests
     )
     {
         var builder = new DbContextOptionsBuilder();
-        builder.UseMySql(ConnectionString,
+        builder.UseMySql(
+            ConnectionString,
             MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
             options => options
                 .DefaultCharSet(charSet)

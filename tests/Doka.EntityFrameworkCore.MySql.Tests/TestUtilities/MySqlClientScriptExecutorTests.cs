@@ -89,10 +89,10 @@ public sealed class MySqlClientScriptExecutorTests
     )
     {
         // Arrange
-        void act() => MySqlClientScriptExecutor.ParseStatements(script);
+        void Act() => MySqlClientScriptExecutor.ParseStatements(script);
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         Assert.IsType<InvalidOperationException>(recordedException);

@@ -1,634 +1,160 @@
-name: release-candidate
+name: Release Candidate
+
+# Releases a version from the head of a release line: preflight, the test
+# matrix and the packages of this repository, qualification, the candidate as a
+# draft release, and after the signed tag and the approval in the nuget
+# environment the publication to nuget.org and the API reference site.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version, for example 11.0.0
+        description: Package version, for example 11.0.1-rc.1.
+        type: string
         required: true
-        type: string
-      qualification_only:
-        description: Qualify without requesting publication or its environment
-        required: false
-        default: false
+      qualification-only:
+        description: Qualify without creating a candidate, for example on a prepared line.
         type: boolean
-      finalize_run_id:
-        description: Complete an admitted existing publication without rebuilding or pushing packages
-        required: false
-        default: ''
-        type: string
+        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: release-candidate-${{ github.ref }}-${{ inputs.version }}
-  cancel-in-progress: false
-
-env:
-  DOKA_RELEASE_CANDIDATE_RUN_ID: github-${{ github.run_id }}
-  DOKA_RELEASE_EXPECTED_REF: ${{ github.ref }}
-  DOKA_RELEASE_RUN_ATTEMPT: ${{ github.run_attempt }}
-  DOKA_RELEASE_VERSION: ${{ inputs.version }}
-  DOKA_RELEASE_LINE_FILE: artifacts/release-lines/line.json
-  DOKA_RELEASE_LINES_POLICY: artifacts/release-lines/policy.json
-  DOKA_RELEASE_LINE_AUTHORITY: artifacts/release-lines/authority.json
-
 jobs:
-  route:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      # WHY: Reject incompatible intent before any job can request the nuget environment.
-      - name: Validate candidate or completion intent
-        env:
-          ORIGINAL_RUN_ID: ${{ inputs.finalize_run_id }}
-          QUALIFICATION_ONLY: ${{ inputs.qualification_only }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -n "${ORIGINAL_RUN_ID}" ]]; then
-            if [[ "${QUALIFICATION_ONLY}" == "true" ]]; then
-              echo "Completion cannot be combined with qualification_only." >&2
-              exit 1
-            fi
-
-            if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
-              echo "Completion must use the current protected main control workflow." >&2
-              exit 1
-            fi
-
-            if [[ ! "${ORIGINAL_RUN_ID}" =~ ^[1-9][0-9]*$ ]]; then
-              echo "finalize_run_id must be a positive existing workflow run ID." >&2
-              exit 1
-            fi
-          fi
-
   preflight:
-    needs: route
-    if: ${{ inputs.finalize_run_id == '' }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-
-    outputs:
-      line_artifact_name: ${{ steps.authority.outputs.line_artifact_name }}
-      publish_allowed: ${{ steps.authority.outputs.publish_allowed }}
-
     permissions:
-      actions: read
-      checks: read
-      contents: read
-      pull-requests: read
-
-    steps:
-      - name: Checkout candidate source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Freeze independently authorized release line
-        id: authority
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ inputs.version }}
-          QUALIFICATION_ONLY: ${{ inputs.qualification_only }}
-        shell: bash
-        run: |
-          workflow_path="${GITHUB_WORKFLOW_REF#"${GITHUB_REPOSITORY}/"}"
-          workflow_path="${workflow_path%@*}"
-          authorization_arguments=()
-          if [[ "${QUALIFICATION_ONLY}" != "true" ]]; then
-            authorization_arguments+=(--publish)
-          fi
-
-          python3 -m eng.release.publication preflight \
-            --repository "${GITHUB_REPOSITORY}" \
-            --source-ref "${GITHUB_REF}" \
-            --version "${RELEASE_VERSION}" \
-            --workflow-path "${workflow_path}" \
-            --output "${DOKA_RELEASE_LINE_FILE}" \
-            --policy-output "${DOKA_RELEASE_LINES_POLICY}" \
-            --authority-output "${DOKA_RELEASE_LINE_AUTHORITY}" \
-            --github-output "${GITHUB_OUTPUT}" \
-            "${authorization_arguments[@]}"
-
-          echo "line_artifact_name=release-line-authorization-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}" >> "${GITHUB_OUTPUT}"
-          if git tag --points-at "${GITHUB_SHA}" \
-              | grep -Eq '^v[0-9]+[.][0-9]+[.][0-9]+([-.][0-9A-Za-z.-]+)?$'; then
-            echo "Candidate qualification must complete before a semantic tag exists." >&2
-            exit 1
-          fi
-
-      # WHY: Frozen authority must respect the repository's 30-day artifact cap.
-      - name: Upload frozen line authorization
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.authority.outputs.line_artifact_name }}
-          path: artifacts/release-lines
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Verify imported repository qualification
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 -m eng.release.trust pre-tag \
-            --repo . \
-            --commit "${GITHUB_SHA}" \
-            --repository "${GITHUB_REPOSITORY}" \
-            --policy eng/release/evidence-policy.json \
-            --qualification-only
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Verify release tooling contracts
-        run: |
-          bash ./eng/common/verify-dotnet.sh
-          bash -n ./eng/release-candidate.sh
-          bash -n ./eng/release/restore-release-stage-artifacts.sh
-          bash -n ./eng/testing/test-runtime-posture.sh
-          bash -n ./eng/testing/test-nuget-readback.sh
-          bash ./eng/release/test-tools.sh
-
-  qualification:
-    needs: preflight
-    if: ${{ inputs.finalize_run_id == '' }}
-    uses: $/.github/workflows/quality-gates.yml
-    permissions:
-      actions: read
-      contents: read
+      contents: write
+      attestations: read
+    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
     with:
       version: ${{ inputs.version }}
-      authorization_artifact: ${{ needs.preflight.outputs.line_artifact_name }}
+      qualification-only: ${{ inputs.qualification-only }}
 
-  assemble:
-    if: ${{ inputs.finalize_run_id == '' }}
-    needs:
-      - preflight
-      - qualification
-    runs-on: ubuntu-26.04
-    timeout-minutes: 25
+  repository:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-repository.yml
 
+  specification:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-specification.yml
+
+  integration:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-integration.yml
+
+  engine:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-engine.yml
+
+  ef-core:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-ef-core-range.yml
+
+  pack:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/pack.yml
+    with:
+      version: ${{ inputs.version }}
+
+  # WHY: The candidate's own coverage measurement over the reports its test jobs upload. The qualification binds
+  # its evidence, so the release carries what was measured for exactly this commit; the release policy names the
+  # job as a candidate-produced gate.
+  coverage:
+    needs: [preflight, repository, specification, integration]
+    if: needs.preflight.outputs.resume == 'false'
     permissions:
-      actions: read
-      checks: read
       contents: read
-      pull-requests: read
-
-    outputs:
-      candidate_artifact_name: ${{ steps.names.outputs.candidate_artifact_name }}
-      checkpoint_artifact_name: ${{ steps.names.outputs.checkpoint_artifact_name }}
-
-    env:
-      DOKA_RELEASE_CANDIDATE_MAXIMUM_DURATION_SECONDS: 1200
-      DOKA_RELEASE_CANDIDATE_RESUME: 1
-      DOKA_RELEASE_RUNNER_IDENTITY: github/${{ github.run_id }}/assemble
-
-    steps:
-      - name: Checkout candidate source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Download frozen line authorization
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.preflight.outputs.line_artifact_name }}
-          path: artifacts/release-lines
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Restore complete verified stage set
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          stage_inventory="$(bash eng/testing/qualify-engine.sh --all-stages)"
-          stage_arguments=()
-          while IFS= read -r stage; do
-            stage_arguments+=(--stage "${stage}")
-          done < <(jq -r '.[]' <<< "${stage_inventory}")
-
-          bash ./eng/release/restore-release-stage-artifacts.sh \
-            --output artifacts \
-            --selection-output \
-              "artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}/artifact-selections/assemble-input-artifacts.json" \
-            "${stage_arguments[@]}"
-
-      - name: Assemble immutable release candidate
-        env:
-          DOKA_RELEASE_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: bash ./eng/release-candidate.sh --stage finalize
-
-      - name: Verify canonical qualification manifest
-        run: |
-          candidate_root="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          python3 -m eng.release.qualification verify \
-            --manifest "${candidate_root}/release-qualification-manifest.json" \
-            --root "${candidate_root}/packages" \
-            --expected-repository "${GITHUB_REPOSITORY}" \
-            --expected-commit "${GITHUB_SHA}" \
-            --expected-tree-id "$(git rev-parse 'HEAD^{tree}')" \
-            --expected-release-tag "v${DOKA_RELEASE_VERSION}"
-
-      - name: Derive symbol probes and candidate receipt
-        id: candidate
-        run: |
-          candidate_root="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          publication_evidence="artifacts/release-publication"
-          mkdir -p "${publication_evidence}"
-
-          dotnet run \
-            --project eng/tools/Doka.EntityFrameworkCore.MySql.NuGetSymbolReadback \
-            --configuration Release \
-            -- \
-            --candidate-root "${candidate_root}" \
-            --version "${DOKA_RELEASE_VERSION}" \
-            --output "${publication_evidence}/symbol-readback-manifest.json"
-
-          python3 -m eng.release.nuget prepare \
-            --repo "${GITHUB_WORKSPACE}" \
-            --root "${candidate_root}" \
-            --repository "${GITHUB_REPOSITORY}" \
-            --output "${publication_evidence}/candidate-receipt.json" \
-            --github-output "${GITHUB_OUTPUT}"
-
-      - name: Require a completely unused public version
-        run: |
-          candidate_root="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          publication_evidence="artifacts/release-publication"
-          python3 -m eng.release.nuget preflight \
-            --receipt "${publication_evidence}/candidate-receipt.json" \
-            --candidate-root "${candidate_root}" \
-            --symbol-manifest "${publication_evidence}/symbol-readback-manifest.json" \
-            --output "${publication_evidence}/candidate-publication-preflight.json" \
-            --require-absent
-
-      - name: Name immutable candidate artifacts
-        id: names
-        run: |
-          echo "candidate_artifact_name=release-candidate-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}" >> "${GITHUB_OUTPUT}"
-          echo "checkpoint_artifact_name=release-checkpoints-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}" >> "${GITHUB_OUTPUT}"
-
-      - name: Upload immutable release candidate
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.names.outputs.candidate_artifact_name }}
-          path: |
-            artifacts/release-candidate
-            artifacts/release-publication
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload exhaustive stage receipts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.names.outputs.checkpoint_artifact_name }}
-          path: artifacts/release-candidate-checkpoints
-          if-no-files-found: error
-          retention-days: 30
-
-  attest:
-    if: ${{ inputs.finalize_run_id == '' }}
-    needs:
-      - preflight
-      - assemble
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-
-    outputs:
-      provenance_artifact_name: ${{ steps.provenance.outputs.provenance_artifact_name }}
-
-    permissions:
       actions: read
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    with:
+      reports-pattern: coverage-*
+      release-version: ${{ inputs.version }}
+
+  qualification:
+    needs: [preflight, repository, specification, integration, engine, ef-core, pack, coverage]
+    if: needs.preflight.outputs.resume == 'false'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
       attestations: write
-      artifact-metadata: write
-      contents: read
-      id-token: write
+    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    with:
+      version: ${{ inputs.version }}
+      qualification-only: ${{ inputs.qualification-only }}
+      test-results-pattern: test-results-*
+      coverage-evidence-artifact: ${{ needs.coverage.outputs.evidence-artifact }}
 
-    steps:
-      - name: Checkout qualified source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Download frozen line authorization
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.preflight.outputs.line_artifact_name }}
-          path: artifacts/release-lines
-
-      - name: Download immutable release candidate
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.assemble.outputs.candidate_artifact_name }}
-          path: artifacts
-
-      - name: Download exhaustive stage receipts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.assemble.outputs.checkpoint_artifact_name }}
-          path: artifacts/release-candidate-checkpoints
-
-      - name: Attest packages, evidence, and stage receipts
-        id: attestation
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: |
-            artifacts/release-candidate/${{ env.DOKA_RELEASE_CANDIDATE_RUN_ID }}/packages/*.nupkg
-            artifacts/release-candidate/${{ env.DOKA_RELEASE_CANDIDATE_RUN_ID }}/packages/*.snupkg
-            artifacts/release-candidate/${{ env.DOKA_RELEASE_CANDIDATE_RUN_ID }}/release-candidate-evidence.json
-            artifacts/release-candidate/${{ env.DOKA_RELEASE_CANDIDATE_RUN_ID }}/release-candidate-evidence.sha256
-            artifacts/release-publication/candidate-receipt.json
-            artifacts/release-publication/candidate-publication-preflight.json
-            artifacts/release-publication/symbol-readback-manifest.json
-            artifacts/release-candidate-checkpoints/${{ env.DOKA_RELEASE_CANDIDATE_RUN_ID }}/*.json
-
-      - name: Materialize portable SLSA provenance
-        id: provenance
-        env:
-          DOKA_ATTESTATION_BUNDLE: ${{ steps.attestation.outputs.bundle-path }}
-        shell: bash
-        run: |
-          candidate_root="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          checkpoint_root="artifacts/release-candidate-checkpoints/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          output_root="artifacts/release-provenance"
-
-          python3 -m eng.release.provenance materialize \
-            --bundle "${DOKA_ATTESTATION_BUNDLE}" \
-            --signer-run-attempt "${GITHUB_RUN_ATTEMPT}" \
-            --output "${output_root}/release-provenance.intoto.jsonl" \
-            --candidate-root "${candidate_root}" \
-            --publication-evidence artifacts/release-publication \
-            --checkpoint-root "${checkpoint_root}"
-          echo "provenance_artifact_name=release-provenance-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}" >> "${GITHUB_OUTPUT}"
-
-      - name: Upload portable SLSA provenance
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.provenance.outputs.provenance_artifact_name }}
-          path: artifacts/release-provenance/release-provenance.intoto.jsonl
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Summarize qualified candidate and existing operator actions
-        env:
-          QUALIFICATION_ONLY: ${{ inputs.qualification_only }}
-        shell: bash
-        run: |
-          # WHY: Show the exact identity only after qualification and attestations,
-          # so preflight success cannot be mistaken for permission to sign a tag.
-          candidate_manifest="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}/release-candidate-evidence.json"
-          toolchain_rows="$(jq -er '
-            .toolchain
-            | [["SDK", .dotnetSdk], ["Target framework", .targetFramework],
-               ["EF policy", .efCoreVersion], ["Resolved EF", .resolvedPackages["Microsoft.EntityFrameworkCore.Relational"]],
-               ["MySqlConnector", .resolvedPackages.MySqlConnector],
-               ["Test runner", .testRunner], ["Upstream stage", .upstreamStage]]
-            | .[] | if all(.[]; type == "string" and length > 0)
-              then @tsv else error("Qualified toolchain summary is incomplete") end
-          ' "${candidate_manifest}")"
-          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-
-          {
-            printf '## Qualified Doka candidate\n\n'
-            printf '| Field | Qualified identity |\n| --- | --- |\n'
-            printf '| Branch | %s |\n' "${GITHUB_REF#refs/heads/}"
-            printf '| Commit | %s |\n' "${GITHUB_SHA}"
-            printf '| Version | %s |\n' "${DOKA_RELEASE_VERSION}"
-            printf '| Expected tag | v%s |\n' "${DOKA_RELEASE_VERSION}"
-            while IFS=$'\t' read -r field value; do
-              printf '| %s | %s |\n' "${field}" "${value}"
-            done <<< "${toolchain_rows}"
-
-            printf '\n[Qualification evidence, candidate packages and SLSA provenance](%s#artifacts).\n' "${run_url}"
-            printf '\n[Qualified source](%s/%s/commit/%s).\n' "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-            if [[ "${QUALIFICATION_ONLY}" == "true" ]]; then
-              printf '\nQualification only: no publication environment, credential or tag is requested.\n'
-            else
-              printf '\nNext: create and push your personally signed annotated tag on this commit, then approve the waiting publication job.\n'
-              printf '\nDo not dispatch another candidate or copy artifact digests; publication uses this run and these exact bytes.\n'
-            fi
-          } >> "${GITHUB_STEP_SUMMARY}"
-
-  complete:
-    # WHY: Fresh protected-main controls may finish existing bytes, never execute the old source as code.
-    needs: route
-    if: ${{ inputs.finalize_run_id != '' && !inputs.qualification_only && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-26.04
-    # WHY: Leave room for the bounded one-hour public-byte readback plus evidence and GitHub verification.
-    timeout-minutes: 90
-    concurrency:
-      group: doka-publication
-      cancel-in-progress: false
-      queue: max
-    environment:
-      name: nuget
+  candidate:
+    needs: [preflight, qualification]
+    if: needs.preflight.outputs.resume == 'false' && !inputs.qualification-only
     permissions:
-      actions: read
-      attestations: read
-      checks: read
       contents: write
-      pull-requests: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_VERSION: ${{ inputs.version }}
-      ORIGINAL_RUN_ID: ${{ inputs.finalize_run_id }}
-      DOKA_PUBLICATION_LOCK_GROUP: doka-publication
-      DOKA_PUBLICATION_LOCK_HELD: "1"
-    steps:
-      - name: Checkout protected current control source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 0
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    with:
+      version: ${{ inputs.version }}
+      packages-artifact: packages
+      evidence-artifact: ${{ needs.qualification.outputs.evidence-artifact }}
 
-      # WHY: Signature readback uses dotnet nuget verify; completion never restores or builds old source.
-      - name: Setup pinned verification SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Prepare authenticated existing publication completion
-        shell: bash
-        run: |
-          python3 -m eng.release.completion prepare \
-            --repository "${GITHUB_REPOSITORY}" \
-            --version "${RELEASE_VERSION}" \
-            --original-run-id "${ORIGINAL_RUN_ID}" \
-            --output-dir artifacts/release-completion
-
-      - name: Complete only the frozen existing release
-        shell: bash
-        run: |
-          receipt="artifacts/release-completion/prepared.json"
-          receipt_sha256="$(sha256sum "${receipt}")"
-          receipt_sha256="${receipt_sha256%% *}"
-          python3 -m eng.release.completion complete \
-            --receipt "${receipt}" \
-            --receipt-sha256 "${receipt_sha256}" \
-            --output-dir artifacts/release-completion
-
-      - name: Upload completion evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-completion-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: artifacts/release-completion
-          if-no-files-found: warn
-          retention-days: 30
-
+  # WHY: nuget.org Trusted Publishing accepts only a token whose job_workflow_ref names this file, so the publish
+  # job is defined here and calls the shared action instead of a shared workflow.
+  # https://github.com/NuGet/NuGetGallery/blob/main/src/NuGetGallery.Services/Authentication/Federated/GitHubTokenPolicyValidator.cs
   publish:
-    # WHY: Skip the environment-bearing job itself for qualification-only and prepared lines.
-    if: ${{ inputs.finalize_run_id == '' && !inputs.qualification_only && needs.preflight.outputs.publish_allowed == 'true' }}
-    needs:
-      - preflight
-      - assemble
-      - attest
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    needs: [preflight, candidate]
+    if: ${{ !cancelled() && !inputs.qualification-only && (needs.candidate.result == 'success' || needs.preflight.outputs.resume == 'true') }}
+    # WHY: contents write lists the draft and publishes the release; id-token signs the admission and obtains the
+    # NuGet credential through Trusted Publishing; attestations write stores the admission. actions read is the
+    # repository permission of "GET /repos/{owner}/{repo}/environments/{environment_name}" and of its deployment
+    # branch policies, which the environment check reads.
+    # https://learn.microsoft.com/nuget/nuget-org/trusted-publishing
+    # https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+    # WHY: The environment is release.environment of .github/release-policy.json and of the nuget.org policy; its
+    # reviewers approve the publication, and nuget.org accepts the token of NuGet/login only from this environment.
+    environment: nuget
+    # WHY: Publications of one repository run one after another and are never cancelled midway; queue: max keeps
+    # up to 100 waiting. https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idconcurrency
     concurrency:
-      group: doka-publication
+      group: ${{ github.repository }}-publication
       cancel-in-progress: false
       queue: max
-    environment:
-      # WHY: Every line retains the existing single-maintainer release environment.
-      name: nuget
-    permissions:
-      actions: read
-      attestations: read
-      checks: read
-      contents: write
-      id-token: write
-      pull-requests: read
-    env:
-      DOKA_PUBLICATION_LOCK_GROUP: doka-publication
-      DOKA_PUBLICATION_LOCK_HELD: "1"
+    runs-on: ubuntu-26.04
+    # WHY: Successful publish jobs of the other Doka Labs repositories took up to 60.1 minutes, and the NuGet readback
+    # alone may wait one hour.
+    timeout-minutes: 180
     steps:
-      - name: Checkout trusted workflow source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the approved candidate
+        uses: doka-labs/workflows/.github/actions/release-publish@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
         with:
-          persist-credentials: false
-          fetch-depth: 0
+          tag: ${{ needs.preflight.outputs.tag }}
+          nuget-user: ${{ secrets.NUGET_USER }}
 
-      # WHY: Preparation and frozen admission need their own timeline steps;
-      # a failed download must not look like a started publication on retry.
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Download immutable same-run candidate
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.assemble.outputs.candidate_artifact_name }}
-          path: artifacts
-
-      - name: Download exhaustive stage receipts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.assemble.outputs.checkpoint_artifact_name }}
-          path: artifacts/release-candidate-checkpoints
-
-      - name: Download frozen line authorization
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.preflight.outputs.line_artifact_name }}
-          path: artifacts/release-lines
-
-      - name: Download portable SLSA provenance
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.attest.outputs.provenance_artifact_name }}
-          path: artifacts/release-publication
-
-      - name: Revalidate source, evidence, and attestations
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          bash ./eng/common/verify-dotnet.sh
-          remote_ref="refs/remotes/origin/${GITHUB_REF#refs/heads/}"
-          git fetch --quiet origin \
-            "+${GITHUB_REF}:${remote_ref}" \
-            +refs/tags/*:refs/tags/*
-          if [[ "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]] \
-              || ! git merge-base --is-ancestor \
-                "${GITHUB_SHA}" "${remote_ref}"; then
-            echo "Publication requires the qualified commit to remain on its current authorized line history." >&2
-            exit 1
-          fi
-
-          candidate_root="artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          checkpoint_root="artifacts/release-candidate-checkpoints/${DOKA_RELEASE_CANDIDATE_RUN_ID}"
-          provenance_bundle="artifacts/release-publication/release-provenance.intoto.jsonl"
-          python3 -m eng.release.evidence verify --root "${candidate_root}"
-          shopt -s nullglob
-          artifacts=(
-            "${candidate_root}/release-candidate-evidence.json"
-            "${candidate_root}/release-candidate-evidence.sha256"
-            "${candidate_root}/packages/"*.nupkg
-            "${candidate_root}/packages/"*.snupkg
-            artifacts/release-publication/candidate-receipt.json
-            artifacts/release-publication/candidate-publication-preflight.json
-            artifacts/release-publication/symbol-readback-manifest.json
-            "${checkpoint_root}/"*.json
-          )
-          python3 -m eng.release.provenance verify \
-            --bundle "${provenance_bundle}" \
-            --candidate-root "${candidate_root}" \
-            --publication-evidence artifacts/release-publication \
-            --checkpoint-root "${checkpoint_root}"
-
-          for artifact in "${artifacts[@]}"; do
-            gh attestation verify "${artifact}" \
-              --bundle "${provenance_bundle}" \
-              --repo "${GITHUB_REPOSITORY}" \
-              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release-candidate.yml" \
-              --signer-digest "${GITHUB_SHA}" \
-              --source-ref "${GITHUB_REF}" \
-              --source-digest "${GITHUB_SHA}" \
-              --deny-self-hosted-runners
-          done
-
-      - name: Admit or recover the immutable publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          publication_evidence="artifacts/release-publication"
-          python3 -m eng.release.publication admit \
-            --repository "${GITHUB_REPOSITORY}" \
-            --candidate-root "artifacts/release-candidate/${DOKA_RELEASE_CANDIDATE_RUN_ID}" \
-            --candidate-receipt "${publication_evidence}/candidate-receipt.json" \
-            --output "${publication_evidence}/publication-admission.json" \
-            --observation-output "${publication_evidence}/authorization-observation.json"
-
-      # WHY: Persist admission before public writes so retries cannot gain new authority.
-      # The repository caps this evidence at 30 days, like other release artifacts.
-      - name: Freeze publication admission for same-run recovery
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: publication-admission-attempt-${{ github.run_attempt }}
-          path: |
-            artifacts/release-publication/publication-admission.json
-            artifacts/release-publication/authorization-observation.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish qualified immutable release
-        uses: $/.github/actions/publish-release
-        with:
-          version: ${{ inputs.version }}
-          nuget_user: ${{ secrets.NUGET_USER }}
+  # WHY: A resumed run skips candidate, and a skip passes to every job that needs it unless the job has its own
+  # condition; run 45908860276 skipped the site that way. The shared workflow deploys only a published release.
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds
+  api-reference:
+    needs: [preflight, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    # WHY: attestations read lets the site build verify the evidence of each release against its attested
+    # candidate manifest.
+    permissions:
+      contents: read
+      attestations: read
+      pages: write
+      id-token: write
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@19b705febf9c6cc529163d1adb2d69ec175f5174 # v0.8.2
+    with:
+      tag: ${{ needs.preflight.outputs.tag }}

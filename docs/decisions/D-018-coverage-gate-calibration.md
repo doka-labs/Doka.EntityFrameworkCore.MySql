@@ -268,14 +268,8 @@ The 2026-07-29 accepted union measured:
 
 ### Implementation References
 
-- `eng/coverage-policy.json`
-- `eng/quality/check-coverage-threshold.sh`
-- `eng/quality/merge-coverage.sh`
-- `eng/tools/Doka.EntityFrameworkCore.MySql.CoverageGate/`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/CoverageContractTests.cs`
-- `tests/Doka.EntityFrameworkCore.MySql.Tests/Contracts/EngineeringToolContractTests.cs`
+- `.github/coverage-policy.json`
 - `.github/workflows/ci.yml`
-- `eng/release-candidate.sh`
 
 ### Sources
 

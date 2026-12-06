@@ -190,53 +190,7 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
 
         if (marker.Method == MySqlIndexedSelectLowering.PartitionIndexMethod)
         {
-            var partitionKeys = marker.Arguments[0] as ListInitExpression
-                ?? throw new InvalidOperationException("A partitioned index requires structural partition keys.");
-
-            var orderingKeys = marker.Arguments[1] as ListInitExpression
-                ?? throw new InvalidOperationException("A partitioned index requires structural ordering keys.");
-
-            var descending = marker.Arguments[2] is ConstantExpression { Value: bool[] values }
-                ? values
-                : throw new InvalidOperationException("A partitioned index requires fixed ordering directions.");
-
-            if (orderingKeys.Initializers.Count != descending.Length
-                || partitionKeys.Initializers.Any(initializer
-                    => initializer.AddMethod != MySqlIndexedSelectLowering.KeyListAddMethod)
-                || orderingKeys.Initializers.Any(initializer
-                    => initializer.AddMethod != MySqlIndexedSelectLowering.KeyListAddMethod))
-            {
-                throw new InvalidOperationException("A partitioned index has inconsistent ordering metadata.");
-            }
-
-            var translatedPartitions = new SqlExpression[partitionKeys.Initializers.Count];
-
-            for (var index = 0; index < translatedPartitions.Length; index++)
-            {
-                translatedPartitions[index] = TranslateIndexLeaf(partitionKeys
-                    .Initializers[index]
-                    .Arguments[0]);
-            }
-
-            var translatedOrderings = new OrderingExpression[orderingKeys.Initializers.Count];
-
-            for (var index = 0; index < translatedOrderings.Length; index++)
-            {
-                translatedOrderings[index] = new OrderingExpression(TranslateIndexLeaf(orderingKeys
-                        .Initializers[index]
-                        .Arguments[0]),
-                    !descending[index]);
-            }
-
-            partitions = translatedPartitions;
-            orderings = translatedOrderings;
-            included = marker.Arguments[3] is ConstantExpression { Value: true }
-                ? null
-                : TranslateIndexLeaf(marker.Arguments[3]);
-
-            skipped = marker.Arguments[4] is ConstantExpression { Value: 0L }
-                ? null
-                : TranslateIndexLeaf(marker.Arguments[4]);
+            (partitions, orderings, included, skipped) = TranslatePartitionedMarker(source, parameter, marker);
         }
 
         if (orderings.Length == 0)
@@ -244,6 +198,93 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             throw new InvalidOperationException("An indexed Select requires an explicit source ordering.");
         }
 
+        RejectNestedWindows(partitions, orderings, included);
+
+        var longMapping = _typeMappingSource.FindMapping(typeof(long))!;
+        var ordinal = CreateOrdinal(partitions, orderings, included, longMapping);
+        var zeroBased = _sqlExpressionFactory.Subtract(ordinal, _sqlExpressionFactory.Constant(1L, longMapping));
+
+        if (skipped is not null)
+        {
+            zeroBased = _sqlExpressionFactory.Subtract(zeroBased, skipped);
+        }
+
+        // WHY: Both qualified connectors check Int64-to-Int32 reads, as EF's ordinary Count
+        // mapping already relies on. Reuse that mapping; an extra converter is not preserved by EF's type-mapping quotation.
+        return _sqlExpressionFactory.Convert(zeroBased, typeof(int), _typeMappingSource.FindMapping(typeof(int)));
+    }
+
+    /// <summary>Translates the partition keys, orderings, filter and skip count of a partitioned index marker.</summary>
+    private (SqlExpression[] Partitions, OrderingExpression[] Orderings, SqlExpression? Included, SqlExpression? Skipped
+        ) TranslatePartitionedMarker(
+            ShapedQueryExpression source,
+            ParameterExpression parameter,
+            MethodCallExpression marker
+        )
+    {
+        var partitionKeys = marker.Arguments[0] as ListInitExpression
+            ?? throw new InvalidOperationException("A partitioned index requires structural partition keys.");
+
+        var orderingKeys = marker.Arguments[1] as ListInitExpression
+            ?? throw new InvalidOperationException("A partitioned index requires structural ordering keys.");
+
+        var descending = marker.Arguments[2] is ConstantExpression { Value: bool[] values }
+            ? values
+            : throw new InvalidOperationException("A partitioned index requires fixed ordering directions.");
+
+        if (orderingKeys.Initializers.Count != descending.Length
+            || partitionKeys.Initializers.Any(initializer
+                => initializer.AddMethod != MySqlIndexedSelectLowering.KeyListAddMethod)
+            || orderingKeys.Initializers.Any(initializer
+                => initializer.AddMethod != MySqlIndexedSelectLowering.KeyListAddMethod))
+        {
+            throw new InvalidOperationException("A partitioned index has inconsistent ordering metadata.");
+        }
+
+        var translatedPartitions = new SqlExpression[partitionKeys.Initializers.Count];
+
+        for (var index = 0; index < translatedPartitions.Length; index++)
+        {
+            translatedPartitions[index] = TranslateIndexLeaf(
+                source,
+                parameter,
+                partitionKeys
+                    .Initializers[index]
+                    .Arguments[0]);
+        }
+
+        var translatedOrderings = new OrderingExpression[orderingKeys.Initializers.Count];
+
+        for (var index = 0; index < translatedOrderings.Length; index++)
+        {
+            translatedOrderings[index] = new OrderingExpression(
+                TranslateIndexLeaf(
+                    source,
+                    parameter,
+                    orderingKeys
+                        .Initializers[index]
+                        .Arguments[0]),
+                !descending[index]);
+        }
+
+        var included = marker.Arguments[3] is ConstantExpression { Value: true }
+            ? null
+            : TranslateIndexLeaf(source, parameter, marker.Arguments[3]);
+
+        var skipped = marker.Arguments[4] is ConstantExpression { Value: 0L }
+            ? null
+            : TranslateIndexLeaf(source, parameter, marker.Arguments[4]);
+
+        return (translatedPartitions, translatedOrderings, included, skipped);
+    }
+
+    /// <summary>Rejects a window calculation that is used inside another window before it was projected.</summary>
+    private static void RejectNestedWindows(
+        SqlExpression[] partitions,
+        OrderingExpression[] orderings,
+        SqlExpression? included
+    )
+    {
         var nested = new WindowFinding();
 
         foreach (var partition in partitions)
@@ -263,65 +304,62 @@ internal sealed partial class MySqlQueryableMethodTranslatingExpressionVisitor
             throw new InvalidOperationException(
                 "A window calculation must be projected before it is used by another window.");
         }
+    }
 
-        var longMapping = _typeMappingSource.FindMapping(typeof(long))!;
-        SqlExpression ordinal;
-
+    /// <summary>Creates the one-based ordinal of a row among the rows its filter retains.</summary>
+    private SqlExpression CreateOrdinal(
+        SqlExpression[] partitions,
+        OrderingExpression[] orderings,
+        SqlExpression? included,
+        RelationalTypeMapping longMapping
+    )
+    {
         if (included is null)
         {
             // WHY: EF11's native quotation preserves partitions and ordering, so the
             // framework node needs no provider-specific quotation adapter.
-            ordinal = new RowNumberExpression(partitions, orderings, longMapping);
+            return new RowNumberExpression(partitions, orderings, longMapping);
         }
-        else
+
+        var candidate = _sqlExpressionFactory.Case(
+            [new CaseWhenClause(included, _sqlExpressionFactory.Constant(1L, longMapping))],
+            _sqlExpressionFactory.Constant(0L, longMapping));
+
+        // WHY: A filtered group member is indexed among its retained rows. Counting the
+        // predicate prefix preserves that scope without changing the enclosing group's aggregates.
+        return new MySqlWindowExpression(
+            MySqlWindowFunction.Sum,
+            [candidate],
+            partitions,
+            orderings,
+            new MySqlWindowFrame(
+                true,
+                MySqlWindowBoundKind.UnboundedPreceding,
+                null,
+                MySqlWindowBoundKind.CurrentRow,
+                null),
+            typeof(long),
+            longMapping,
+            nullable: false);
+    }
+
+    /// <summary>Translates one key or filter of an index marker in the scope of the source row.</summary>
+    private SqlExpression TranslateIndexLeaf(
+        ShapedQueryExpression source,
+        ParameterExpression parameter,
+        Expression expression
+    )
+    {
+        while (expression is UnaryExpression { NodeType: ExpressionType.Convert, Type: var target } conversion
+            && target == typeof(object))
         {
-            var candidate = _sqlExpressionFactory.Case(
-                [new CaseWhenClause(included, _sqlExpressionFactory.Constant(1L, longMapping))],
-                _sqlExpressionFactory.Constant(0L, longMapping));
-
-            // WHY: A filtered group member is indexed among its retained rows. Counting the
-            // predicate prefix preserves that scope without changing the enclosing group's aggregates.
-            ordinal = new MySqlWindowExpression(
-                MySqlWindowFunction.Sum,
-                [candidate],
-                partitions,
-                orderings,
-                new MySqlWindowFrame(true,
-                    MySqlWindowBoundKind.UnboundedPreceding,
-                    null,
-                    MySqlWindowBoundKind.CurrentRow,
-                    null),
-                typeof(long),
-                longMapping,
-                nullable: false);
+            expression = conversion.Operand;
         }
 
-        var zeroBased = _sqlExpressionFactory.Subtract(ordinal, _sqlExpressionFactory.Constant(1L, longMapping));
-
-        if (skipped is not null)
-        {
-            zeroBased = _sqlExpressionFactory.Subtract(zeroBased, skipped);
-        }
-
-        // WHY: Both qualified connectors check Int64-to-Int32 reads, as EF's ordinary Count
-        // mapping already relies on. Reuse that mapping; an extra converter is not preserved by EF's type-mapping quotation.
-        return _sqlExpressionFactory.Convert(zeroBased, typeof(int), _typeMappingSource.FindMapping(typeof(int)));
-
-        SqlExpression TranslateIndexLeaf(
-            Expression expression
-        )
-        {
-            while (expression is UnaryExpression { NodeType: ExpressionType.Convert, Type: var target } conversion
-                && target == typeof(object))
-            {
-                expression = conversion.Operand;
-            }
-
-            return TranslateExpression(
-                    ReplacingExpressionVisitor.Replace(parameter, source.ShaperExpression, expression))
-                ?? throw new InvalidOperationException(
-                    "A partitioned index key or filter could not be translated to SQL.");
-        }
+        return TranslateExpression(
+                ReplacingExpressionVisitor.Replace(parameter, source.ShaperExpression, expression))
+            ?? throw new InvalidOperationException(
+                "A partitioned index key or filter could not be translated to SQL.");
     }
 
     private sealed class IndexMarkerFinding : ExpressionVisitor

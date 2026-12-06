@@ -62,8 +62,6 @@ public sealed class MySqlAdvisoryLockConnectionTests
         object result
     )
     {
-        // Arrange: The theory supplies result.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(result);
 
@@ -82,8 +80,6 @@ public sealed class MySqlAdvisoryLockConnectionTests
         object result
     )
     {
-        // Arrange: The theory supplies result.
-
         // Act
         var actual = MySqlScalarConvert.ToBoolean(result);
 

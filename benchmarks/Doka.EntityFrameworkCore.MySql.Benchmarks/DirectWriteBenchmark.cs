@@ -1,6 +1,8 @@
 namespace Doka.EntityFrameworkCore.MySql.Benchmarks;
 
 /// <summary>Measures complete public direct writes with prepared inputs and native setup oracles, without performance gates.</summary>
+
+// WHY: Cleanup drops the benchmark database over asynchronous I/O; a synchronous Dispose would block on it.
 [MemoryDiagnoser]
 [InvocationCount(1, unrollFactor: 1)]
 public partial class DirectWriteBenchmark : IAsyncDisposable

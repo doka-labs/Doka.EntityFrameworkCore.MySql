@@ -28,12 +28,15 @@ public sealed partial class MySqlMigrationOperationContractTests
             new MySqlMigrationFeatureSet(serverVersion.Profile),
             operationOrdinal: 0,
             "tests.recursive",
+
+            // WHY: The callback refers to the context under construction; it runs only after the assignment.
+            // ReSharper disable once AccessToModifiedClosure
             operation => context.RenderStandardOperation(operation));
 
-        void act() => context.RenderStandardOperation(new SqlOperation { Sql = "SELECT 1;" });
+        void Act() => context.RenderStandardOperation(new SqlOperation { Sql = "SELECT 1;" });
 
         // Act
-        var recordedException = Record.Exception(act);
+        var recordedException = Record.Exception(Act);
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(recordedException);
@@ -64,6 +67,9 @@ public sealed partial class MySqlMigrationOperationContractTests
 
                 // WHY: The owner releases this synchronous callback in finally;
                 // an independent deadline would race a delayed test continuation.
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 releaseRenderer.Wait();
 
                 return [MySqlMigrationCommandSpec.Create("SELECT 1;")];
@@ -126,6 +132,9 @@ public sealed partial class MySqlMigrationOperationContractTests
 
                 // WHY: The lease remains contested until its owner releases it;
                 // only the coordinator's waits and cleanup have deadlines.
+                // WHY: This expression is built and evaluated inside the method, before the using scope of the
+                // captured resource ends.
+                // ReSharper disable once AccessToDisposedClosure
                 releaseRenderer.Wait();
 
                 return [MySqlMigrationCommandSpec.Create("SELECT 1;")];

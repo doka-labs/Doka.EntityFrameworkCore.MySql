@@ -1,0 +1,9 @@
+{
+  "platformOptions": {
+    "Coverlet": {
+      "include": "[Doka.EntityFrameworkCore.MySql]*,[Doka.EntityFrameworkCore.MySql.NetTopologySuite]*,[Doka.Caching.MySql]*",
+      "excludeByAttribute": "ExcludeFromCodeCoverage,ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute,CompilerGeneratedAttribute",
+      "format": "cobertura"
+    }
+  }
+}

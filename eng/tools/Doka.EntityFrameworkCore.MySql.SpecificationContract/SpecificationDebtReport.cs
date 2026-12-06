@@ -49,14 +49,3 @@ internal static class SpecificationDebtReport
         SpecificationContractReport report
     ) => ContractJson.Write(path, Create(report));
 }
-
-/// <summary>
-/// Captures every unresolved provider contract for one exact EF Core patch boundary.
-/// </summary>
-internal sealed record SpecificationDebtDocument(
-    int SchemaVersion,
-    string EfCoreVersion,
-    int InitialProviderGapCount,
-    int CurrentProviderGapCount,
-    IReadOnlyList<string> CurrentProviderGaps
-);
