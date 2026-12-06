@@ -168,6 +168,20 @@ outside the repository, re-run it as in
 Verify the release as a consumer with
 [Verify a release](../security/release-verification.md).
 
+### Build the site again
+
+The site is built from the release assets and from
+`.github/quality-dashboard.json` on `main`. After a change to that file, build
+the site of the highest stable release again:
+
+```sh
+gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.MySql --ref main -f tag="${release_tag}"
+```
+
+Expected: the run of `.github/workflows/api-reference.yml` builds and deploys
+the site; its Quality section and the badge images under `quality/badges/`
+follow the settings on `main`.
+
 ## Failure and recovery
 
 The commands use `release_tag` from [Prepare the version](#prepare-the-version) and `RUN_ID`, the number at the end
