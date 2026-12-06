@@ -1,13 +1,13 @@
 ---
 id: D-026
-status: implemented
-date: 2026-11-19
+status: superseded
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Which pull-request evidence qualifies a release and how publication remains bound"
 supersedes: []
-superseded-by: []
+superseded-by: [D-033]
 amends: [D-019, D-025]
 amended-by: [D-030]
 madr-version: "4.0.0"
@@ -1651,6 +1651,7 @@ manifest verification.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
 - 2026-11-19: Applied the common local/hosted diagnostic-only hardware policy while preserving evidence and resource checks.
+- 2026-12-06: Status changed from implemented to superseded.
 
 ### Implementation References
 

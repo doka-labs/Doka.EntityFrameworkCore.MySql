@@ -1,12 +1,12 @@
 ---
 id: D-032
-status: proposed
-date: 2026-12-04
+status: implemented
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Benchmark execution, evaluation of benchmark results, and their engineering scripts and workflow"
-supersedes: []
+supersedes: [D-019]
 superseded-by: []
 amends: []
 amended-by: []
@@ -109,7 +109,7 @@ build, a test run, a workflow or a release.
 
 ## More Information
 
-On acceptance this decision supersedes D-019. The paired comparison retired in
+This decision supersedes D-019. The paired comparison retired in
 D-026 stays retired.
 
 ### Re-evaluation Triggers
@@ -122,6 +122,8 @@ D-026 stays retired.
 ### Decision History
 
 - 2026-12-04: Decision recorded with status proposed.
+- 2026-12-06: Status changed from proposed to accepted.
+- 2026-12-06: Status changed from accepted to implemented.
 
 ### Implementation References
 

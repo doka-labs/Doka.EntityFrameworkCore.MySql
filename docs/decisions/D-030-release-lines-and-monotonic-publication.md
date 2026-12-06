@@ -1,7 +1,7 @@
 ---
 id: D-030
 status: implemented
-date: 2026-11-19
+date: 2026-12-06
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Exact framework release lines, current publication authority and monoton
 supersedes: []
 superseded-by: []
 amends: [D-013, D-025, D-026]
-amended-by: []
+amended-by: [D-033]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -308,6 +308,8 @@ operations remain separately approved and observed.
   fully uploaded publications without rebuilding or changing hosted settings.
 - 2026-11-19: Aligned current metadata with the shared notification audience and
   last-update date contract; retained the original decision and status history.
+- 2026-12-06: Amended by D-033: the verification stays decided, its
+  implementation moves to the shared workflows.
 
 ### Implementation References
 
