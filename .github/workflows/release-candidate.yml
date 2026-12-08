@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: write
       attestations: read
-    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
       reports-pattern: coverage-*
       release-version: ${{ inputs.version }}
@@ -84,7 +84,7 @@ jobs:
       actions: read
       id-token: write
       attestations: write
-    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
@@ -99,7 +99,7 @@ jobs:
       actions: read
       id-token: write
       attestations: write
-    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
       version: ${{ inputs.version }}
       packages-artifact: packages
@@ -137,7 +137,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Publish the approved candidate
-        uses: doka-labs/workflows/.github/actions/release-publish@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+        uses: doka-labs/workflows/.github/actions/release-publish@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
         with:
           tag: ${{ needs.preflight.outputs.tag }}
           nuget-user: ${{ secrets.NUGET_USER }}
@@ -149,13 +149,14 @@ jobs:
     needs: [preflight, publish]
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     # WHY: attestations read lets the site build verify the evidence of each release against its attested
-    # candidate manifest; actions read lets it read the result files of a release run.
+    # candidate manifest; actions write lets it read the result files of a release run and, in a run on another
+    # branch than the default branch, start api-reference.yml there, which alone may deploy.
     permissions:
       contents: read
       attestations: read
-      actions: read
+      actions: write
       pages: write
       id-token: write
-    uses: doka-labs/workflows/.github/workflows/api-reference.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
       tag: ${{ needs.preflight.outputs.tag }}
