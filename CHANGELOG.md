@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- The three packages have reworked icons that share one geometry: the
+  caching icon shows stacked layers with a lightning bolt, and the
+  NetTopologySuite icon shows the provider cube with a triangulated surface.
+
 ## [11.0.1] - 2026-12-06
 
 ### Changed
