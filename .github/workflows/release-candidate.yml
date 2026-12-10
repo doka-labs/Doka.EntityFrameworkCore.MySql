@@ -1,4 +1,5 @@
 name: Release Candidate
+run-name: Release ${{ inputs.version }}
 
 # Releases a version from the head of a release line: preflight, the test
 # matrix and the packages of this repository, qualification, the candidate as a
