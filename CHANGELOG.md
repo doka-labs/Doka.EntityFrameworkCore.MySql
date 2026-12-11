@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- `Doka.EntityFrameworkCore.MySql` requires `System.IO.Hashing` from 10.0.16
+  instead of 10.0.15, and `Doka.Caching.MySql` requires the caching,
+  dependency-injection and logging abstractions and
+  `Microsoft.Extensions.Options` from 10.0.16 instead of 10.0.15, the
+  December 2026 servicing release.
 - The three packages have reworked icons that share one geometry: the
   caching icon shows stacked layers with a lightning bolt, and the
   NetTopologySuite icon shows the provider cube with a triangulated surface.
