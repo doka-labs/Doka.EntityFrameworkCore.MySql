@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: write
       attestations: read
-    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
     with:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
@@ -72,7 +72,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
     with:
       reports-pattern: coverage-*
       release-version: ${{ inputs.version }}
@@ -85,7 +85,7 @@ jobs:
       actions: read
       id-token: write
       attestations: write
-    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
     with:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
@@ -100,7 +100,7 @@ jobs:
       actions: read
       id-token: write
       attestations: write
-    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
     with:
       version: ${{ inputs.version }}
       packages-artifact: packages
@@ -138,7 +138,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Publish the approved candidate
-        uses: doka-labs/workflows/.github/actions/release-publish@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+        uses: doka-labs/workflows/.github/actions/release-publish@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
         with:
           tag: ${{ needs.preflight.outputs.tag }}
           nuget-user: ${{ secrets.NUGET_USER }}
@@ -158,6 +158,6 @@ jobs:
       actions: write
       pages: write
       id-token: write
-    uses: doka-labs/workflows/.github/workflows/api-reference.yml@7f11c53f89de68711576509b04e0f5be8d6ea320 # v0.12.0
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
     with:
       tag: ${{ needs.preflight.outputs.tag }}
