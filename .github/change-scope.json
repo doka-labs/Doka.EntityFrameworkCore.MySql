@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "documentation": [
     "docs/**",
+    "assets/**",
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
