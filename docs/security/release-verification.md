@@ -29,7 +29,7 @@ stays verifiable after its line ended or another release became Latest.
 The commands read the version from `VERSION`.
 
 ```sh
-VERSION=10.7.1
+VERSION=10.7.2
 git clone https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql.git
 cd Doka.EntityFrameworkCore.MySql
 git fetch --tags origin

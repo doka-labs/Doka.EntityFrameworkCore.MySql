@@ -43,8 +43,8 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         MigrationCommandListBuilder builder
     )
     {
-        var table = GetRequiredTemporalTable(model, tableName, schema);
-        AppendTemporalTriggers(tableName, schema, GetTemporalTriggerColumns(table.Columns), contract, builder);
+        var columns = GetCurrentTemporalTriggerColumns(tableName, schema, model);
+        AppendTemporalTriggers(tableName, schema, columns, contract, builder);
     }
 
     private void AppendDropTemporalTriggers(

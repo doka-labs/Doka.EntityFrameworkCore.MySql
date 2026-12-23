@@ -133,6 +133,33 @@ MariaDB temporal entities cannot map generated columns because MariaDB does
 not allow generated columns in a system-versioned table. The model validator
 reports these invalid combinations before SQL generation.
 
+### Schema changes on MySQL
+
+A migration can add, alter, drop, and rename several columns of an emulated
+temporal table. It can also rename the table or its history table in the same
+step. The provider applies every column change to the history table and builds
+the triggers again after each operation, from the columns the table has at that
+point. A data statement between two column changes therefore writes the history
+too.
+
+When a migration makes a table temporal and adds columns to it, the scaffolded
+migration activates the history after the last added column.
+
+Dropping a generated column needs a mark, because the provider sees only the
+model after the migration. Migrations scaffolded with 10.7.2 or later contain it.
+In an older migration that changes a column, then runs a data statement, and
+only then drops the generated column, the data statement fails with `The value
+specified for generated column ... is not allowed`. Add the mark to the drop:
+
+```csharp
+migrationBuilder.DropColumn(name: "Total", table: "Orders")
+    .Annotation("Doka:MySql:TemporalSourceIsGenerated", true);
+```
+
+Use the standard column operations for these changes. A
+[custom migration-operation handler](migration-operation-handlers.md) that
+renders several column changes of one emulated temporal table is not supported.
+
 ## Configure application time and bitemporal storage
 
 MariaDB application-time periods and bitemporal tables use typed model,

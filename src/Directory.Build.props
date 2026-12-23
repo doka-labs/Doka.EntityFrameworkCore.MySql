@@ -11,7 +11,7 @@
   <PropertyGroup Label="Package versioning">
     <!-- WHY: The reviewed version of the next release. A local pack is marked -dev so that it never looks like a
          release; the release run passes Version and PackageVersion of the candidate. -->
-    <VersionPrefix>10.7.1</VersionPrefix>
+    <VersionPrefix>10.7.2</VersionPrefix>
     <PackageVersion Condition="'$(PackageVersion)' == ''">$(VersionPrefix)-dev</PackageVersion>
   </PropertyGroup>
 
@@ -38,7 +38,7 @@
          https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/overview
          https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/baseline-version-validator -->
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>10.7.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>10.7.1</PackageValidationBaselineVersion>
 
     <!-- WHY: Under SDK 10 every file in a package otherwise carries the time of the pack, so the same commit would
          pack to different bytes. 946684800 is 2000-01-01T00:00:00Z.

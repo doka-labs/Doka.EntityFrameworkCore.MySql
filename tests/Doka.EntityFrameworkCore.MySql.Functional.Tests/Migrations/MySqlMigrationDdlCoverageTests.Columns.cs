@@ -29,6 +29,157 @@ public sealed partial class MySqlMigrationDdlCoverageTests
         Assert.Contains("`NewCol`", sql, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void RenameColumn_WithoutDependentColumn_KeepsPlainRename()
+    {
+        // Arrange
+        using var context = CreateMySqlContext();
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+        MigrationOperation[] operations =
+        [
+            CreateRename("Code", "Label"),
+            CreateGeneratedColumnAlteration("`Codes` + 1", "`Codes` + 2"),
+        ];
+
+        // Act
+        var commands = generator.Generate(operations, context.Model);
+
+        // Assert
+        Assert.Equal(2, commands.Count);
+        Assert.Equal(
+            "ALTER TABLE `Products` RENAME COLUMN `Code` TO `Label`;",
+            commands[0]
+                .CommandText
+                .Trim());
+    }
+
+    [Fact]
+    public void RenameColumn_DependentColumnOnMySql_RestatesDefinitionInSameStatement()
+    {
+        // Arrange
+        using var context = CreateMySqlContext();
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+        MigrationOperation[] operations =
+        [
+            CreateRename("Code", "Label"),
+            CreateGeneratedColumnAlteration("`Code` + 1", "`Label` + 1"),
+        ];
+
+        // Act
+        var commands = generator.Generate(operations, context.Model);
+
+        // Assert
+        Assert.Equal(
+            "ALTER TABLE `Products` RENAME COLUMN `Code` TO `Label`, "
+            + "MODIFY COLUMN `Next` int GENERATED ALWAYS AS (`Label` + 1) VIRTUAL NOT NULL;",
+            commands[0]
+                .CommandText
+                .Trim());
+    }
+
+    [Fact]
+    public void RenameColumn_DependentColumnOnMariaDb_KeepsPlainRename()
+    {
+        // Arrange
+        using var context = CreateMariaDbContext();
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+        MigrationOperation[] operations =
+        [
+            CreateRename("Code", "Label"),
+            CreateGeneratedColumnAlteration("`Code` + 1", "`Label` + 1"),
+        ];
+
+        // Act
+        var commands = generator.Generate(operations, context.Model);
+
+        // Assert
+        Assert.Equal(
+            "ALTER TABLE `Products` RENAME COLUMN `Code` TO `Label`;",
+            commands[0]
+                .CommandText
+                .Trim());
+    }
+
+    [Fact]
+    public void RenameColumn_SqlOperationBetweenRenames_KeepsLaterRenameAfterIt()
+    {
+        // Arrange
+        using var context = CreateMySqlContext();
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+        MigrationOperation[] operations =
+        [
+            CreateRename("Code", "Label"),
+            new SqlOperation { Sql = "UPDATE `Products` SET `Size` = 1;" },
+            CreateRename("Size", "Length"),
+            CreateGeneratedColumnAlteration("`Code` + `Size`", "`Label` + `Length`"),
+        ];
+
+        // Act
+        var commands = generator.Generate(operations, context.Model);
+
+        // Assert
+        Assert.Equal(
+            "ALTER TABLE `Products` RENAME COLUMN `Code` TO `Label`, "
+            + "MODIFY COLUMN `Next` int GENERATED ALWAYS AS (NULL) VIRTUAL;",
+            commands[0]
+                .CommandText
+                .Trim());
+
+        Assert.StartsWith("UPDATE", commands[1].CommandText, StringComparison.Ordinal);
+        Assert.Contains(
+            "RENAME COLUMN `Size` TO `Length`, MODIFY COLUMN `Next` int GENERATED ALWAYS AS (`Label` + `Length`)",
+            commands[2].CommandText,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RenameColumn_DependentColumnsMixCommentAndExpressionBackslashes_RejectsMigration()
+    {
+        // Arrange
+        using var context = CreateMySqlContext();
+        var generator = context.GetService<IMigrationsSqlGenerator>();
+        var commented = CreateGeneratedColumnAlteration("`Code` + 1", "`Label` + 1");
+        commented.Comment = @"next \ value";
+        var escaped = CreateGeneratedColumnAlteration(@"LOCATE('\\', `Code`)", @"LOCATE('\\', `Label`)");
+        escaped.Name = "Position";
+
+        // Act
+        var exception = Assert.Throws<InvalidOperationException>(() => generator.Generate(
+            [CreateRename("Code", "Label"), commented, escaped],
+            context.Model));
+
+        // Assert
+        Assert.Contains("NO_BACKSLASH_ESCAPES", exception.Message, StringComparison.Ordinal);
+    }
+
+    private static RenameColumnOperation CreateRename(
+        string name,
+        string newName
+    ) => new()
+    {
+        Table = "Products",
+        Name = name,
+        NewName = newName,
+    };
+
+    private static AlterColumnOperation CreateGeneratedColumnAlteration(
+        string oldExpression,
+        string newExpression
+    ) => new()
+    {
+        Table = "Products",
+        Name = "Next",
+        ClrType = typeof(int),
+        ColumnType = "int",
+        ComputedColumnSql = newExpression,
+        OldColumn =
+        {
+            ClrType = typeof(int),
+            ColumnType = "int",
+            ComputedColumnSql = oldExpression,
+        },
+    };
+
     // -- ROW VERSION --
 
     [Fact]

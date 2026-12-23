@@ -290,7 +290,7 @@
       "doka.entityframeworkcore.mysql.nettopologysuite": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.1-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.2-dev, )",
           "NetTopologySuite": "[2.6.0, )"
         }
       },

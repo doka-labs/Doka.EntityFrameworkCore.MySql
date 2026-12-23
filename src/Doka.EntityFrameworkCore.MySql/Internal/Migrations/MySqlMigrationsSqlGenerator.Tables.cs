@@ -197,7 +197,10 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         AppendTableComment(operation, builder);
     }
 
-    /// <summary>Activates or removes system versioning when exactly one side of the change is temporal.</summary>
+    /// <summary>
+    /// Applies the temporal part of a table change. Returns whether the change
+    /// activated or removed system versioning.
+    /// </summary>
     private bool AppendTemporalTransition(
         AlterTableOperation operation,
         IModel? model,
@@ -250,7 +253,44 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return true;
         }
 
+        if (sourceTemporalContract?.Support == ProviderSupportStatus.Emulated
+            && targetTemporalContract?.Support == ProviderSupportStatus.Emulated)
+        {
+            AppendTemporalHistoryTableChange(
+                operation,
+                model,
+                sourceTemporalContract,
+                targetTemporalContract,
+                builder);
+        }
+
         return false;
+    }
+
+    /// <summary>Renames the history table when only its own name changes.</summary>
+    private void AppendTemporalHistoryTableChange(
+        AlterTableOperation operation,
+        IModel? model,
+        TemporalMigrationContract source,
+        TemporalMigrationContract target,
+        MigrationCommandListBuilder builder
+    )
+    {
+        // WHY: A rename of the current table already gave the history table its final name.
+        if (HasSameHistoryTable(source, target)
+            || FindCompletedTableRename(operation.Name, operation.Schema) is not null)
+        {
+            return;
+        }
+
+        AppendDropTemporalTriggers(operation.Name, operation.Schema, builder);
+        AppendTemporalHistoryTableRename(source, target, builder);
+        AppendTemporalTriggersFromModel(
+            operation.Name,
+            operation.Schema,
+            model,
+            FindCurrentTemporalContract(operation.Name, operation.Schema, source, target) ?? target,
+            builder);
     }
 
     protected override void Generate(
