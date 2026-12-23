@@ -40,7 +40,7 @@ internal sealed partial class MySqlMigrationsModelDiffer
 
             if (!sourceIsTemporal && targetIsTemporal)
             {
-                MoveTemporalActivationAfterPeriodColumns(operations, transition, operations.IndexOf(transition));
+                MoveTemporalActivationAfterColumnAdditions(operations, transition, operations.IndexOf(transition));
                 continue;
             }
 
@@ -51,34 +51,27 @@ internal sealed partial class MySqlMigrationsModelDiffer
         }
     }
 
-    private static void MoveTemporalActivationAfterPeriodColumns(
+    private static void MoveTemporalActivationAfterColumnAdditions(
         List<MigrationOperation> operations,
         AlterTableOperation activation,
         int activationIndex
     )
     {
-        var periodStartColumn = activation.FindAnnotation(MySqlAnnotationNames.TemporalPeriodStartColumn)
-            ?.Value as string;
-
-        var periodEndColumn = activation.FindAnnotation(MySqlAnnotationNames.TemporalPeriodEndColumn)
-            ?.Value as string;
-
-        var finalPeriodColumnIndex = operations.FindLastIndex(operation => operation is AddColumnOperation addColumn
+        var finalColumnIndex = operations.FindLastIndex(operation => operation is AddColumnOperation addColumn
             && SameTable(addColumn.Table, activation.Name)
-            && string.Equals(addColumn.Schema, activation.Schema, StringComparison.OrdinalIgnoreCase)
-            && (string.Equals(addColumn.Name, periodStartColumn, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(addColumn.Name, periodEndColumn, StringComparison.OrdinalIgnoreCase)));
+            && string.Equals(addColumn.Schema, activation.Schema, StringComparison.OrdinalIgnoreCase));
 
-        if (finalPeriodColumnIndex <= activationIndex)
+        if (finalColumnIndex <= activationIndex)
         {
             return;
         }
 
-        // EF emits the annotation-changing AlterTableOperation before its shadow
-        // period columns. Temporal activation depends on both columns already
-        // existing, so the provider must preserve that physical dependency.
+        // EF emits the annotation-changing AlterTableOperation before the added
+        // columns. Activation depends on the period columns, the provider's
+        // triggers read every column, and MariaDB rejects structural changes to a
+        // table that is already versioned.
         operations.RemoveAt(activationIndex);
-        operations.Insert(finalPeriodColumnIndex, activation);
+        operations.Insert(finalColumnIndex, activation);
     }
 
     private static void MoveTemporalDeactivationBeforePeriodColumns(
@@ -139,6 +132,11 @@ internal sealed partial class MySqlMigrationsModelDiffer
                     operation,
                     source.FindTable(sourceName, sourceSchema),
                     sourceContract: true);
+
+                if (operation is DropColumnOperation dropColumn)
+                {
+                    MarkGeneratedTemporalColumn(dropColumn, source);
+                }
             }
 
             if (targetName is not null
@@ -149,6 +147,25 @@ internal sealed partial class MySqlMigrationsModelDiffer
                     target.FindTable(targetName, targetSchema),
                     sourceContract: false);
             }
+        }
+    }
+
+    private static void MarkGeneratedTemporalColumn(
+        DropColumnOperation operation,
+        IRelationalModel source
+    )
+    {
+        var column = source
+            .FindTable(operation.Table, operation.Schema)
+            ?.FindColumn(operation.Name);
+
+        if (operation.FindAnnotation(MySqlAnnotationNames.TemporalSourceIsTemporal)
+                ?.Value is true
+            && !string.IsNullOrWhiteSpace(column?.ComputedColumnSql))
+        {
+            // WHY: The SQL generator sees only the target model. Without this mark it cannot tell that
+            // a trigger built before the drop must leave the column out.
+            operation.SetAnnotation(MySqlAnnotationNames.TemporalSourceIsGenerated, true);
         }
     }
 

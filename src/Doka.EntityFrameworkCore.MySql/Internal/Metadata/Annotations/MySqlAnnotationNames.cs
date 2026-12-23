@@ -60,6 +60,8 @@ internal static class MySqlAnnotationNames
 
     public const string TemporalSourceIsTemporal = Prefix + nameof(TemporalSourceIsTemporal);
 
+    public const string TemporalSourceIsGenerated = Prefix + nameof(TemporalSourceIsGenerated);
+
     public const string TemporalSourceHistoryTable = Prefix + nameof(TemporalSourceHistoryTable);
 
     public const string TemporalSourceHistorySchema = Prefix + nameof(TemporalSourceHistorySchema);

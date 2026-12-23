@@ -25,17 +25,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return;
         }
 
-        TryGetTemporalMigrationContract(
-            operation,
-            operation.Name,
-            sourceContract: true,
-            out var sourceTemporalContract);
-
-        TryGetTemporalMigrationContract(
-            operation,
-            newName,
-            sourceContract: false,
-            out var targetTemporalContract);
+        var (sourceTemporalContract, targetTemporalContract) = GetTableRenameContracts(operation);
 
         if (sourceTemporalContract is not null
             && targetTemporalContract?.Support == ProviderSupportStatus.Native)
@@ -45,10 +35,16 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 $"rename the table to '{newName}'");
         }
 
+        if (sourceTemporalContract?.Support == ProviderSupportStatus.Emulated)
+        {
+            // WHY: The trigger names contain the table name. Triggers that outlive the rename could
+            // no longer be found, not even when the table stops being temporal.
+            AppendDropTemporalTriggers(operation.Name, operation.Schema, builder);
+        }
+
         if (sourceTemporalContract?.Support == ProviderSupportStatus.Emulated
             && targetTemporalContract?.Support == ProviderSupportStatus.Emulated)
         {
-            AppendDropTemporalTriggers(operation.Name, operation.Schema, builder);
             AppendRenameTable(
                 operation.Name,
                 operation.Schema,
@@ -56,28 +52,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 newSchema,
                 builder);
 
-            if (!string.Equals(
-                    sourceTemporalContract.HistoryTable,
-                    targetTemporalContract.HistoryTable,
-                    StringComparison.Ordinal)
-                || !string.Equals(
-                    sourceTemporalContract.HistorySchema,
-                    targetTemporalContract.HistorySchema,
-                    StringComparison.Ordinal))
-            {
-                AppendRenameTable(
-                    sourceTemporalContract.HistoryTable!,
-                    sourceTemporalContract.HistorySchema,
-                    targetTemporalContract.HistoryTable!,
-                    targetTemporalContract.HistorySchema,
-                    builder);
-            }
-
+            AppendTemporalHistoryTableRename(sourceTemporalContract, targetTemporalContract, builder);
             AppendTemporalTriggersFromModel(
                 newName,
                 newSchema,
                 model,
-                targetTemporalContract,
+                FindCurrentTemporalContract(newName, newSchema, sourceTemporalContract, targetTemporalContract)
+                ?? targetTemporalContract,
                 builder);
 
             return;
@@ -90,6 +71,31 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             newSchema,
             builder);
     }
+
+    private void AppendTemporalHistoryTableRename(
+        TemporalMigrationContract source,
+        TemporalMigrationContract target,
+        MigrationCommandListBuilder builder
+    )
+    {
+        if (HasSameHistoryTable(source, target))
+        {
+            return;
+        }
+
+        AppendRenameTable(
+            source.HistoryTable!,
+            source.HistorySchema,
+            target.HistoryTable!,
+            target.HistorySchema,
+            builder);
+    }
+
+    private static bool HasSameHistoryTable(
+        TemporalMigrationContract source,
+        TemporalMigrationContract target
+    ) => string.Equals(source.HistoryTable, target.HistoryTable, StringComparison.Ordinal)
+        && string.Equals(source.HistorySchema, target.HistorySchema, StringComparison.Ordinal);
 
     private void AppendRenameTable(
         string name,
@@ -150,10 +156,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             sourceContract: false,
             out var targetTemporalContract);
 
-        if (sourceTemporalContract is not null
-            && targetTemporalContract is not null)
+        if (FindCurrentTemporalContract(
+                operation.Table,
+                operation.Schema,
+                sourceTemporalContract,
+                targetTemporalContract) is { } temporalContract)
         {
-            if (targetTemporalContract.Support == ProviderSupportStatus.Native)
+            if (temporalContract.Support == ProviderSupportStatus.Native)
             {
                 ThrowNativeTemporalSchemaChangeNotSupported(
                     operation.Table,
@@ -162,12 +171,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
             AppendDropTemporalTriggers(operation.Table, operation.Schema, builder);
             GenerateRenameColumn(operation, plan, model, builder);
-            GenerateTemporalHistoryRename(operation, plan, targetTemporalContract, builder);
+            GenerateTemporalHistoryRename(operation, plan, temporalContract, builder);
             AppendTemporalTriggersFromModel(
                 operation.Table,
                 operation.Schema,
                 model,
-                targetTemporalContract,
+                temporalContract,
                 builder);
 
             return;
