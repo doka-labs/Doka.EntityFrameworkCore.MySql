@@ -525,7 +525,8 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             .Append(")");
     }
 
-    private static bool RequiresGeneratedColumnRecreation(
+    /// <summary>Returns whether the server can change the column only by dropping and adding it again.</summary>
+    internal static bool RequiresGeneratedColumnRecreation(
         AlterColumnOperation operation
     )
     {
