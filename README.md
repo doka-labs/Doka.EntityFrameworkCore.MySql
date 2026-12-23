@@ -151,7 +151,7 @@ tested patches and describes the explicit compatibility mode.
 ## Installation
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.1
+dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.2
 ```
 
 Add the spatial extension only when the model uses NetTopologySuite types,
@@ -159,8 +159,8 @@ and the cache only when the application needs a MySQL or MariaDB-backed
 `IDistributedCache`:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 11.0.1
-dotnet package add Doka.Caching.MySql --version 11.0.1
+dotnet package add Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 11.0.2
+dotnet package add Doka.Caching.MySql --version 11.0.2
 ```
 
 Applications on .NET 10 use the 10.x versions of the same packages. The

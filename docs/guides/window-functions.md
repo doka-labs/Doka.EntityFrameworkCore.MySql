@@ -1,7 +1,7 @@
 # Typed window functions
 
 The typed APIs described here are available from Doka 10.7.0 on .NET 10 / EF Core 10.
-The 11.0.0 preparation carries these contracts forward to .NET 11 / EF Core 11.
+Doka 11.x includes them on .NET 11 / EF Core 11.
 
 ## Project a window calculation
 

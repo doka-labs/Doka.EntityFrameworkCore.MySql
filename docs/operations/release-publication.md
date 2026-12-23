@@ -56,7 +56,7 @@ Run the steps in this order.
 ### Prepare the version
 
 In a pull request into `main`, add the dated section of the version, for
-example `## [11.0.1] - 2026-12-10`, with its link reference to
+example `## [11.0.2] - 2026-12-23`, with its link reference to
 `CHANGELOG.md`, and set `version` and `date-released` in `CITATION.cff`.
 For a stable version, move the accumulated declarations of every
 `PublicAPI.Unshipped.txt` to its `PublicAPI.Shipped.txt` in the same pull
@@ -66,7 +66,7 @@ Doka.EntityFrameworkCore.MySql, set the version, update `main` and record the
 candidate commit:
 
 ```sh
-release_version='11.0.1'
+release_version='11.0.2'
 release_tag="v${release_version}"
 
 git switch main
@@ -134,7 +134,7 @@ create it again.
 
 Push only that tag; never use `git push --tags`. The push succeeds with the
 notice
-`Bypassed rule violations for refs/tags/v11.0.1: Cannot create ref due to creations being restricted.`;
+`Bypassed rule violations for refs/tags/v11.0.2: Cannot create ref due to creations being restricted.`;
 the ruleset `release-tags` lets only organization admins create tags and
 records the bypass. The tag push starts no second workflow. From the push on,
 the version is taken; if the publication then cannot complete, see
@@ -159,7 +159,7 @@ gh release verify "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.MyS
 
 Expected: `isDraft` false, `isImmutable` true, `isPrerelease` true exactly
 for a version with a suffix, the candidate assets, and
-`Release v11.0.1 verified!`. All three packages show the version on
+`Release v11.0.2 verified!`. All three packages show the version on
 nuget.org, for example
 `https://www.nuget.org/packages/Doka.EntityFrameworkCore.MySql`, and the
 `api-reference` job published the site. If that job failed for a reason

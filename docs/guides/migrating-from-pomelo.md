@@ -18,10 +18,10 @@ disposable database or a restored copy, not production.
 
 Replace the `Pomelo.EntityFrameworkCore.MySql` package reference with
 `Doka.EntityFrameworkCore.MySql` and remove Pomelo namespaces. Install the
-prepared stable version explicitly so the migration uses the documented version:
+stable version explicitly so the migration uses the documented version:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.0
+dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.2
 ```
 
 Use:
@@ -32,9 +32,8 @@ using Microsoft.EntityFrameworkCore;
 ```
 
 The application must target .NET 11. Keep EF Core packages on one compatible
-patch within `[11.0.0, 11.1.0)`; `11.0.0` is the reviewed GA floor and highest
-currently admitted patch. Replacing an older provider does not perform the
-separate EF Core major-version migration for the application.
+patch within `[11.0.0, 11.1.0)`. Replacing an older provider does not perform
+the separate EF Core major-version migration for the application.
 
 Doka 10.6.7 permits MySqlConnector 2.x and 3.x without raising the 2.6.1
 minimum or default resolution. Keep the driver choice separate from the
