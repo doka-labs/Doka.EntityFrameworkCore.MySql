@@ -649,15 +649,15 @@
         "type": "Project",
         "dependencies": {
           "BenchmarkDotNet": "[0.15.8, )",
-          "Doka.Caching.MySql": "[10.7.2-dev, )",
-          "Doka.EntityFrameworkCore.MySql": "[10.7.2-dev, )",
-          "Doka.EntityFrameworkCore.MySql.NetTopologySuite": "[10.7.2-dev, )"
+          "Doka.Caching.MySql": "[10.7.3-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.3-dev, )",
+          "Doka.EntityFrameworkCore.MySql.NetTopologySuite": "[10.7.3-dev, )"
         }
       },
       "doka.entityframeworkcore.mysql.nettopologysuite": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.2-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.3-dev, )",
           "NetTopologySuite": "[2.6.0, )"
         }
       },

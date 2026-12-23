@@ -104,6 +104,11 @@ statement. This includes generated columns that read other generated columns.
 A rename without dependent columns stays a plain `RENAME COLUMN`. MariaDB
 accepts the plain rename also with dependent expressions.
 
+A rename that a [custom migration-operation handler](migration-operation-handlers.md)
+renders is always a plain `RENAME COLUMN`. The provider does not see the other
+operations of the handler, so it cannot tell whether a dependent column exists
+yet.
+
 Restating a stored generated column can rebuild the table. Review the generated
 script before you rename a column of a large table. See the
 [MySQL ALTER TABLE rules](https://dev.mysql.com/doc/refman/8.4/en/alter-table.html).

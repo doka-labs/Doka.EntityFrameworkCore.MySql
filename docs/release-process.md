@@ -2,8 +2,8 @@
 
 ## Release identity
 
-A release is identified by its version, for example `10.7.2`, and by its
-SSH-signed annotated tag, for example `v10.7.2`, on a commit of a release
+A release is identified by its version, for example `10.7.3`, and by its
+SSH-signed annotated tag, for example `v10.7.3`, on a commit of a release
 line. It consists of the packages `Doka.EntityFrameworkCore.MySql`,
 `Doka.EntityFrameworkCore.MySql.NetTopologySuite` and `Doka.Caching.MySql`,
 which share one version, with their symbol packages on nuget.org and the

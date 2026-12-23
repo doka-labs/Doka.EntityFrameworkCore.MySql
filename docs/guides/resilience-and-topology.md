@@ -58,7 +58,7 @@ the extension does not force existing applications onto 3.x.
 An application selects the qualified 3.0.0 driver explicitly:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql --version 10.7.2
+dotnet package add Doka.EntityFrameworkCore.MySql --version 10.7.3
 dotnet package add MySqlConnector --version 3.0.0
 ```
 
