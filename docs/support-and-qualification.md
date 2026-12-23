@@ -4,7 +4,7 @@
 
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
-| `Doka.EntityFrameworkCore.MySql` | `net11.0` | `Microsoft.EntityFrameworkCore.Relational` `[11.0.0, 11.1.0)`, `MySqlConnector` `[2.6.1, 4.0.0)`, `System.IO.Hashing` `11.0.0` |
+| `Doka.EntityFrameworkCore.MySql` | `net11.0` | `Microsoft.EntityFrameworkCore.Relational` `[11.0.0, 11.1.0)`, `MySqlConnector` `[2.6.1, 4.0.0)`, `System.IO.Hashing` `11.0.1` |
 | `Doka.EntityFrameworkCore.MySql.NetTopologySuite` | `net11.0` | `Doka.EntityFrameworkCore.MySql` of the same version, `NetTopologySuite` `2.6.0` |
 | `Doka.Caching.MySql` | `net11.0` | `MySqlConnector` `[2.6.1, 4.0.0)` |
 

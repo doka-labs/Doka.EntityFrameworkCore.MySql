@@ -25,17 +25,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return;
         }
 
-        TryGetTemporalMigrationContract(
-            operation,
-            operation.Name,
-            sourceContract: true,
-            out var sourceTemporalContract);
-
-        TryGetTemporalMigrationContract(
-            operation,
-            newName,
-            sourceContract: false,
-            out var targetTemporalContract);
+        var (sourceTemporalContract, targetTemporalContract) = GetTableRenameContracts(operation);
 
         if (sourceTemporalContract is not null
             && targetTemporalContract?.Support == ProviderSupportStatus.Native)
@@ -45,10 +35,16 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 $"rename the table to '{newName}'");
         }
 
+        if (sourceTemporalContract?.Support == ProviderSupportStatus.Emulated)
+        {
+            // WHY: The trigger names contain the table name. Triggers that outlive the rename could
+            // no longer be found, not even when the table stops being temporal.
+            AppendDropTemporalTriggers(operation.Name, operation.Schema, builder);
+        }
+
         if (sourceTemporalContract?.Support == ProviderSupportStatus.Emulated
             && targetTemporalContract?.Support == ProviderSupportStatus.Emulated)
         {
-            AppendDropTemporalTriggers(operation.Name, operation.Schema, builder);
             AppendRenameTable(
                 operation.Name,
                 operation.Schema,
@@ -56,28 +52,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 newSchema,
                 builder);
 
-            if (!string.Equals(
-                    sourceTemporalContract.HistoryTable,
-                    targetTemporalContract.HistoryTable,
-                    StringComparison.Ordinal)
-                || !string.Equals(
-                    sourceTemporalContract.HistorySchema,
-                    targetTemporalContract.HistorySchema,
-                    StringComparison.Ordinal))
-            {
-                AppendRenameTable(
-                    sourceTemporalContract.HistoryTable!,
-                    sourceTemporalContract.HistorySchema,
-                    targetTemporalContract.HistoryTable!,
-                    targetTemporalContract.HistorySchema,
-                    builder);
-            }
-
+            AppendTemporalHistoryTableRename(sourceTemporalContract, targetTemporalContract, builder);
             AppendTemporalTriggersFromModel(
                 newName,
                 newSchema,
                 model,
-                targetTemporalContract,
+                FindCurrentTemporalContract(newName, newSchema, sourceTemporalContract, targetTemporalContract)
+                ?? targetTemporalContract,
                 builder);
 
             return;
@@ -90,6 +71,31 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             newSchema,
             builder);
     }
+
+    private void AppendTemporalHistoryTableRename(
+        TemporalMigrationContract source,
+        TemporalMigrationContract target,
+        MigrationCommandListBuilder builder
+    )
+    {
+        if (HasSameHistoryTable(source, target))
+        {
+            return;
+        }
+
+        AppendRenameTable(
+            source.HistoryTable!,
+            source.HistorySchema,
+            target.HistoryTable!,
+            target.HistorySchema,
+            builder);
+    }
+
+    private static bool HasSameHistoryTable(
+        TemporalMigrationContract source,
+        TemporalMigrationContract target
+    ) => string.Equals(source.HistoryTable, target.HistoryTable, StringComparison.Ordinal)
+        && string.Equals(source.HistorySchema, target.HistorySchema, StringComparison.Ordinal);
 
     private void AppendRenameTable(
         string name,
@@ -118,7 +124,9 @@ internal sealed partial class MySqlMigrationsSqlGenerator
     /// <see cref="ProviderCapability.RenameColumn" />; the fallback path resolves
     /// the column definition from the post-rename <see cref="IModel" /> (post-rename
     /// because EF Core applies the operation to the model before invoking the
-    /// generator, so the column entry already carries the new name).
+    /// generator, so the column entry already carries the new name). MySQL rejects a
+    /// rename while another column expression reads the old name; such a rename is
+    /// one statement with the definitions of the dependent columns.
     /// </summary>
     protected override void Generate(
         RenameColumnOperation operation,
@@ -128,6 +136,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
     {
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(builder);
+
+        if (_combinedRenames.Contains(operation))
+        {
+            return;
+        }
+
+        var plan = CreateColumnRenamePlan(operation, model);
 
         TryGetTemporalMigrationContract(
             operation,
@@ -141,10 +156,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             sourceContract: false,
             out var targetTemporalContract);
 
-        if (sourceTemporalContract is not null
-            && targetTemporalContract is not null)
+        if (FindCurrentTemporalContract(
+                operation.Table,
+                operation.Schema,
+                sourceTemporalContract,
+                targetTemporalContract) is { } temporalContract)
         {
-            if (targetTemporalContract.Support == ProviderSupportStatus.Native)
+            if (temporalContract.Support == ProviderSupportStatus.Native)
             {
                 ThrowNativeTemporalSchemaChangeNotSupported(
                     operation.Table,
@@ -152,41 +170,59 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             }
 
             AppendDropTemporalTriggers(operation.Table, operation.Schema, builder);
-            GenerateRenameColumn(operation, model, builder);
-
-            builder
-                .Append("ALTER TABLE ")
-                .Append(
-                    DelimitMigrationIdentifier(
-                        targetTemporalContract.HistoryTable!,
-                        targetTemporalContract.HistorySchema))
-                .Append(" RENAME COLUMN ")
-                .Append(DelimitMigrationIdentifier(operation.Name))
-                .Append(" TO ")
-                .Append(DelimitMigrationIdentifier(operation.NewName))
-                .AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
-
-            EndStatement(builder);
-
+            GenerateRenameColumn(operation, plan, model, builder);
+            GenerateTemporalHistoryRename(operation, plan, temporalContract, builder);
             AppendTemporalTriggersFromModel(
                 operation.Table,
                 operation.Schema,
                 model,
-                targetTemporalContract,
+                temporalContract,
                 builder);
 
             return;
         }
 
-        GenerateRenameColumn(operation, model, builder);
+        GenerateRenameColumn(operation, plan, model, builder);
+    }
+
+    private void GenerateTemporalHistoryRename(
+        RenameColumnOperation operation,
+        MySqlColumnRenamePlan? plan,
+        TemporalMigrationContract contract,
+        MigrationCommandListBuilder builder
+    )
+    {
+        if (plan is not null)
+        {
+            GenerateTemporalHistoryDependentRename(plan, contract, builder);
+            return;
+        }
+
+        builder
+            .Append("ALTER TABLE ")
+            .Append(DelimitMigrationIdentifier(contract.HistoryTable!, contract.HistorySchema))
+            .Append(" RENAME COLUMN ")
+            .Append(DelimitMigrationIdentifier(operation.Name))
+            .Append(" TO ")
+            .Append(DelimitMigrationIdentifier(operation.NewName))
+            .AppendLine(Dependencies.SqlGenerationHelper.StatementTerminator);
+
+        EndStatement(builder);
     }
 
     private void GenerateRenameColumn(
         RenameColumnOperation operation,
+        MySqlColumnRenamePlan? plan,
         IModel? model,
         MigrationCommandListBuilder builder
     )
     {
+        if (plan is not null)
+        {
+            GenerateDependentRename(operation, plan, model, builder);
+            return;
+        }
+
         if (Profile.GetSupport(ProviderCapability.RenameColumn) == ProviderSupportStatus.Native)
         {
             builder
@@ -228,32 +264,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
                 + "which needs the post-rename column definition. Ensure the model contains the renamed column or "
                 + "upgrade to MariaDB 10.5.2 or later (where RENAME COLUMN works without the column definition).");
 
-        var columnOperation = new AddColumnOperation
-        {
-            Schema = operation.Schema,
-            Table = operation.Table,
-            Name = operation.NewName,
-            ClrType = column.ProviderClrType,
-            ColumnType = column.StoreType,
-            IsNullable = column.IsNullable,
-            DefaultValue = column.DefaultValue,
-            DefaultValueSql = column.DefaultValueSql,
-            ComputedColumnSql = column.ComputedColumnSql,
-            IsStored = column.IsStored,
-            Comment = column.Comment,
-            Collation = column.Collation,
-            Precision = column.Precision,
-            Scale = column.Scale,
-            IsUnicode = column.IsUnicode,
-            IsFixedLength = column.IsFixedLength,
-            MaxLength = column.MaxLength,
-        };
-
-        foreach (var annotation in column.GetAnnotations())
-        {
-            columnOperation.AddAnnotation(annotation.Name, annotation.Value);
-        }
-
+        var columnOperation = MySqlColumnDefinitionOperations.Create(column);
         var requiresCommentSqlModeScope = RequiresDdlCommentSqlModeScope(columnOperation.Comment);
         ValidateDdlCommentSqlModeScope(columnOperation);
         if (requiresCommentSqlModeScope)

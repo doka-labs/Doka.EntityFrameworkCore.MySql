@@ -4,7 +4,7 @@ This guide is the canonical map of application-facing provider configuration.
 It groups the public entry points by lifetime and links specialized contracts
 instead of duplicating them.
 
-This checkout describes the prepared Doka 11.x line: .NET 11 with EF Core
+This guide describes the Doka 11.x line: .NET 11 with EF Core
 `>= 11.0.0` and `< 11.1.0`. The .NET 10 maintenance line retains EF Core
 `>= 10.0.8` and `< 10.1.0`. The exact repository build SDK is not an application
 SDK minimum. See the [support policy](../support-and-qualification.md#maintenance).
