@@ -21,7 +21,7 @@ Replace the `Pomelo.EntityFrameworkCore.MySql` package reference with
 stable version explicitly so the migration uses the documented version:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.2
+dotnet package add Doka.EntityFrameworkCore.MySql --version 11.0.3
 ```
 
 Use:

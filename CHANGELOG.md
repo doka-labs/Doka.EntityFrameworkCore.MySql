@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.0.3] - 2026-12-23
+
+### Fixed
+
+- A migration on MySQL that renames a column through a custom migration-operation
+  handler and then adds a generated column or a default expression that reads it
+  no longer fails with `Unknown column`. Doka.EntityFrameworkCore.SafeMigrations
+  renders its renames this way. Such a rename is a plain `RENAME COLUMN` again,
+  as in 11.0.1. Renames in standard EF Core migrations are unchanged from 11.0.2.
+
 ## [11.0.2] - 2026-12-23
 
 ### Changed
@@ -2119,7 +2129,8 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   caller-provided messages or connection-string representations. Detailed
   validation errors remain available through the thrown exception.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.2...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.3...HEAD
+[11.0.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.2...v11.0.3
 [11.0.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.1...v11.0.2
 [11.0.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v11.0.0...v11.0.1
 [11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.0...v11.0.0

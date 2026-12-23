@@ -81,6 +81,12 @@ external handler dispatch. A custom operation, recursive call, concurrent
 call, or call after `Generate` returns fails with
 `MySqlMigrationOperationHandlerException`.
 
+A rendered `RenameColumnOperation` is a plain `RENAME COLUMN`. On MySQL, a
+handler must restate the generated columns and default expressions that read the
+old name itself, as
+[Column renames with dependent expressions](migrations.md#column-renames-with-dependent-expressions)
+describes.
+
 ## Read provider migration metadata
 
 Doka-owned migration annotations remain an internal implementation detail.
