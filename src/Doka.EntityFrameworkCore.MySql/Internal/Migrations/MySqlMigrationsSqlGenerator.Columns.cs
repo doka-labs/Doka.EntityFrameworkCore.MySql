@@ -41,10 +41,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return;
         }
 
-        if (sourceTemporalContract is not null
-            && targetTemporalContract is not null)
+        if (FindCurrentTemporalContract(
+                operation.Table,
+                operation.Schema,
+                sourceTemporalContract,
+                targetTemporalContract) is { } temporalContract)
         {
-            if (targetTemporalContract.Support == ProviderSupportStatus.Native)
+            if (temporalContract.Support == ProviderSupportStatus.Native)
             {
                 ThrowNativeTemporalSchemaChangeNotSupported(
                     operation.Table,
@@ -59,12 +62,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
             AppendDropTemporalTriggers(operation.Table, operation.Schema, builder);
             GenerateAddColumn(operation, model, builder, terminate: true);
-            AppendTemporalHistoryColumnAddition(operation, targetTemporalContract, builder);
+            AppendTemporalHistoryColumnAddition(operation, temporalContract, builder);
             AppendTemporalTriggersFromModel(
                 operation.Table,
                 operation.Schema,
                 model,
-                targetTemporalContract,
+                temporalContract,
                 builder);
 
             return;
@@ -123,10 +126,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             sourceContract: false,
             out var targetTemporalContract);
 
-        if (sourceTemporalContract is not null
-            && targetTemporalContract is not null)
+        if (FindCurrentTemporalContract(
+                operation.Table,
+                operation.Schema,
+                sourceTemporalContract,
+                targetTemporalContract) is { } temporalContract)
         {
-            if (targetTemporalContract.Support == ProviderSupportStatus.Native)
+            if (temporalContract.Support == ProviderSupportStatus.Native)
             {
                 ThrowNativeTemporalSchemaChangeNotSupported(
                     operation.Table,
@@ -135,12 +141,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
             AppendDropTemporalTriggers(operation.Table, operation.Schema, builder);
             GenerateAlterColumn(operation, model, builder);
-            AppendTemporalHistoryColumnAlteration(operation, targetTemporalContract, builder);
+            AppendTemporalHistoryColumnAlteration(operation, temporalContract, builder);
             AppendTemporalTriggersFromModel(
                 operation.Table,
                 operation.Schema,
                 model,
-                targetTemporalContract,
+                temporalContract,
                 builder);
 
             return;
@@ -423,10 +429,13 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return;
         }
 
-        if (sourceTemporalContract is not null
-            && targetTemporalContract is not null)
+        if (FindCurrentTemporalContract(
+                operation.Table,
+                operation.Schema,
+                sourceTemporalContract,
+                targetTemporalContract) is { } temporalContract)
         {
-            if (targetTemporalContract.Support == ProviderSupportStatus.Native)
+            if (temporalContract.Support == ProviderSupportStatus.Native)
             {
                 ThrowNativeTemporalSchemaChangeNotSupported(
                     operation.Table,
@@ -441,12 +450,12 @@ internal sealed partial class MySqlMigrationsSqlGenerator
 
             AppendDropTemporalTriggers(operation.Table, operation.Schema, builder);
             base.Generate(operation, model, builder, terminate: true);
-            AppendTemporalHistoryColumnDrop(operation, targetTemporalContract, builder);
+            AppendTemporalHistoryColumnDrop(operation, temporalContract, builder);
             AppendTemporalTriggersFromModel(
                 operation.Table,
                 operation.Schema,
                 model,
-                targetTemporalContract,
+                temporalContract,
                 builder);
 
             return;

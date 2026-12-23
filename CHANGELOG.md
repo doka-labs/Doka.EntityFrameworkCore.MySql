@@ -18,6 +18,18 @@ All notable changes to this project are documented in this file. The format foll
   column or a default expression of the same table reads it. The rename and the
   definitions of the dependent columns are now one `ALTER TABLE` statement.
   Renames without dependent columns and all MariaDB renames are unchanged.
+- A migration that changes an emulated temporal table on MySQL in several steps
+  no longer fails with `Unknown column ... in 'OLD'`. The provider now builds the
+  history triggers from the columns the table has at that point of the migration,
+  so data statements between two column changes also write the history.
+- Column changes next to a table rename now also reach the MySQL history table.
+  Before, dropping a column that way made every later update fail.
+- A new history table name now renames the history table on MySQL. Before, the
+  migration contained no SQL for it.
+- A temporal table can be renamed and made non-temporal in the same migration.
+  Before, the provider treated the renamed table as still temporal.
+- A table can become temporal and gain columns in the same migration. The
+  scaffolded migration now activates the history after the last added column.
 
 ## [11.0.1] - 2026-12-06
 
