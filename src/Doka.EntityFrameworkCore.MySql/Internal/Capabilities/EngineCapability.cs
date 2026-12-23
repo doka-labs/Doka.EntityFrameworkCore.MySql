@@ -32,6 +32,9 @@ internal enum EngineCapability
     TemporalPeriodCatalog,
     NativeSequences,
     RenameColumnSyntax,
+
+    /// <summary>A column rename must redefine every expression that reads the column in the same statement.</summary>
+    RenameColumnRequiresDependentDefinitions,
     RegexpLikeFunction,
     LateralDerivedTables,
     JsonTableExistsRequiresWorkaround,

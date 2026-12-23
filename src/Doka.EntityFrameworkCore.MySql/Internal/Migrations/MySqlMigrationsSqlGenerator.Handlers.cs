@@ -12,6 +12,7 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         ArgumentNullException.ThrowIfNull(operations);
 
         Options = options;
+        _operations = operations;
         _operationOrdinal = -1;
         var builder = new MySqlMigrationCommandListBuilder(Dependencies);
 
@@ -25,6 +26,8 @@ internal sealed partial class MySqlMigrationsSqlGenerator
         finally
         {
             Options = MigrationsSqlGenerationOptions.Default;
+            _operations = [];
+            _combinedRenames.Clear();
             _operationOrdinal = -1;
         }
 

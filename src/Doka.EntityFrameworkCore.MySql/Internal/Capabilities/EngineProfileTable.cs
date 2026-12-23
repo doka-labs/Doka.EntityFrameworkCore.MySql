@@ -207,6 +207,7 @@ internal static class EngineProfileTable
         if (IsAtLeast(version, s_mySql803))
         {
             capabilities.Add(EngineCapability.RenameColumnSyntax);
+            capabilities.Add(EngineCapability.RenameColumnRequiresDependentDefinitions);
             capabilities.Add(EngineCapability.SpatialColumnSridAttribute);
 
             // WHY: CTE syntax arrived in 8.0.1, but its native ceiling variable

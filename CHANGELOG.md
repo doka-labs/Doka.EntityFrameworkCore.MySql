@@ -15,6 +15,13 @@ All notable changes to this project are documented in this file. The format foll
   caching icon shows stacked layers with a lightning bolt, and the
   NetTopologySuite icon shows the provider cube with a triangulated surface.
 
+### Fixed
+
+- A migration that renames a column no longer fails on MySQL when a generated
+  column or a default expression of the same table reads it. The rename and the
+  definitions of the dependent columns are now one `ALTER TABLE` statement.
+  Renames without dependent columns and all MariaDB renames are unchanged.
+
 ## [10.7.1] - 2026-12-07
 
 ### Changed
