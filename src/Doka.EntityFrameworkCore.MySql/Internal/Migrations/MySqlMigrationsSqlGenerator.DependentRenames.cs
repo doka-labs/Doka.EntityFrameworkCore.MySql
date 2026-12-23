@@ -20,19 +20,21 @@ internal sealed partial class MySqlMigrationsSqlGenerator
             return null;
         }
 
-        // WHY: A custom handler can render a rename that is not part of the migration's own
-        // operation list. The operations after the handler's position do not follow that rename.
-        var following = _operationOrdinal >= 0
-            && _operationOrdinal < _operations.Count
-            && ReferenceEquals(_operations[_operationOrdinal], operation)
-                ? _operations
-                    .Skip(_operationOrdinal + 1)
-                    .ToArray()
-                : [];
+        // WHY: A custom handler can render a rename that is not part of the migration's own operation
+        // list. The target model alone does not tell an existing column from one that a later operation
+        // adds, and a statement that restates a missing column fails.
+        if (_operationOrdinal < 0
+            || _operationOrdinal >= _operations.Count
+            || !ReferenceEquals(_operations[_operationOrdinal], operation))
+        {
+            return null;
+        }
 
         var plan = MySqlColumnRenamePlan.Create(
             operation,
-            following,
+            _operations
+                .Skip(_operationOrdinal + 1)
+                .ToArray(),
             model
                 ?.GetRelationalModel()
                 .FindTable(operation.Table, operation.Schema));

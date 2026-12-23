@@ -544,14 +544,14 @@
       "doka.entityframeworkcore.mysql.nettopologysuite": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.2-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.3-dev, )",
           "NetTopologySuite": "[2.6.0, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql.SpecificationAdapters": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.2-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.3-dev, )",
           "Microsoft.EntityFrameworkCore.Relational.Specification.Tests": "[10.0.8, 10.1.0)"
         }
       },
