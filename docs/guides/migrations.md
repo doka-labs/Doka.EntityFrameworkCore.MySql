@@ -95,6 +95,19 @@ expressions and are therefore emitted as parenthesized column defaults. The
 same policy covers expression-default forms for text, binary, JSON, and every
 spatial store type, including store types with modifiers.
 
+### Column renames with dependent expressions
+
+MySQL rejects a column rename while a generated column or a default expression
+of the same table still reads the old name. From 10.7.2, the provider puts the
+rename and the definitions of all dependent columns into one `ALTER TABLE`
+statement. This includes generated columns that read other generated columns.
+A rename without dependent columns stays a plain `RENAME COLUMN`. MariaDB
+accepts the plain rename also with dependent expressions.
+
+Restating a stored generated column can rebuild the table. Review the generated
+script before you rename a column of a large table. See the
+[MySQL ALTER TABLE rules](https://dev.mysql.com/doc/refman/8.4/en/alter-table.html).
+
 ### GUID SQL defaults
 
 Version 10.6.1 corrects implicit client generation that could bypass a GUID SQL

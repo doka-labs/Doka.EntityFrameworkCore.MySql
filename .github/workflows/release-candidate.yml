@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version, for example 10.7.1-rc.1.
+        description: Package version, for example 10.7.2-rc.1.
         type: string
         required: true
       qualification-only:

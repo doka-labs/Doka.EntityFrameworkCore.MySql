@@ -4,9 +4,9 @@
 
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
-| `Doka.EntityFrameworkCore.MySql` | `net10.0` | `Microsoft.EntityFrameworkCore.Relational` `[10.0.8, 10.1.0)`, `MySqlConnector` `[2.6.1, 4.0.0)`, `System.IO.Hashing` `10.0.15` |
+| `Doka.EntityFrameworkCore.MySql` | `net10.0` | `Microsoft.EntityFrameworkCore.Relational` `[10.0.8, 10.1.0)`, `MySqlConnector` `[2.6.1, 4.0.0)`, `System.IO.Hashing` `10.0.16` |
 | `Doka.EntityFrameworkCore.MySql.NetTopologySuite` | `net10.0` | `Doka.EntityFrameworkCore.MySql` of the same version, `NetTopologySuite` `2.6.0` |
-| `Doka.Caching.MySql` | `net10.0` | `MySqlConnector` `[2.6.1, 4.0.0)`, `Microsoft.Extensions.Caching.Abstractions`, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` and `Microsoft.Extensions.Options` `10.0.15` |
+| `Doka.Caching.MySql` | `net10.0` | `MySqlConnector` `[2.6.1, 4.0.0)`, `Microsoft.Extensions.Caching.Abstractions`, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` and `Microsoft.Extensions.Options` `10.0.16` |
 
 The ranges are set in `Directory.Packages.props`; MySqlConnector 2.6.1 is the
 lowest version without

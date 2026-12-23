@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [10.7.2] - 2026-12-23
+
 ### Changed
 
 - `Doka.EntityFrameworkCore.MySql` requires `System.IO.Hashing` from 10.0.16
@@ -24,7 +26,11 @@ All notable changes to this project are documented in this file. The format foll
 - A migration that changes an emulated temporal table on MySQL in several steps
   no longer fails with `Unknown column ... in 'OLD'`. The provider now builds the
   history triggers from the columns the table has at that point of the migration,
-  so data statements between two column changes also write the history.
+  so data statements between two column changes also write the history. An
+  already scaffolded migration that drops a generated column after a data
+  statement needs a mark, as
+  [Schema changes on MySQL](docs/guides/temporal-tables.md#schema-changes-on-mysql)
+  describes.
 - Column changes next to a table rename now also reach the MySQL history table.
   Before, dropping a column that way made every later update fail.
 - A new history table name now renames the history table on MySQL. Before, the
@@ -1998,7 +2004,8 @@ dotnet add package Doka.EntityFrameworkCore.MySql.NetTopologySuite --version 10.
   caller-provided messages or connection-string representations. Detailed
   validation errors remain available through the thrown exception.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.1...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.2...HEAD
+[10.7.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.1...v10.7.2
 [10.7.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.7.0...v10.7.1
 [10.7.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.7...v10.7.0
 [10.6.7]: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/compare/v10.6.6...v10.6.7
