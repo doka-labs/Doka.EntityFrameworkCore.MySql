@@ -28,18 +28,21 @@ public sealed partial class MySqlMigrationDependentRenameTests
         private readonly RenameContext _source;
         private readonly string _tableName;
         private readonly RenameContext _target;
+        private readonly bool _throughHandler;
 
         private RenameSchema(
             MySqlConnection connection,
             RenameContext source,
             RenameContext target,
-            string tableName
+            string tableName,
+            bool throughHandler
         )
         {
             _connection = connection;
             _source = source;
             _target = target;
             _tableName = tableName;
+            _throughHandler = throughHandler;
         }
 
         public string HistoryTableName => _tableName + "_History";
@@ -64,12 +67,14 @@ public sealed partial class MySqlMigrationDependentRenameTests
         /// <param name="configureTarget">Configures the columns after the rename.</param>
         /// <param name="cancellationToken">The token observed during database work.</param>
         /// <param name="temporal">Whether both model states map a system-versioned table.</param>
+        /// <param name="throughHandler">Whether a custom handler renders every operation of the migration.</param>
         public static async Task<RenameSchema> CreateAsync(
             string targetName,
             Action<EntityTypeBuilder> configureSource,
             Action<EntityTypeBuilder> configureTarget,
             CancellationToken cancellationToken,
-            bool temporal = false
+            bool temporal = false,
+            bool throughHandler = false
         )
         {
             var target = Enum.Parse<IntegrationDatabaseTarget>(targetName);
@@ -78,9 +83,10 @@ public sealed partial class MySqlMigrationDependentRenameTests
             var connection = new MySqlConnection(connectionString);
             var schema = new RenameSchema(
                 connection,
-                CreateContext(target, connectionString, tableName, configureSource, temporal),
-                CreateContext(target, connectionString, tableName, configureTarget, temporal),
-                tableName);
+                CreateContext(target, connectionString, tableName, configureSource, temporal, throughHandler),
+                CreateContext(target, connectionString, tableName, configureTarget, temporal, throughHandler),
+                tableName,
+                throughHandler);
 
             try
             {
@@ -192,6 +198,13 @@ public sealed partial class MySqlMigrationDependentRenameTests
                 .GetService<IMigrationsModelDiffer>()
                 .GetDifferences(sourceModel, targetModel.GetRelationalModel());
 
+            if (_throughHandler)
+            {
+                operations = operations
+                    .Select(static operation => new HandledOperation(operation))
+                    .ToArray();
+            }
+
             var commands = target
                 .GetService<IMigrationsSqlGenerator>()
                 .Generate(operations, targetModel);
@@ -209,12 +222,18 @@ public sealed partial class MySqlMigrationDependentRenameTests
             string connectionString,
             string tableName,
             Action<EntityTypeBuilder> configure,
-            bool temporal
+            bool temporal,
+            bool throughHandler
         )
         {
             var builder = IntegrationTestDbContextOptions.Create<RenameContext>();
             builder.UseMySql(connectionString, IntegrationTestEnvironment.GetServerVersion(target));
             builder.ReplaceService<IModelCacheKeyFactory, RenameModelCacheKeyFactory>();
+
+            if (throughHandler)
+            {
+                ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(new HandlerOptionsExtension());
+            }
 
             return new RenameContext(builder.Options, tableName, configure, temporal);
         }

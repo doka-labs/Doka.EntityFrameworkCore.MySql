@@ -71,5 +71,5 @@ version is the major version of .NET and EF Core they target: `11.x` targets
 .NET 11 and EF Core 11, `10.x` targets .NET 10 and EF Core 10.
 `Doka.EntityFrameworkCore.MySql.NetTopologySuite` uses internals of
 `Doka.EntityFrameworkCore.MySql` and therefore depends on exactly the provider
-version of the same release, for example `[11.0.2]`. `Doka.Caching.MySql`
+version of the same release, for example `[11.0.3]`. `Doka.Caching.MySql`
 depends on neither of the two.

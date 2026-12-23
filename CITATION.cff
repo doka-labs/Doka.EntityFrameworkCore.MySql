@@ -4,7 +4,7 @@ title: Doka.EntityFrameworkCore.MySql
 authors:
   - given-names: Dominic
     family-names: Kalkbrenner
-version: 11.0.2
+version: 11.0.3
 date-released: 2026-12-23
 license: MIT
 repository-code: https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql
