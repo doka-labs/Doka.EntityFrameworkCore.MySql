@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   guard:
-    uses: doka-labs/workflows/.github/workflows/release-line-guard.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
+    uses: doka-labs/workflows/.github/workflows/release-line-guard.yml@233223e0b6bdb8deb43470211ff751a1100146c4 # v0.14.0
     with:
       maintenance: ${{ inputs.maintenance || false }}
       schedule-correlation: ${{ inputs.schedule-correlation || '' }}
@@ -34,4 +34,4 @@ jobs:
   dependency-audit:
     needs: guard
     if: needs.guard.outputs.proceed == 'true'
-    uses: doka-labs/workflows/.github/workflows/dependency-audit.yml@59f53c65f32a00da8d97a37aa0c08a7821ae582a # v0.13.0
+    uses: doka-labs/workflows/.github/workflows/dependency-audit.yml@233223e0b6bdb8deb43470211ff751a1100146c4 # v0.14.0
