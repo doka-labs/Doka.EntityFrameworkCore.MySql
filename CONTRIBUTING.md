@@ -225,7 +225,9 @@ ones:
 
 The required check `required / Required` judges these jobs of
 `.github/workflows/ci.yml`; `dependency-review / Review` is required as well.
-The commands reproduce them locally from the repository root.
+Both start once a pull request is ready for review: a draft runs neither, and
+marking it ready starts them without a push. The commands reproduce the jobs
+locally from the repository root.
 
 A pull request that changes only documents listed in
 `.github/change-scope.json` skips the test, coverage and package jobs. Tests
