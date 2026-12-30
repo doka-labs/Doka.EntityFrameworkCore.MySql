@@ -1,17 +1,24 @@
 name: Dependency Review
 
-# Reviews the dependency delta of every pull request.
+# Reviews the dependency delta of every pull request that is ready for review.
 
+# WHY: Marking a draft ready needs a review without a push, and returning to draft cancels a running one.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
 
+# WHY: Without a pull request number the merge ref keeps unrelated reviews from sharing a group and cancelling
+# each other. https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   dependency-review:
-    uses: doka-labs/workflows/.github/workflows/dependency-review.yml@233223e0b6bdb8deb43470211ff751a1100146c4 # v0.14.0
+    # WHY: Skip only known drafts, so missing event data never waives the review.
+    if: github.event.pull_request.draft != true
+    uses: doka-labs/workflows/.github/workflows/dependency-review.yml@617c5510c4bd485727dff0ba455c1a94786779c2 # v0.16.0
