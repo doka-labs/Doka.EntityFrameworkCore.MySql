@@ -71,7 +71,7 @@ read-only token; the workflows also check out with
 | Setting | Value | Reason |
 | --- | --- | --- |
 | Ruleset `main` on the default branch and `maintenance/10.x` | no deletion, no force push, linear history; pull request with one approval, approval of the last push, dismissal of stale approvals, resolved threads, squash only; CodeQL without errors and without high or critical alerts | every change of `main` is reviewed and checked |
-| Required checks of the ruleset `main` | `required / Required` and `dependency-review / Review`, against the current head of the line | the gate judges every job of the CI; dependency review runs on every pull request |
+| Required checks of the ruleset `main` | `required / Required` and `dependency-review / Review`, against the current head of the line | the gate judges every job of the CI; dependency review runs on every pull request that is ready for review |
 | Ruleset `release-tags` on `refs/tags/v*` | no creation, update, deletion or force push | release tags come only from a maintainer |
 | Bypass of both rulesets | organization admins, always | the maintainer creates release tags; the push records the bypass |
 
